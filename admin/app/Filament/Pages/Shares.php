@@ -16,8 +16,8 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Strokes players shared (GET /admin/shares): the most watched of the last 7 days is "Həftənin zərbəsi" on the
- * phones' Turnirlər screen, unless one is pinned here (POST /admin/shares/{id}/feature).
+ * Strokes players shared (GET /admin/shares): the most watched of the last 7 days is shown on the phones' weekly
+ * contest page ("Həftənin zərbəsi" → "Ən çox baxılan zərbə"), unless one is pinned here (POST /admin/shares/{id}/feature).
  */
 class Shares extends Page implements HasTable
 {
@@ -32,7 +32,7 @@ class Shares extends Page implements HasTable
 
     protected static ?string $title = 'Paylaşılan zərbələr';
 
-    protected static ?string $navigationLabel = 'Həftənin zərbəsi';
+    protected static ?string $navigationLabel = 'Paylaşılan zərbələr';
 
     protected static ?string $slug = 'shares';
 
@@ -40,7 +40,7 @@ class Shares extends Page implements HasTable
 
     public function getSubheading(): ?string
     {
-        return 'Oyunçuların paylaşdığı ən yaxşı zərbələr. Son 7 gündə ən çox baxılan "Həftənin zərbəsi" olur; seçdiyiniz (sancılmış) zərbə ondan öndə gəlir.';
+        return 'Oyunçuların paylaşdığı ən yaxşı zərbələr. Son 7 gündə ən çox baxılanı oyunda "Həftənin zərbəsi" yarışının səhifəsində "Ən çox baxılan zərbə" kimi göstərilir; seçdiyiniz (sancılmış) zərbə ondan öndə gəlir.';
     }
 
     public function table(Table $table): Table
@@ -72,11 +72,11 @@ class Shares extends Page implements HasTable
             ])
             ->recordActions([
                 Action::make('feature')
-                    ->label(fn (array $record) => $record['featured'] ? 'Götür' : 'Həftənin zərbəsi et')
+                    ->label(fn (array $record) => $record['featured'] ? 'Götür' : 'Öndə göstər')
                     ->icon(fn (array $record) => $record['featured'] ? 'heroicon-o-x-mark' : 'heroicon-o-star')
                     ->color(fn (array $record) => $record['featured'] ? 'gray' : 'warning')
                     ->requiresConfirmation()
-                    ->modalHeading(fn (array $record) => $record['featured'] ? 'Sancağı götür?' : $record['name'].' — həftənin zərbəsi')
+                    ->modalHeading(fn (array $record) => $record['featured'] ? 'Sancağı götür?' : $record['name'].' — öndə göstər')
                     ->modalDescription(fn (array $record) => $record['featured'] ? 'Yenidən ən çox baxılan zərbə göstəriləcək.' : 'Bütün telefonlarda Turnirlər ekranında bu zərbə göstəriləcək (əvvəlki seçim götürülür).')
                     ->action(function (array $record, Action $action) {
                         try {
@@ -85,7 +85,7 @@ class Shares extends Page implements HasTable
                             static::notifyKiyError($e);
                             $action->halt();
                         }
-                        Notification::make()->title($record['featured'] ? 'Sancaq götürüldü' : 'Həftənin zərbəsi seçildi')->success()->send();
+                        Notification::make()->title($record['featured'] ? 'Sancaq götürüldü' : 'Zərbə öndə göstərilir')->success()->send();
                     }),
             ])
             ->emptyStateHeading(fn () => $this->apiError ? 'Oyun serveri əlçatan deyil' : 'Hələ paylaşılan zərbə yoxdur')

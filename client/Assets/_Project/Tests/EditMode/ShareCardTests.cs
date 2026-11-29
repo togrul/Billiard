@@ -19,5 +19,21 @@ namespace Kiy.Tests
             Assert.AreEqual("2:48", ShareCard.Duration(info));
             Assert.IsFalse(NativeShare.SupportsImage, "the editor keeps the text-only share");
         }
+
+        [Test]
+        public void A_weekly_solve_card_has_its_own_title_and_stats()
+        {
+            var info = new ShareCard.Info
+            {
+                Won = true, Me = "Aysel", Game = "snooker", Title = Loc.T("Həftənin zərbəsi"),
+                Stats = new[] { "3", Loc.T("CƏHD"), "12", Loc.T("YER"), "18%", Loc.T("HƏLL EDİB") },
+            };
+            VisualElement card = ShareCard.Build(info, null);
+            Assert.AreEqual(Loc.T("Həftənin zərbəsi"), card.Q<Label>("title").text);
+            Assert.AreEqual("Aysel", card.Q<Label>("names").text);
+            VisualElement stats = card.Q("stats");
+            Assert.AreEqual(3, stats.childCount);
+            Assert.AreEqual("12", stats[1].Q<Label>().text);
+        }
     }
 }

@@ -4711,6 +4711,130 @@
   {
    "k": "Dost · Dəvət ustası",
    "v": "Dost · Davetçi"
+  },
+  {
+   "k": "{0} gün {1} saat qalıb",
+   "v": "{0} gün {1} saat kaldı"
+  },
+  {
+   "k": "{0} cəhddə həll etdin",
+   "v": "{0} denemede çözdün"
+  },
+  {
+   "k": "Cəhd: {0} · limitsiz",
+   "v": "Deneme: {0} · sınırsız"
+  },
+  {
+   "k": "Həll olundu · Liderlər",
+   "v": "Çözüldü · Liderler"
+  },
+  {
+   "k": "Liderlər",
+   "v": "Liderler"
+  },
+  {
+   "k": "{0}% həll edib",
+   "v": "%{0} çözdü"
+  },
+  {
+   "k": "{0} oyunçu",
+   "v": "{0} oyuncu"
+  },
+  {
+   "k": "Cəhd: {0}",
+   "v": "Deneme: {0}"
+  },
+  {
+   "k": "Ən çox baxılan zərbə",
+   "v": "En çok izlenen vuruş"
+  },
+  {
+   "k": "Hər həftə yeni",
+   "v": "Her hafta yeni"
+  },
+  {
+   "k": "Həftənin",
+   "v": "Haftanın"
+  },
+  {
+   "k": "Hamı",
+   "v": "Herkes"
+  },
+  {
+   "k": "Yüklənir…",
+   "v": "Yükleniyor…"
+  },
+  {
+   "k": "Hələ heç kim həll etməyib. İlk sən ol!",
+   "v": "Henüz kimse çözmedi. İlk sen ol!"
+  },
+  {
+   "k": "{0} oyunçudan {1} həll edib",
+   "v": "{0} oyuncudan {1} kişi çözdü"
+  },
+  {
+   "k": "Sənin yerin: {0}",
+   "v": "Senin yerin: {0}"
+  },
+  {
+   "k": "Cəhd: {0} · hələ həll olunmayıb",
+   "v": "Deneme: {0} · henüz çözülmedi"
+  },
+  {
+   "k": "Hələ cəhd etməmisən",
+   "v": "Henüz denemedin"
+  },
+  {
+   "k": "Hər həll edənə +{0} Təbaşir · ilk {1} yerə kubok",
+   "v": "Çözen herkese +{0} Tebeşir · ilk {1} sıraya kupa"
+  },
+  {
+   "k": "Hər həll edənə +{0} Təbaşir",
+   "v": "Çözen herkese +{0} Tebeşir"
+  },
+  {
+   "k": "{0} cəhd",
+   "v": "{0} deneme"
+  },
+  {
+   "k": "Cəhd {0}",
+   "v": "Deneme {0}"
+  },
+  {
+   "k": "Həftənin zərbəsi həll olundu!",
+   "v": "Haftanın vuruşu çözüldü!"
+  },
+  {
+   "k": "Cəhd: {0} · yenə cəhd et",
+   "v": "Deneme: {0} · tekrar dene"
+  },
+  {
+   "k": "Bu həftənin zərbəsini artıq həll etmisən",
+   "v": "Bu haftanın vuruşunu zaten çözdün"
+  },
+  {
+   "k": "Həll etdin! Paylaş, dostların da sınasın",
+   "v": "Çözdün! Paylaş, arkadaşların da denesin"
+  },
+  {
+   "k": "Həftənin zərbəsini {0} cəhddə həll etdim ({1}). Sən neçəyə vurarsan? Kiy",
+   "v": "Haftanın vuruşunu {0} denemede çözdüm ({1}). Sen kaçta vurursun? Kiy"
+  },
+  {
+   "k": "CƏHD",
+   "v": "DENEME"
+  },
+  {
+   "k": "YER",
+   "v": "SIRA"
+  },
+  {
+   "k": "HƏLL EDİB",
+   "v": "ÇÖZDÜ"
+  },
+  {
+   "k": "Mətn kopyalandı: dostuna göndər",
+   "v": "Metin kopyalandı: arkadaşına gönder"
   }
  ]
 }

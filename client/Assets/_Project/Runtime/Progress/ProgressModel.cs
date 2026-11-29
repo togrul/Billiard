@@ -74,6 +74,7 @@ namespace Kiy
         public int solvedToday, sweepChalk, sweepReward;
         public bool sweepPaid;
         public DailyShotTable[] tables = new DailyShotTable[0];
+        [NonSerialized] public bool weekly;   // the phone's own: this is Həftənin zərbəsi (Weekly.AsPuzzle), not a daily table
         public bool Open { get { return !solved && attempts < maxAttempts && px.Length > 0; } }
         public Kiy.Core.GameMode Game { get { return Kiy.Core.Games.Parse(game); } }
 

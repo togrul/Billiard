@@ -19,7 +19,7 @@ class ErrorStatesTest extends TestCase
         '/admin/catalog', '/admin/ledger', '/admin/purchases',
         '/admin/liveops/events', '/admin/liveops/config', '/admin/push',
         '/admin/economy/settings', '/admin/liveops/progression', '/admin/liveops/tournaments',
-        '/admin/leaderboard', '/admin/grandprix', '/admin/season', '/admin/dailyshot',
+        '/admin/leaderboard', '/admin/grandprix', '/admin/season', '/admin/dailyshot', '/admin/weeklyshot',
         '/admin/audit', '/admin/events',
     ];
 

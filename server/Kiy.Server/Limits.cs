@@ -57,7 +57,7 @@ public sealed class MessageGate
     public static readonly HashSet<string> Heavy = new()
     {
         "buy", "iap", "rename", "delete_account", "quest_claim", "pass_claim", "pass_buy", "tutorial_done",
-        "set_place", "club_create", "club_join", "club_leave", "like", "dshot_try", "push_token", "equip", "replay",
+        "set_place", "club_create", "club_join", "club_leave", "like", "dshot_try", "wshot_try", "push_token", "equip", "replay",
         "friend_create", "daily_join", "daily_leave", "share", "watch", "referral",
     };
 

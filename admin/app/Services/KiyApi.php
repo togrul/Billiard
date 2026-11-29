@@ -452,6 +452,28 @@ class KiyApi
         return $this->get('/admin/dailyshot', ['days' => $days]);
     }
 
+    /** The weekly trick-shot contest: the week's puzzle, numbers, top solvers and the weeks before (null = this week). */
+    public function weeklyShot(?string $week = null): array
+    {
+        return $this->get('/admin/weeklyshot', array_filter(['week' => $week]));
+    }
+
+    /**
+     * A contest puzzle without keeping it. $pick: game and one of seed (int), day (Y-m-d: that day's daily puzzle), random (true).
+     *
+     * @param  array{game: string, seed?: int, day?: string, random?: bool}  $pick
+     */
+    public function previewWeeklyShot(array $pick): array
+    {
+        return $this->post('/admin/weeklyshot/preview', $pick);
+    }
+
+    /** Makes a puzzle the contest of a week ($pick as for the preview, plus week = its Monday; none = this week). */
+    public function setWeeklyShot(array $pick): array
+    {
+        return $this->put('/admin/weeklyshot', $pick);
+    }
+
     public function clubs(string $q = '', int $page = 0): array
     {
         return $this->get('/admin/clubs', ['q' => $q, 'page' => $page]);
