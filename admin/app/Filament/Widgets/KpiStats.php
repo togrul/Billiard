@@ -48,6 +48,10 @@ class KpiStats extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-shield-exclamation')
                 ->color(($k['openFlags'] ?? 0) > 0 ? 'warning' : 'gray')
                 ->url(Flags::getUrl()),
+            Stat::make('Aktiv VIP', number_format($k['activeVip'] ?? 0))
+                ->description('abunəsi indi işləyən oyunçular')
+                ->descriptionIcon('heroicon-m-star')
+                ->color('warning'),
             Stat::make('Bu günün DAU', number_format($today['dau'] ?? 0))
                 ->description(($today['matches'] ?? 0).' matç, '.($today['sessions'] ?? 0).' sessiya')
                 ->chart($dau),

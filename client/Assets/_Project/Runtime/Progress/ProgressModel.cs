@@ -104,7 +104,7 @@ namespace Kiy
         public int attempts, maxAttempts, difficulty, chalk;
         public bool solved;
     }
-    [Serializable] public sealed class LeaderRow { public int rank, rating; public string name, avatar, frame, handle; public bool me; }
+    [Serializable] public sealed class LeaderRow { public int rank, rating; public string name, avatar, frame, handle; public bool me, vip; }
     /// <summary>Someone's profile room as a visitor sees it (server VisitDto).</summary>
     [Serializable]
     public sealed class VisitInfo

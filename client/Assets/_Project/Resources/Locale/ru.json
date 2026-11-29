@@ -4843,6 +4843,218 @@
   {
    "k": "Mətn kopyalandı: dostuna göndər",
    "v": "Текст скопирован: отправь другу"
+  },
+  {
+   "k": "+{0} qızıl · VIP",
+   "v": "+{0} золота · VIP"
+  },
+  {
+   "k": "VIP aktivdir · xoş gəldin",
+   "v": "VIP активен · добро пожаловать"
+  },
+  {
+   "k": "VIP · günün qızılı",
+   "v": "VIP · золото дня"
+  },
+  {
+   "k": "Bu gün üçün {0} qızıl hazırdır",
+   "v": "{0} золота на сегодня готово"
+  },
+  {
+   "k": "+{0} qızıl götür",
+   "v": "Забрать +{0} золота"
+  },
+  {
+   "k": "Sonra",
+   "v": "Позже"
+  },
+  {
+   "k": "VIP aktivdir",
+   "v": "VIP активен"
+  },
+  {
+   "k": "Kiy VIP",
+   "v": "Kiy VIP"
+  },
+  {
+   "k": "Hər gün {0} qızıl · nişan · əlavə vitrin",
+   "v": "{0} золота в день · значок · доп. витрина"
+  },
+  {
+   "k": "Nə verir",
+   "v": "Что даёт"
+  },
+  {
+   "k": "Hər gün {0} qızıl",
+   "v": "{0} золота каждый день"
+  },
+  {
+   "k": "Lobbidə gündə bir dəfə götür",
+   "v": "Забирай раз в день в лобби"
+  },
+  {
+   "k": "VIP nişanı və ad rəngi",
+   "v": "Значок VIP и цвет имени"
+  },
+  {
+   "k": "Rəqiblər VS-də, matçda və liqa cədvəlində görür",
+   "v": "Соперники видят его в VS, в матче и в таблице лиги"
+  },
+  {
+   "k": "Profil otağında əlavə vitrin",
+   "v": "Доп. витрина в комнате профиля"
+  },
+  {
+   "k": "İkinci rəf: daha bir dekor göstər",
+   "v": "Вторая полка: покажи ещё один декор"
+  },
+  {
+   "k": "Ayın VIP əşyası",
+   "v": "VIP-предмет месяца"
+  },
+  {
+   "k": "{0}: həmişəlik səndə qalır",
+   "v": "{0}: остаётся у тебя навсегда"
+  },
+  {
+   "k": "Hər ay yalnız VIP üçün çərçivə və ya ad lövhəsi; həmişəlik qalır",
+   "v": "Каждый месяц рамка или табличка только для VIP, навсегда"
+  },
+  {
+   "k": "Abunə ol · {0}",
+   "v": "Подписаться · {0}"
+  },
+  {
+   "k": "{0} / ay",
+   "v": "{0} / месяц"
+  },
+  {
+   "k": "Aylıq abunə · avtomatik yenilənir",
+   "v": "Ежемесячная подписка · продлевается автоматически"
+  },
+  {
+   "k": "Abunəliyi idarə et",
+   "v": "Управлять подпиской"
+  },
+  {
+   "k": "Ləğv edilib · {0} tarixinədək qalır",
+   "v": "Отменено · действует до {0}"
+  },
+  {
+   "k": "Ödəniş gözlənilir · {0} tarixinədək davam edir",
+   "v": "Ожидается оплата · действует до {0}"
+  },
+  {
+   "k": "Aktivdir · {0} tarixində yenilənir",
+   "v": "Активен · продлится {0}"
+  },
+  {
+   "k": "Ödəniş geri qaytarılıb",
+   "v": "Платёж возвращён"
+  },
+  {
+   "k": "Müddəti bitib",
+   "v": "Срок истёк"
+  },
+  {
+   "k": "{0} / ay · istədiyin vaxt ləğv et",
+   "v": "{0} / месяц · отмена в любое время"
+  },
+  {
+   "k": "Əlavə vitrin",
+   "v": "Доп. витрина"
+  },
+  {
+   "k": "Profil rəfi al və burada ikinci vitrinə qoy",
+   "v": "Купи полку для профиля и поставь её во вторую витрину"
+  },
+  {
+   "k": "Qoy",
+   "v": "Поставить"
+  },
+  {
+   "k": "Çıxart",
+   "v": "Убрать"
+  },
+  {
+   "k": "Apple ID hesabından",
+   "v": "со счёта Apple ID"
+  },
+  {
+   "k": "Google Play hesabından",
+   "v": "со счёта Google Play"
+  },
+  {
+   "k": "Kiy VIP aylıq abunədir: {0} hər ay {1} çıxılır. Cari dövr bitməzdən ən azı 24 saat əvvəl ləğv edilməsə, abunə avtomatik yenilənir. Ləğv etmək və idarə etmək üçün: mağaza hesabının Abunəliklər bölməsi. Ləğv etsən, VIP ödənilmiş dövrün sonunadək qalır.",
+   "v": "Kiy VIP — ежемесячная подписка: {0} списывается {1} каждый месяц. Подписка продлевается автоматически, если не отменить её минимум за 24 часа до конца текущего периода. Отменить и управлять: раздел «Подписки» в аккаунте магазина. После отмены VIP действует до конца оплаченного периода."
+  },
+  {
+   "k": "İstifadə şərtləri",
+   "v": "Условия использования"
+  },
+  {
+   "k": "VIP abunəsi aktiv deyil",
+   "v": "Подписка VIP не активна"
+  },
+  {
+   "k": "Bu günün VIP qızılı artıq götürülüb",
+   "v": "VIP-золото за сегодня уже получено"
+  },
+  {
+   "k": "Əlavə vitrin yalnız VIP üçündür",
+   "v": "Доп. витрина только для VIP"
+  },
+  {
+   "k": "VIP · Payız",
+   "v": "VIP · Осень"
+  },
+  {
+   "k": "VIP · Qış",
+   "v": "VIP · Зима"
+  },
+  {
+   "k": "VIP · Yeni il",
+   "v": "VIP · Новый год"
+  },
+  {
+   "k": "VIP · Gecə",
+   "v": "VIP · Ночь"
+  },
+  {
+   "k": "VIP · Novruz",
+   "v": "VIP · Новруз"
+  },
+  {
+   "k": "VIP · Lalə",
+   "v": "VIP · Тюльпан"
+  },
+  {
+   "k": "VIP abunəsi işləyənə qədər adın yanında qızılı nişan və ad rəngi. Satılmır.",
+   "v": "Золотой значок и цвет имени, пока действует VIP. Не продаётся."
+  },
+  {
+   "k": "Noyabr VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка ноября. Остаётся навсегда."
+  },
+  {
+   "k": "Dekabr VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка декабря. Остаётся навсегда."
+  },
+  {
+   "k": "Yanvar VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка января. Остаётся навсегда."
+  },
+  {
+   "k": "Fevral VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка февраля. Остаётся навсегда."
+  },
+  {
+   "k": "Mart VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка марта. Остаётся навсегда."
+  },
+  {
+   "k": "Aprel VIP lövhəsi. Səndə həmişəlik qalır.",
+   "v": "VIP-табличка апреля. Остаётся навсегда."
   }
  ]
 }

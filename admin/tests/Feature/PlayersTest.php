@@ -28,7 +28,7 @@ class PlayersTest extends TestCase
     public function test_list_shows_online_badge_and_maps_sort_and_banned_filters(): void
     {
         $this->fakeKiy();
-        $this->get('/admin/players')->assertOk()->assertSee('Onlayn')->assertSee('Oflayn');
+        $this->get('/admin/players')->assertOk()->assertSee('Onlayn')->assertSee('Oflayn')->assertSee('VIP');
         $this->assertSentToKiy('GET', '/admin/players', fn (Request $r) => ! isset($this->query($r)['sort']) && ! isset($this->query($r)['banned']));
 
         Livewire::test(Players::class)->filterTable('sort', 'rating');
@@ -56,7 +56,8 @@ class PlayersTest extends TestCase
             ->assertSee('taxılıb')
             ->assertSee('Rauf')                  // opponent name
             ->assertSee('/admin/matches/m1')     // replay link
-            ->assertSee('/admin/ledger?player=p1');
+            ->assertSee('/admin/ledger?player=p1')
+            ->assertSee('VIP · ')->assertSee('App Store')->assertSee('ləğv edilib, müddət sonunadək');
     }
 
     public function test_give_item_offers_unowned_catalog_items_and_posts(): void

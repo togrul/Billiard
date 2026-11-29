@@ -42,6 +42,7 @@ builder.Services.AddSingleton<AppleVerifier>();
 builder.Services.AddSingleton<IStoreVerifier>(sp => sp.GetRequiredService<GooglePlayVerifier>());
 builder.Services.AddSingleton<IStoreVerifier>(sp => sp.GetRequiredService<AppleVerifier>());
 builder.Services.AddSingleton<IStoreVerifier, FakeStoreVerifier>();
+builder.Services.AddVip();   // VIP subscription: service, subscription verifiers, renewal check (Store/VipStore.cs)
 builder.Services.AddHostedService<LobbyTicker>();
 builder.Services.AddHostedService<ResultWriter>();
 builder.Services.AddHostedService<MatchWriter>();
@@ -64,6 +65,7 @@ app.MapAdmin();
 Content.Map(app);
 GhostDuels.Map(app);
 Community.Map(app);   // /i/<handle>: the https fallback of an invite link
+VipStore.Map(app);
 
 // a shared stroke's link: opens the game on the phone (kiy://watch/<id>), or says where to get it
 app.MapGet("/r/{id}", async (Shares shares, string id) =>
@@ -84,7 +86,7 @@ app.MapGet("/r/{id}", async (Shares shares, string id) =>
 app.MapGet("/health", (Lobby lobby) => Results.Ok(new { ok = true, online = lobby.OnlineCount, rooms = lobby.RoomCount }));
 
 // App Store Server Notifications v2: refunds and revocations take the gold back.
-app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier apple, Wallet wallet, ILogger<AppleVerifier> log) =>
+app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier apple, Wallet wallet, Vip vip, ILogger<AppleVerifier> log) =>
 {
     using JsonDocument body = await JsonDocument.ParseAsync(ctx.Request.Body);
     if (!body.RootElement.TryGetProperty("signedPayload", out JsonElement signed)) return Results.BadRequest();
@@ -99,6 +101,7 @@ app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier 
         string player = await wallet.Refund("apple", tx.Value.GetProperty("transactionId").GetString());
         log.LogInformation("apple {Type}: taken back from {Player}", type, player ?? "(unknown)");
     }
+    await VipStore.AppleNotification(apple, vip, n.Value, log);   // VIP renewals, cancellations, grace, expiry, refunds
     return Results.Ok();
 }).RequireRateLimiting(Limits.Store);
 
@@ -174,6 +177,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
                 else if (GhostDuels.Messages.Contains(m.t)) await ghosts.Handle(session, m, ct, shop);
                 else if (Community.Messages.Contains(m.t)) await community.Handle(session, m, ct);
                 else if (Push.Messages.Contains(m.t)) await push.Handle(session, m, ct);
+                else if (Vip.Messages.Contains(m.t)) await ctx.RequestServices.GetRequiredService<Vip>().Handle(session, m, ct);
                 else lobby.Handle(session, m);
             }
             catch (Exception e) when (e is not OperationCanceledException and not WebSocketException)

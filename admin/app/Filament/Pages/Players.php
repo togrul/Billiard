@@ -68,6 +68,10 @@ class Players extends Page implements HasTable
                 TextColumn::make('online')->label('Onlayn')->badge()
                     ->state(fn (array $record) => ($record['online'] ?? false) ? 'Onlayn' : 'Oflayn')
                     ->color(fn (string $state) => $state === 'Onlayn' ? 'success' : 'gray'),
+                TextColumn::make('vip')->label('VIP')->badge()
+                    ->state(fn (array $record) => filled($record['vipUntil'] ?? null) ? 'VIP' : '—')
+                    ->color(fn (string $state) => $state === 'VIP' ? 'warning' : 'gray')
+                    ->tooltip(fn (array $record) => filled($record['vipUntil'] ?? null) ? 'Bitir: '.\App\Support\Fmt::dt($record['vipUntil']) : 'VIP abunəsi yoxdur'),
                 TextColumn::make('id')->label('ID')->limit(14)->toggleable(isToggledHiddenByDefault: true)->tooltip(fn (array $record) => $record['id'])
                     ->copyable()->color('gray'),
                 TextColumn::make('rating')->alignEnd()->label('Reytinq')->numeric(),

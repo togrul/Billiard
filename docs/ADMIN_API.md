@@ -10,9 +10,9 @@ Every POST/PUT/DELETE is written to the audit log (`GET /admin/audit`).
 ## Existing
 | Call | Notes |
 |---|---|
-| `GET /admin/kpis?days=14` | `{days:[{day,dau,newPlayers,sessions,matches,purchases,revenueUsd,arpdau}], games:[{game,matches}] (8ball\|9ball\|pyramid\|snooker, in the window), retention:{d1,d7}, online, rooms, players, openFlags}` |
-| `GET /admin/players?q=&page=&sort=created\|rating&banned=0\|1` | `{page, players:[{id,handle,name,rating,wins,losses,createdAt,bannedAt,chalk,gold,online}]}` (50 per page) |
-| `GET /admin/players/{id}` | `{player, balances, items, equipped, matches, purchases, flags, ledger, likes, progress, club, pass, trophies, online}` (see below) |
+| `GET /admin/kpis?days=14` | `{days:[{day,dau,newPlayers,sessions,matches,purchases,revenueUsd,arpdau}], games:[{game,matches}] (8ball\|9ball\|pyramid\|snooker, in the window), retention:{d1,d7}, online, rooms, players, openFlags, activeVip}` (activeVip = VIP subscriptions running now) |
+| `GET /admin/players?q=&page=&sort=created\|rating&banned=0\|1` | `{page, players:[{id,handle,name,rating,wins,losses,createdAt,bannedAt,chalk,gold,online,vipUntil}]}` (50 per page; vipUntil = end of a running VIP, else null) |
+| `GET /admin/players/{id}` | `{player, balances, items, equipped, matches, purchases, flags, ledger, likes, progress, club, pass, trophies, online, vip}` (see below; vip = `{active,store,originalId,product,expiresAt,autoRenew,state: active\|canceled\|grace\|retry\|expired\|refunded,since}` or null) |
 | `POST /admin/players/{id}/grant` | `{currency: chalk\|gold, amount, reason}` → `{balance}` · 400 `not_enough` |
 | `POST /admin/players/{id}/ban` `{reason}` · `POST /admin/players/{id}/unban` | |
 | `GET /admin/flags?status=open\|cleared\|confirmed` · `POST /admin/flags/{id}` `{status, note}` | flag rows now also carry `matchIds` (the player's last 5 match ids, newest first) |

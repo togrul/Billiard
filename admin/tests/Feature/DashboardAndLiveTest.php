@@ -27,7 +27,7 @@ class DashboardAndLiveTest extends TestCase
     public function test_dashboard_first_paint_needs_only_kpis_and_lists_lazy_widgets(): void
     {
         $this->fakeKiy();
-        $this->get('/admin')->assertOk()->assertSee('İcmal')->assertSee('4,321')->assertSeeLivewire(SystemHealth::class);
+        $this->get('/admin')->assertOk()->assertSee('İcmal')->assertSee('4,321')->assertSee('Aktiv VIP')->assertSee('321')->assertSeeLivewire(SystemHealth::class);
 
         $this->assertSentToKiy('GET', '/admin/kpis');
         $this->assertNotSentToKiy('GET', '/admin/system');

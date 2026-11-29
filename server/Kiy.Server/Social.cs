@@ -28,7 +28,9 @@ public sealed class Social
     private readonly Progression _rules;
     private readonly Economy _econ;
 
-    public Social(Db db, Accounts accounts, Lobby lobby, Progression rules, Economy econ) { _db = db; _accounts = accounts; _lobby = lobby; _rules = rules; _econ = econ; }
+    private readonly TimeProvider _time;
+
+    public Social(Db db, Accounts accounts, Lobby lobby, Progression rules, Economy econ, TimeProvider time) { _db = db; _accounts = accounts; _lobby = lobby; _rules = rules; _econ = econ; _time = time; }
 
     public async Task Handle(Session s, Msg m, CancellationToken ct, Shop shop)
     {
@@ -124,7 +126,7 @@ public sealed class Social
             cmd.Parameters.AddWithValue(id);
             v.level = _rules.LevelOf((long)(await cmd.ExecuteScalarAsync(ct))!).level;
         }
-        v.loadout = _econ.Loadout(await Inventory.Rows(c, null, id, ct));
+        v.loadout = Vip.Decorate(_econ.Loadout(await Inventory.Rows(c, null, id, ct)), await Vip.ActiveUntil(c, null, id, _time.GetUtcNow(), ct) != null, _econ);
         return v;
     }
 

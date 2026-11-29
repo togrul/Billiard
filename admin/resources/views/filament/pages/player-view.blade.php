@@ -64,6 +64,19 @@
                                     <x-filament::badge color="gray">Oflayn</x-filament::badge>
                                 @endif
                             </dd>
+                            <dt>VIP</dt>
+                            <dd>
+                                @php $vip = $profile['vip'] ?? null; @endphp
+                                @if ($vip && ($vip['active'] ?? false))
+                                    <x-filament::badge color="warning">VIP · {{ $fmt($vip['expiresAt']) }}-dək</x-filament::badge>
+                                    <div class="kiy-muted">{{ ['apple' => 'App Store', 'google' => 'Google Play', 'fake' => 'Test mağazası'][$vip['store']] ?? $vip['store'] }}
+                                        · {{ ['active' => 'yenilənir', 'canceled' => 'ləğv edilib, müddət sonunadək', 'grace' => 'ödəniş gözlənilir (güzəşt)'][$vip['state']] ?? $vip['state'] }}</div>
+                                @elseif ($vip)
+                                    <x-filament::badge color="gray">{{ ($vip['state'] ?? '') === 'refunded' ? 'Geri qaytarılıb' : 'Bitib' }} · {{ $fmt($vip['expiresAt']) }}</x-filament::badge>
+                                @else
+                                    <span class="kiy-muted">—</span>
+                                @endif
+                            </dd>
                             <dt>Status</dt>
                             <dd>
                                 @if ($p['bannedAt'])

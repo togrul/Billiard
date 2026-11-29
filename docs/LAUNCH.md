@@ -20,6 +20,13 @@ GAME_PLAN.md §5 M7. Kodda hazır olanlar və **sənin** etməli olduğun addım
 | kiy.gold.6000 | istehlak | 49.99 $ |
 | kiy.gold.13000 | istehlak | 99.99 $ |
 | kiy.starter.199 | istehlak olmayan (hesaba bir dəfə) | 1.99 $ |
+| kiy.vip.monthly | avtomatik yenilənən abunə (1 ay) | 4.99 $ |
+
+**VIP abunəsi** (`economy.json` → `vip`):
+- App Store Connect: Subscriptions → yeni qrup "Kiy VIP" → məhsul `kiy.vip.monthly`, müddət 1 ay, 4.99 $. Billing Grace Period-u aç (16 gün tövsiyə). Abunə təsviri və ekran şəkli (VIP səhifəsi) tələb olunur. `economy.json` → `vip.termsUrl` (Apple standart EULA linki və ya öz şərtlərin) və `vip.privacyUrl` doldurulmalıdır: VIP səhifəsi onları alış düyməsinin altında göstərir (Apple 3.1.2 tələbi).
+- Google Play Console: Monetize → Subscriptions → `kiy.vip.monthly`, base plan "monthly" (auto-renewing, 1 ay, 4.99 $), grace period + account hold açıq.
+- Server bildirişləri: Apple üçün yuxarıdakı V2 URL (`/store/apple/notifications`) VIP-i də yeniləyir (DID_RENEW, DID_CHANGE_RENEWAL_STATUS, DID_FAIL_TO_RENEW, GRACE_PERIOD_EXPIRED, EXPIRED, REFUND, REVOKE). Google üçün: Play Console → Monetization setup → Real-time developer notifications → Pub/Sub topic; topic-ə **push** subscription: `https://<domen>/store/google/notifications?token=<KIY_GOOGLE_PUSH_TOKEN>`. Bundan əlavə server saatda bir bitməyə yaxın Google abunələrini Play API-dən yoxlayır.
+- Açarlar repoda deyil: Google service account (`infra/secrets/google-play.json`, "View financial data" + "Manage orders and subscriptions" icazəsi), Apple `.p8`, `KIY_GOOGLE_PUSH_TOKEN` `infra/.env`-də.
 
 İlk qızıl alışı ×2-dir (`firstPurchaseMultiplier`); mağaza təsvirində bunu yazmaq olar.
 

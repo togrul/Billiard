@@ -63,7 +63,7 @@ public sealed class ProgressDto
     public ReportDto report;
 }
 
-public sealed class LeaderRow { public int rank, rating; public string name, avatar, frame, handle; public bool me; }
+public sealed class LeaderRow { public int rank, rating; public string name, avatar, frame, handle; public bool me, vip; }   // vip: the badge by the name
 public sealed class LeaderboardDto
 {
     public string scope, label;                 // label: the country code, city or club name of the scope
@@ -489,6 +489,8 @@ public sealed partial class Progress
         }
         var faces = await Inventory.Faces(c, _econ, ids, ct);
         for (int i = 0; i < rows.Count; i++) { (rows[i].avatar, rows[i].frame) = faces[ids[i]]; rows[i].handle = Social.Handle(ids[i]); }
+        HashSet<string> vips = await Vip.ActiveAmong(c, ids, Now, ct);
+        foreach (var (row, i) in rows.Select((r, i) => (r, i))) row.vip = vips.Contains(ids[i]);
         dto.top = rows.ToArray();
         // the same order as the list: rating, then who came first
         if (!other)

@@ -425,6 +425,7 @@ namespace Kiy
             v.SetText(sampleRating, Num(top[i].rating));
             v.SetText(sampleInitial, Initial(top[i].name));
             Screens.DesignedFace(v, sampleInitial, top[i].name);
+            StorePages.VipMark(v.Text(sampleName), top[i].vip);
             TapVisit(av, top[i].handle, top[i].me);
         }
 
@@ -450,6 +451,7 @@ namespace Kiy
             v.SetText(sampleRating, Num(top[i].rating));
             v.SetText(sampleInitial, Initial(top[i].name));
             Screens.DesignedFace(v, sampleInitial, top[i].name);
+            StorePages.VipMark(v.Text(sampleName), top[i].vip);
             TapVisit(row, top[i].handle, top[i].me);
         }
 

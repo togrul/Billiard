@@ -495,6 +495,25 @@ public sealed class Db
             PRIMARY KEY (player_id, master)
         );
         """,
+        // 21: VIP subscriptions (Vip.cs): one row per store subscription (Apple originalTransactionId, Google purchaseToken),
+        // the entitlement runs until expires_at; a refund marks the row and ends it at once
+        """
+        CREATE TABLE vip_subscriptions (
+            store       text NOT NULL,
+            original_id text NOT NULL,
+            player_id   text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            product_id  text NOT NULL,
+            expires_at  timestamptz NOT NULL,
+            auto_renew  boolean NOT NULL DEFAULT true,
+            state       text NOT NULL DEFAULT 'active',
+            last_tx     text,
+            created_at  timestamptz NOT NULL DEFAULT now(),
+            updated_at  timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (store, original_id)
+        );
+        CREATE INDEX vip_subscriptions_player ON vip_subscriptions (player_id, expires_at DESC);
+        CREATE INDEX vip_subscriptions_expiry ON vip_subscriptions (expires_at) WHERE state <> 'refunded';
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>
