@@ -4503,6 +4503,126 @@
   {
    "k": "Ruh dueli · {0}",
    "v": "Ghost duel · {0}"
+  },
+  {
+   "k": "Uğurlar!",
+   "v": "Good luck!"
+  },
+  {
+   "k": "Təşəkkürlər",
+   "v": "Thanks"
+  },
+  {
+   "k": "Oops",
+   "v": "Oops"
+  },
+  {
+   "k": "Yaxşı oyun",
+   "v": "Good game"
+  },
+  {
+   "k": "Bir dəqiqə",
+   "v": "One moment"
+  },
+  {
+   "k": "Bu matçda rəqibi səssizləşdir",
+   "v": "Mute opponent this match"
+  },
+  {
+   "k": "Rəqib mesajlarını gizlət",
+   "v": "Hide opponent messages"
+  },
+  {
+   "k": "Bu ifadə yoxdur",
+   "v": "No such phrase"
+  },
+  {
+   "k": "Klub lenti",
+   "v": "Club feed"
+  },
+  {
+   "k": "Hələ heç nə olmayıb: ilk kuboku klubuna sən gətir",
+   "v": "Nothing yet: bring your club its first cup"
+  },
+  {
+   "k": "Daha çox",
+   "v": "More"
+  },
+  {
+   "k": "{0} kluba qoşuldu",
+   "v": "{0} joined the club"
+  },
+  {
+   "k": "{0} klubdan çıxdı",
+   "v": "{0} left the club"
+  },
+  {
+   "k": "{0} Günün kubokunu qazandı",
+   "v": "{0} won the Daily Cup"
+  },
+  {
+   "k": "{0} Həftəsonu Qran-prisində {1}. yeri tutdu",
+   "v": "{0} finished #{1} in the Weekend Grand Prix"
+  },
+  {
+   "k": "{0} Sürətli kuboku qazandı",
+   "v": "{0} won a Quick Cup"
+  },
+  {
+   "k": "{0} {1} liqasına yüksəldi",
+   "v": "{0} was promoted to the {1} league"
+  },
+  {
+   "k": "{0} «{1}» kiyində ustalığın {2}. səviyyəsinə çatdı",
+   "v": "{0} reached mastery level {2} with the {1} cue"
+  },
+  {
+   "k": "Klub həftəlik liqanı {0}. yerdə bitirdi",
+   "v": "The club finished the weekly league #{0}"
+  },
+  {
+   "k": "indi",
+   "v": "just now"
+  },
+  {
+   "k": "{0} dəq əvvəl",
+   "v": "{0} min ago"
+  },
+  {
+   "k": "{0} saat əvvəl",
+   "v": "{0} h ago"
+  },
+  {
+   "k": "{0} gün əvvəl",
+   "v": "{0} d ago"
+  },
+  {
+   "k": "Dəvət qəbul olundu: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi",
+   "v": "Invite accepted: after 5 online matches you both get the Friend nameplate"
+  },
+  {
+   "k": "Dostunun duelinə qoşulursan · {0}",
+   "v": "Joining your friend's duel · {0}"
+  },
+  {
+   "k": "Kiy-də mənimlə oyna",
+   "v": "Play with me in Kiy"
+  },
+  {
+   "k": "Link kopyalandı: dostuna göndər",
+   "v": "Link copied: send it to your friend"
+  },
+  {
+   "k": "Dəvət ustası",
+   "v": "Host"
+  },
+  {
+   "k": "Dəvət etdiyin dost 5 onlayn matç oynayanda ikinizə də · satılmır",
+   "v": "For you and the friend you invite once they play 5 online matches · not for sale"
+  },
+  {
+   "k": "Dost · Dəvət ustası",
+   "v": "Friend · Host"
   }
  ]
 }

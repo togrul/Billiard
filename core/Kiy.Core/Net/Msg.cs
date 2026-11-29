@@ -8,7 +8,8 @@ namespace Kiy.Core
     /// Unity's JsonUtility on the client can read it. "t" says which message it is.
     ///
     /// Also: track(code = event, data = "k=v;…"), push_token(store = ios|android, code), tutorial_done → tutorial_reward(reward),
-    /// dshot / dshot_try (the daily puzzle), visit / like(code = handle) → visit(data).
+    /// dshot / dshot_try (the daily puzzle), visit / like(code = handle) → visit(data),
+    /// phrase(code = QuickPhrases id) → phrase(code, by) to both seats and viewers, invite / referral / club_feed (server Community.cs).
     /// Client to server: login(id, secret, name) first, then queue, cancel, friend_create,
     /// friend_join(code), aim, shot, leave, profile, catalog, buy(code=item, key), equip(code=item),
     /// iap(store, product, receipt), rename(name), replay(code = match id, empty = latest), delete_account, progress, quest_claim(code = index), pass_claim(code = "free:5"), pass_buy(code = premium|plus),

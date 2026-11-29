@@ -4503,6 +4503,126 @@
   {
    "k": "Ruh dueli · {0}",
    "v": "Hayalet düello · {0}"
+  },
+  {
+   "k": "Uğurlar!",
+   "v": "Bol şans!"
+  },
+  {
+   "k": "Təşəkkürlər",
+   "v": "Teşekkürler"
+  },
+  {
+   "k": "Oops",
+   "v": "Hay aksi"
+  },
+  {
+   "k": "Yaxşı oyun",
+   "v": "İyi oyun"
+  },
+  {
+   "k": "Bir dəqiqə",
+   "v": "Bir dakika"
+  },
+  {
+   "k": "Bu matçda rəqibi səssizləşdir",
+   "v": "Bu maçta rakibi sustur"
+  },
+  {
+   "k": "Rəqib mesajlarını gizlət",
+   "v": "Rakip mesajlarını gizle"
+  },
+  {
+   "k": "Bu ifadə yoxdur",
+   "v": "Böyle bir ifade yok"
+  },
+  {
+   "k": "Klub lenti",
+   "v": "Kulüp akışı"
+  },
+  {
+   "k": "Hələ heç nə olmayıb: ilk kuboku klubuna sən gətir",
+   "v": "Henüz bir şey yok: kulübüne ilk kupayı sen getir"
+  },
+  {
+   "k": "Daha çox",
+   "v": "Daha fazla"
+  },
+  {
+   "k": "{0} kluba qoşuldu",
+   "v": "{0} kulübe katıldı"
+  },
+  {
+   "k": "{0} klubdan çıxdı",
+   "v": "{0} kulüpten ayrıldı"
+  },
+  {
+   "k": "{0} Günün kubokunu qazandı",
+   "v": "{0} Günün Kupası'nı kazandı"
+  },
+  {
+   "k": "{0} Həftəsonu Qran-prisində {1}. yeri tutdu",
+   "v": "{0} Hafta Sonu Grand Prix'sinde {1}. oldu"
+  },
+  {
+   "k": "{0} Sürətli kuboku qazandı",
+   "v": "{0} Hızlı Kupa'yı kazandı"
+  },
+  {
+   "k": "{0} {1} liqasına yüksəldi",
+   "v": "{0} {1} ligine yükseldi"
+  },
+  {
+   "k": "{0} «{1}» kiyində ustalığın {2}. səviyyəsinə çatdı",
+   "v": "{0} «{1}» isteka ile {2}. ustalık seviyesine ulaştı"
+  },
+  {
+   "k": "Klub həftəlik liqanı {0}. yerdə bitirdi",
+   "v": "Kulüp haftalık ligi {0}. sırada bitirdi"
+  },
+  {
+   "k": "indi",
+   "v": "şimdi"
+  },
+  {
+   "k": "{0} dəq əvvəl",
+   "v": "{0} dk önce"
+  },
+  {
+   "k": "{0} saat əvvəl",
+   "v": "{0} sa önce"
+  },
+  {
+   "k": "{0} gün əvvəl",
+   "v": "{0} gün önce"
+  },
+  {
+   "k": "Dəvət qəbul olundu: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi",
+   "v": "Davet kabul edildi: 5 çevrim içi maçtan sonra ikinize de «Dost» isim plakası"
+  },
+  {
+   "k": "Dostunun duelinə qoşulursan · {0}",
+   "v": "Arkadaşının düellosuna katılıyorsun · {0}"
+  },
+  {
+   "k": "Kiy-də mənimlə oyna",
+   "v": "Kiy'de benimle oyna"
+  },
+  {
+   "k": "Link kopyalandı: dostuna göndər",
+   "v": "Bağlantı kopyalandı: arkadaşına gönder"
+  },
+  {
+   "k": "Dəvət ustası",
+   "v": "Davetçi"
+  },
+  {
+   "k": "Dəvət etdiyin dost 5 onlayn matç oynayanda ikinizə də · satılmır",
+   "v": "Davet ettiğin arkadaş 5 çevrim içi maç oynayınca ikinize de · satılmaz"
+  },
+  {
+   "k": "Dost · Dəvət ustası",
+   "v": "Dost · Davetçi"
   }
  ]
 }

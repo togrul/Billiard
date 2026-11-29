@@ -28,6 +28,7 @@ public sealed class Seat
     public string[] Loadout = Array.Empty<string>();   // everything worn, "slot=item", taken when the match starts
     public int CueLevel;               // cue mastery level of the cue on show (0 for bots)
     public DateTimeOffset LastEmote = DateTimeOffset.MinValue;
+    public DateTimeOffset LastPhrase = DateTimeOffset.MinValue;   // quick phrases have their own cooldown, as long as the emotes'
     public bool IsBot => BotLevel >= 0;
 }
 
@@ -220,6 +221,17 @@ public sealed class Room
         if (Now - Seats[seat].LastEmote < TimeSpan.FromSeconds(_o.EmoteCooldownSeconds)) { s.Error("emote_wait"); return; }
         Seats[seat].LastEmote = Now;
         Broadcast(new Msg { t = "emote", code = m.code, by = seat });
+    }
+
+    /// <summary>A quick phrase (Kiy.Core.QuickPhrases): only its id travels, each phone shows it in its own language.</summary>
+    public void Phrase(Session s, Msg m)
+    {
+        int seat = SeatOf(s);
+        if (Finished || seat < 0) { s.Error("no_match"); return; }
+        if (!QuickPhrases.Known(m.code)) { s.Error("bad_phrase"); return; }
+        if (Now - Seats[seat].LastPhrase < TimeSpan.FromSeconds(_o.EmoteCooldownSeconds)) { s.Error("emote_wait"); return; }
+        Seats[seat].LastPhrase = Now;
+        Broadcast(new Msg { t = "phrase", code = m.code, by = seat });
     }
 
     public void Resign(Session s)

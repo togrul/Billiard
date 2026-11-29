@@ -1993,6 +1993,29 @@
       "requires": []
     },
     {
+      "id": "name_dost",
+      "type": "nameplate",
+      "slot": "nameplate",
+      "name": "Dost · Dəvət ustası",
+      "nameEn": "Friend · Host",
+      "nameRu": "Друг · Хозяин",
+      "nameTr": "Dost · Davetçi",
+      "rarity": "epic",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:referral",
+        "not_for_sale"
+      ],
+      "requires": []
+    },
+    {
       "id": "decor_divar_qoz",
       "type": "room_decor",
       "slot": "room_wall",
@@ -2954,6 +2977,18 @@
       "gradient": false,
       "title": "Qrossmeyster · S3",
       "titleColor": "rgb(227, 188, 106)"
+    },
+    {
+      "id": "name_dost",
+      "desc": "Dəvət etdiyin dost 5 onlayn matç oynayanda ikinizə də · satılmır",
+      "color": "rgb(214, 255, 236)",
+      "font": "Inter",
+      "weight": "800",
+      "italic": false,
+      "shadow": "rgba(86, 211, 164, 0.55) 0px 0px 10px",
+      "gradient": false,
+      "title": "Dəvət ustası",
+      "titleColor": "rgb(86, 211, 164)"
     },
     {
       "id": "emote_ela_zerbe",

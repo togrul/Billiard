@@ -241,6 +241,7 @@ public sealed class Social
             await using var ins = new NpgsqlCommand("INSERT INTO club_members (club_id, player_id) VALUES ($1, $2)", c, tx);
             ins.Parameters.AddWithValue(id); ins.Parameters.AddWithValue(p.Id);
             await ins.ExecuteNonQueryAsync(ct);
+            await ClubFeed.AddTo(c, tx, _rules, id, p.Id, "join", ct);
             await tx.CommitAsync(ct);
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return "in_club"; }
@@ -281,12 +282,16 @@ public sealed class Social
             close.Parameters.AddWithValue(id);
             await close.ExecuteNonQueryAsync(ct);
         }
-        else if (owner == null || owner == p.Id)
+        else
         {
-            await using var pass = new NpgsqlCommand(
-                "UPDATE clubs SET owner = (SELECT player_id FROM club_members WHERE club_id = $1 ORDER BY joined_at, player_id LIMIT 1) WHERE id = $1", c, tx);
-            pass.Parameters.AddWithValue(id);
-            await pass.ExecuteNonQueryAsync(ct);
+            await ClubFeed.AddTo(c, tx, _rules, id, p.Id, "leave", ct);   // the club stays: its feed hears of it
+            if (owner == null || owner == p.Id)
+            {
+                await using var pass = new NpgsqlCommand(
+                    "UPDATE clubs SET owner = (SELECT player_id FROM club_members WHERE club_id = $1 ORDER BY joined_at, player_id LIMIT 1) WHERE id = $1", c, tx);
+                pass.Parameters.AddWithValue(id);
+                await pass.ExecuteNonQueryAsync(ct);
+            }
         }
         await tx.CommitAsync(ct);
     }

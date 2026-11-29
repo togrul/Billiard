@@ -128,6 +128,7 @@ namespace Kiy
                 var sorted = new List<MemberInfo>(c.members);
                 sorted.Sort((a, b) => b.rating.CompareTo(a.rating));
                 foreach (MemberInfo m in sorted) body.Add(MemberRow(++rank, m));
+                body.Add(ClubFeedView.Section(_send));   // what the members did, newest first
 
                 VisualElement leave = Kit.Button(Loc.T("Klubdan çıx"), "dark", () =>
                 {
