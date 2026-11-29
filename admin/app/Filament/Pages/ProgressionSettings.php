@@ -151,10 +151,54 @@ class ProgressionSettings extends Page
                 'rewards' => array_map(fn ($id) => ['league' => $id] + ConfigJson::row(is_array($rewards[$id] ?? null) ? $rewards[$id] : [], ['chalk', 'gold', 'item'])
                     + ['chalk' => 0, 'gold' => 0, 'item' => null], $leagueIds),
             ],
-            'dailyShot' => ['chalk' => (int) ($shot['chalk'] ?? 150), 'streakStep' => (float) ($shot['streakStep'] ?? 0.1), 'maxMult' => (float) ($shot['maxMult'] ?? 2.0)],
+            'dailyShot' => self::dailyShotForm($shot),
             'mastery' => array_map(fn ($w, $c) => ['wins' => (int) $w, 'chalk' => (int) $c], $mastery['levels'] ?? [], array_pad($mastery['chalk'] ?? [], count($mastery['levels'] ?? []), 0)),
             'clubs' => ['maxMembers' => (int) (ConfigJson::section($json, 'clubs')['maxMembers'] ?? 30)],
         ];
+    }
+
+    /** The tables that have a daily puzzle (DailyShots: one per game), in the order the phone shows them. */
+    public const SHOT_GAMES = ['8ball', '9ball', 'pyramid', 'snooker'];
+
+    public const DIFFICULTIES = ['Asan (B.e.–Ç.a.)', 'Orta (Ç.–C.)', 'Çətin (Ş.–B.)'];
+
+    /** progression.json "dailyShot" → form: one row per table, the three difficulty multipliers as fields. */
+    protected static function dailyShotForm(array $shot): array
+    {
+        $games = is_array($shot['games'] ?? null) ? $shot['games'] : [];
+        $rows = [];
+        // the four tables first, then any other key the file has (kept, the server checks it)
+        foreach (array_unique(array_merge(self::SHOT_GAMES, array_keys($games))) as $g) {
+            $cfg = is_array($games[$g] ?? null) ? $games[$g] : [];
+            // a table missing from the file plays with the server's fallback: 3 tries, the old single chalk value
+            $rows[] = ['game' => $g] + ConfigJson::row($cfg, ['attempts', 'chalk']) + ['attempts' => 3, 'chalk' => (int) ($shot['chalk'] ?? 150)];
+        }
+        $diff = array_values($shot['difficultyMult'] ?? [1.0, 1.0, 1.0]);
+
+        return [
+            'games' => $rows,
+            'streakStep' => (float) ($shot['streakStep'] ?? 0.1), 'maxMult' => (float) ($shot['maxMult'] ?? 2.0),
+            'diff0' => (float) ($diff[0] ?? 1.0), 'diff1' => (float) ($diff[1] ?? 1.0), 'diff2' => (float) ($diff[2] ?? 1.0),
+            'sweepChalk' => (int) ($shot['sweepChalk'] ?? 0),
+        ];
+    }
+
+    /** The form back onto the file's "dailyShot" (firstDay, comments and unknown keys stay). */
+    protected static function dailyShotFile(array $d, array $file): array
+    {
+        $games = [];
+        foreach (self::rows($d['games'] ?? []) as $row) {
+            $games[(string) $row['game']] = ConfigJson::entry($row, ['attempts' => self::int($row['attempts']), 'chalk' => self::int($row['chalk'])]);
+        }
+
+        return array_replace($file, [
+            // "chalk" is what app versions from before per-table puzzles show: the 8-ball table's value
+            'chalk' => $games['8ball']['chalk'] ?? self::int($file['chalk'] ?? 150),
+            'streakStep' => round((float) $d['streakStep'], 2), 'maxMult' => round((float) $d['maxMult'], 2),
+            'games' => ConfigJson::obj($games),
+            'difficultyMult' => [round((float) $d['diff0'], 2), round((float) $d['diff1'], 2), round((float) $d['diff2'], 2)],
+            'sweepChalk' => self::int($d['sweepChalk'] ?? 0),
+        ]);
     }
 
     protected static function passRow(int $level, array $free, array $prem): array
@@ -227,10 +271,7 @@ class ProgressionSettings extends Page
             'minMatches' => $int($se['minMatches']), 'softReset' => round((float) $se['softReset'], 2), 'rewards' => ConfigJson::obj($rewards),
         ]);
 
-        $d = $s['dailyShot'] ?? [];
-        $json['dailyShot'] = array_replace(ConfigJson::section($json, 'dailyShot'), [
-            'chalk' => $int($d['chalk']), 'streakStep' => round((float) $d['streakStep'], 2), 'maxMult' => round((float) $d['maxMult'], 2),
-        ]);
+        $json['dailyShot'] = self::dailyShotFile($s['dailyShot'] ?? [], ConfigJson::section($json, 'dailyShot'));
         $m = self::rows($s['mastery'] ?? []);
         $json['cueMastery'] = array_replace(ConfigJson::section($json, 'cueMastery'), [
             'levels' => array_map(fn ($x) => $int($x['wins']), $m), 'chalk' => array_map(fn ($x) => $int($x['chalk']), $m),
@@ -287,6 +328,10 @@ class ProgressionSettings extends Page
         if (count($ids) !== count(array_unique($ids))) {
             $out[] = 'Nailiyyətlər: iki nailiyyətin kodu eynidir.';
         }
+        $d = $s['dailyShot'] ?? [];
+        if ((float) $d['diff0'] > (float) $d['diff1'] || (float) $d['diff1'] > (float) $d['diff2']) {
+            $out[] = 'Günün zərbəsi: çətin gün asandan az verməməlidir (Asan ≤ Orta ≤ Çətin).';
+        }
         $wins = array_map(fn ($m) => (int) $m['wins'], self::rows($s['mastery'] ?? []));
         if ($wins !== collect($wins)->unique()->sort()->values()->all()) {
             $out[] = 'Kiy ustalığı: hər səviyyə əvvəlkindən çox qələbə istəməlidir.';
@@ -310,6 +355,7 @@ class ProgressionSettings extends Page
                 $this->roadTab($items),
                 $this->achievementsTab(),
                 $this->seasonTab($items),
+                $this->dailyShotTab(),
                 $this->extrasTab(),
             ]),
         ]);
@@ -553,16 +599,54 @@ class ProgressionSettings extends Page
         ]);
     }
 
+    protected function dailyShotTab(): Tab
+    {
+        $mult = fn (string $name, string $label) => TextInput::make($name)->label($label)->numeric()->required()->minValue(0.1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true);
+
+        return Tab::make('Günün zərbəsi')->icon('heroicon-o-puzzle-piece')->schema([
+            Grid::make(['default' => 1, 'lg' => 5])->schema([
+                Grid::make(1)->columnSpan(['lg' => 3])->schema([
+                    Section::make('Hər stolun tapmacası')
+                        ->description('Hər gün hər stol üçün bir tapmaca, hamı üçün eyni. Həll edən stolun təbaşirini alır (seriya və çətinlik çarpanı ilə). Cəhdlər bitəndə həmin gün o stolda bir daha olmur.')
+                        ->schema([
+                            Repeater::make('dailyShot.games')->hiddenLabel()
+                                ->table([
+                                    TableColumn::make('Stol'),
+                                    TableColumn::make('Gündə cəhd')->markAsRequired()->width('9rem'),
+                                    TableColumn::make(new HtmlString(F::CHALK.' Həll edənə'))->markAsRequired()->width('11rem'),
+                                ])
+                                ->schema([
+                                    Select::make('game')->options(F::games())->disabled()->dehydrated()->native(false),
+                                    F::amount('attempts', null, null, 10, 1)->required(),
+                                    F::amount('chalk', null, null, 100_000)->required(),
+                                    Hidden::make('_extra'),
+                                ])
+                                ->addable(false)->deletable(false)->reorderable(false)->live(),
+                        ]),
+                    Grid::make(['default' => 1, 'md' => 2])->schema([
+                        Section::make('Seriya')->description('Ən azı bir tapmacanı həll etdiyin ardıcıl günlər: çarpan 1 + addım × seriya, ən çox tavan.')->columns(2)->schema([
+                            TextInput::make('dailyShot.streakStep')->label('Hər gün artım')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true),
+                            TextInput::make('dailyShot.maxMult')->label('Tavan')->numeric()->required()->minValue(1)->maxValue(10)->step(0.1)->suffix('×')->live(onBlur: true),
+                        ]),
+                        Section::make('Çətinlik')->description('Tapmacalar həftə ərzində çətinləşir; çətin günlər daha çox verir.')->columns(3)->schema([
+                            $mult('dailyShot.diff0', 'Asan'), $mult('dailyShot.diff1', 'Orta'), $mult('dailyShot.diff2', 'Çətin'),
+                        ]),
+                    ]),
+                    Section::make('Dörd stolun hamısı')->schema([
+                        F::chalk('dailyShot.sweepChalk', 'Bir gündə dördünü də həll edənə bir dəfə', 100_000)->required()
+                            ->helperText('0 = bonus yoxdur. Stolların öz təbaşirinin üstünə gəlir.'),
+                    ]),
+                ]),
+                View::make('filament.pages.partials.settings.dailyshot-preview')->columnSpan(['lg' => 2])
+                    ->viewData(fn (Get $get) => ['d' => $get('dailyShot') ?? []]),
+            ]),
+        ]);
+    }
+
     protected function extrasTab(): Tab
     {
         return Tab::make('Digər')->icon('heroicon-o-adjustments-horizontal')->schema([
             Grid::make(['default' => 1, 'lg' => 3])->schema([
-                Section::make('Günün zərbəsi')->description('3 cəhd; həll edən təbaşir alır. Ardıcıl günlər çarpanı artırır: 1 + addım × seriya, ən çox tavan.')->schema([
-                    F::chalk('dailyShot.chalk', 'Təbaşir', 100_000)->required(),
-                    TextInput::make('dailyShot.streakStep')->label('Hər gün artım')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true),
-                    TextInput::make('dailyShot.maxMult')->label('Tavan')->numeric()->required()->minValue(1)->maxValue(10)->step(0.1)->suffix('×')->live(onBlur: true),
-                    View::make('filament.pages.partials.settings.dailyshot-preview')->viewData(fn (Get $get) => ['d' => $get('dailyShot') ?? []]),
-                ]),
                 Section::make('Kiy ustalığı')->description('Taxılı kiylə qələbələr (dostla oyun saymır) kiyin ustalığını artırır; hər səviyyə bir dəfə təbaşir verir və kiyin üstündə qızıl halqa kimi görünür.')->schema([
                     Repeater::make('mastery')->hiddenLabel()
                         ->table([TableColumn::make('Qələbə')->markAsRequired(), TableColumn::make(new HtmlString(F::CHALK.' Təbaşir'))])

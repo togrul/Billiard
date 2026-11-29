@@ -283,6 +283,9 @@ public class AdminPanelApiTests
             Assert.Contains("power of two", await Refused("progression", prog, r => r["tournaments"]!["quickCup"]!["size"] = 6));
             Assert.Contains("past the last level", await Refused("progression", prog, r => r["pass"]!["levels"] = 10));
             Assert.Contains("quest kind", await Refused("progression", prog, r => r["quests"]!["pool"]![0]!["kind"] = "jump"));
+            Assert.Contains("dailyShot unknown game", await Refused("progression", prog, r => r["dailyShot"]!["games"]!["darts"] = new System.Text.Json.Nodes.JsonObject { ["attempts"] = 3, ["chalk"] = 10 }));
+            Assert.Contains("attempts 1-10", await Refused("progression", prog, r => r["dailyShot"]!["games"]!["pyramid"]!["attempts"] = 0));
+            Assert.Contains("difficultyMult", await Refused("progression", prog, r => r["dailyShot"]!["difficultyMult"] = new System.Text.Json.Nodes.JsonArray(1.0, 1.5)));
             Assert.Contains("unknown league", await Refused("progression", prog, r => r["seasonEnd"]!["rewards"]!["wood"] = new System.Text.Json.Nodes.JsonObject { ["chalk"] = 1 }));
             Assert.Contains("one product", await Refused("economy", econ, r => r["goldPacks"]![1]!["product"] = r["goldPacks"]![0]!["product"]!.GetValue<string>()));
             Assert.Contains("rating 0", await Refused("economy", econ, r => r["leagues"]![0]!["from"] = 50));
