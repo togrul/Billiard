@@ -384,6 +384,29 @@ public sealed class Db
         ALTER TABLE daily_shots ADD PRIMARY KEY (player_id, day, game);
         CREATE INDEX daily_shots_day ON daily_shots (day, game);
         """,
+        // 17: bring a friend (who invited a new account, its online matches, the cosmetic paid once) and the club feed
+        """
+        CREATE TABLE referrals (
+            player_id     text PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+            referrer_id   text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            matches       int NOT NULL DEFAULT 0,
+            done_at       timestamptz,
+            referrer_paid boolean NOT NULL DEFAULT false,
+            created_at    timestamptz NOT NULL DEFAULT now(),
+            CHECK (player_id <> referrer_id)
+        );
+        CREATE INDEX referrals_referrer ON referrals (referrer_id);
+        CREATE TABLE club_feed (
+            id        bigserial PRIMARY KEY,
+            club_id   bigint NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+            player_id text REFERENCES players(id) ON DELETE CASCADE,
+            name      text NOT NULL DEFAULT '',
+            kind      text NOT NULL,
+            args      text[] NOT NULL DEFAULT '{}',
+            at        timestamptz NOT NULL DEFAULT now()
+        );
+        CREATE INDEX club_feed_club ON club_feed (club_id, id DESC);
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

@@ -153,6 +153,7 @@ public sealed class Progress
                 int pay = after - 1 < _rules.CueMastery.chalk.Count ? _rules.CueMastery.chalk[after - 1] : 0;
                 if (pay > 0 && await Wallet.Post(c, tx, p.Id, "chalk", pay, "cue_mastery", "mastery:" + cue + ":" + after + ":" + p.Id, false, ct) != null) report.chalk += pay;
                 report.masteryItem = cue; report.masteryLevel = after;
+                await ClubFeed.Add(c, tx, _rules, p.Id, "mastery", ct, cue, after.ToString());
             }
         }
         StreakTier reached = counts && r.Won ? _rules.Streak.tiers.FirstOrDefault(t => t.at == streak) : null;
@@ -215,6 +216,11 @@ public sealed class Progress
 
         await Save(c, tx, p.Id, row, ct);
         report.unlocked = (await Achievements(c, tx, p, row, report, ct)).ToArray();
+        // the club feed hears of a league promotion (8-ball ranked: the leagues are its rating); a friend brought in counts online matches
+        if (r.Kind == MatchKind.Ranked && r.Game == GameMode.EightBall && ratingDelta > 0
+            && _econ.LeagueOf(p.Rating) is League promoted && promoted != _econ.LeagueOf(p.Rating - ratingDelta))
+            await ClubFeed.Add(c, tx, _rules, p.Id, "promo", ct, promoted.id, promoted.name);
+        if (r.Opponent != null && r.Kind != MatchKind.Practice) await Community.OnMatch(c, tx, _econ, _rules, p.Id, ct);
         await tx.CommitAsync(ct);
         return report;
     }
@@ -238,6 +244,7 @@ public sealed class Progress
         report.chalk = chalk; report.gold = gold;
         if (prize?.trophy == true) await AddTrophy(c, tx, p.Id, daily ? "daily_cup" : "quick_cup", place, label, ct);
         if (place == 1 && !daily) row.CupWins++;
+        if (place == 1) await ClubFeed.Add(c, tx, _rules, p.Id, "cup", ct, daily ? "daily" : "quick", "1");
         await Save(c, tx, p.Id, row, ct);
         report.unlocked = (await Achievements(c, tx, p, row, report, ct)).ToArray();
         await tx.CommitAsync(ct);
@@ -559,6 +566,7 @@ public sealed class Progress
             if (prize.trophy) await AddTrophy(c, tx, p.Id, "grand_prix", place, "Həftəsonu Qran-prisi", ct);
             report.chalk = prize.chalk; report.gold = prize.gold;
         }
+        if (place <= 3) await ClubFeed.Add(c, tx, _rules, p.Id, "cup", ct, "gp", place.ToString());
         await tx.CommitAsync(ct);
         return report;
     }
@@ -625,6 +633,7 @@ public sealed class Progress
             string key = "gp:" + weekend + ":" + player;
             await Pay(c, tx, player, new Reward { chalk = prize.chalk, gold = prize.gold, item = prize.item }, "grand_prix", key, new ReportDto(), ct);
             if (prize.trophy) await AddTrophy(c, tx, player, "grand_prix", place, "Həftəsonu Qran-prisi", ct);
+            if (place <= 3) await ClubFeed.Add(c, tx, _rules, player, "cup", ct, "gp", place.ToString());
             paid++;
         }
         await tx.CommitAsync(ct);

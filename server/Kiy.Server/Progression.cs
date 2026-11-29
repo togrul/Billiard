@@ -162,7 +162,12 @@ public sealed class TournamentRules
     public GrandPrixRules grandPrix { get; set; }
 }
 
-public sealed class ClubRules { public int maxMembers { get; set; } = 30; }
+public sealed class ClubRules
+{
+    public int maxMembers { get; set; } = 30;
+    public int feedKeep { get; set; } = 200;   // the club feed keeps this many newest events per club (Community.cs)
+    public int feedPage { get; set; } = 20;    // events per "club_feed" page
+}
 
 /// <summary>
 /// The end of a monthly season (progression.json "seasonEnd"): who played at least minMatches ranked 8-ball matches
@@ -241,6 +246,7 @@ public sealed class Progression
     public DailyShotRules DailyShot { get; private set; }
     public SeasonEndRules SeasonEnd { get; private set; }
     public CueMasteryRules CueMastery { get; private set; }
+    public ReferralRules Referral { get; private set; }
     public string Json { get; private set; }
     public string Dir { get; private set; }
 
@@ -257,7 +263,7 @@ public sealed class Progression
         Progression f = FromDir(Dir);
         UtcOffsetHours = f.UtcOffsetHours; Xp = f.Xp; Streak = f.Streak; Login = f.Login; Road = f.Road; Quests = f.Quests;
         Achievements = f.Achievements; Pass = f.Pass; Tournaments = f.Tournaments; Clubs = f.Clubs; DailyShot = f.DailyShot; Json = f.Json;
-        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery;
+        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery; Referral = f.Referral;
     }
 
     private void Load(string dir)
@@ -279,6 +285,7 @@ public sealed class Progression
         DailyShot = r.TryGetProperty("dailyShot", out JsonElement ds) ? ds.Deserialize<DailyShotRules>() : new DailyShotRules();
         SeasonEnd = r.TryGetProperty("seasonEnd", out JsonElement se) ? se.Deserialize<SeasonEndRules>() : new SeasonEndRules();
         CueMastery = r.TryGetProperty("cueMastery", out JsonElement cm) ? cm.Deserialize<CueMasteryRules>() : new CueMasteryRules();
+        Referral = r.TryGetProperty("referral", out JsonElement rf) ? rf.Deserialize<ReferralRules>() : new ReferralRules();
         Streak.tiers.Sort((a, b) => a.at.CompareTo(b.at));
         Road.stages.Sort((a, b) => a.from.CompareTo(b.from));
     }

@@ -21,6 +21,7 @@ namespace Kiy
 
         readonly UiApp _app;
         public readonly DesignView View;
+        public readonly QuickChat Chat;
 
         readonly VisualElement _leftCard, _rightCard, _stage, _score, _power, _powerFill, _powerHandle, _spin, _spinDot, _emote, _lineL, _lineR;
         readonly Label _leftName, _rightName, _leftInitial, _rightInitial, _status, _info;
@@ -100,7 +101,11 @@ namespace Kiy
             DNode dot = View.Find(n => n.parent == _spinNode.id && n.w < 14);
             _spinDot = View.Node(dot.id);
             _spinRadius = _spinNode.w / 2f;
-            _emote = View.Node(View.Find(n => n.parent == 0 && Mathf.Abs(n.w - 42) < 1 && Mathf.Abs(n.h - 42) < 1).id);
+            DNode emoteNode = View.Find(n => n.parent == 0 && Mathf.Abs(n.w - 42) < 1 && Mathf.Abs(n.h - 42) < 1);
+            _emote = View.Node(emoteNode.id);
+            // quick phrases and mute: a button of the same size right above the emote button (QuickChat)
+            Chat = new QuickChat(app, View.Root, new Rect(emoteNode.x, emoteNode.y - emoteNode.h - 10, emoteNode.w, emoteNode.h),
+                card => Local(card == 0 ? _leftCard : _rightCard));
 
             // ---- the scoreboard: the design's two gold cards and score box give way to one glass capsule (below)
             _leftCard.style.display = DisplayStyle.None;
@@ -780,6 +785,7 @@ namespace Kiy
         public HudZone ZoneAt(Vector2 screen)
         {
             if (_emoteTray != null && _app.Over(_emoteTray, screen, 4)) return HudZone.Emote;
+            if (Chat.Over(screen)) return HudZone.View;   // its own taps
             if (_app.Over(_power, screen, 18)) return HudZone.Power;
             if (_app.Over(_spin, screen, 8)) return HudZone.Spin;
             if (_emote.resolvedStyle.display != DisplayStyle.None && _app.Over(_emote, screen, 6)) return HudZone.Emote;
@@ -901,7 +907,7 @@ namespace Kiy
         public void ShowEmote(int card, string id)
         {
             CatalogEntry e = Catalog.Get(id);
-            if (e == null) return;
+            if (e == null || Chat.Hides(card)) return;   // muted (this match) or "Rəqib mesajlarını gizlət"
             VisualElement bubble = StorePages.Emote(e, 200, 34);
             bubble.style.position = Position.Absolute;
             bubble.pickingMode = PickingMode.Ignore;

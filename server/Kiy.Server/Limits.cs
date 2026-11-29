@@ -58,7 +58,7 @@ public sealed class MessageGate
     {
         "buy", "iap", "rename", "delete_account", "quest_claim", "pass_claim", "pass_buy", "tutorial_done",
         "set_place", "club_create", "club_join", "club_leave", "like", "dshot_try", "push_token", "equip", "replay",
-        "friend_create", "daily_join", "daily_leave", "share", "watch",
+        "friend_create", "daily_join", "daily_leave", "share", "watch", "referral",
     };
 
     private readonly LimitOptions _o;

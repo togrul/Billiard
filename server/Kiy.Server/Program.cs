@@ -30,6 +30,7 @@ builder.Services.AddSingleton<Analytics>();
 builder.Services.AddSingleton<Crashes>();
 builder.Services.AddSingleton<Content>();
 builder.Services.AddSingleton<Shares>();
+builder.Services.AddSingleton<Community>();
 builder.Services.AddSingleton<Integrity>();
 builder.Services.AddSingleton<Push>();
 builder.Services.AddSingleton<GooglePlayVerifier>();
@@ -56,6 +57,7 @@ app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSecond
 
 app.MapAdmin();
 Content.Map(app);
+Community.Map(app);   // /i/<handle>: the https fallback of an invite link
 
 // a shared stroke's link: opens the game on the phone (kiy://watch/<id>), or says where to get it
 app.MapGet("/r/{id}", async (Shares shares, string id) =>
@@ -95,7 +97,7 @@ app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier 
 }).RequireRateLimiting(Limits.Store);
 
 // One WebSocket per device. The first message must be login (id + secret the device made up).
-app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, Analytics analytics, Crashes crashes, Shares shares, Push push, Progress progress, GameOptions options, LimitOptions limits, TimeProvider time, ILogger<Program> log) =>
+app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, Analytics analytics, Crashes crashes, Shares shares, Community community, Push push, Progress progress, GameOptions options, LimitOptions limits, TimeProvider time, ILogger<Program> log) =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
     using WebSocket ws = await ctx.WebSockets.AcceptWebSocketAsync();
@@ -160,6 +162,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
                 else if (Analytics.Messages.Contains(m.t)) await analytics.Handle(session, m, ct);
                 else if (Crashes.Messages.Contains(m.t)) await crashes.Handle(session, m, ct);
                 else if (Shares.Messages.Contains(m.t)) await shares.Handle(session, m, ct);
+                else if (Community.Messages.Contains(m.t)) await community.Handle(session, m, ct);
                 else if (Push.Messages.Contains(m.t)) await push.Handle(session, m, ct);
                 else lobby.Handle(session, m);
             }

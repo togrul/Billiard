@@ -177,6 +177,7 @@ namespace Kiy
         void OnDeepLink(string url)
         {
             if (string.IsNullOrEmpty(url)) return;
+            if (OnInviteLink(url)) return;   // kiy://invite/<code>?ref=<handle> (MatchGame.Social)
             const string prefix = "kiy://watch/";
             int at = url.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
             string id = at >= 0 ? url.Substring(at + prefix.Length).Trim('/', ' ') : null;

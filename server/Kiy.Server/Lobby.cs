@@ -153,7 +153,7 @@ public sealed partial class Lobby
             _roomOf.TryGetValue(s.Player, out Room room);
             string remote = room == null ? RemoteRoomOf(s) : null;   // the server hosting this player's room, when it is another one
             bool playing = room != null || remote != null;
-            if (remote != null && m.t is "shot" or "aim" or "emote" or "leave")
+            if (remote != null && m.t is "shot" or "aim" or "emote" or "phrase" or "leave")
             {
                 _bp.Send(remote, new ClusterMsg { T = "input", Key = s.Key, Text = Wire.Write(m) });
                 return;
@@ -248,6 +248,10 @@ public sealed partial class Lobby
                 case "emote":
                     if (room == null) s.Error("no_match");
                     else room.Emote(s, m);
+                    break;
+                case "phrase":
+                    if (room == null) s.Error("no_match");
+                    else room.Phrase(s, m);
                     break;
                 case "leave": room?.Resign(s); break;
                 default: s.Error("unknown_message"); break;

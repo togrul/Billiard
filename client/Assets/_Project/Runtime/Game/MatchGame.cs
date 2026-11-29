@@ -530,7 +530,7 @@ namespace Kiy
                 {
                     if (_friendCode == null || _friendCode.text.Contains("·  ·")) return;
                     string code = _friendCode.text.Replace(" ", "").Replace("KIY·", "");
-                    if (share && NativeShare.Share(Loc.F("Kiy-də mənimlə oyna: dost kodu {0}", code), null, code)) return;
+                    if (share) { ShareInvite(code); return; }   // the link opens the game at this code (MatchGame.Social)
                     if (!share) GUIUtility.systemCopyBuffer = code;
                     _ui.Toast("Kod köçürüldü: dostuna göndər");
                 });
@@ -949,6 +949,7 @@ namespace Kiy
                 if (_mode == Mode.Online) _net.Send(new Msg { t = "emote", code = id });
                 else _hud.ShowEmote(0, id);   // practice: the bot doesn't read, but you see it
             });
+            BeginChat();   // quick phrases and mute (MatchGame.Social)
             _opponentName = opponent;
             _groupsAnnounced = false;
             _mismatches = 0;
@@ -1438,6 +1439,7 @@ namespace Kiy
                     _net.Send(new Msg { t = "catalog", code = Catalog.Hash });   // the text comes only if ours differs
                     _net.Send(new Msg { t = "shot_week" });
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
+                    FlushInvite();   // an invite link that came before the connection did
                     _net.Send(new Msg { t = "progress" });
                     _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
                     if (!_pushAsked)
@@ -1559,6 +1561,7 @@ namespace Kiy
                 case "emote":
                     if (_ui.IsOn(MatchHud.Screen)) _hud.ShowEmote(m.by == (_spectating ? 0 : _you) ? 0 : 1, m.code);
                     break;
+                case "phrase": case "invite": case "referral": case "club_feed": HandleSocial(m); break;
                 case "aim":
                     if (_mode != Mode.Online || _phase != Phase.Aiming || MyTurn) break;
                     _aimTarget = m.angle * (2 * Mathf.PI / FxTrig.FullTurn);
@@ -1634,7 +1637,7 @@ namespace Kiy
                     if (_net.Status == GameClient.Link.Online) _net.Send(new Msg { t = "progress" });
                     break;
                 case "error":
-                    if (StoreError(m.error)) break;
+                    if (StoreError(m.error) || SocialError(m.error)) break;
                     if (m.error == "code_not_found") _ui.Toast("Belə kod tapılmadı");
                     else if (m.error == "bad_name") _ui.Toast("Ad yalnız hərf, rəqəm və boşluqdan ibarət ola bilər");
                     else if (m.error == "no_live") { _ui.Toast("İndi canlı matç yoxdur"); if (_spectating) StopSpectating(); }

@@ -718,7 +718,16 @@
   },
   "clubs": {
     "_comment": "Player clubs: one club per player, joined with the club's 6-letter code. The owner leaving passes the club to the oldest member; the last member leaving closes it.",
-    "maxMembers": 30
+    "maxMembers": 30,
+    "feedKeep": 200,
+    "feedPage": 20
+  },
+  "referral": {
+    "_comment": "Bring a friend: a new account (created at most claimMinutes before) opened through a player's invite link records that player once. When the friend has finished 'matches' online matches against people (not practice bots), both get 'item' (a cosmetic only, never currency); the referrer at most for maxRewarded friends. Grants are idempotent.",
+    "matches": 5,
+    "maxRewarded": 10,
+    "claimMinutes": 30,
+    "item": "name_dost"
   },
   "tournaments": {
     "quickCup": {
