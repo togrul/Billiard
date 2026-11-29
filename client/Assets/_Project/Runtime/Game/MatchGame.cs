@@ -1421,8 +1421,7 @@ namespace Kiy
 
             if (_mode == Mode.Online && _phase != Phase.Home && _phase != Phase.Over && _deadlineAt > 0)
             {
-                float left = (float)(_deadlineAt - GameClient.Now);
-                if (_phase == Phase.Aiming) _hud.SetTimer(MyTurn ? 0 : 1, left / TurnSeconds);
+                if (_phase == Phase.Aiming) UpdateClock();   // MatchGame.ShotClock.cs
             }
 
             SyncViews(Time.deltaTime);
@@ -1592,13 +1591,14 @@ namespace Kiy
                         for (int i = 0; i < Prog.CupNames.Length; i++) if (Prog.CupNames[i] == Me.Name && Prog.CupPlaces[i] == 0) Prog.CupPlaces[i] = m.rating;
                     Prog.SetBoard(Prog.Board);
                     break;
-                case "match_start": StartOnline(m); _deadlineAt = receivedAt + m.deadlineMs / 1000.0; break;
+                case "match_start": StartOnline(m); ReadClock(m, receivedAt); break;
                 case "emote":
                     if (_ui.IsOn(MatchHud.Screen)) _hud.ShowEmote(m.by == (_spectating ? 0 : _you) ? 0 : 1, m.code);
                     break;
                 case "phrase": case "invite": case "referral": case "club_feed": HandleSocial(m); break;
                 case "aim":
                     if (_mode != Mode.Online || _phase != Phase.Aiming || MyTurn) break;
+                    OpponentAimed();
                     _aimTarget = m.angle * (2 * Mathf.PI / FxTrig.FullTurn);
                     _power = m.power / 1000f;
                     _spin = new Vector2(m.spinX, m.spinY) / 1000f;
@@ -1613,7 +1613,7 @@ namespace Kiy
                         _awaitingEcho = false;
                         if (_phase == Phase.Waiting) Settle(m);
                         else _verdict = m;   // (cannot happen while animating; kept for safety)
-                        _deadlineAt = receivedAt + m.deadlineMs / 1000.0;   // the server's clock already counts the roll
+                        ReadClock(m, receivedAt);   // the server's clock already counts the roll
                     }
                     else
                     {
@@ -1630,7 +1630,7 @@ namespace Kiy
                         _spin = new Vector2(_shot.SpinX, _shot.SpinY) / 1000f;
                         _phase = Phase.Striking;
                         _strikeClock = 0f;
-                        _deadlineAt = receivedAt + m.deadlineMs / 1000.0;
+                        ReadClock(m, receivedAt);
                     }
                     break;
                 case "timeout":
@@ -1639,7 +1639,7 @@ namespace Kiy
                     _lastState = m;
                     SyncAfterRestore();
                     _hud.Toast(m.by == _you ? "Vaxtın bitdi: rəqibin əlində top" : "Rəqibin vaxtı bitdi: top əlindədir");
-                    _deadlineAt = receivedAt + m.deadlineMs / 1000.0;
+                    ReadClock(m, receivedAt);
                     BeginTurn();
                     break;
                 case "opponent_status":
@@ -1660,7 +1660,7 @@ namespace Kiy
                     }
                     EndOnline(m);
                     break;
-                case "spectate_start": StartSpectate(m); _deadlineAt = receivedAt + m.deadlineMs / 1000.0; break;
+                case "spectate_start": StartSpectate(m); ReadClock(m, receivedAt); break;
                 case "live":
                     if (!string.IsNullOrEmpty(m.data)) Prog.SetLive(JsonUtility.FromJson<LiveList>(m.data));
                     break;

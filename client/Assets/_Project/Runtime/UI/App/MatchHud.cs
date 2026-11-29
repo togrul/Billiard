@@ -758,6 +758,31 @@ namespace Kiy
             }
         }
 
+        /// <summary>
+        /// The server's shot clock on a card (0 = you, 1 = opponent): <paramref name="fraction"/> of the ring left, the seconds
+        /// left before the turn is lost, and whether the time bank is running (amber, "EHTİYAT"); the last five seconds are ruby.
+        /// <paramref name="bankSeconds"/> is the shooter's bank still untouched, shown as "+N" while the shot's own time runs.
+        /// </summary>
+        public void SetClock(int card, float fraction, float secondsLeft, bool bank, int bankSeconds)
+        {
+            fraction = Mathf.Clamp01(fraction);
+            bool warn = secondsLeft <= 5f;
+            Color c = warn ? Tokens.Ruby : bank ? Tokens.Amber : Tokens.Gold;
+            (card == 0 ? _leftRing : _rightRing).Set(fraction, c);
+            (card == 0 ? _rightRing : _leftRing).Set(0f, c);
+            int secs = Mathf.CeilToInt(Mathf.Max(0f, secondsLeft));
+            string col = warn ? "#F0776D" : bank ? "#F2B45A" : "#F0CE83";
+            string text = GameCaps + " · " + (bank ? Loc.T("EHTİYAT") : Loc.F("FREYM {0}", 1)) + " · <color=" + col + "><b>" + secs + "</b></color> " + Loc.T("SAN")
+                + (!bank && bankSeconds > 0 ? " · +" + bankSeconds : "");
+            if (text != _clockText || !_timing)
+            {
+                _clockText = text;
+                _timing = true;
+                _info.text = text;
+            }
+        }
+        string _clockText;
+
         public void ClearTimers()
         {
             IdleRings();

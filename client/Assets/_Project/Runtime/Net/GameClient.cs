@@ -96,6 +96,8 @@ namespace Kiy
                 Msg m = JsonUtility.FromJson<Msg>(Encoding.UTF8.GetString(buffer, 0, used));
                 if (m == null || string.IsNullOrEmpty(m.t)) continue;
                 if (m.t == "hello") Status = Link.Online;
+                // the shot clock credits our round trip: answer at once, here, not after the next frame
+                if (m.t == "ping") { Send(new Msg { t = "pong", seq = m.seq }); continue; }
                 _in.Enqueue(new Incoming { Msg = m, ReceivedAt = Now });
             }
         }

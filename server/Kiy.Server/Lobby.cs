@@ -154,7 +154,7 @@ public sealed partial class Lobby
             _roomOf.TryGetValue(s.Player, out Room room);
             string remote = room == null ? RemoteRoomOf(s) : null;   // the server hosting this player's room, when it is another one
             bool playing = room != null || remote != null;
-            if (remote != null && m.t is "shot" or "aim" or "emote" or "phrase" or "leave")
+            if (remote != null && m.t is "shot" or "aim" or "emote" or "phrase" or "leave" or "pong")
             {
                 _bp.Send(remote, new ClusterMsg { T = "input", Key = s.Key, Text = Wire.Write(m) });
                 return;
@@ -246,6 +246,7 @@ public sealed partial class Lobby
                 // a spectator is in no room of its own, so its shots, aim and leave reach nothing
                 case "shot": room?.Shot(s, m); break;
                 case "aim": room?.Aim(s, m); break;
+                case "pong": room?.Pong(s, m); break;
                 case "emote":
                     if (room == null) s.Error("no_match");
                     else room.Emote(s, m);
@@ -650,7 +651,7 @@ public sealed partial class Lobby
         // the cue's mastery shows on it, to both players
         foreach (Seat seat in new[] { a, b })
             if (seat.Player != null && seat.Cue != null) seat.CueLevel = _rules.MasteryLevel(seat.Player.Mastery.TryGetValue(seat.Cue, out int w) ? w : 0);
-        var room = new Room(_o, _time, _econ.Rewards, a, b, kind, OnEnd, r => _results.Channel.Writer.TryWrite(r), game) { Cup = cup, CupRound = cup?.Round ?? 0, FromRankedQueue = fromRankedQueue };
+        var room = new Room(_o, _time, _econ.Rewards, a, b, kind, OnEnd, r => _results.Channel.Writer.TryWrite(r), game) { Cup = cup, CupRound = cup?.Round ?? 0, FromRankedQueue = fromRankedQueue, ClockRule = _clocks.For(kind) };
         _rooms.Add(room);
         foreach (Seat seat in room.Seats)
         {

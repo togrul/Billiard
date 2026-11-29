@@ -1197,6 +1197,14 @@
    "v": "{0} is playing…"
   },
   {
+   "k": "{0} nişan alır…",
+   "v": "{0} is aiming…"
+  },
+  {
+   "k": "EHTİYAT",
+   "v": "TIME BANK"
+  },
+  {
    "k": "Faul: ağ top luzaya düşdü",
    "v": "Foul: cue ball potted"
   },

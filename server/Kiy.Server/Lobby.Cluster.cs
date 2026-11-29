@@ -295,7 +295,7 @@ public sealed partial class Lobby
                     if (_roomOf.TryGetValue(gone.Player, out Room room) && room.SeatOf(gone) >= 0) room.Detach(gone);
                     break;
                 case "input":
-                    if (_relays.TryGetValue(m.Key, out Session from) && Wire.Read(m.Text) is Msg input && input.t is "shot" or "aim" or "emote" or "phrase" or "leave")
+                    if (_relays.TryGetValue(m.Key, out Session from) && Wire.Read(m.Text) is Msg input && input.t is "shot" or "aim" or "emote" or "phrase" or "leave" or "pong")
                         Handle(from, input);
                     break;
                 case "watch":

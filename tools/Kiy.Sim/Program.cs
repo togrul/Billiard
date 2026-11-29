@@ -9,12 +9,15 @@
 //   -- --game [n]                                  breaks as the game plays them (player assist, bots), tight vs loose rack
 //   -- --impact [nofric]                           cue ball velocity right after the rack impact, by mm off square
 //                                                   (compare with tools/hertz_rack.py, a compliant-contact reference)
+//   -- --scratch breaks|pots|games|pocket ...      cue-ball scratch rates and where they happen (ScratchLab.cs)
 using System.Diagnostics;
 using System.Globalization;
 using Kiy.Core;
 
 const int Quarter = FxTrig.FullTurn / 4;
 var inv = CultureInfo.InvariantCulture;
+
+if (args.Length >= 1 && args[0] == "--scratch") return ScratchLab.Run(args);
 
 if (args.Length == 2 && args[0] == "--golden")
 {

@@ -75,13 +75,18 @@ public sealed class Room
     private readonly Ball[] _balls;
     private readonly Rules _rules;
     private Rng _rng;
-    private DateTimeOffset _deadline, _rollEnds, _botActAt;
+    private DateTimeOffset _rollEnds, _botActAt;
+    /// <summary>The shot clock and time banks (ShotClock.cs); the lobby sets the rule from shotclock.json for this kind of match.</summary>
+    public ShotClockRule ClockRule { init => _clock = new TurnClock(_o.TurnSeconds > 0 ? ShotClockRule.Fixed(_o.TurnSeconds) : value); }
+    private TurnClock _clock;
     private readonly DateTimeOffset[] _lastAim = new DateTimeOffset[2];
 
     public Room(GameOptions o, TimeProvider time, Rewards rewards, Seat a, Seat b, MatchKind kind, Action<Room> onEnd, Action<MatchResult> onResult,
         GameMode game = GameMode.EightBall)
     {
         _o = o; _time = time; _rewards = rewards; _onEnd = onEnd; _onResult = onResult; Kind = kind; Game = game;
+        // GameOptions.TurnSeconds > 0 keeps the old fixed clock (the tests); otherwise the built-in rule until ClockRule is set
+        _clock = new TurnClock(o.TurnSeconds > 0 ? ShotClockRule.Fixed(o.TurnSeconds) : new ShotClocks().For(kind));
         Created = time.GetUtcNow();
         // the table, physics and rack differ per game (pyramid: narrower pockets, bigger balls)
         _table = Games.Table(game);
@@ -130,7 +135,7 @@ public sealed class Room
         {
             t = "match_start", game = Games.Name(Game), code = Id, you = i, opponentName = other.Name, opponentRating = other.Rating,
             bot = other.IsBot, ranked = Ranked, resume = resume, connected = other.IsBot || other.Session != null,
-            deadlineMs = MsLeft(),
+            deadlineMs = MsLeft(), shotMs = _clock.ShotMsLeft(Now), banks = _clock.Banks(Now),
             cue = Seats[i].Cue, oppCue = other.Cue, table = Seats[0].Table, balls = Seats[0].Balls,   // the breaker's table
             myBalls = Seats[i].Balls, oppBalls = other.Balls, cup = CupRound,
             loadout = Seats[i].Loadout, oppLoadout = other.Loadout, cueLevels = new[] { Seats[i].CueLevel, other.CueLevel },
@@ -151,20 +156,20 @@ public sealed class Room
             myBalls = Seats[0].Balls, oppBalls = Seats[1].Balls,
             loadout = Seats[0].Loadout, oppLoadout = Seats[1].Loadout, cueLevels = new[] { Seats[0].CueLevel, Seats[1].CueLevel },
             connected = (Seats[0].IsBot || Seats[0].Session != null) && (Seats[1].IsBot || Seats[1].Session != null),
-            deadlineMs = MsLeft(),
+            deadlineMs = MsLeft(), shotMs = _clock.ShotMsLeft(Now), banks = _clock.Banks(Now),
         };
         m.Capture(_balls, _rules);
         return m;
     }
 
-    private int MsLeft() => (int)Math.Max(0, (_deadline - Now).TotalMilliseconds);
+    private int MsLeft() => _clock.MsLeft(Now);
 
     /// <summary>Starts the shot clock for the player to shoot, after <paramref name="rollMs"/> of animation.</summary>
     private void ArmTurn(int rollMs)
     {
         TimeSpan roll = _o.WaitForRoll ? TimeSpan.FromMilliseconds(rollMs) : TimeSpan.Zero;
         _rollEnds = Now + roll;
-        _deadline = _rollEnds + TimeSpan.FromSeconds(_o.TurnSeconds);
+        _clock.Arm(Turn, _rollEnds, _rules.BreakShot, _rules.BallInHand);
         _botActAt = _rollEnds + TimeSpan.FromSeconds(_o.BotThinkSeconds);
     }
 
@@ -188,6 +193,7 @@ public sealed class Room
         bool needsCall = _rules.NeedsCall(_balls);
         if (needsCall && (m.call < 1 || m.call > _table.Pockets.Length)) { s.Error("call_pocket"); return; }
         Stats[seat].DecideMs += (long)Math.Max(0, (Now - _rollEnds).TotalMilliseconds);
+        _clock.Charge(Now);   // time past the shot's own clock comes off the bank
         Shot shot = m.ToShot();
         if (!needsCall) shot.Call = 0;
         Execute(shot, m.hasCue, new FxVec2(new Fx(m.cueX), new Fx(m.cueY)));
@@ -258,6 +264,7 @@ public sealed class Room
         if (seat < 0 || Finished) return;
         Seats[seat].Session = s;
         Seats[seat].LeftAt = null;
+        _clock.Reset(seat);
         s.Send(StartMsg(seat, true));
         Seats[1 - seat].Session?.Send(new Msg { t = "opponent_status", connected = true });
         foreach (Session v in Spectators) v.Send(new Msg { t = "opponent_status", by = seat, connected = true });
@@ -283,18 +290,39 @@ public sealed class Room
             Execute(d.Shot, d.PlaceCue, d.CuePos);
             return;
         }
-        if (Now > _deadline)
+        Ping();
+        if (Now > _clock.Deadline)
         {
             int late = Turn;
+            _clock.Expire();
             Replay.AddTimeout(late);
             Stats[late].Fouls++;
             _run = 0;
             _rules.Timeout();
             ArmTurn(0);
-            var m = new Msg { t = "timeout", by = late, deadlineMs = MsLeft() };
+            var m = new Msg { t = "timeout", by = late, deadlineMs = MsLeft(), shotMs = _clock.ShotMsLeft(Now), banks = _clock.Banks(Now) };
             m.Capture(_balls, _rules);
             Broadcast(m);
         }
+    }
+
+    /// <summary>Round-trip probes to each connected player, every 2 s, so their network delay can be credited (TurnClock).</summary>
+    private void Ping()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Session s = Seats[i].Session;
+            if (s == null || Now - _clock.LastPing(i) < TimeSpan.FromSeconds(2)) continue;
+            s.Send(new Msg { t = "ping", seq = _clock.Ping(i, Now) });
+        }
+    }
+
+    /// <summary>The answer to a ping (the client echoes its seq at once).</summary>
+    public void Pong(Session s, Msg m)
+    {
+        int seat = SeatOf(s);
+        if (Finished || seat < 0) return;
+        _clock.Pong(seat, m.seq, Now);
     }
 
     // ---------------------------------------------------------------- the stroke
@@ -318,6 +346,7 @@ public sealed class Room
         {
             t = "shot", by = shooter, hasCue = placeCue, cueX = cue.X.Raw, cueY = cue.Y.Raw,
             hash = hash.ToString("x16"), rollMs = rollMs, deadlineMs = MsLeft(),
+            shotMs = _clock.ShotMsLeft(Now), banks = _clock.Banks(Now),
         };
         m.SetShot(shot);
         m.Capture(_balls, _rules);
