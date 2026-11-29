@@ -258,4 +258,37 @@ public class WeeklyShotTests
         Assert.Equal(0, r.GetProperty("solveRate").GetDouble());
         Assert.Equal(2, r.GetProperty("weeks").GetArrayLength());
     }
+
+    [Fact]
+    public async Task Closing_a_week_sends_the_prize_winners_a_push_once()
+    {
+        using var host = new TestHost();
+        var rules = host.Get<Progression>();
+        rules.WeeklyShot.prizes = new() { new PlacePrize { place = 1, trophy = true }, new PlacePrize { place = 2, chalk = 50 }, new PlacePrize { place = 3 } };
+        var shots = host.Get<WeeklyShots>();
+        string week = shots.CurrentWeek;
+        foreach (string id in new[] { "wpp-a", "wpp-b", "wpp-c" }) await (await host.Ready(id)).c.DisposeAsync();
+        var t0 = new DateTime(2026, 11, 24, 10, 0, 0, DateTimeKind.Utc);
+        await Exec(host, """
+            INSERT INTO weekly_shot_tries (week, player_id, attempts, solve_attempts, solved_at) VALUES
+              ($1, 'wpp-a', 1, 1, $2), ($1, 'wpp-b', 2, 2, $2), ($1, 'wpp-c', 5, 5, $2)
+            """, week, t0);
+        var sent = new System.Collections.Concurrent.ConcurrentQueue<(string[] who, string title, string body)>();
+        host.Get<Push>().Sending = (who, title, body) => sent.Enqueue((who.ToArray(), title, body));
+
+        var closer = host.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<WeeklyShotCloser>().Single();
+        await closer.Run();
+        Assert.Empty(sent);   // the week is still running
+        host.Time.Advance(TimeSpan.FromHours(32));
+        await closer.Run();
+        await closer.Run();   // a second pass: nothing again
+
+        var got = sent.OrderBy(x => x.body).ToArray();
+        Assert.Equal(2, got.Length);   // place 3 has an empty prize: no push
+        Assert.Equal(new[] { "wpp-a" }, got[0].who);
+        Assert.Equal(new[] { "wpp-b" }, got[1].who);
+        Assert.All(got, x => Assert.Equal("Həftənin zərbəsi", x.title));
+        Assert.Contains("1. yeri", got[0].body);
+        Assert.Contains("2. yeri", got[1].body);
+    }
 }

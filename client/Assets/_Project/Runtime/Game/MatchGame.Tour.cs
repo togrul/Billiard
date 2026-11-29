@@ -18,6 +18,7 @@ namespace Kiy
         TourMaster _tourLast;     // the master of the last tour match (a rematch plays them again)
         bool _tourBroken;         // the shadow and the table parted: the match cannot be claimed
         string _tourSent;         // the key of the claim waiting for the server's answer
+        bool _tourClaimable;      // the match is played from a seed the server issued (else its win counts only on this phone)
 
         /// <summary>Starts a tour match against a master.</summary>
         void StartTour(TourMaster master)
@@ -29,7 +30,15 @@ namespace Kiy
             _lastWasPractice = false;
             _you = TourMatch.PlayerSeat;
             _rules = Games.NewRules(_game);
-            ulong seed = NewTourSeed();
+            // the server chooses the rack: its seed for this master (issued with the tour state, kept for offline play)
+            string key = TourProgress.SeedFor(master.Id);
+            ulong seed = 0;
+            _tourClaimable = key != null && ulong.TryParse(key, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out seed) && seed != 0;
+            if (!_tourClaimable)
+            {
+                seed = NewTourSeed();   // no seed from the server yet: played, but not claimed
+                if (_net.Status == GameClient.Link.Online) _net.Send(new Msg { t = "tour_seed", code = master.Id });
+            }
             _tour = new TourMatch(master, seed);
             _tourBroken = false;
             _rng = new Rng(seed);   // not used by the master: its moves come from the shadow match
@@ -82,7 +91,7 @@ namespace Kiy
             _tour = null;
             bool counted = !_tourBroken && m.Rules.Winner == (won ? TourMatch.PlayerSeat : TourMatch.MasterSeat);
             int stars = counted && won ? m.Stars : 0;
-            TourClaim claim = stars > 0 ? new TourClaim
+            TourClaim claim = stars > 0 && _tourClaimable ? new TourClaim
             {
                 master = m.Master.Id, key = m.Seed.ToString("x16"), shots = TourMatch.WriteShots(m.PlayerShots), winner = m.Rules.Winner, stars = stars,
             } : null;
@@ -112,7 +121,7 @@ namespace Kiy
             return true;
         }
 
-        /// <summary>A rematch of the last tour match (a new seed: another rack, other master strokes).</summary>
+        /// <summary>A rematch of the last tour match (the same server seed until a win uses it up).</summary>
         bool TourRematch()
         {
             if (!OnTourResult) return false;

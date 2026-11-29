@@ -5055,6 +5055,18 @@
   {
    "k": "Aprel VIP lövhəsi. Səndə həmişəlik qalır.",
    "v": "April VIP nameplate. Yours to keep."
+  },
+  {
+   "k": "Həftəlik liqa",
+   "v": "Weekly league"
+  },
+  {
+   "k": "{0} xal · {1}. yer",
+   "v": "{0} pts · place {1}"
+  },
+  {
+   "k": "Bu həftə hələ xal yoxdur: üzvlərin qələbələri klubuna xal gətirir",
+   "v": "No points this week yet: members' wins score for the club"
   }
  ]
 }
