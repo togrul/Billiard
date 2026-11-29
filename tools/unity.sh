@@ -8,6 +8,7 @@
 #   ./tools/unity.sh test      EditMode tests  (results: logs/test-results-EditMode.xml)
 #   ./tools/unity.sh android   builds/android/kiy.apk
 #   ./tools/unity.sh ios       builds/ios (Xcode project); KIY_IOS_SIMULATOR=1 → builds/ios-sim
+#   ./tools/unity.sh art       every store item's in-game look → logs/art/unity (PlayMode ArtShots; make art-check)
 #   ./tools/unity.sh all       open + setup + scene + test
 #   ./tools/unity.sh errors    print compile errors from the last logs
 #
@@ -114,8 +115,24 @@ PY
   return $code
 }
 
+# The in-game look of every store item (Tests/PlayMode/ArtShots.cs) for tools/design/art_check.py
+run_art() {
+  local results="$LOGS/test-results-Art.xml" log="$LOGS/unity-art.log"
+  rm -f "$results"
+  echo "▶ unity art shots  (log: logs/unity-art.log)"
+  set +e
+  KIY_ART_SHOTS=1 "$UNITY" -batchmode -projectPath "$PROJECT" -runTests -testPlatform PlayMode -testFilter Kiy.Tests.ArtShots -testResults "$results" -logFile "$log"
+  local code=$?
+  set -e
+  if [[ ! -f "$results" ]]; then echo "No test results — compile error?"; show_errors "$log"; exit 1; fi
+  grep -E "\[KIY\] art" "$log" | tail -1 || true
+  if [[ $code -ne 0 ]]; then show_errors "$log"; fi
+  return $code
+}
+
 case "${1:-}" in
   playmode) run_playmode ;;
+  art)     run_art ;;
   open)    unity_run open -quit ;;
   setup)   method Setup ;;
   scene)   method BuildScene ;;
@@ -127,5 +144,5 @@ case "${1:-}" in
   ios-release)     build BuildIOSRelease iOS ;;
   all)     unity_run open -quit; method Setup; method BuildScene; run_tests ;;
   errors)  for f in "$LOGS"/unity-*.log; do show_errors "$f"; done ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
 esac

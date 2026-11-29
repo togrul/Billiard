@@ -1,5 +1,5 @@
 # One entry point for humans and Claude Code.  `make help`
-.PHONY: help design cosmetics content content-size design-check server db server-test core-test sim golden balls unity-all unity-scene unity-test shots android ios ios-sim android-release ios-release verify
+.PHONY: help design cosmetics content content-size design-check art-check server db server-test core-test sim golden balls unity-all unity-scene unity-test shots android ios ios-sim android-release ios-release verify
 
 help:          ## list targets
 	@grep -E '^[a-z-]+:.*##' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -30,6 +30,9 @@ content-size:  ## the art's cost: disk vs estimated ASTC in the iOS/Android buil
 design-check:  ## draw every screen in Unity and compare with the design → logs/ui/compare/*.png
 	./tools/unity.sh playmode
 	python3 tools/design/compare.py
+art-check:     ## draw every store item's in-game look in Unity, compare with its designer picture → logs/art/compare/*.png, logs/art/summary.md (exit 1 on a mismatch)
+	./tools/unity.sh art
+	python3 tools/design/art_check.py
 server:        ## match server on ws://0.0.0.0:8787/ws, local database "kiy", fake store on (development only)
 	dotnet run --project server/Kiy.Server -- --Store:AllowFake=true
 admin:         ## admin panel (Laravel + Filament) on http://localhost:8000/admin; talks only to the server's Admin API (admin/README.md)

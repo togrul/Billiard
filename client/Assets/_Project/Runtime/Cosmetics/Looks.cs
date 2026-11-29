@@ -64,8 +64,9 @@ namespace Kiy
 
         // Unity lights the scene a little stronger than the designer's ACES render: textures and colours are scaled
         // down by these to land on the rendered picture (design 05b)
-        // felt_g is light grey (about 0.8): its tint is taken down so a cloth is about as bright as the green one
-        const float FeltLight = 0.8f, FeltGrey = 0.62f, WoodLight = 0.64f, ClubWood = 0.42f;
+        // felt_g is light grey (about 0.8): its tint is taken down a little; at 0.62 every cloth came out about 1.5×
+        // darker than its picture, and a light one (Qum Səhrası's sand) muddy brown (make art-check)
+        const float FeltGrey = 0.74f, WoodLight = 0.64f;
 
         struct Surface { public Color Colour; public float Smooth, Metal; public Color Glow; public Surface(string hex, float s, float m) { Colour = Catalog.Hex(hex); Smooth = s; Metal = m; Glow = Color.black; } }
 
@@ -74,8 +75,9 @@ namespace Kiy
         {
             switch (rail)
             {
-                case "walnut": return "wood_club";             // the match scene's own rail (scene.html)
-                case "walnut_brass": return "wood_walnut";
+                // walnut as table.html draws it (the store picture); it was the match scene's greyed club wood
+                // (wood_club), a near-black rail beside the card's warm walnut
+                case "walnut": case "walnut_brass": return "wood_walnut";
                 case "light_oak": return "wood_oak";
                 case "white_oak": return "wood_whiteoak";
                 case "mahogany": return "wood_mahogany";
@@ -162,17 +164,17 @@ namespace Kiy
             if (e == null || e.id == _table) return;
             _table = e.id;
 
-            // felt: the designer's grey felt (felt_a, normal felt_n) tinted with the 3D colour; three.js repeats it
+            // felt: the designer's grey felt (felt_g, normal felt_n) tinted with the 3D colour; three.js repeats it
             // 3 × 6 over a 1.39 × 2.66 m bed, about 2.2 times a metre, our table is 0.724 of theirs → 3 a metre,
             // and the cloth's planar UVs run 5 a metre
-            // the house table wears the match scene's own green cloth (scene.html: felt_a × FELT); every other table is
-            // the designer's grey cloth tinted with its colour (table.html: felt_g × felt), else sand, blue and bordo
-            // cloths all came out green
-            bool house = e.id == Catalog.DefaultFor("table");
+            // every table, the house one too, is the designer's grey cloth tinted with its colour (table.html:
+            // felt_g × felt), else sand, blue and bordo cloths all came out green. The house table used to wear the
+            // already green felt_a tinted with table.html's green: green twice, a cloth near black-green, darker than
+            // both its store picture and the match screen's design (make art-check)
             string hex;
-            Color felt = Catalog.Hex(Felt3D.TryGetValue(e.id, out hex) ? hex : e.felt) * (house ? FeltLight : FeltGrey);
+            Color felt = Catalog.Hex(Felt3D.TryGetValue(e.id, out hex) ? hex : e.felt) * FeltGrey;
             felt.a = 1f;
-            Texture2D feltMap = Table3D(house ? "felt_a" : "felt_g") ?? Table3D("felt_a"), feltNormal = Table3D("felt_n");
+            Texture2D feltMap = Table3D("felt_g") ?? Table3D("felt_a"), feltNormal = Table3D("felt_n");
             Vector4 feltSt = new Vector4(0.61f, 0.61f, 0f, 0f);
             // a felt with a pattern or a centre emblem wears the designer's drawn cloth, once across the table
             Texture drawn = !string.IsNullOrEmpty(e.feltPattern) || !string.IsNullOrEmpty(e.emblem) ? Felt(e.id) : null;
@@ -217,7 +219,7 @@ namespace Kiy
             {
                 _art.Wood.SetTexture("_BaseMap", wood);
                 _art.Wood.SetVector("_BaseMap_ST", new Vector4(0.63f, 0.63f, 0f, 0f));
-                _art.Wood.SetColor("_BaseColor", Color.white * (e.rail == "walnut" ? ClubWood : WoodLight));
+                _art.Wood.SetColor("_BaseColor", Color.white * WoodLight);
                 _art.Wood.SetFloat("_Smoothness", 0.72f);
             }
             else
@@ -281,6 +283,7 @@ namespace Kiy
                     Texture t = BallArt(id, i);
                     Material m = _art.Balls[i];
                     if (t != null) m.SetTexture("_BaseMap", t);
+                    m.SetColor("_BaseColor", Color.white);   // after the neon set, which takes it down
                     m.SetFloat("_Metallic", 0f);
                     if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.8f);
                     if (m.HasProperty("_EmissionColor")) { m.SetTexture("_EmissionMap", null); m.SetColor("_EmissionColor", Color.black); m.DisableKeyword("_EMISSION"); }
@@ -295,7 +298,10 @@ namespace Kiy
             switch (e.finish)
             {
                 case "satin": smooth = 0.55f; break;
-                case "metallic": smooth = 0.82f; metal = 0.9f; break;
+                // brushed pastel metal (design K3): a fully metallic ball shows almost only what it reflects, and the
+                // club room it reflects is dark, so at 0.9 the set came out nearly black; half metal keeps the metal's
+                // own light colour and still gives it the tinted metal sheen
+                case "metallic": smooth = 0.7f; metal = 0.45f; break;
                 case "black_lacquer_gold": smooth = 0.95f; metal = 0.15f; break;
                 case "glass_core": smooth = 0.86f; break;
             }
@@ -316,12 +322,15 @@ namespace Kiy
                 m.SetTexture("_BaseMap", t);
                 m.SetFloat("_Metallic", metal);
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-                // the neon set's rings light up: the texture is its own glow map (the dark body stays dark)
+                // the neon set's rings and bands light up: the texture is its own glow map (the dark body stays dark).
+                // They glow rather than catch the lamp: the lit colour is taken down, else lamp light plus glow on a
+                // band facing up bloomed out to white (design K3: coloured light on a black glossy ball)
+                bool glow = e.finish == "emissive_ring" && !waiting;
+                m.SetColor("_BaseColor", glow ? new Color(0.3f, 0.3f, 0.3f, 1f) : Color.white);
                 if (m.HasProperty("_EmissionColor"))
                 {
-                    bool glow = e.finish == "emissive_ring" && !waiting;
                     m.SetTexture("_EmissionMap", glow ? t : null);
-                    m.SetColor("_EmissionColor", glow ? Color.white * 0.9f : Color.black);
+                    m.SetColor("_EmissionColor", glow ? Color.white * 0.8f : Color.black);
                     if (glow) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
                 }
             }
