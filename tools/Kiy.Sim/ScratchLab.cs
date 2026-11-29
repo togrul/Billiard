@@ -5,7 +5,9 @@
 //   --scratch games [n]                              bot-vs-bot 8-ball games: how often the cue ball drops after the break
 //   --scratch pocket [key=value...]                  effective target size of a corner and a side pocket, slow and firm
 // key=value overrides a physics constant for the run (SI units): e (ball restitution), mub (ball-ball friction),
-// cr (cushion restitution), muc (cushion friction), mus (slide), mur (roll).
+// cr (cushion restitution), muc (cushion friction), mus (slide), mur (roll), fall (pocket fall time), back (pocket back
+// wall restitution), sideback / cornerback (back wall: ball centre distance from the pocket centre, 0 = none). fall (pocket fall time), back (pocket back
+// wall restitution), sideback / cornerback (back wall: ball centre distance from the pocket centre, 0 = none).
 using System.Globalization;
 using Kiy.Core;
 
@@ -43,6 +45,10 @@ static class ScratchLab
                 case "muc": p.CushionFriction = v; break;
                 case "mus": p.SlideFriction = v; break;
                 case "mur": p.RollFriction = v; break;
+                case "fall": p.PocketFallTime = v; break;
+                case "back": p.PocketBackRestitution = v; break;
+                case "sideback": p.SidePocketBack = v; break;
+                case "cornerback": p.CornerPocketBack = v; break;
                 default: throw new ArgumentException("unknown key " + kv[0]);
             }
         }
@@ -195,7 +201,7 @@ static class ScratchLab
         PhysicsParams p = Apply(Games.Physics(GameMode.EightBall), mods);
         double R = p.BallRadius.ToDouble(), hx = t.HalfWidth.ToDouble(), hy = t.HalfLength.ToDouble();
         foreach (bool corner in new[] { true, false })
-            foreach (double entry in corner ? new[] { 0.0, 20, 35 } : new[] { 0.0, 20, 40 })
+            foreach (double entry in corner ? new[] { 0.0, 20, 35 } : new[] { 0.0, 20, 40, 55 })
                 foreach (double speed in new[] { 0.6, 1.5, 3.0 })
                 {
                     // the mouth's centre and the pocket axis (into the pocket)
@@ -215,7 +221,16 @@ static class ScratchLab
                         balls[0].Vel = new FxVec2(Fx.FromMicro((long)(dx * speed * 1e6)), Fx.FromMicro((long)(dy * speed * 1e6)));
                         balls[0].Wx = -(balls[0].Vel.Y / p.BallRadius); balls[0].Wy = balls[0].Vel.X / p.BallRadius;
                         var sim = new ShotSim(t, p, balls);
-                        sim.RunToRest();
+                        // only a drop on this visit counts: a ball the jaws throw back out that later rolls in from
+                        // somewhere else is a miss (it used to count, which made fast balls look easier to pocket)
+                        bool near = false;
+                        while (sim.Step())
+                        {
+                            double bx = sim.Balls[0].Pos.X.ToDouble() - mx, by = sim.Balls[0].Pos.Y.ToDouble() - my;
+                            double dist = Math.Sqrt(bx * bx + by * by);
+                            if (dist < 0.1) near = true;
+                            else if (near && dist > 0.15 && Math.Abs(sim.Balls[0].Pos.X.ToDouble()) < hx && Math.Abs(sim.Balls[0].Pos.Y.ToDouble()) < hy) break;
+                        }
                         if (!sim.Balls[0].OnTable) made++;
                     }
                     Console.WriteLine($"{(corner ? "corner" : "side  ")} entry {entry,2} deg speed {speed:0.0} m/s: effective size {made * 0.5:0} mm ({made * 0.5 / 25.4:0.00} in)");

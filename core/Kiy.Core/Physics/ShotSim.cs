@@ -26,7 +26,7 @@ namespace Kiy.Core
         // derived constants
         private readonly Fx _r, _dt, _diamSq, _rSq, _slideDv, _slideDw, _slideEnd, _rollDv, _spinDw, _invR;
         private readonly Fx _twoSevenths, _fiveOverSevenR, _fiveOverTwoR, _oneSeventh, _twoOverSeven;
-        private readonly Fx _slipEpsSq, _soundMinSpeed, _outX, _outY;
+        private readonly Fx _slipEpsSq, _soundMinSpeed, _outX, _outY, _shelfStopSq;
         private readonly Fx[] _reach;
 
         // contacts solved together in one impact
@@ -65,6 +65,8 @@ namespace Kiy.Core
             _touchTol = (_r + _r) * _touchGap * Fx.Two;
             _outX = table.HalfWidth + Fx.FromMicro(200000);
             _outY = table.HalfLength + Fx.FromMicro(200000);
+            Fx shelfStop = Fx.FromMicro(50000);
+            _shelfStopSq = shelfStop * shelfStop;
         }
 
         /// <summary>Applies the cue hit to the struck ball (the cue ball, or in free pyramid the ball the player chose).</summary>
@@ -456,29 +458,61 @@ namespace Kiy.Core
         {
             var balls = Balls;
             var pockets = Table.Pockets;
+            Fx hx = Table.HalfWidth, hy = Table.HalfLength;
             for (int i = 0; i < balls.Length; i++)
             {
-                if (!balls[i].OnTable || balls[i].Vel.IsZero) continue;
+                if (!balls[i].OnTable || !balls[i].IsMoving) continue;
                 FxVec2 p = balls[i].Pos;
                 Fx margin = _r + _r + _r;
-                if (Fx.Abs(p.X) < Table.HalfWidth - margin && Fx.Abs(p.Y) < Table.HalfLength - margin) continue;
+                if (Fx.Abs(p.X) < hx - margin && Fx.Abs(p.Y) < hy - margin) continue;
 
-                int hit = -1;
-                for (int k = 0; k < pockets.Length; k++)
+                // the pocket this ball is over or in the mouth of: the nearest one
+                int k = NearestPocket(p);
+                FxVec2 d = p - pockets[k].Center;
+                Fx distSq = d.LengthSq;
+                Fx back = k >= 4 ? P.SidePocketBack : P.CornerPocketBack;
+                bool outside = Fx.Abs(p.X) > hx || Fx.Abs(p.Y) > hy;
+
+                // the back wall of the pocket, behind the cushion line: throws a ball that has not sunk yet back out
+                if (back.Raw > 0 && outside && distSq > back * back)
                 {
-                    FxVec2 d = p - pockets[k].Center;
-                    if (d.LengthSq < pockets[k].Radius * pockets[k].Radius) { hit = k; break; }
+                    Fx dist = Fx.Sqrt(distSq);
+                    FxVec2 n = d * (Fx.One / dist);
+                    Fx vn = FxVec2.Dot(balls[i].Vel, n);
+                    if (vn.Raw > 0)
+                    {
+                        balls[i].Vel = balls[i].Vel - n * ((Fx.One + P.PocketBackRestitution) * vn);
+                        balls[i].Pos = pockets[k].Center + n * back;
+                        balls[i].Wx = balls[i].Wy = Fx.Zero;
+                        if (vn > _soundMinSpeed)
+                            Events.Add(new SimEvent { Type = SimEventType.Cushion, Step = StepCount, A = i, B = -1, Speed = vn });
+                    }
                 }
-                if (hit < 0 && (Fx.Abs(p.X) > _outX || Fx.Abs(p.Y) > _outY)) hit = NearestPocket(p);
-                if (hit < 0) continue;
+
+                bool drop;
+                if (distSq < pockets[k].Radius * pockets[k].Radius)
+                {
+                    balls[i].Fall = balls[i].Fall + _dt;
+                    drop = balls[i].Fall >= P.PocketFallTime;
+                }
+                else
+                {
+                    // half sunk on the far side of the hole it keeps falling; back on the cloth it climbs out
+                    if (!outside) balls[i].Fall = Fx.Zero;
+                    // past the far edge of the world, or, having been over the hole, almost stopped behind the cushion line
+                    drop = Fx.Abs(p.X) > _outX || Fx.Abs(p.Y) > _outY
+                        || (outside && balls[i].Fall.Raw > 0 && balls[i].Vel.LengthSq < _shelfStopSq);
+                }
+                if (!drop) continue;
 
                 Fx speed = balls[i].Vel.Length;
                 balls[i].OnTable = false;
-                balls[i].Pocket = hit;
-                balls[i].Pos = pockets[hit].Center;
+                balls[i].Pocket = k;
+                balls[i].Pos = pockets[k].Center;
                 balls[i].Vel = FxVec2.Zero;
                 balls[i].Wx = balls[i].Wy = balls[i].Wz = Fx.Zero;
-                Events.Add(new SimEvent { Type = SimEventType.Pocket, Step = StepCount, A = i, B = hit, Speed = speed });
+                balls[i].Fall = Fx.Zero;
+                Events.Add(new SimEvent { Type = SimEventType.Pocket, Step = StepCount, A = i, B = k, Speed = speed });
             }
         }
 

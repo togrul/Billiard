@@ -12,6 +12,10 @@
     "cushionFriction": 180000,
     "maxCueSpeed": 10500000,
     "maxTipOffset": 450000,
+    "pocketFallTime": 100000,
+    "pocketBackRestitution": 400000,
+    "sidePocketBack": 50000,
+    "cornerPocketBack": 0,
     "stepsPerSecond": 500
   },
   "pyramid": {
@@ -26,6 +30,10 @@
     "cushionFriction": 180000,
     "maxCueSpeed": 9000000,
     "maxTipOffset": 450000,
+    "pocketFallTime": 100000,
+    "pocketBackRestitution": 400000,
+    "sidePocketBack": 50000,
+    "cornerPocketBack": 0,
     "stepsPerSecond": 500
   },
   "snooker": {
@@ -40,6 +48,10 @@
     "cushionFriction": 180000,
     "maxCueSpeed": 9000000,
     "maxTipOffset": 450000,
+    "pocketFallTime": 100000,
+    "pocketBackRestitution": 400000,
+    "sidePocketBack": 50000,
+    "cornerPocketBack": 0,
     "stepsPerSecond": 500
   }
 }
