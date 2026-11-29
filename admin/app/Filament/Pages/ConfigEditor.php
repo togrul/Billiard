@@ -124,7 +124,7 @@ class ConfigEditor extends Page
                 try {
                     $this->kiy()->saveConfigFile($this->file, $this->json);
                 } catch (KiyApiException $e) {
-                    $this->saveError = $e->serverError ?? $e->getMessage();
+                    $this->saveError = $e->detail();
                     static::notifyKiyError($e);
 
                     return;

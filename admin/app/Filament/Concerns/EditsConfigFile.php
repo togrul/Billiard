@@ -152,7 +152,7 @@ trait EditsConfigFile
             }
             $this->kiy()->saveConfigFile(static::configName(), ConfigJson::encode($this->fromForm($state, $fresh)));
         } catch (KiyApiException $e) {
-            $this->saveError = $e->serverError ?? $e->getMessage();
+            $this->saveError = $e->detail();
             static::notifyKiyError($e);
 
             return;
