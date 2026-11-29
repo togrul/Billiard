@@ -384,6 +384,51 @@ public sealed class Db
         ALTER TABLE daily_shots ADD PRIMARY KEY (player_id, day, game);
         CREATE INDEX daily_shots_day ON daily_shots (day, game);
         """,
+        // 17: "Ruh duel" (GhostDuels.cs): two solo runs on one seeded rack, played apart; each run is its stroke list (a replay)
+        """
+        CREATE TABLE ghost_duels (
+            id          text PRIMARY KEY,
+            game        text NOT NULL,
+            seed        bigint NOT NULL,
+            kind        text NOT NULL,                 -- friend, link, random
+            challenger  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            opponent    text REFERENCES players(id) ON DELETE CASCADE,
+            requester   text NOT NULL,                 -- who asked for it (the open-challenge cap)
+            source_run  bigint,                        -- random: the stored run raced
+            status      text NOT NULL DEFAULT 'open',  -- open, done, expired, pool
+            winner      int NOT NULL DEFAULT -2,       -- -2 none, -1 draw, 0 challenger, 1 opponent
+            created_at  timestamptz NOT NULL,
+            sent_at     timestamptz,                   -- the challenger's run finished: the opponent's hours start
+            expires_at  timestamptz NOT NULL,
+            finished_at timestamptz
+        );
+        CREATE INDEX ghost_duels_challenger ON ghost_duels (challenger, created_at DESC);
+        CREATE INDEX ghost_duels_opponent ON ghost_duels (opponent, created_at DESC);
+        CREATE INDEX ghost_duels_open ON ghost_duels (status, expires_at);
+        CREATE TABLE ghost_runs (
+            id          bigserial PRIMARY KEY,
+            duel_id     text NOT NULL REFERENCES ghost_duels(id) ON DELETE CASCADE,
+            seat        int NOT NULL,
+            player_id   text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            game        text NOT NULL,
+            seed        bigint NOT NULL,
+            rating      int NOT NULL DEFAULT 1000,
+            replay      text NOT NULL,
+            strokes     int NOT NULL DEFAULT 0,
+            fouls       int NOT NULL DEFAULT 0,
+            cleared     int NOT NULL DEFAULT 0,
+            think_ms    bigint NOT NULL DEFAULT 0,
+            done        boolean NOT NULL DEFAULT false,
+            copied      boolean NOT NULL DEFAULT false, -- a stored run copied in as a random rival
+            reward      int NOT NULL DEFAULT 0,
+            started_at  timestamptz NOT NULL,
+            last_at     timestamptz NOT NULL,
+            finished_at timestamptz,
+            UNIQUE (duel_id, seat)
+        );
+        CREATE INDEX ghost_runs_pool ON ghost_runs (game, rating) WHERE done AND NOT copied;
+        CREATE INDEX ghost_runs_player ON ghost_runs (player_id, seed);
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

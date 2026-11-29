@@ -4279,6 +4279,230 @@
   {
    "k": "Güc zolağı, fırlanma topu və emosiya düyməsi sola keçir, stol sağa sürüşür.",
    "v": "Güç çubuğu, falso topu ve emoji düğmesi sola geçer, masa sağa kayar."
+  },
+  {
+   "k": "Bu duel üçün oyunun artıq bitib",
+   "v": "Bu düelloyu zaten oynadın"
+  },
+  {
+   "k": "Çağırış göndərildi: {0}",
+   "v": "Meydan okuma gönderildi: {0}"
+  },
+  {
+   "k": "{0} səni Ruh duelinə çağırır",
+   "v": "{0} seni Hayalet düelloya çağırıyor"
+  },
+  {
+   "k": "Ruh dueli: {0} ilə qalib gəldin",
+   "v": "Hayalet düello: {0} karşısında kazandın"
+  },
+  {
+   "k": "Ruh dueli: {0} qalib gəldi",
+   "v": "Hayalet düello: {0} kazandı"
+  },
+  {
+   "k": "Ruh dueli: {0} ilə heç-heçə",
+   "v": "Hayalet düello: {0} ile berabere"
+  },
+  {
+   "k": "+{0} Təbaşir",
+   "v": "+{0} Tebeşir"
+  },
+  {
+   "k": "Ruh dueli",
+   "v": "Hayalet düello"
+  },
+  {
+   "k": "Hər zərbədə əvvəl ən kiçik topa dəy · bütün topları sal",
+   "v": "Her vuruşta önce en küçük topa vur · hepsini sok"
+  },
+  {
+   "k": "Bütün topları sal · az zərbə, az faul",
+   "v": "Bütün topları sok · az vuruş, az faul"
+  },
+  {
+   "k": "{0}/{1} top · zərbə {2}/{3}",
+   "v": "{0}/{1} top · vuruş {2}/{3}"
+  },
+  {
+   "k": "Bitdi: {0}/{1} top · {2} zərbə · {3} faul",
+   "v": "Bitti: {0}/{1} top · {2} vuruş · {3} faul"
+  },
+  {
+   "k": "Bu oyunu açmaq olmadı",
+   "v": "Bu oyun açılamadı"
+  },
+  {
+   "k": "{0}: oyunun təkrarı · çıxmaq üçün hesaba toxun",
+   "v": "{0}: oyunun tekrarı · çıkmak için skora dokun"
+  },
+  {
+   "k": "Son: {0} top · {1} zərbə · {2} faul",
+   "v": "Son: {0} top · {1} vuruş · {2} faul"
+  },
+  {
+   "k": "Zərbə {0}",
+   "v": "Vuruş {0}"
+  },
+  {
+   "k": "Açıq çağırışların çoxdur: əvvəlkiləri bitir",
+   "v": "Çok fazla açık meydan okuma var: öncekileri bitir"
+  },
+  {
+   "k": "Bu oyunçu dostun deyil",
+   "v": "Bu oyuncu arkadaşın değil"
+  },
+  {
+   "k": "Bu duel tapılmadı",
+   "v": "Düello bulunamadı"
+  },
+  {
+   "k": "Bu duel bağlanıb",
+   "v": "Bu düello kapandı"
+  },
+  {
+   "k": "Rəqib hələ oynamayıb",
+   "v": "Rakip henüz oynamadı"
+  },
+  {
+   "k": "Əvvəl özün oyna",
+   "v": "Önce kendin oyna"
+  },
+  {
+   "k": "Bu oyunçu hələ oynamayıb",
+   "v": "Bu oyuncu henüz oynamadı"
+  },
+  {
+   "k": "Ruh dueli 8-top və 9-top ilədir",
+   "v": "Hayalet düello 8 top ve 9 top iledir"
+  },
+  {
+   "k": "Rəqib onlayn olmasa da",
+   "v": "Rakip çevrimdışı olsa da"
+  },
+  {
+   "k": "Ruh",
+   "v": "Hayalet"
+  },
+  {
+   "k": "dueli",
+   "v": "düello"
+  },
+  {
+   "k": "Eyni düzülüşü hər biriniz tək təmizləyir. Server hər zərbəni yoxlayır: çox top, sonra az zərbə (faul +2), sonra az vaxt qalib gəlir.",
+   "v": "Aynı dizilişi her biriniz tek başına temizler. Sunucu her vuruşu kontrol eder: çok top, sonra az vuruş (faul +2), sonra az süre kazanır."
+  },
+  {
+   "k": "Oyun",
+   "v": "Oyun"
+  },
+  {
+   "k": "8-top · stolu təmizlə",
+   "v": "8 top · masayı temizle"
+  },
+  {
+   "k": "9-top · sıra ilə",
+   "v": "9 top · sırayla"
+  },
+  {
+   "k": "Təsadüfi rəqib",
+   "v": "Rastgele rakip"
+  },
+  {
+   "k": "Link ilə çağır",
+   "v": "Bağlantıyla çağır"
+  },
+  {
+   "k": "Açıq çağırışlar: {0}/{1}",
+   "v": "Açık meydan okumalar: {0}/{1}"
+  },
+  {
+   "k": "Duellərin",
+   "v": "Düelloların"
+  },
+  {
+   "k": "Dostunu çağır",
+   "v": "Arkadaşını çağır"
+  },
+  {
+   "k": "Dost kodu ilə oynadığın oyunçular burada görünür. Linki isə istənilən adama göndərə bilərsən.",
+   "v": "Arkadaş koduyla oynadığın oyuncular burada görünür. Bağlantıyı ise herkese gönderebilirsin."
+  },
+  {
+   "k": "Çağır",
+   "v": "Çağır"
+  },
+  {
+   "k": "Link hələ açılmayıb",
+   "v": "Bağlantı henüz açılmadı"
+  },
+  {
+   "k": "Onun oyununa bax",
+   "v": "Onun oyununu izle"
+  },
+  {
+   "k": "Özünə bax",
+   "v": "Kendininkini izle"
+  },
+  {
+   "k": "Göndər",
+   "v": "Gönder"
+  },
+  {
+   "k": "Qalib gəldin",
+   "v": "Kazandın"
+  },
+  {
+   "k": "Uduzdun",
+   "v": "Kaybettin"
+  },
+  {
+   "k": "Heç-heçə",
+   "v": "Berabere"
+  },
+  {
+   "k": "Vaxt doldu",
+   "v": "Süre doldu"
+  },
+  {
+   "k": "Qaçışın hovuzdadır: rəqiblər onunla yarışacaq",
+   "v": "Oyunun havuzda: rakipler onunla yarışacak"
+  },
+  {
+   "k": "Növbə səndədir · {0}",
+   "v": "Sıra sende · {0}"
+  },
+  {
+   "k": "Rəqib oynayır · {0}",
+   "v": "Rakip oynuyor · {0}"
+  },
+  {
+   "k": "Rəqib əvvəl oynayır · {0}",
+   "v": "Rakip önce oynuyor · {0}"
+  },
+  {
+   "k": "{0} saat qalıb",
+   "v": "{0} saat kaldı"
+  },
+  {
+   "k": "{0} dəq qalıb",
+   "v": "{0} dk kaldı"
+  },
+  {
+   "k": "{0}/{1} top · {2} zərbə · {3} faul · {4} san",
+   "v": "{0}/{1} top · {2} vuruş · {3} faul · {4} sn"
+  },
+  {
+   "k": "Kiy-də Ruh dueli: eyni stolu məndən yaxşı təmizləyə bilərsən?",
+   "v": "Kiy'de Hayalet düello: aynı masayı benden iyi temizleyebilir misin?"
+  },
+  {
+   "k": "Link kopyalandı: göndər, dostun oyunda açsın",
+   "v": "Bağlantı kopyalandı: gönder, arkadaşın oyunda açsın"
+  },
+  {
+   "k": "Ruh dueli · {0}",
+   "v": "Hayalet düello · {0}"
   }
  ]
 }

@@ -4279,6 +4279,230 @@
   {
    "k": "Güc zolağı, fırlanma topu və emosiya düyməsi sola keçir, stol sağa sürüşür.",
    "v": "The power bar, spin ball and emote button move to the left; the table shifts right."
+  },
+  {
+   "k": "Bu duel üçün oyunun artıq bitib",
+   "v": "You've already played this duel"
+  },
+  {
+   "k": "Çağırış göndərildi: {0}",
+   "v": "Challenge sent: {0}"
+  },
+  {
+   "k": "{0} səni Ruh duelinə çağırır",
+   "v": "{0} challenges you to a Ghost duel"
+  },
+  {
+   "k": "Ruh dueli: {0} ilə qalib gəldin",
+   "v": "Ghost duel: you beat {0}"
+  },
+  {
+   "k": "Ruh dueli: {0} qalib gəldi",
+   "v": "Ghost duel: {0} won"
+  },
+  {
+   "k": "Ruh dueli: {0} ilə heç-heçə",
+   "v": "Ghost duel: a draw with {0}"
+  },
+  {
+   "k": "+{0} Təbaşir",
+   "v": "+{0} Chalk"
+  },
+  {
+   "k": "Ruh dueli",
+   "v": "Ghost duel"
+  },
+  {
+   "k": "Hər zərbədə əvvəl ən kiçik topa dəy · bütün topları sal",
+   "v": "Hit the lowest ball first every time · pot them all"
+  },
+  {
+   "k": "Bütün topları sal · az zərbə, az faul",
+   "v": "Pot every ball · few shots, few fouls"
+  },
+  {
+   "k": "{0}/{1} top · zərbə {2}/{3}",
+   "v": "{0}/{1} balls · shot {2}/{3}"
+  },
+  {
+   "k": "Bitdi: {0}/{1} top · {2} zərbə · {3} faul",
+   "v": "Done: {0}/{1} balls · {2} shots · {3} fouls"
+  },
+  {
+   "k": "Bu oyunu açmaq olmadı",
+   "v": "Couldn't open this run"
+  },
+  {
+   "k": "{0}: oyunun təkrarı · çıxmaq üçün hesaba toxun",
+   "v": "{0}: replay of the run · tap the score to leave"
+  },
+  {
+   "k": "Son: {0} top · {1} zərbə · {2} faul",
+   "v": "Final: {0} balls · {1} shots · {2} fouls"
+  },
+  {
+   "k": "Zərbə {0}",
+   "v": "Shot {0}"
+  },
+  {
+   "k": "Açıq çağırışların çoxdur: əvvəlkiləri bitir",
+   "v": "Too many open challenges: finish the ones you have"
+  },
+  {
+   "k": "Bu oyunçu dostun deyil",
+   "v": "This player isn't your friend"
+  },
+  {
+   "k": "Bu duel tapılmadı",
+   "v": "Duel not found"
+  },
+  {
+   "k": "Bu duel bağlanıb",
+   "v": "This duel is closed"
+  },
+  {
+   "k": "Rəqib hələ oynamayıb",
+   "v": "Your rival hasn't played yet"
+  },
+  {
+   "k": "Əvvəl özün oyna",
+   "v": "Play your own run first"
+  },
+  {
+   "k": "Bu oyunçu hələ oynamayıb",
+   "v": "This player hasn't played yet"
+  },
+  {
+   "k": "Ruh dueli 8-top və 9-top ilədir",
+   "v": "Ghost duels are 8-ball and 9-ball"
+  },
+  {
+   "k": "Rəqib onlayn olmasa da",
+   "v": "Even when your rival is offline"
+  },
+  {
+   "k": "Ruh",
+   "v": "Ghost"
+  },
+  {
+   "k": "dueli",
+   "v": "duel"
+  },
+  {
+   "k": "Eyni düzülüşü hər biriniz tək təmizləyir. Server hər zərbəni yoxlayır: çox top, sonra az zərbə (faul +2), sonra az vaxt qalib gəlir.",
+   "v": "You each clear the same rack alone. The server checks every shot: most balls wins, then fewest shots (a foul adds 2), then least time."
+  },
+  {
+   "k": "Oyun",
+   "v": "Game"
+  },
+  {
+   "k": "8-top · stolu təmizlə",
+   "v": "8-ball · clear the table"
+  },
+  {
+   "k": "9-top · sıra ilə",
+   "v": "9-ball · in rotation"
+  },
+  {
+   "k": "Təsadüfi rəqib",
+   "v": "Random rival"
+  },
+  {
+   "k": "Link ilə çağır",
+   "v": "Challenge with a link"
+  },
+  {
+   "k": "Açıq çağırışlar: {0}/{1}",
+   "v": "Open challenges: {0}/{1}"
+  },
+  {
+   "k": "Duellərin",
+   "v": "Your duels"
+  },
+  {
+   "k": "Dostunu çağır",
+   "v": "Challenge a friend"
+  },
+  {
+   "k": "Dost kodu ilə oynadığın oyunçular burada görünür. Linki isə istənilən adama göndərə bilərsən.",
+   "v": "Players you've played with a friend code show up here. You can send the link to anyone."
+  },
+  {
+   "k": "Çağır",
+   "v": "Challenge"
+  },
+  {
+   "k": "Link hələ açılmayıb",
+   "v": "Link not opened yet"
+  },
+  {
+   "k": "Onun oyununa bax",
+   "v": "Watch their run"
+  },
+  {
+   "k": "Özünə bax",
+   "v": "Watch yours"
+  },
+  {
+   "k": "Göndər",
+   "v": "Send"
+  },
+  {
+   "k": "Qalib gəldin",
+   "v": "You won"
+  },
+  {
+   "k": "Uduzdun",
+   "v": "You lost"
+  },
+  {
+   "k": "Heç-heçə",
+   "v": "Draw"
+  },
+  {
+   "k": "Vaxt doldu",
+   "v": "Time ran out"
+  },
+  {
+   "k": "Qaçışın hovuzdadır: rəqiblər onunla yarışacaq",
+   "v": "Your run is in the pool: rivals will race it"
+  },
+  {
+   "k": "Növbə səndədir · {0}",
+   "v": "Your turn · {0}"
+  },
+  {
+   "k": "Rəqib oynayır · {0}",
+   "v": "Rival is playing · {0}"
+  },
+  {
+   "k": "Rəqib əvvəl oynayır · {0}",
+   "v": "Rival plays first · {0}"
+  },
+  {
+   "k": "{0} saat qalıb",
+   "v": "{0} h left"
+  },
+  {
+   "k": "{0} dəq qalıb",
+   "v": "{0} min left"
+  },
+  {
+   "k": "{0}/{1} top · {2} zərbə · {3} faul · {4} san",
+   "v": "{0}/{1} balls · {2} shots · {3} fouls · {4} s"
+  },
+  {
+   "k": "Kiy-də Ruh dueli: eyni stolu məndən yaxşı təmizləyə bilərsən?",
+   "v": "A Ghost duel in Kiy: can you clear the same table better than me?"
+  },
+  {
+   "k": "Link kopyalandı: göndər, dostun oyunda açsın",
+   "v": "Link copied: send it so your friend opens it in the game"
+  },
+  {
+   "k": "Ruh dueli · {0}",
+   "v": "Ghost duel · {0}"
   }
  ]
 }
