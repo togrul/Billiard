@@ -1,0 +1,108 @@
+{
+ "entries": [
+  {
+   "id": "avatar_sekkizlik",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_zerbe",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_alov_topu",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_neon_kiy",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_xezer_gecesi",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_alov_qulleleri",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_nar",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "avatar_qizil_tac",
+   "kind": "avatar",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0
+  },
+  {
+   "id": "frame_qizil_axin",
+   "kind": "frame",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0.6875
+  },
+  {
+   "id": "frame_neon_nebz",
+   "kind": "frame",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0.6875
+  },
+  {
+   "id": "frame_ulduz_orbiti",
+   "kind": "frame",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0.6875
+  },
+  {
+   "id": "frame_simsek",
+   "kind": "frame",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0.6875
+  },
+  {
+   "id": "frame_alov_halqasi",
+   "kind": "frame",
+   "frames": 32,
+   "cols": 8,
+   "fps": 16,
+   "hole": 0.6875
+  }
+ ]
+}

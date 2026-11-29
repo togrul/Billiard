@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Kiy — oyun effektləri</title>
+<link rel="stylesheet" href="kiy.css">
+</head>
+<body>
+<div class="x-dc">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070708}
+.tl{padding:10px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#17171B,#0F0F12) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--rc) 65%,transparent),rgba(255,236,200,.04) 45%,color-mix(in srgb,var(--rc) 30%,transparent)) border-box}
+.fx{position:relative;height:var(--fh,124px);border-radius:12px;overflow:hidden;background:radial-gradient(80% 90% at 50% 45%,#13805C,#0B5C41 55%,#063A29);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 3px 10px rgba(0,0,0,.5)}
+.fx.dk{background:radial-gradient(80% 90% at 50% 40%,#1E1A12,#0E0C08 60%,#060504)}
+.fx>.tag{position:absolute;left:8px;top:8px;z-index:5;height:18px;font-size:8.5px}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.pkc{width:34px;height:34px;border-radius:50%;z-index:3;background:radial-gradient(circle at 50% 58%,#000 0 50%,#121212 62%,#2A2A2A 70%,rgba(0,0,0,0) 72%),conic-gradient(#FCE9B6,#94672A,#E3BC6A,#5E401A,#FCE9B6)}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 2px}
+.cp b{font:600 13px/1.2 Inter}
+.pr{display:flex;align-items:center;gap:5px;font:800 12.5px/1 Inter;color:#F5EDDE;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr .coin{width:16px;height:16px}.pr .chalk{width:14px;height:14px}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;align-items:baseline;justify-content:space-between}
+.sh h2{margin:0;font:700 24px/1 'Playfair Display',serif}
+.sh span{font:500 12px/1 Inter;color:#9F988B}
+.ball{position:absolute;width:20px;height:20px;border-radius:50%;z-index:3;background:radial-gradient(circle at 33% 27%,#FFFFFF 0 6%,rgba(255,255,255,.4) 14%,rgba(255,255,255,0) 30%),radial-gradient(circle at 45% 40%,#F5EFE2,#CFC6B4 75%,#A89F8E);box-shadow:2px 4px 5px rgba(0,0,0,.6)}
+.conf{position:absolute;width:6px;height:11px;border-radius:1px}
+</style>
+
+<div class="grain" style="position:relative;width:1760px;height:1400px;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;gap:30px;color:#F5EDDE;font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 50% at 15% 0%,#2A1A12 0%,rgba(7,7,8,0) 70%),#070708">
+
+<header style="display:flex;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span class="cap orn gold">Kosmetik kolleksiya · K4</span>
+<h1 class="disp" style="margin:0;font-size:52px;line-height:1">Oyun <span class="disp-i gt">effektləri</span></h1>
+<span class="sub" style="font-size:14px">Luza, qırış izi, nişan xətti və qələbə — matçda rəqibin də gördüyü anlar</span>
+</div>
+<span class="tag rg">Hamısı yalnız görünüş · nişan xəttinin uzunluğu dəyişmir</span>
+</header>
+<div class="rule"></div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px">
+
+<div style="display:flex;flex-direction:column;gap:36px">
+<section class="sec">
+<div class="sh"><h2>Luza effektləri</h2><span>Daş luzaya düşəndə · 8 dizayn</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+
+<div class="card tl" style="--rc:#BFC4CB"><div class="fx"><span class="tag r1">Adi</span>
+<span class="c" style="width:104px;height:104px;border-radius:50%;border:1px solid rgba(252,233,182,.2)"></span><span class="c" style="width:76px;height:76px;border-radius:50%;border:1.5px solid rgba(252,233,182,.45)"></span><span class="c" style="width:52px;height:52px;border-radius:50%;border:2px solid #FCE9B6;box-shadow:0 0 12px rgba(252,233,182,.6)"></span><span class="c pkc"></span></div>
+<div class="cp"><b>Qızılı halqa</b><span class="pr"><span class="chalk"></span>800</span></div></div>
+
+<div class="card tl" style="--rc:#7DAEF7"><div class="fx"><span class="tag r2">Nadir</span>
+<span class="c" style="width:92px;height:100px;margin-top:-14px;border-radius:50% 50% 45% 45% / 62% 62% 38% 38%;background:radial-gradient(circle at 50% 70%,#FFF6C8 0 12%,#FFC24A 28%,#F06A2A 48%,rgba(200,40,20,0) 72%);filter:blur(1.5px)"></span><span class="c" style="width:30px;height:46px;margin-top:-18px;border-radius:50% 50% 45% 45% / 70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#FFFFFF,#FFE08A 60%,rgba(255,200,80,0))"></span><span class="c pkc"></span></div>
+<div class="cp"><b>Alov</b><span class="pr"><span class="coin"></span>120</span></div></div>
+
+<div class="card tl" style="--rc:#7DAEF7"><div class="fx"><span class="tag r2">Nadir</span>
+<span class="c" style="width:110px;height:110px;border-radius:50%;background:repeating-conic-gradient(from 8deg,rgba(220,245,255,.85) 0 3deg,rgba(0,0,0,0) 3deg 30deg);-webkit-mask:radial-gradient(circle,transparent 18px,#000 20px,transparent 55px);mask:radial-gradient(circle,transparent 18px,#000 20px,transparent 55px)"></span><span class="c" style="width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(160,220,255,.45),rgba(160,220,255,0) 70%)"></span><span class="c pkc" style="background:radial-gradient(circle at 50% 58%,#000 0 50%,#121212 62%,#2A2A2A 70%,rgba(0,0,0,0) 72%),conic-gradient(#FFFFFF,#9CC9E0,#E8F6FF,#6A9AB8,#FFFFFF)"></span></div>
+<div class="cp"><b>Buz</b><span class="pr"><span class="coin"></span>120</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx" style="background:radial-gradient(80% 90% at 50% 45%,#1A1440,#0B0920 60%,#06050F)"><span class="tag r3">Epik</span>
+<span class="c" style="width:84px;height:84px;border-radius:50%;border:2px solid #FF4FD8;box-shadow:0 0 14px #FF4FD8,inset 0 0 10px #FF4FD8;opacity:.8"></span><span class="c" style="width:56px;height:56px;border-radius:50%;border:2px solid #3EE6FF;box-shadow:0 0 14px #3EE6FF,inset 0 0 10px #3EE6FF"></span><span class="c pkc" style="background:radial-gradient(circle,#000 0 55%,#0B0B12 70%)"></span></div>
+<div class="cp"><b>Neon</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx"><span class="tag r3">Epik</span>
+<span class="c" style="width:130px;height:110px;background:radial-gradient(circle at 20% 30%,#FFF4D6 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 80% 25%,#FCE9B6 0 2px,rgba(0,0,0,0) 3px),radial-gradient(circle at 30% 80%,#FCE9B6 0 1.2px,rgba(0,0,0,0) 2px),radial-gradient(circle at 75% 75%,#FFFFFF 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 50% 12%,#FFFFFF 0 1.2px,rgba(0,0,0,0) 2px),radial-gradient(circle at 10% 60%,#E3BC6A 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 92% 55%,#E3BC6A 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 60% 92%,#FFF4D6 0 1.2px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(252,233,182,.35),rgba(252,233,182,0) 55%)"></span><span class="c pkc"></span></div>
+<div class="cp"><b>Ulduz tozu</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx"><span class="tag r3">Epik</span>
+<span class="c" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#FF6A7A 0 2px,rgba(0,0,0,0) 3px) 0 0/13px 13px;-webkit-mask:radial-gradient(circle,transparent 18px,#000 22px,transparent 56px);mask:radial-gradient(circle,transparent 18px,#000 22px,transparent 56px)"></span><span class="c" style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(226,70,90,.5),rgba(226,70,90,0) 70%)"></span><span class="c pkc"></span></div>
+<div class="cp"><b>Nar dənələri</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx" style="background:radial-gradient(80% 90% at 50% 45%,#14203A,#0A1222 60%,#05080F)"><span class="tag r4">Əfsanəvi</span>
+<svg class="c" width="120" height="110" viewBox="0 0 120 110" aria-hidden="true" style="filter:drop-shadow(0 0 6px #FFE97A) drop-shadow(0 0 14px #8DB3FA)"><polyline points="60,4 50,36 66,40 48,72" fill="none" stroke="#FFFBE0" stroke-width="3" stroke-linejoin="round"/><polyline points="104,30 82,46 92,54 72,62" fill="none" stroke="#FFFBE0" stroke-width="2" stroke-linejoin="round"/><polyline points="14,40 34,52 26,58 46,66" fill="none" stroke="#FFFBE0" stroke-width="2" stroke-linejoin="round"/></svg>
+<span class="c pkc" style="margin-top:16px"></span></div>
+<div class="cp"><b>Şimşək</b><span class="pr"><span class="coin"></span>720</span></div></div>
+
+<div class="card tl" style="--rc:#F0776D"><div class="fx" style="background:radial-gradient(80% 90% at 50% 45%,#1C1640,#0B0820 60%,#040310)"><span class="tag r5">Mifik</span>
+<span class="c" style="width:112px;height:112px;border-radius:50%;background:conic-gradient(from 30deg,#8A4FE8,rgba(11,8,32,0) 25%,#E84F9A 45%,rgba(11,8,32,0) 70%,#3FC8D0 85%,#8A4FE8);-webkit-mask:radial-gradient(circle,transparent 20px,#000 24px,transparent 56px);mask:radial-gradient(circle,transparent 20px,#000 24px,transparent 56px);filter:blur(1px)"></span><span class="c" style="width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,220,180,.8),0 0 20px rgba(255,200,150,.7)"></span><span class="c" style="width:46px;height:46px;border-radius:50%;background:#000;z-index:3"></span></div>
+<div class="cp"><b>Qara dəlik</b><span class="pr"><span class="coin"></span>1 600</span></div></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="sh"><h2>Qırış izi</h2><span>Güclü zərbədə ağ daşın arxasında · 6 dizayn</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+
+<div class="card tl" style="--rc:#7DAEF7"><div class="fx" style="--fh:104px"><span class="tag r2">Nadir</span>
+<span style="position:absolute;left:14px;right:52px;top:46px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(160,200,255,0),rgba(160,200,255,.55) 60%,#FFFFFF);filter:blur(1.5px)"></span><span class="ball" style="right:34px;top:42px"></span></div>
+<div class="cp"><b>Kometa</b><span class="pr"><span class="coin"></span>120</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx" style="--fh:104px"><span class="tag r3">Epik</span>
+<span style="position:absolute;left:14px;right:52px;top:44px;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(240,80,30,0),rgba(240,100,40,.6) 50%,#FFD27A);filter:blur(2px)"></span><span style="position:absolute;left:30px;right:60px;top:30px;height:44px;background:radial-gradient(circle at 20% 30%,#FFB13B 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 45% 75%,#FFD27A 0 1.5px,rgba(0,0,0,0) 2.5px),radial-gradient(circle at 70% 20%,#FF7A3B 0 1.2px,rgba(0,0,0,0) 2px),radial-gradient(circle at 85% 80%,#FFE6A0 0 1.5px,rgba(0,0,0,0) 2.5px)"></span><span class="ball" style="right:34px;top:42px"></span></div>
+<div class="cp"><b>Qor</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx" style="--fh:104px"><span class="tag r4">Əfsanəvi</span>
+<span style="position:absolute;left:10px;right:50px;top:36px;height:14px;border-radius:50%;background:linear-gradient(90deg,rgba(80,255,170,0),rgba(80,255,170,.7) 70%,#C8FFE6);transform:skewY(-4deg);filter:blur(2px)"></span><span style="position:absolute;left:24px;right:50px;top:52px;height:12px;border-radius:50%;background:linear-gradient(90deg,rgba(180,120,255,0),rgba(180,120,255,.7) 70%,#EAD8FF);transform:skewY(5deg);filter:blur(2px)"></span><span class="ball" style="right:34px;top:42px"></span></div>
+<div class="cp"><b>Aurora</b><span class="pr"><span class="coin"></span>720</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx" style="--fh:104px"><span class="tag r3">Epik</span>
+<span style="position:absolute;left:14px;right:54px;top:38px;height:28px;background:radial-gradient(circle,#FCE9B6 0 1.4px,rgba(0,0,0,0) 2.2px) 0 0/8px 7px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)"></span><span class="ball" style="right:34px;top:42px"></span></div>
+<div class="cp"><b>Qızıl toz</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#7DAEF7"><div class="fx" style="--fh:104px"><span class="tag r2">Nadir</span>
+<span style="position:absolute;left:14px;right:50px;top:30px;height:44px;border-radius:50%;background:radial-gradient(ellipse at 80% 50%,rgba(230,230,235,.5),rgba(200,200,210,.15) 50%,rgba(0,0,0,0) 75%);filter:blur(4px)"></span><span class="ball" style="right:34px;top:42px"></span></div>
+<div class="cp"><b>Duman</b><span class="pr"><span class="coin"></span>120</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx" style="--fh:104px;background:radial-gradient(80% 90% at 50% 45%,#14203A,#0A1222 60%,#05080F)"><span class="tag r4">Əfsanəvi</span>
+<svg aria-hidden="true" style="position:absolute;left:12px;top:30px;filter:drop-shadow(0 0 5px #3EE6FF)" width="200" height="44" viewBox="0 0 200 44"><polyline points="0,22 20,10 34,30 52,12 70,32 88,14 106,28 124,16 142,26 160,20 180,22" fill="none" stroke="#C8F8FF" stroke-width="2" stroke-linejoin="round" stroke-opacity=".9"/></svg><span class="ball" style="right:34px;top:42px;box-shadow:0 0 12px #3EE6FF,2px 4px 5px rgba(0,0,0,.6)"></span></div>
+<div class="cp"><b>Elektrik</b><span class="pr"><span class="coin"></span>720</span></div></div>
+</div>
+</section>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:36px">
+<section class="sec">
+<div class="sh"><h2>Nişan xətti üslubu</h2><span>Yalnız rəng və naxış · uzunluq hamı üçün eyni · 6 dizayn</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+
+<div class="card tl" style="--rc:#BFC4CB"><div class="fx" style="--fh:104px"><span class="tag r1">Adi</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:42px;right:44px;top:51px;height:2px;background:#FFFFFF;box-shadow:0 0 6px rgba(255,255,255,.6)"></span><span style="position:absolute;right:24px;top:42px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px solid #FFFFFF"></span></div>
+<div class="cp"><b>Klassik</b><span class="pr" style="color:#56D3A4">Pulsuz</span></div></div>
+
+<div class="card tl" style="--rc:#7DAEF7"><div class="fx" style="--fh:104px"><span class="tag r2">Nadir</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:42px;right:44px;top:50px;height:4px;background:radial-gradient(circle,#F0CE83 0 1.8px,rgba(0,0,0,0) 2.2px) 0 0/9px 4px"></span><span style="position:absolute;right:24px;top:42px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px dashed #F0CE83"></span></div>
+<div class="cp"><b>Qızılı nöqtə</b><span class="pr"><span class="chalk"></span>1 500</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx" style="--fh:104px;background:radial-gradient(80% 90% at 50% 45%,#1A1440,#0B0920 60%,#06050F)"><span class="tag r3">Epik</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:42px;right:44px;top:51px;height:2px;background:#3EE6FF;box-shadow:0 0 6px #3EE6FF,0 0 14px #3EE6FF"></span><span style="position:absolute;right:24px;top:42px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px solid #FF4FD8;box-shadow:0 0 8px #FF4FD8"></span></div>
+<div class="cp"><b>Neon</b><span class="pr"><span class="coin"></span>240</span></div></div>
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx" style="--fh:104px"><span class="tag r3">Epik</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:42px;right:44px;top:51.5px;height:1.5px;background:#FF5A4F;box-shadow:0 0 4px #FF5A4F,0 0 12px #FF2A1F"></span><span style="position:absolute;right:30px;top:48px;width:8px;height:8px;border-radius:50%;background:#FF5A4F;box-shadow:0 0 10px #FF2A1F"></span></div>
+<div class="cp"><b>Lazer</b><span class="pr"><span class="coin"></span>240</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx" style="--fh:104px"><span class="tag r4">Əfsanəvi</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:42px;right:44px;top:49px;height:5px;border-radius:3px;background:repeating-linear-gradient(60deg,#FCE9B6 0 3px,#94672A 3px 5px,#F5EDDE 5px 8px)"></span><span style="position:absolute;right:24px;top:42px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid #E3BC6A"></span></div>
+<div class="cp"><b>İpək ip</b><span class="pr"><span class="coin"></span>600</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx" style="--fh:104px;background:radial-gradient(80% 90% at 50% 45%,#123A4A,#0A1E28 60%,#050C10)"><span class="tag r4">Əfsanəvi</span>
+<span class="ball" style="left:20px;top:42px"></span><span style="position:absolute;left:44px;right:46px;top:48px;height:8px;background:linear-gradient(135deg,rgba(0,0,0,0) 0 30%,#E8F8FF 30% 70%,rgba(0,0,0,0) 70%) 0 0/12px 8px,linear-gradient(45deg,rgba(0,0,0,0) 0 30%,#BFEAFF 30% 70%,rgba(0,0,0,0) 70%) 6px 0/12px 8px;filter:drop-shadow(0 0 4px #9CDFFF)"></span><span style="position:absolute;right:24px;top:42px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px solid #E8F8FF;box-shadow:0 0 8px #9CDFFF"></span></div>
+<div class="cp"><b>Kristal</b><span class="pr"><span class="coin"></span>600</span></div></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="sh"><h2>Qələbə effekti</h2><span>Nəticə ekranında və rəqibin ekranında · 4 dizayn</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+
+<div class="card tl" style="--rc:#BE98F5"><div class="fx dk" style="--fh:150px"><span class="tag r3">Epik</span>
+<span class="conf" style="left:30px;top:24px;background:#E3BC6A;transform:rotate(25deg)"></span><span class="conf" style="left:70px;top:96px;background:#FCE9B6;transform:rotate(-40deg)"></span><span class="conf" style="left:110px;top:36px;background:#F2B45A;transform:rotate(70deg)"></span><span class="conf" style="left:290px;top:30px;background:#FCE9B6;transform:rotate(-20deg)"></span><span class="conf" style="left:320px;top:104px;background:#E3BC6A;transform:rotate(45deg)"></span><span class="conf" style="left:250px;top:116px;background:#F5EDDE;transform:rotate(10deg)"></span><span class="conf" style="left:60px;top:58px;background:#94672A;transform:rotate(-65deg)"></span><span class="conf" style="left:340px;top:64px;background:#94672A;transform:rotate(80deg)"></span><span class="conf" style="left:150px;top:118px;background:#E3BC6A;transform:rotate(-15deg)"></span>
+<span class="c disp gt" style="font-size:42px;line-height:1">Qələbə</span></div>
+<div class="cp"><b>Qızıl konfeti</b><span class="pr"><span class="coin"></span>320</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx dk" style="--fh:150px"><span class="tag r4">Əfsanəvi</span>
+<span class="rays c" style="width:300px;height:300px"></span><span class="c halo" style="width:220px;height:220px"></span>
+<span class="c disp gt" style="font-size:42px;line-height:1">Qələbə</span></div>
+<div class="cp"><b>Şüa partlayışı</b><span class="pr"><span class="coin"></span>720</span></div></div>
+
+<div class="card tl" style="--rc:#F2B45A"><div class="fx dk" style="--fh:150px"><span class="tag r4">Əfsanəvi</span>
+<svg class="c" aria-hidden="true" width="250" height="120" viewBox="0 0 186 100"><g fill="none" stroke="#E3BC6A" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"><path d="M38 90C14 70 10 40 22 14"/><path d="M148 90c24-20 28-50 16-76"/></g><g fill="#E3BC6A" fill-opacity=".7"><ellipse cx="16" cy="40" rx="3" ry="7" transform="rotate(-20 16 40)"/><ellipse cx="20" cy="60" rx="3" ry="7" transform="rotate(-40 20 60)"/><ellipse cx="30" cy="78" rx="3" ry="7" transform="rotate(-60 30 78)"/><ellipse cx="170" cy="40" rx="3" ry="7" transform="rotate(20 170 40)"/><ellipse cx="166" cy="60" rx="3" ry="7" transform="rotate(40 166 60)"/><ellipse cx="156" cy="78" rx="3" ry="7" transform="rotate(60 156 78)"/></g></svg>
+<span class="c disp-i gt" style="font-size:40px;line-height:1">Qələbə</span></div>
+<div class="cp"><b>Dəfnə tacı</b><span class="pr"><span class="coin"></span>720</span></div></div>
+
+<div class="card tl" style="--rc:#F0776D"><div class="fx" style="--fh:150px;background:radial-gradient(80% 90% at 50% 40%,#14102E,#0A0820 60%,#050410)"><span class="tag r5">Mifik</span>
+<span style="position:absolute;left:30px;top:16px;width:90px;height:90px;border-radius:50%;background:repeating-conic-gradient(#FF4FD8 0 3deg,rgba(0,0,0,0) 3deg 18deg);-webkit-mask:radial-gradient(circle,transparent 12px,#000 14px,transparent 45px);mask:radial-gradient(circle,transparent 12px,#000 14px,transparent 45px)"></span><span style="position:absolute;right:30px;top:10px;width:110px;height:110px;border-radius:50%;background:repeating-conic-gradient(#FCE9B6 0 3deg,rgba(0,0,0,0) 3deg 15deg);-webkit-mask:radial-gradient(circle,transparent 14px,#000 16px,transparent 55px);mask:radial-gradient(circle,transparent 14px,#000 16px,transparent 55px)"></span><span style="position:absolute;left:150px;bottom:6px;width:70px;height:70px;border-radius:50%;background:repeating-conic-gradient(#3EE6FF 0 3deg,rgba(0,0,0,0) 3deg 20deg);-webkit-mask:radial-gradient(circle,transparent 10px,#000 12px,transparent 35px);mask:radial-gradient(circle,transparent 10px,#000 12px,transparent 35px)"></span>
+<span class="c disp gt" style="font-size:42px;line-height:1">Qələbə</span></div>
+<div class="cp"><b>Atəşfəşanlıq</b><span class="pr"><span class="coin"></span>1 600</span></div></div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

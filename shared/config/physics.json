@@ -1,0 +1,45 @@
+{
+  "_comment": "Physical constants per game type. Values are in millionths of SI units (micro-metres, micro-seconds...), so they stay exact in fixed point. Changing any value changes every shot: regenerate shared/golden (make golden). PhysicsParams.Pool() must equal 'pool' and PhysicsParams.Pyramid() 'pyramid', PhysicsParams.Snooker() 'snooker' (tested).",
+  "pool": {
+    "ballRadius": 28575,
+    "gravity": 9810000,
+    "slideFriction": 200000,
+    "rollFriction": 11000,
+    "spinDecel": 38000000,
+    "ballRestitution": 950000,
+    "ballFriction": 50000,
+    "cushionRestitution": 880000,
+    "cushionFriction": 180000,
+    "maxCueSpeed": 9000000,
+    "maxTipOffset": 450000,
+    "stepsPerSecond": 500
+  },
+  "pyramid": {
+    "ballRadius": 34000,
+    "gravity": 9810000,
+    "slideFriction": 200000,
+    "rollFriction": 12000,
+    "spinDecel": 38000000,
+    "ballRestitution": 930000,
+    "ballFriction": 40000,
+    "cushionRestitution": 850000,
+    "cushionFriction": 180000,
+    "maxCueSpeed": 9000000,
+    "maxTipOffset": 450000,
+    "stepsPerSecond": 500
+  },
+  "snooker": {
+    "ballRadius": 24000,
+    "gravity": 9810000,
+    "slideFriction": 200000,
+    "rollFriction": 10000,
+    "spinDecel": 38000000,
+    "ballRestitution": 940000,
+    "ballFriction": 50000,
+    "cushionRestitution": 840000,
+    "cushionFriction": 180000,
+    "maxCueSpeed": 9000000,
+    "maxTipOffset": 450000,
+    "stepsPerSecond": 500
+  }
+}

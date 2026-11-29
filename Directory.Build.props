@@ -1,0 +1,8 @@
+<Project>
+  <!-- bin/obj go to ./artifacts so that core/Kiy.Core (also a Unity local package) holds only sources. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

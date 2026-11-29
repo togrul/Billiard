@@ -1,0 +1,81 @@
+# Kiy Admin
+
+Kiy bilyard oyununun idarə paneli: Laravel 12 + Filament 5.
+
+## Əsas qayda
+
+Panel oyunun PostgreSQL bazasına **heç vaxt** qoşulmur. Bütün oxu və yazı oyun serverinin Admin API-si ilə HTTP üzərindən gedir
+(`server/Kiy.Server/AdminApi.cs`, `Authorization: Bearer <token>`). Valyuta verilməsi də serverdə `Wallet.Post` ilə, ledger-ə yazılaraq olur.
+Panelin öz SQLite bazasında (`database/database.sqlite`) yalnız admin istifadəçiləri (Filament girişi) saxlanılır.
+
+## Quraşdırma
+
+```bash
+cd admin
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan make:filament-user      # ad, e-poçt, parol soruşur
+```
+
+`.env`-də:
+
+| Dəyişən | Mənası |
+|---|---|
+| `KIY_API_URL` | oyun serverinin ünvanı, standart `http://localhost:8787` |
+| `KIY_API_TOKEN` | serverin `Admin:Token` dəyəri ilə eyni, ən azı 16 simvol |
+| `KIY_API_TIMEOUT` | sorğu vaxt limiti, saniyə (standart 8) |
+
+Serveri tokenlə işə salmaq (repo kökündən):
+
+```bash
+dotnet run --project server/Kiy.Server -- --Admin:Token=<16+ simvol> --Store:AllowFake=true
+```
+
+Serverdə token yoxdursa, Admin API bağlıdır və panel "Admin API tokeni qəbul edilmədi" yazır.
+
+## İşə salmaq
+
+```bash
+make admin                     # repo kökündən: php artisan serve --port=8000
+# və ya
+cd admin && php artisan serve
+```
+
+Sonra `http://localhost:8000/admin`. Herd ilə: `admin/` qovluğunu Herd-ə əlavə edin (`herd link kiy-admin`) və `http://kiy-admin.test/admin` açın.
+
+## Səhifələr
+
+Menyu qrupları: **Oyun**, **Oyunçular**, **İqtisadiyyat**, **LiveOps**, **Rəqabət**, **Sistem**. Hər səhifə yalnız Admin API ilə işləyir (`docs/ADMIN_API.md`).
+
+- **İcmal** (`/admin`): KPI kartları və 14 günlük DAU / gəlir qrafikləri (`/admin/kpis`); server sağlamlığı: versiya, iş vaxtı, yaddaş, baza ölçüsü, push və mağaza açarları (`/admin/system`); canlı saylar, hər 5 saniyə (`/admin/live`); son admin əməliyyatları (`/admin/audit`). Sağlamlıq, canlı və audit kartları səhifə açıldıqdan sonra ayrıca yüklənir.
+- **Oyun → Matçlar**: matç ID, oyunçu ID, handle və ya ad üzrə axtarış, növ filtri, 50-lik səhifələr (`/admin/matches`). Matç səhifəsi: oyunçular, nəticə, oyunçu statistikası, xam replay mətni və **replay pleyeri**.
+- **Replay pleyeri**: server matçı öz fizikası ilə yenidən hesablayır (`/admin/matches/{id}/replay`), panel masanı yuxarıdan çəkir: mahud, bortlar (serverin `cushions` seqmentləri ilə, cib ağızları daxil), ciblər, 8-top rəngləri (9–15 zolaqlı, 8 qara, ağ top), nömrələr. Oynat/pauza, əvvəlki/növbəti zərbə, bütün matç boyu sürüşdürmə, 0.5×/1×/2×/4× sürət, top izləri, masanı çevirmək (üfüqi/şaquli). Zərbədən əvvəlki kadrda nişan xətti və kiy; zərbə paneli: kim vurdu, bucaq, güc zolağı, fırlanma nöqtəsi, salınan toplar (0 = ağ top da düşdü), faul, növbə, qruplar, ilk toxunuş, əldə top. Sağda klikləyib keçilən zərbə siyahısı. Klaviatura: boşluq, ← →. `valid: false` olanda `mismatchAt` addımından etibarən xəbərdarlıq göstərilir.
+- **Oyun → Canlı**: otaqlar və kuboklar, hər 3 saniyə yenilənir (`/admin/live`). Otağa basanda canlı masa: brauzer hər saniyə otağı soruşur (`/admin/live/{id}`) və eyni çəkici ilə göstərir; otaq bitəndə "Otaq tapılmadı".
+- **Oyunçular**: axtarış, sıralama (yeni / reytinq), status filtri (aktiv / bloklanıb), onlayn nişanı. Profil tabları: Profil (irəliləyiş, klub, mövsüm keçidi, kuboklar, balanslar, taxılanlar), İnventar (silmək), Matçlar (replay-ə keçid), Alışlar, Anti-cheat, Ledger. Əməliyyatlar (hamısı təsdiq pəncərəsi ilə): valyuta ver/al, əşya ver (kataloqdan seçmə), əşya sil, adı dəyiş, reytinqi təyin et, oyundan çıxar, blokla / bloku aç.
+- **Oyunçular → Anti-cheat**: şübhə növbəsi; hər sətirdə oyunçunun son matçları replay-ə keçid kimi.
+- **Oyunçular → Klublar**: axtarış; klub səhifəsində üzvlər, üzvü çıxarmaq və klubu bağlamaq (təsdiqlə).
+- **İqtisadiyyat → Kataloq**: slot / növ / nadirlik filtri, axtarış, sıralama; qiymət, sahib sayı, satılıb/limit; sətirdə "Qiymət" (təbaşir və ya qızıl, biri 0). Altında paketlər, qızıl paketləri və tədbir pəncərələri (yalnız baxış).
+- **İqtisadiyyat → Ledger**: oyunçu ID və valyuta filtri, 100-lük səhifələr (`?player=<id>` ilə açmaq olar). **Alışlar**: mağaza alışları.
+- **LiveOps → Tədbir pəncərələri**: ad, başlama, bitmə (UTC); əlavə et / sil, təsdiqlə saxla (`PUT /admin/liveops/events`). Server rədd edərsə səbəbi səhifədə görünür.
+- **LiveOps → Konfiqurasiya**: economy / catalog / progression faylları böyük JSON redaktorunda. JSON sintaksisi brauzerdə hər düymədə yoxlanılır, səhv JSON göndərilmir; server yoxlaması (400) mətni olduğu kimi göstərilir. Tarixçə və "Bərpa et" (təsdiqlə). Ctrl/⌘+S saxlayır.
+- **LiveOps → Push bildiriş**: başlıq, mətn, bir oyunçu və ya seqment (ölkə, reytinq aralığı, N gün gəlməyənlər). "Kimə gedəcək?" heç nə göndərmədən sayı göstərir (`/admin/push/preview`); "Göndər" bu sayla təsdiq soruşur.
+- **Rəqabət**: reytinq cədvəli (ölkə filtri), Grand Prix (həftəsonu seçimi, sıralama, finalçılar, mükafat ödənib/ödənməyib), mövsüm və keçid xülasəsi + bütün kuboklar, günün zərbəsi (qrafik + cədvəl).
+- **Sistem**: audit jurnalı (hər admin yazısı, kim etdi), analitika hadisələri (hadisə × gün).
+
+Server əlçatan olmayanda, token səhv olanda və ya endpoint/qeyd tapılmayanda heç bir səhifə 500 vermir: səhifədə Azərbaycanca izah göstərilir.
+
+## Təhlükəsizlik
+
+- Token yalnız serverdə (`KiyApi`) istifadə olunur, brauzerə heç vaxt getmir. Replay pleyeri və canlı masa məlumatı panelin öz girişli ünvanlarından alır: `/admin/kiy/matches/{id}/replay` və `/admin/kiy/live/{id}` (`KiyProxyController`), bunlar API-yə tokenlə özləri müraciət edir. Girişsiz sorğu login-ə yönəlir (JSON sorğuda 401).
+- Hər API sorğusunda `X-Admin-User: <daxil olmuş adminin e-poçtu>` göndərilir, server bunu audit jurnalına yazır.
+
+## Testlər
+
+```bash
+php artisan test
+```
+
+Testlər `Http::fake()` ilə işləyir, real server lazım deyil (`tests/Concerns/FakesKiyApi.php` cavabları `docs/ADMIN_API.md` formasındadır). Hər səhifə, hər əməliyyat, token və `X-Admin-User` başlıqları, xəta halları (server yox, səhv token, 404, 500) və proksinin girişsiz bağlı olması yoxlanılır.

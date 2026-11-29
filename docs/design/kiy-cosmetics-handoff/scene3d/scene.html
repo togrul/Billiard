@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const P=new URLSearchParams(location.search);
+const W=+(P.get('w')||780),H=+(P.get('h')||1688),FELT=P.get('felt')||'#5fa8b4';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(1);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(P.get('exp')||1.0);R.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#050605');
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;S.environmentIntensity=0.22;
+const TL=new THREE.TextureLoader();
+function tex(f,rep=[1,1],srgb=true,rot=0){const t=TL.load('tex/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);t.rotation=rot;t.center.set(.5,.5);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const cam=new THREE.PerspectiveCamera(30,W/H,0.1,50);cam.position.set(0.1,7.75,1.55);cam.lookAt(0.1,-0.05,0.02);
+// floor
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshPhysicalMaterial({map:tex('marble_a.png',[2.2,2.2]),color:'#2c3632',roughness:.45,clearcoat:.2,clearcoatRoughness:.35,envMapIntensity:.4}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.8;floor.receiveShadow=true;S.add(floor);
+// carpet
+const carpet=new THREE.Mesh(new THREE.BoxGeometry(2.0,.012,1.25),new THREE.MeshStandardMaterial({map:tex('carpet_a.png'),roughness:1}));
+carpet.position.set(1.2,-.794,1.95);carpet.rotation.y=-.14;carpet.receiveShadow=true;S.add(carpet);
+// chair
+const woodM=(rot=0,rep=[1,1])=>new THREE.MeshPhysicalMaterial({map:tex('wood_a.png',rep,true,rot),normalMap:tex('wood_n.png',rep,false,rot),normalScale:new THREE.Vector2(.6,.6),roughness:.42,clearcoat:.45,clearcoatRoughness:.25,color:'#a07a5c',envMapIntensity:.35});
+const leaM=(rep=[1,1])=>new THREE.MeshPhysicalMaterial({map:tex('leather_a.png',rep),normalMap:tex('leather_n.png',rep,false),normalScale:new THREE.Vector2(1.4,1.4),roughness:.48,clearcoat:.35,clearcoatRoughness:.4,sheen:.3,sheenColor:new THREE.Color('#3a6a52')});
+const chair=new THREE.Group();
+const add=(g,m,x,y,z,p=chair)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+add(new RoundedBoxGeometry(1.1,.36,.9,4,.05),woodM(),0,.18,0);
+add(new RoundedBoxGeometry(.86,.16,.66,6,.07),leaM([.8,.8]),0,.43,-.04);
+add(new RoundedBoxGeometry(1.1,.5,.2,6,.08),leaM([1.1,.5]),0,.55,.38);
+add(new RoundedBoxGeometry(.16,.34,.82,6,.07),leaM([.2,.8]),-.5,.5,0);
+add(new RoundedBoxGeometry(.16,.34,.82,6,.07),leaM([.2,.8]),.5,.5,0);
+chair.position.set(-1.3,-.8,2.05);chair.rotation.y=.42;S.add(chair);
+// plant
+const plant=new THREE.Group();
+add(new THREE.CylinderGeometry(.2,.16,.42,40),new THREE.MeshPhysicalMaterial({color:'#2a2420',roughness:.35,clearcoat:.8}),0,.21,0,plant);
+add(new THREE.TorusGeometry(.2,.014,12,48),new THREE.MeshStandardMaterial({color:'#c9963f',metalness:1,roughness:.3}),0,.42,0,plant).rotation.x=Math.PI/2;
+const leafM=new THREE.MeshStandardMaterial({color:'#1f3e1e',roughness:.7,side:THREE.DoubleSide});
+for(let i=0;i<11;i++){const lf=new THREE.Mesh(new THREE.SphereGeometry(1,24,8),leafM);const a=i/11*Math.PI*2+.3;lf.scale.set(.42,.018,.08);lf.position.set(Math.cos(a)*.32,.5+((i%3)*.04),Math.sin(a)*.32);lf.rotation.y=-a;lf.rotation.z=.25;lf.castShadow=true;plant.add(lf)}
+plant.position.set(1.28,-.8,-1.75);S.add(plant);
+// TABLE
+const Wp=1.27,Lp=2.54,c=.05,r=.12,hw=Wp/2,hl=Lp/2;
+const T=new THREE.Group();S.add(T);
+const feltT=tex('felt_a.png',[3,6]),feltN=tex('felt_n.png',[3,6],false);
+const feltM=new THREE.MeshStandardMaterial({map:feltT,normalMap:feltN,normalScale:new THREE.Vector2(.35,.35),roughness:.95,color:new THREE.Color(FELT)});
+const bed=new THREE.Mesh(new THREE.BoxGeometry(Wp+2*c+.02,.04,Lp+2*c+.02),feltM);bed.position.y=-.02;bed.receiveShadow=true;T.add(bed);
+const cushM=new THREE.MeshStandardMaterial({map:tex('felt_a.png',[.3,4]),normalMap:feltN,roughness:.9,color:new THREE.Color(FELT).multiplyScalar(.82)});
+function cush(x,z,len,vert){const g=new RoundedBoxGeometry(vert?c:len,.04,vert?len:c,3,.014);const m=new THREE.Mesh(g,cushM);m.position.set(x,.02,z);m.castShadow=m.receiveShadow=true;T.add(m)}
+const gapC=.1,gapS=.07;
+cush(0,-hl-c/2,Wp-2*gapC,false);cush(0,hl+c/2,Wp-2*gapC,false);
+const segL=hl-gapC-gapS;
+for(const sx of[-1,1])for(const sz of[-1,1])cush(sx*(hw+c/2),sz*(gapS+segL/2),segL,true);
+const railH=.06;
+const rmH=woodM(0,[1.6,.12]),rmV=woodM(Math.PI/2,[.12,2.6]);
+function rail(x,z,w,d,m){const g=new RoundedBoxGeometry(w,railH,d,5,.022);const o=new THREE.Mesh(g,m);o.position.set(x,railH/2-.005,z);o.castShadow=o.receiveShadow=true;T.add(o)}
+const ow=hw+c+r,ol=hl+c+r;
+rail(0,-(hl+c+r/2),2*ow,r,rmH);rail(0,hl+c+r/2,2*ow,r,rmH);
+rail(-(hw+c+r/2),0,r,2*hl+2*c,rmV);rail(hw+c+r/2,0,r,2*hl+2*c,rmV);
+// gold inlay
+const goldM=new THREE.MeshStandardMaterial({color:'#d9aa55',metalness:1,roughness:.28});
+function inlay(x,z,w,d){const o=new THREE.Mesh(new THREE.BoxGeometry(w,.003,d),goldM);o.position.set(x,railH-.003,z);T.add(o)}
+const io=.022;inlay(0,-(ol-io),2*(ow-io),.004);inlay(0,ol-io,2*(ow-io),.004);inlay(-(ow-io),0,.004,2*(ol-io));inlay(ow-io,0,.004,2*(ol-io));
+// pockets
+const holeM=new THREE.MeshBasicMaterial({color:'#000'});const linerM=new THREE.MeshStandardMaterial({color:'#6a5230',metalness:1,roughness:.45});
+function pocket(x,z,rad){const h=new THREE.Mesh(new THREE.CircleGeometry(rad,48),holeM);h.rotation.x=-Math.PI/2;h.position.set(x,railH+.001,z);T.add(h);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(rad*1.02,.007,16,64),linerM);ring.rotation.x=Math.PI/2;ring.position.set(x,railH+.002,z);ring.castShadow=true;T.add(ring);
+ const inner=new THREE.Mesh(new THREE.CircleGeometry(rad*.86,48),new THREE.MeshBasicMaterial({color:'#000'}));inner.rotation.x=-Math.PI/2;inner.position.set(x,railH+.0025,z);T.add(inner)}
+for(const sx of[-1,1])for(const sz of[-1,1])pocket(sx*(hw+.025),sz*(hl+.025),.07);
+for(const sx of[-1,1])pocket(sx*(hw+.045),0,.064);
+// diamonds (pearl)
+const pearl=new THREE.MeshPhysicalMaterial({color:'#f4efe6',roughness:.15,iridescence:1,iridescenceIOR:1.6,clearcoat:1});
+function dia(x,z,rot){const o=new THREE.Mesh(new THREE.OctahedronGeometry(.011),pearl);o.scale.set(1,.2,1.5);o.position.set(x,railH+.001,z);o.rotation.y=rot;T.add(o)}
+for(const k of[1,2,3]){const x=-hw+Wp*k/4;dia(x,-(hl+c+r/2),0);dia(x,hl+c+r/2,0)}
+for(const k of[1,2,3,5,6,7]){const z=-hl+Lp*k/8;dia(-(hw+c+r/2),z,Math.PI/2);dia(hw+c+r/2,z,Math.PI/2)}
+// corner ornaments (canvas, gold)
+function ornTex(){const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.fillStyle='#fff';
+ const d=(x,y,s)=>{g.beginPath();g.moveTo(x,y-s);g.lineTo(x+s,y);g.lineTo(x,y+s);g.lineTo(x-s,y);g.closePath();g.fill()};
+ g.beginPath();g.moveTo(14,14);g.lineTo(120,14);g.lineTo(14,120);g.closePath();g.fill();
+ g.globalCompositeOperation='destination-out';d(48,48,22);g.globalCompositeOperation='source-over';d(48,48,10);
+ for(let i=0;i<6;i++){d(170+i*58,40,16);d(40,170+i*58,16)}
+ g.globalCompositeOperation='destination-out';for(let i=0;i<6;i++){d(170+i*58,40,7);d(40,170+i*58,7)}g.globalCompositeOperation='source-over';
+ g.fillRect(150,74,362,5);g.fillRect(74,150,5,362);
+ const t=new THREE.CanvasTexture(cv);return t}
+const om=new THREE.MeshStandardMaterial({color:'#d9aa55',metalness:1,roughness:.3,alphaMap:ornTex(),transparent:true,alphaTest:.4});
+for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const o=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),om);o.rotation.x=-Math.PI/2;o.rotation.z=(sx<0&&sz<0)?0:(sx>0&&sz<0)?-Math.PI/2:(sx>0&&sz>0)?Math.PI:Math.PI/2;
+ o.position.set(sx*(ow-.17),railH+.0015,sz*(ol-.17));T.add(o)}
+// BALLS
+const cols={1:'#EAB421',2:'#2552BC',3:'#C9292C',4:'#5C2B88',5:'#E9741F',6:'#1C7C44',7:'#7B2024',8:'#121212'};
+function ballTex(n){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
+ const ivory='#F2ECDE';if(n===0){g.fillStyle=ivory;g.fillRect(0,0,1024,512)}else if(n<=8){g.fillStyle=cols[n];g.fillRect(0,0,1024,512)}else{g.fillStyle=ivory;g.fillRect(0,0,1024,512);g.fillStyle=cols[n-8];g.fillRect(0,140,1024,232)}
+ if(n>0){for(const u of[256,768]){g.fillStyle='#F7F1E4';g.beginPath();g.arc(u,256,62,0,Math.PI*2);g.fill();g.fillStyle='#141414';g.font='bold 78px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),u,262)}}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const br=.0286*1.22;
+const fx=px=>(px/262-.5)*Wp, fz=py=>(py/542-.5)*Lp;
+const balls=[[0,70,450],[5,165,250],[4,46,126],[15,126,96],[11,36,236],[8,91,276],[10,226,336],[1,206,426],[3,151,496],[14,40,500]];
+const pos={};
+balls.forEach(([n,px,py],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(br,64,48),new THREE.MeshPhysicalMaterial({map:ballTex(n),roughness:.1,clearcoat:1,clearcoatRoughness:.03}));
+ m.position.set(fx(px),br,fz(py));m.rotation.set(-Math.PI/2+(Math.sin(i*7.3)*.5),Math.sin(i*3.1)*2,Math.cos(i*5.7)*.45);m.castShadow=m.receiveShadow=true;T.add(m);pos[n]=m.position.clone()});
+// aim geometry
+const cue=pos[0],tg=pos[5],pk=new THREE.Vector3(hw,br,-hl);
+const u=tg.clone().sub(pk).setY(0).normalize();const ghost=tg.clone().add(u.clone().multiplyScalar(2*br));
+const aim=ghost.clone().sub(cue).setY(0);const aimLen=aim.length();aim.normalize();
+const lineM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.92});
+function seg(a,b,w,m,y=.0012){const d=b.clone().sub(a);const L=Math.hypot(d.x,d.z);const o=new THREE.Mesh(new THREE.BoxGeometry(w,.0008,L),m);o.position.set((a.x+b.x)/2,y,(a.z+b.z)/2);o.rotation.y=Math.atan2(d.x,d.z);T.add(o)}
+seg(cue.clone().add(aim.clone().multiplyScalar(br)),ghost.clone().sub(aim.clone().multiplyScalar(br)),.0035,lineM);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(br,.0018,8,64),lineM);ring.rotation.x=Math.PI/2;ring.position.set(ghost.x,.003,ghost.z);T.add(ring);
+const dashM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.45});
+const od=pk.clone().sub(tg).setY(0);const oL=od.length()-.08;od.normalize();
+for(let s=br*1.4;s<oL;s+=.045)seg(tg.clone().add(od.clone().multiplyScalar(s)),tg.clone().add(od.clone().multiplyScalar(Math.min(s+.024,oL))),.003,dashM);
+const tan=new THREE.Vector3(-od.z,0,od.x);if(tan.dot(aim)<0)tan.negate();
+const dotM=new THREE.MeshBasicMaterial({color:'#f0ce83',transparent:true,opacity:.9});
+for(let s=br*1.2;s<.2;s+=.022){const p=ghost.clone().add(tan.clone().multiplyScalar(s));const o=new THREE.Mesh(new THREE.CircleGeometry(.0028,12),dotM);o.rotation.x=-Math.PI/2;o.position.set(p.x,.0013,p.z);T.add(o)}
+// CUE stick
+function cueTex(){const cv=document.createElement('canvas');cv.width=128;cv.height=4096;const g=cv.getContext('2d');
+ const z=[[0,.02,'#3A1A10'],[.02,.3,'#3A1A10'],[.3,.31,'#d9aa55'],[.31,.45,'#161618'],[.45,.62,'#16161A'],[.62,.635,'#d9aa55'],[.635,.645,'#111'],[.645,.66,'#d9aa55'],[.66,.975,'#E6C88E'],[.975,.99,'#F7F1E4'],[.99,1,'#4C7EC8']];
+ for(const[a,b,cl]of z){g.fillStyle=cl;g.fillRect(0,(1-b)*4096,128,(b-a)*4096)}
+ g.fillStyle='rgba(20,20,22,1)';for(let i=0;i<4;i++){g.beginPath();const x=i*32;g.moveTo(x,(1-.62)*4096);g.lineTo(x+16,(1-.47)*4096);g.lineTo(x+32,(1-.62)*4096);g.fill()}
+ g.fillStyle='#d9aa55';for(let i=0;i<4;i++){g.beginPath();const x=i*32+14;g.moveTo(x,(1-.6)*4096);g.lineTo(x+2,(1-.5)*4096);g.lineTo(x+4,(1-.6)*4096);g.fill()}
+ for(let y=(1-.975)*4096;y<(1-.66)*4096;y+=3){g.fillStyle=`rgba(120,80,30,${Math.random()*.08})`;g.fillRect(0,y,128,2)}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const cl=1.47;const cg=new THREE.CylinderGeometry(.0065,.0145,cl,40,1);
+const cm=new THREE.MeshPhysicalMaterial({map:cueTex(),roughness:.25,clearcoat:1,clearcoatRoughness:.06});
+const stick=new THREE.Mesh(cg,cm);stick.castShadow=true;
+const tip=cue.clone().sub(aim.clone().multiplyScalar(br+.05));tip.y=br+.004;
+const back=aim.clone().multiplyScalar(-1);const dir=new THREE.Vector3(back.x,Math.tan(.07),back.z).normalize();
+const butt=tip.clone().add(dir.clone().multiplyScalar(cl));
+stick.position.copy(tip.clone().add(butt).multiplyScalar(.5));
+stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tip.clone().sub(butt).normalize());
+T.add(stick);
+// LAMP (left)
+const lamp=new THREE.Group();
+const shade=new THREE.Mesh(new THREE.SphereGeometry(.26,64,32,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:'#c9963f',metalness:1,roughness:.22,side:THREE.DoubleSide,clearcoat:.5}));
+lamp.add(shade);const bulb=new THREE.Mesh(new THREE.CircleGeometry(.2,48),new THREE.MeshBasicMaterial({color:'#7a6440'}));bulb.rotation.x=Math.PI/2;bulb.position.y=.01;lamp.add(bulb);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.06,20),new THREE.MeshStandardMaterial({color:'#7c5420',metalness:1,roughness:.3}));cap.position.y=.28;lamp.add(cap);
+lamp.position.set(-1.0,.78,-.38);S.add(lamp);
+// LIGHTS
+S.add(new THREE.HemisphereLight('#fff2dd','#101410',.22));
+const key=new THREE.DirectionalLight('#fff1dc',1.05);key.position.set(.6,6,1.2);key.target.position.set(0,0,0);key.castShadow=true;
+key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-3,right:3,top:3.5,bottom:-3.5,near:1,far:12});key.shadow.radius=6;key.shadow.blurSamples=16;key.shadow.bias=-.0004;S.add(key,key.target);
+const spot=new THREE.SpotLight('#ffd9a0',+(P.get('spot')||14),6,1.05,1,1.6);spot.position.set(-.95,.74,-.38);spot.target.position.set(-.1,0,-.2);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.radius=8;S.add(spot,spot.target);
+const fill=new THREE.PointLight('#ffe6c0',1.2,4,2);fill.position.set(.6,1.4,.9);S.add(fill);
+R.render(S,cam);
+// project helpers for overlay
+const pj=v=>{const p=v.clone();p.project(cam);return[(p.x+1)/2*W/2,(1-p.y)/2*H/2]};
+window.__info={table:{tl:pj(new THREE.Vector3(-ow,railH,-ol)),tr:pj(new THREE.Vector3(ow,railH,-ol)),bl:pj(new THREE.Vector3(-ow,railH,ol)),br:pj(new THREE.Vector3(ow,railH,ol))}};
+setTimeout(()=>{R.render(S,cam);window.__done=true},2500);
+</script></body></html>

@@ -1,0 +1,19 @@
+{
+ "_comment": "The game's own animated avatar pictures and frames (Animasiyali.html), in the handoff's item format; tools/design/cosmetics_import.py adds them to shared/config. Looks only (docs/adr/0003).",
+ "items": [
+  { "id": "avatar_monoqram", "type": "avatar_pic", "name": { "az": "Monoqram", "en": "Monogram" }, "rarity": "common", "acquisition": "free", "tags": [] },
+  { "id": "avatar_sekkizlik", "type": "avatar_pic", "name": { "az": "Səkkizlik", "en": "Eight Ball" }, "rarity": "rare", "acquisition": "shop", "price": { "currency": "gold", "amount": 240 }, "tags": ["animated"] },
+  { "id": "avatar_zerbe", "type": "avatar_pic", "name": { "az": "Zərbə", "en": "The Shot" }, "rarity": "rare", "acquisition": "shop", "price": { "currency": "gold", "amount": 240 }, "tags": ["animated"] },
+  { "id": "avatar_alov_topu", "type": "avatar_pic", "name": { "az": "Alov topu", "en": "Fireball" }, "rarity": "epic", "acquisition": "shop", "price": { "currency": "gold", "amount": 480 }, "tags": ["animated"] },
+  { "id": "avatar_neon_kiy", "type": "avatar_pic", "name": { "az": "Neon kiy", "en": "Neon Cue" }, "rarity": "epic", "acquisition": "shop", "price": { "currency": "gold", "amount": 480 }, "tags": ["animated"] },
+  { "id": "avatar_xezer_gecesi", "type": "avatar_pic", "name": { "az": "Xəzər gecəsi", "en": "Caspian Night" }, "rarity": "epic", "acquisition": "shop", "price": { "currency": "gold", "amount": 480 }, "tags": ["animated"] },
+  { "id": "avatar_alov_qulleleri", "type": "avatar_pic", "name": { "az": "Alov qüllələri", "en": "Flame Towers" }, "rarity": "legendary", "acquisition": "shop", "price": { "currency": "gold", "amount": 960 }, "tags": ["animated"] },
+  { "id": "avatar_nar", "type": "avatar_pic", "name": { "az": "Nar", "en": "Pomegranate" }, "rarity": "legendary", "acquisition": "shop", "price": { "currency": "gold", "amount": 960 }, "tags": ["animated"] },
+  { "id": "avatar_qizil_tac", "type": "avatar_pic", "name": { "az": "Qızıl tac", "en": "Golden Crown" }, "rarity": "mythic", "acquisition": "shop", "price": { "currency": "gold", "amount": 1800 }, "tags": ["animated"] },
+  { "id": "frame_qizil_axin", "type": "avatar_frame", "name": { "az": "Qızıl axın", "en": "Gold Flow" }, "rarity": "epic", "acquisition": "shop", "price": { "currency": "gold", "amount": 520 }, "tags": ["animated"] },
+  { "id": "frame_neon_nebz", "type": "avatar_frame", "name": { "az": "Neon nəbz", "en": "Neon Pulse" }, "rarity": "epic", "acquisition": "shop", "price": { "currency": "gold", "amount": 520 }, "tags": ["animated"] },
+  { "id": "frame_ulduz_orbiti", "type": "avatar_frame", "name": { "az": "Ulduz orbiti", "en": "Star Orbit" }, "rarity": "legendary", "acquisition": "shop", "price": { "currency": "gold", "amount": 1000 }, "tags": ["animated"] },
+  { "id": "frame_simsek", "type": "avatar_frame", "name": { "az": "Şimşək", "en": "Lightning" }, "rarity": "legendary", "acquisition": "shop", "price": { "currency": "gold", "amount": 1000 }, "tags": ["animated"] },
+  { "id": "frame_alov_halqasi", "type": "avatar_frame", "name": { "az": "Alov halqası", "en": "Ring of Fire" }, "rarity": "mythic", "acquisition": "shop", "price": { "currency": "gold", "amount": 2000 }, "tags": ["animated"] }
+ ]
+}

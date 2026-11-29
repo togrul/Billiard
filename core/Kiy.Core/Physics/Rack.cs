@@ -1,0 +1,93 @@
+namespace Kiy.Core
+{
+    public static class Rack
+    {
+        public const int CueBall = 0;
+
+        // Row by row from the apex. 8 in the middle, one solid and one stripe in the back corners.
+        private static readonly int[] EightBallOrder = { 1, 9, 2, 3, 8, 10, 11, 4, 5, 12, 6, 13, 14, 7, 15 };
+
+        private static readonly Fx Sqrt3Half = Fx.FromMicro(866025);
+        private static readonly Fx Gap = Fx.FromMicro(20); // balls in a rack never touch perfectly
+
+        // 9-ball diamond, row by row from the apex: the 1 in front, the 9 in the middle
+        private static readonly int[][] NineBallRows = { new[] { 1 }, new[] { 2, 3 }, new[] { 4, 9, 5 }, new[] { 6, 7 }, new[] { 8 } };
+
+        /// <summary>16 balls: cue ball on the head spot, triangle with its apex on the foot spot.</summary>
+        public static Ball[] EightBall(TableSpec table, PhysicsParams p) { return Triangle(table, p, EightBallOrder); }
+
+        /// <summary>Free pyramid: the striker (0) on the head spot and 1..15 in a triangle, the 1 on the foot spot.</summary>
+        public static Ball[] Pyramid(TableSpec table, PhysicsParams p)
+        {
+            var order = new int[15];
+            for (int i = 0; i < 15; i++) order[i] = i + 1;
+            return Triangle(table, p, order);
+        }
+
+        /// <summary>10 balls: cue ball on the head spot, a diamond of 1..9 with the 1 on the foot spot and the 9 in its middle.</summary>
+        public static Ball[] NineBall(TableSpec table, PhysicsParams p)
+        {
+            var balls = New(10, table);
+            Fx quarter = new Fx(table.HalfLength.Raw / 2);
+            Fx pitch = p.BallRadius + p.BallRadius + Gap;
+            Fx rowStep = pitch * Sqrt3Half;
+            for (int row = 0; row < NineBallRows.Length; row++)
+            {
+                int[] r = NineBallRows[row];
+                for (int i = 0; i < r.Length; i++)
+                {
+                    Fx x = new Fx(pitch.Raw * (2 * i - (r.Length - 1)) / 2);
+                    Fx y = quarter + new Fx(rowStep.Raw * row);
+                    balls[r[i]].Pos = new FxVec2(x, y);
+                }
+            }
+            return balls;
+        }
+
+        /// <summary>
+        /// Snooker: the six colours on their spots, the 15 reds in a triangle whose apex (red 1) sits just behind the
+        /// pink, and the cue ball in the D between the brown and the yellow.
+        /// </summary>
+        public static Ball[] Snooker(TableSpec table, PhysicsParams p)
+        {
+            var balls = New(SnookerRules.BallCount, table);
+            for (int c = SnookerRules.Yellow; c <= SnookerRules.Black; c++) balls[c].Pos = SnookerRules.Spot(table, p, c);
+            Fx pitch = p.BallRadius + p.BallRadius + Gap;
+            Fx rowStep = pitch * Sqrt3Half;
+            Fx apex = balls[SnookerRules.Pink].Pos.Y + pitch + Fx.FromMicro(1000);
+            int n = 1;
+            for (int row = 0; row < 5; row++)
+                for (int i = 0; i <= row; i++)
+                    balls[n++].Pos = new FxVec2(new Fx(pitch.Raw * (2 * i - row) / 2), apex + new Fx(rowStep.Raw * row));
+            balls[CueBall].Pos = new FxVec2(new Fx(SnookerRules.DRadius(table).Raw / 2), SnookerRules.BaulkY(table));
+            return balls;
+        }
+
+        private static Ball[] Triangle(TableSpec table, PhysicsParams p, int[] order)
+        {
+            var balls = New(16, table);
+            Fx quarter = new Fx(table.HalfLength.Raw / 2);
+            Fx pitch = p.BallRadius + p.BallRadius + Gap;
+            Fx rowStep = pitch * Sqrt3Half;
+            int n = 0;
+            for (int row = 0; row < 5; row++)
+            {
+                for (int i = 0; i <= row; i++)
+                {
+                    Fx x = new Fx(pitch.Raw * (2 * i - row) / 2);
+                    Fx y = quarter + new Fx(rowStep.Raw * row);
+                    balls[order[n++]].Pos = new FxVec2(x, y);
+                }
+            }
+            return balls;
+        }
+
+        private static Ball[] New(int n, TableSpec table)
+        {
+            var balls = new Ball[n];
+            for (int i = 0; i < n; i++) { balls[i].OnTable = true; balls[i].Pocket = -1; }
+            balls[CueBall].Pos = new FxVec2(Fx.Zero, -new Fx(table.HalfLength.Raw / 2));
+            return balls;
+        }
+    }
+}

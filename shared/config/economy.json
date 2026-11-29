@@ -1,0 +1,390 @@
+{
+  "_comment": "All prices and rewards. Read by the server (authoritative) and the client (display). Chalk is earned, gold is bought; neither can be cashed out, sent to other players or bet on a match (docs/adr/0003).",
+  "startingBalance": {
+    "chalk": 300,
+    "gold": 20
+  },
+  "rewards": {
+    "rankedWin": 40,
+    "rankedLoss": 10,
+    "practiceWin": 15,
+    "practiceLoss": 5,
+    "friendGame": 0,
+    "firstWinOfDay": 60,
+    "tutorial": 200
+  },
+  "leagues": [
+    {
+      "id": "bronze",
+      "name": "Bürünc",
+      "roman": "I",
+      "from": 0
+    },
+    {
+      "id": "silver",
+      "name": "Gümüş",
+      "roman": "II",
+      "from": 1100
+    },
+    {
+      "id": "gold",
+      "name": "Qızıl",
+      "roman": "III",
+      "from": 1300
+    },
+    {
+      "id": "platinum",
+      "name": "Platin",
+      "roman": "IV",
+      "from": 1500
+    },
+    {
+      "id": "diamond",
+      "name": "Almaz",
+      "roman": "V",
+      "from": 1700
+    },
+    {
+      "id": "master",
+      "name": "Usta",
+      "roman": "VI",
+      "from": 1900
+    },
+    {
+      "id": "grandmaster",
+      "name": "Qrossmeyster",
+      "roman": "QM",
+      "from": 2100
+    }
+  ],
+  "goldPacks": [
+    {
+      "product": "kiy.gold.80",
+      "gold": 80,
+      "priceUsd": 0.99
+    },
+    {
+      "product": "kiy.gold.450",
+      "gold": 450,
+      "priceUsd": 4.99
+    },
+    {
+      "product": "kiy.gold.1000",
+      "gold": 1000,
+      "priceUsd": 9.99
+    },
+    {
+      "product": "kiy.gold.2200",
+      "gold": 2200,
+      "priceUsd": 19.99
+    },
+    {
+      "product": "kiy.gold.6000",
+      "gold": 6000,
+      "priceUsd": 49.99
+    },
+    {
+      "product": "kiy.gold.13000",
+      "gold": 13000,
+      "priceUsd": 99.99
+    }
+  ],
+  "firstPurchaseMultiplier": 2,
+  "prices": {
+    "cue_gece_abanozu": {
+      "gold": 180
+    },
+    "cue_sahdag_kehrebasi": {
+      "gold": 1200
+    },
+    "cue_gece_benovsesi": {
+      "gold": 480
+    },
+    "cue_xezer_gecesi": {
+      "gold": 2400
+    },
+    "cue_xezer_dalgasi": {
+      "gold": 480
+    },
+    "cue_nar": {
+      "gold": 1200
+    },
+    "cue_xalca_ustasi": {
+      "gold": 2400
+    },
+    "cue_karbon_pro": {
+      "gold": 180
+    },
+    "cue_mermer_saray": {
+      "gold": 1200
+    },
+    "cue_neon_baki": {
+      "gold": 480
+    },
+    "table_turnir_mavisi": {
+      "chalk": 3000
+    },
+    "table_gece_mavisi": {
+      "chalk": 6000
+    },
+    "table_bordo_klub": {
+      "gold": 180
+    },
+    "table_qum_sehrasi": {
+      "gold": 180
+    },
+    "table_xezer": {
+      "gold": 520
+    },
+    "table_qrafit": {
+      "gold": 520
+    },
+    "table_benovseyi_mexmer": {
+      "gold": 520
+    },
+    "table_mermer_saray": {
+      "gold": 1400
+    },
+    "table_neon_gece": {
+      "gold": 1400
+    },
+    "table_xalca_sarayi": {
+      "gold": 2800
+    },
+    "balls_pastel": {
+      "chalk": 5000
+    },
+    "balls_noir": {
+      "gold": 160
+    },
+    "balls_xezer": {
+      "gold": 160
+    },
+    "balls_mermer": {
+      "gold": 440
+    },
+    "balls_neon_gece": {
+      "gold": 440
+    },
+    "balls_nar": {
+      "gold": 440
+    },
+    "balls_qizil_saray": {
+      "gold": 1100
+    },
+    "balls_xalca": {
+      "gold": 1100
+    },
+    "balls_kristal": {
+      "gold": 1100
+    },
+    "balls_kosmos": {
+      "gold": 2200
+    },
+    "balls_metal_ustasi": {
+      "gold": 2200
+    },
+    "pocket_qizili_halqa": {
+      "chalk": 800
+    },
+    "pocket_alov": {
+      "gold": 120
+    },
+    "pocket_buz": {
+      "gold": 120
+    },
+    "pocket_neon": {
+      "gold": 320
+    },
+    "pocket_ulduz_tozu": {
+      "gold": 320
+    },
+    "pocket_nar_deneleri": {
+      "gold": 320
+    },
+    "pocket_simsek": {
+      "gold": 720
+    },
+    "pocket_qara_delik": {
+      "gold": 1600
+    },
+    "trail_kometa": {
+      "gold": 120
+    },
+    "trail_qor": {
+      "gold": 320
+    },
+    "trail_aurora": {
+      "gold": 720
+    },
+    "trail_qizil_toz": {
+      "gold": 320
+    },
+    "trail_duman": {
+      "gold": 120
+    },
+    "trail_elektrik": {
+      "gold": 720
+    },
+    "aim_qizili_noqte": {
+      "chalk": 1500
+    },
+    "aim_neon": {
+      "gold": 240
+    },
+    "aim_lazer": {
+      "gold": 240
+    },
+    "aim_ipek_ip": {
+      "gold": 600
+    },
+    "aim_kristal": {
+      "gold": 600
+    },
+    "victory_qizil_konfeti": {
+      "gold": 320
+    },
+    "victory_sua_partlayisi": {
+      "gold": 720
+    },
+    "victory_defne_taci": {
+      "gold": 720
+    },
+    "victory_atesfesanliq": {
+      "gold": 1600
+    },
+    "frame_pirinc": {
+      "chalk": 2000
+    },
+    "frame_zumrud": {
+      "gold": 90
+    },
+    "frame_yaqut": {
+      "gold": 260
+    },
+    "frame_neon": {
+      "gold": 260
+    },
+    "frame_sapfir": {
+      "gold": 260
+    },
+    "frame_defne": {
+      "gold": 700
+    },
+    "frame_tacli": {
+      "gold": 700
+    },
+    "frame_nar": {
+      "gold": 700
+    },
+    "frame_alov_taci": {
+      "gold": 1500
+    },
+    "name_sapfir": {
+      "gold": 90
+    },
+    "name_neon": {
+      "gold": 260
+    },
+    "name_qizili": {
+      "gold": 700
+    },
+    "name_yaqut": {
+      "gold": 700
+    },
+    "decor_divar_mexmer": {
+      "gold": 120
+    },
+    "decor_divar_mermer": {
+      "gold": 600
+    },
+    "decor_isiq_neon": {
+      "gold": 260
+    },
+    "decor_isiq_pirinc_lampa": {
+      "gold": 120
+    },
+    "decor_dosheme_xalca": {
+      "gold": 1400
+    },
+    "decor_ref_suse_vitrin": {
+      "gold": 260
+    },
+    "decor_ref_pirinc": {
+      "gold": 600
+    },
+    "emote_pack_1": {
+      "gold": 340
+    },
+    "avatar_sekkizlik": {
+      "gold": 240
+    },
+    "avatar_zerbe": {
+      "gold": 240
+    },
+    "avatar_alov_topu": {
+      "gold": 480
+    },
+    "avatar_neon_kiy": {
+      "gold": 480
+    },
+    "avatar_xezer_gecesi": {
+      "gold": 480
+    },
+    "avatar_alov_qulleleri": {
+      "gold": 960
+    },
+    "avatar_nar": {
+      "gold": 960
+    },
+    "avatar_qizil_tac": {
+      "gold": 1800
+    },
+    "frame_qizil_axin": {
+      "gold": 520
+    },
+    "frame_neon_nebz": {
+      "gold": 520
+    },
+    "frame_ulduz_orbiti": {
+      "gold": 1000
+    },
+    "frame_simsek": {
+      "gold": 1000
+    },
+    "frame_alov_halqasi": {
+      "gold": 2000
+    }
+  },
+  "bundlePrices": {
+    "bundle_xezer_gecesi": {
+      "gold": 2990,
+      "list": 4120
+    },
+    "bundle_qizil_saray": {
+      "gold": 3200,
+      "list": 4620
+    },
+    "bundle_xalca_ustasi": {
+      "gold": 5400,
+      "list": 8300
+    },
+    "bundle_neon_baki": {
+      "gold": 1990,
+      "list": 2840
+    },
+    "bundle_novruz": {
+      "gold": 1990,
+      "list": 2920
+    },
+    "bundle_baslangic_klubu": {
+      "usd": 1.99
+    }
+  },
+  "events": {
+    "novruz_week": {
+      "from": "2027-03-17T00:00:00Z",
+      "to": "2027-03-24T00:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared game logic: used by the server AND by Unity (local package com.kiy.core).
+       Unity compiles C# 9 / .NET Standard 2.1: keep LangVersion 9, no ImplicitUsings, no UnityEngine,
+       no float/double, no System.Random, no DateTime. Same input must give the same result everywhere. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Kiy.Core</RootNamespace>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+  </PropertyGroup>
+</Project>

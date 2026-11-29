@@ -1,0 +1,5 @@
+# TLS for the game server: Let's Encrypt certificates for $KIY_DOMAIN, WebSockets pass through.
+{$KIY_DOMAIN} {
+	encode gzip
+	reverse_proxy server:8787
+}

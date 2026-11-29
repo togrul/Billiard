@@ -1,0 +1,147 @@
+using System.Net.WebSockets;
+using System.Text.Json;
+using Kiy.Core;
+using Kiy.Server;
+using Kiy.Server.Data;
+using Kiy.Server.Store;
+using Microsoft.Extensions.Options;
+
+var builder = WebApplication.CreateBuilder(args);
+if (string.IsNullOrEmpty(builder.Configuration["urls"]) && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+    builder.WebHost.UseUrls("http://0.0.0.0:8787");
+
+builder.Services.Configure<GameOptions>(builder.Configuration.GetSection("Game"));
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<GameOptions>>().Value);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<Db>();
+builder.Services.AddSingleton<Economy>();
+builder.Services.AddSingleton<Progression>();
+builder.Services.AddSingleton<Progress>();
+builder.Services.AddSingleton<Accounts>();
+builder.Services.AddSingleton<Wallet>();
+builder.Services.AddSingleton<ResultQueue>();
+builder.Services.AddSingleton<Lobby>();
+builder.Services.AddSingleton<Shop>();
+builder.Services.AddSingleton<Social>();
+builder.Services.AddSingleton<DailyShots>();
+builder.Services.AddSingleton<Analytics>();
+builder.Services.AddSingleton<Integrity>();
+builder.Services.AddSingleton<Push>();
+builder.Services.AddSingleton<GooglePlayVerifier>();
+builder.Services.AddSingleton<AppleVerifier>();
+builder.Services.AddSingleton<IStoreVerifier>(sp => sp.GetRequiredService<GooglePlayVerifier>());
+builder.Services.AddSingleton<IStoreVerifier>(sp => sp.GetRequiredService<AppleVerifier>());
+builder.Services.AddSingleton<IStoreVerifier, FakeStoreVerifier>();
+builder.Services.AddHostedService<LobbyTicker>();
+builder.Services.AddHostedService<ResultWriter>();
+builder.Services.AddHostedService<MatchWriter>();
+builder.Services.AddHostedService<CupWriter>();
+builder.Services.AddHostedService<FriendWriter>();
+builder.Services.AddHostedService<GrandPrixPayer>();
+builder.Services.AddHostedService<GoogleRefundPoller>();
+
+var app = builder.Build();
+if (app.Configuration.GetValue("Database:Migrate", true)) await app.Services.GetRequiredService<Db>().Migrate();
+app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
+
+app.MapAdmin();
+app.MapGet("/health", (Lobby lobby) => Results.Ok(new { ok = true, online = lobby.OnlineCount, rooms = lobby.RoomCount }));
+
+// App Store Server Notifications v2: refunds and revocations take the gold back.
+app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier apple, Wallet wallet, ILogger<AppleVerifier> log) =>
+{
+    using JsonDocument body = await JsonDocument.ParseAsync(ctx.Request.Body);
+    if (!body.RootElement.TryGetProperty("signedPayload", out JsonElement signed)) return Results.BadRequest();
+    JsonElement? n = apple.VerifyJws(signed.GetString(), out string error);
+    if (n == null) { log.LogWarning("apple notification rejected: {Error}", error); return Results.BadRequest(); }
+    string type = n.Value.GetProperty("notificationType").GetString();
+    if (type is "REFUND" or "REVOKE"
+        && n.Value.TryGetProperty("data", out JsonElement data) && data.TryGetProperty("signedTransactionInfo", out JsonElement info))
+    {
+        JsonElement? tx = apple.VerifyJws(info.GetString(), out error);
+        if (tx == null) return Results.BadRequest();
+        string player = await wallet.Refund("apple", tx.Value.GetProperty("transactionId").GetString());
+        log.LogInformation("apple {Type}: taken back from {Player}", type, player ?? "(unknown)");
+    }
+    return Results.Ok();
+});
+
+// One WebSocket per device. The first message must be login (id + secret the device made up).
+app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, Analytics analytics, Push push, Progress progress, GameOptions options, ILogger<Program> log) =>
+{
+    if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+    using WebSocket ws = await ctx.WebSockets.AcceptWebSocketAsync();
+    CancellationToken ct = ctx.RequestAborted;
+
+    Player player = null;
+    try
+    {
+        using var loginWait = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        loginWait.CancelAfter(TimeSpan.FromSeconds(10));
+        string first = await Session.ReceiveAsync(ws, loginWait.Token);
+        Msg login = first == null ? null : Wire.Read(first);
+        if (login?.t == "login") player = await accounts.Login(login.id, login.secret, login.name, ct);
+    }
+    catch (Exception e) when (e is OperationCanceledException or WebSocketException) { }
+    if (player is { Banned: true })
+    {
+        try
+        {
+            await ws.SendAsync(System.Text.Encoding.UTF8.GetBytes(Wire.Write(new Msg { t = "error", error = "banned" })), WebSocketMessageType.Text, true, CancellationToken.None);
+            await ws.CloseAsync(WebSocketCloseStatus.PolicyViolation, "banned", CancellationToken.None);
+        }
+        catch (WebSocketException) { }
+        return;
+    }
+    if (player == null)
+    {
+        try { await ws.CloseAsync(WebSocketCloseStatus.PolicyViolation, "login", CancellationToken.None); } catch (WebSocketException) { }
+        return;
+    }
+
+    var session = new Session(ws, player);
+    Task writer = session.WriteLoopAsync(ct);
+    lobby.Connect(session);
+    await analytics.Track(player.Id, "session_start", "", ct);
+    try
+    {
+        await shop.SendProfile(session, ct);
+        // the day's first connection pays the login bonus; the phone shows the week
+        ReportDto login = options.LoginBonus ? await progress.Login(player, ct) : null;
+        if (login != null) { await shop.SendProgress(session, login, ct); await shop.SendProfile(session, ct); }
+        while (ws.State == WebSocketState.Open)
+        {
+            string text = await Session.ReceiveAsync(ws, ct);
+            if (text == null) break;
+            Msg m = Wire.Read(text);
+            if (m?.t == null) { session.Error("bad_message"); continue; }
+            try
+            {
+                if (Shop.Messages.Contains(m.t)) await shop.Handle(session, m, ct);
+                else if (Social.Messages.Contains(m.t)) await social.Handle(session, m, ct, shop);
+                else if (DailyShots.Messages.Contains(m.t)) await dailyShots.Handle(session, m, ct, shop);
+                else if (Analytics.Messages.Contains(m.t)) await analytics.Handle(session, m, ct);
+                else if (Push.Messages.Contains(m.t)) await push.Handle(session, m, ct);
+                else lobby.Handle(session, m);
+            }
+            catch (Exception e) when (e is not OperationCanceledException and not WebSocketException)
+            {
+                // one bad request must not drop the player's connection (or their match)
+                log.LogError(e, "message {Type} from {Player} failed", m.t, player.Id);
+                session.Error("server");
+            }
+        }
+    }
+    catch (Exception e) when (e is OperationCanceledException or WebSocketException) { }
+    finally
+    {
+        lobby.Disconnect(session);
+        session.CloseOutgoing();
+        await writer;
+    }
+});
+
+app.Run();
+
+public partial class Program { }

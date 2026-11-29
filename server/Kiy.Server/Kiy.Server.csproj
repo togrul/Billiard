@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Kiy.Server</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="8.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Store\AppleRootCA-G3.cer" LogicalName="AppleRootCA-G3.cer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\Kiy.Core\Kiy.Core.csproj" />
+  </ItemGroup>
+</Project>

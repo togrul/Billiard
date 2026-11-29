@@ -1,0 +1,2404 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-11-28",
+  "note": "Bütün qiymətlər başlanğıc fərziyyədir; tək mənbə shared/config/economy.json olmalıdır. Hamısı yalnız kosmetikdir.",
+  "currencies": {
+    "chalk": {
+      "az": "Təbaşir",
+      "kind": "soft",
+      "earned": true
+    },
+    "gold": {
+      "az": "Qızıl",
+      "kind": "premium",
+      "earned": "small_amounts"
+    },
+    "real": {
+      "az": "Mağaza ödənişi",
+      "kind": "iap"
+    }
+  },
+  "rarities": [
+    {
+      "id": "common",
+      "az": "Adi",
+      "color": "#BFC4CB"
+    },
+    {
+      "id": "rare",
+      "az": "Nadir",
+      "color": "#7DAEF7"
+    },
+    {
+      "id": "epic",
+      "az": "Epik",
+      "color": "#BE98F5"
+    },
+    {
+      "id": "legendary",
+      "az": "Əfsanəvi",
+      "color": "#F2B45A"
+    },
+    {
+      "id": "mythic",
+      "az": "Mifik",
+      "color": "#F0776D"
+    }
+  ],
+  "acquisitionTypes": {
+    "free": "Başlanğıcda verilir",
+    "shop": "Mağazada birbaşa qiymətlə",
+    "earned": "Yalnız qazanılır (turnir/mövsüm), heç vaxt satılmır",
+    "bundle_only": "Yalnız paket daxilində",
+    "pack:emote_pack_1": "Emosiya paketi ilə",
+    "collection_complete": "Dəst tam yığılanda avtomatik",
+    "event:novruz_week": "Tədbir müddətində"
+  },
+  "rules": [
+    "Heç bir əşya oyun gücünə təsir etmir (nişan xəttinin uzunluğu sabitdir)",
+    "Pullu təsadüfi qutu yoxdur",
+    "Əşya və valyuta oyunçular arasında köçürülmür",
+    "limited.total — nömrəli tiraj; satılıb bitəndə bir daha satılmır",
+    "earned əşyalar mağazada heç vaxt görünmür"
+  ],
+  "items": [
+    {
+      "id": "cue_klassik_qoz",
+      "type": "cue",
+      "name": {
+        "az": "Klassik Qoz",
+        "en": "Classic Walnut"
+      },
+      "rarity": "common",
+      "price": {
+        "currency": "chalk",
+        "amount": 2500
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_klassik_qoz.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#4A2B17",
+        "wrap": "#1B1B1D",
+        "butt": "#3A2416",
+        "accent": "#F2E6CF"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "ivory_points",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_gece_abanozu",
+      "type": "cue",
+      "name": {
+        "az": "Gecə Abanozu",
+        "en": "Night Ebony"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 180
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_gece_abanozu.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#0E0E10",
+        "wrap": "#18181B",
+        "butt": "#0E0E10",
+        "accent": "#C9CED6"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "silver",
+        "forearmPattern": "pinstripe",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_sahdag_kehrebasi",
+      "type": "cue",
+      "name": {
+        "az": "Şahdağ Kəhrəbası",
+        "en": "Shahdag Amber"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1200
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_sahdag_kehrebasi.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#E39A2E",
+        "wrap": "#141416",
+        "butt": "#3A1A10",
+        "accent": "#E3BC6A"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "amber_resin_flakes",
+        "glow": null
+      },
+      "tags": [
+        "glow:#F2B45A"
+      ]
+    },
+    {
+      "id": "cue_gece_benovsesi",
+      "type": "cue",
+      "name": {
+        "az": "Gecə Bənövşəsi",
+        "en": "Night Violet"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 480
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_gece_benovsesi.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#120C1C",
+        "wrap": "#1A1226",
+        "butt": "#2A1A3E",
+        "accent": "#BE98F5"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "points",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_xezer_gecesi",
+      "type": "cue",
+      "name": {
+        "az": "Xəzər Gecəsi",
+        "en": "Caspian Night"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 2400
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_xezer_gecesi.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "limited": {
+        "total": 500,
+        "numbered": true
+      },
+      "colors": {
+        "forearm": "#0E0E10",
+        "wrap": "#2A0E10",
+        "butt": "#2A0E10",
+        "accent": "#E2675E"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "points",
+        "glow": null
+      },
+      "tags": [
+        "glow:#E2675E",
+        "trail:ruby"
+      ]
+    },
+    {
+      "id": "cue_xezer_dalgasi",
+      "type": "cue",
+      "name": {
+        "az": "Xəzər Dalğası",
+        "en": "Caspian Wave"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 480
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_xezer_dalgasi.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#1C6E8E",
+        "wrap": "#0B1E30",
+        "butt": "#0E2A40",
+        "accent": "#8ED9CF"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "diagonal_waves",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_nar",
+      "type": "cue",
+      "name": {
+        "az": "Nar",
+        "en": "Pomegranate"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1200
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_nar.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "availability": "autumn",
+      "colors": {
+        "forearm": "#9A2230",
+        "wrap": "#2A0A0E",
+        "butt": "#3A0E14",
+        "accent": "#E3BC6A"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "seed_dots",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_xalca_ustasi",
+      "type": "cue",
+      "name": {
+        "az": "Xalça Ustası",
+        "en": "Carpet Master"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 2400
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_xalca_ustasi.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "limited": {
+        "total": 300,
+        "numbered": true
+      },
+      "colors": {
+        "forearm": "#8A1F24",
+        "wrap": "#8A1F24",
+        "butt": "#5A1A14",
+        "accent": "#E3BC6A"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "carpet_border_stripes",
+        "glow": null
+      },
+      "tags": [
+        "glow:#E3BC6A",
+        "palette:#8A1F24,#1E2A5A,#2E5A3A,#E3BC6A,#F5EDDE"
+      ]
+    },
+    {
+      "id": "cue_karbon_pro",
+      "type": "cue",
+      "name": {
+        "az": "Karbon Pro",
+        "en": "Carbon Pro"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 180
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_karbon_pro.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#1A1A1C",
+        "wrap": "#121214",
+        "butt": "#0E0E10",
+        "accent": "#56D3A4"
+      },
+      "spec": {
+        "shaft": "carbon",
+        "joint": "emerald_ring",
+        "forearmPattern": "carbon_weave",
+        "glow": null
+      }
+    },
+    {
+      "id": "cue_mermer_saray",
+      "type": "cue",
+      "name": {
+        "az": "Mərmər Saray",
+        "en": "Marble Palace"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1200
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_mermer_saray.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#F2EEE6",
+        "wrap": "#E3DCCD",
+        "butt": "#141416",
+        "accent": "#E3BC6A"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "white_marble_gold_veins",
+        "glow": null
+      },
+      "tags": [
+        "butt:black_marble"
+      ]
+    },
+    {
+      "id": "cue_neon_baki",
+      "type": "cue",
+      "name": {
+        "az": "Neon Bakı",
+        "en": "Neon Baku"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 480
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/cue_neon_baki.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "colors": {
+        "forearm": "#0B0B12",
+        "wrap": "#1A0B1E",
+        "butt": "#0B0B12",
+        "accent": "#3EE6FF"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "neon_lines_cyan_magenta",
+        "glow": null
+      },
+      "tags": [
+        "glow:#3EE6FF",
+        "emissive"
+      ]
+    },
+    {
+      "id": "cue_qizil_dovr",
+      "type": "cue",
+      "name": {
+        "az": "Qızıl Dövr",
+        "en": "Golden Era"
+      },
+      "rarity": "mythic",
+      "price": null,
+      "acquisition": "earned",
+      "preview": "reference/items/cue_qizil_dovr.png",
+      "sheet": "reference/sheets/Kiyler.png",
+      "limited": {
+        "total": 100,
+        "numbered": true
+      },
+      "colors": {
+        "forearm": "#E3BC6A",
+        "wrap": "#141416",
+        "butt": "#E3BC6A",
+        "accent": "#FCE9B6"
+      },
+      "spec": {
+        "shaft": "maple",
+        "joint": "gold",
+        "forearmPattern": "engraved_gold",
+        "glow": null
+      },
+      "tags": [
+        "source:grand_prix_1st",
+        "not_for_sale",
+        "glow:#E3BC6A"
+      ]
+    },
+    {
+      "id": "table_klassik_zumrud",
+      "type": "table",
+      "name": {
+        "az": "Klassik Zümrüd",
+        "en": "Classic Emerald"
+      },
+      "rarity": "common",
+      "price": {
+        "currency": "chalk",
+        "amount": 3000
+      },
+      "acquisition": "free",
+      "preview": "reference/items/table_klassik_zumrud.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#0B5C41",
+        "rail": "walnut",
+        "pocketRing": "brass",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      },
+      "tags": [
+        "default"
+      ]
+    },
+    {
+      "id": "table_turnir_mavisi",
+      "type": "table",
+      "name": {
+        "az": "Turnir Mavisi",
+        "en": "Tournament Blue"
+      },
+      "rarity": "common",
+      "price": {
+        "currency": "chalk",
+        "amount": 3000
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_turnir_mavisi.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#2E6FA8",
+        "rail": "black_lacquer",
+        "pocketRing": "chrome",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_gece_mavisi",
+      "type": "table",
+      "name": {
+        "az": "Gecə Mavisi",
+        "en": "Midnight Blue"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "chalk",
+        "amount": 6000
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_gece_mavisi.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#173E72",
+        "rail": "ebony",
+        "pocketRing": "chrome",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_bordo_klub",
+      "type": "table",
+      "name": {
+        "az": "Bordo Klub",
+        "en": "Bordeaux Club"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 180
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_bordo_klub.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#6E1C27",
+        "rail": "mahogany",
+        "pocketRing": "brass",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_qum_sehrasi",
+      "type": "table",
+      "name": {
+        "az": "Qum Səhrası",
+        "en": "Desert Sand"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 180
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_qum_sehrasi.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#9C7A48",
+        "rail": "light_oak",
+        "pocketRing": "chrome",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_xezer",
+      "type": "table",
+      "name": {
+        "az": "Xəzər",
+        "en": "Caspian"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 520
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_xezer.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#0E5E6E",
+        "rail": "white_oak",
+        "pocketRing": "chrome",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": "soft_waves",
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_qrafit",
+      "type": "table",
+      "name": {
+        "az": "Qrafit",
+        "en": "Graphite"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 520
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_qrafit.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#2A2A30",
+        "rail": "matte_black",
+        "pocketRing": "black",
+        "diamonds": "gold"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": "K_monogram_faint"
+      }
+    },
+    {
+      "id": "table_benovseyi_mexmer",
+      "type": "table",
+      "name": {
+        "az": "Bənövşəyi Məxmər",
+        "en": "Violet Velvet"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 520
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_benovseyi_mexmer.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#3A1F5C",
+        "rail": "ebony",
+        "pocketRing": "rose_gold",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_mermer_saray",
+      "type": "table",
+      "name": {
+        "az": "Mərmər Saray",
+        "en": "Marble Palace"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1400
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_mermer_saray.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#1F4A3A",
+        "rail": "white_marble",
+        "pocketRing": "brass",
+        "diamonds": "gold"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": null
+      }
+    },
+    {
+      "id": "table_neon_gece",
+      "type": "table",
+      "name": {
+        "az": "Neon Gecə",
+        "en": "Neon Night"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1400
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_neon_gece.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#14102E",
+        "rail": "black_neon_edge",
+        "pocketRing": "neon",
+        "diamonds": "cyan_magenta"
+      },
+      "spec": {
+        "feltPattern": "neon_cushion_glow",
+        "centerEmblem": null
+      },
+      "tags": [
+        "emissive:#3EE6FF,#FF4FD8"
+      ]
+    },
+    {
+      "id": "table_xalca_sarayi",
+      "type": "table",
+      "name": {
+        "az": "Xalça Sarayı",
+        "en": "Carpet Palace"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 2800
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/table_xalca_sarayi.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "limited": {
+        "total": 1000
+      },
+      "colors": {
+        "felt": "#5E1620",
+        "rail": "walnut_brass",
+        "pocketRing": "brass",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": "carpet_border",
+        "centerEmblem": "carpet_medallion"
+      }
+    },
+    {
+      "id": "table_qizil_dovr",
+      "type": "table",
+      "name": {
+        "az": "Qızıl Dövr",
+        "en": "Golden Era"
+      },
+      "rarity": "mythic",
+      "price": null,
+      "acquisition": "earned",
+      "preview": "reference/items/table_qizil_dovr.png",
+      "sheet": "reference/sheets/Stollar.png",
+      "colors": {
+        "felt": "#0B3D2E",
+        "rail": "engraved_gold",
+        "pocketRing": "black",
+        "diamonds": "pearl"
+      },
+      "spec": {
+        "feltPattern": null,
+        "centerEmblem": "gold_K_emblem"
+      },
+      "tags": [
+        "source:grand_prix_final",
+        "not_for_sale"
+      ]
+    },
+    {
+      "id": "balls_klassik_pro",
+      "type": "ball_set",
+      "name": {
+        "az": "Klassik Pro",
+        "en": "Classic Pro"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/balls_klassik_pro.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#EAB421",
+          "2": "#2552BC",
+          "3": "#C9292C",
+          "4": "#5C2B88",
+          "5": "#E9741F",
+          "6": "#1C7C44",
+          "7": "#7B2024",
+          "cue": "#F3ECDE"
+        },
+        "eight": "#121212"
+      },
+      "spec": {
+        "finish": "gloss"
+      },
+      "tags": [
+        "default"
+      ]
+    },
+    {
+      "id": "balls_pastel",
+      "type": "ball_set",
+      "name": {
+        "az": "Pastel",
+        "en": "Pastel"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "chalk",
+        "amount": 5000
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_pastel.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#F6D88A",
+          "2": "#9CC0FF",
+          "3": "#F4A3A0",
+          "4": "#C9B1FF",
+          "5": "#FFC9A0",
+          "6": "#9FE0C8",
+          "7": "#E0A8B8",
+          "cue": "#FFFDF8"
+        },
+        "eight": "#3A3A46"
+      },
+      "spec": {
+        "finish": "satin"
+      }
+    },
+    {
+      "id": "balls_noir",
+      "type": "ball_set",
+      "name": {
+        "az": "Noir",
+        "en": "Noir"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 160
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_noir.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#D4D4D8",
+          "2": "#8E8E96",
+          "3": "#4A4A52",
+          "4": "#2A2A30",
+          "5": "#B0B0B8",
+          "6": "#6E6E76",
+          "7": "#1A1A1E",
+          "cue": "#F5F5F2"
+        },
+        "eight": "#050506"
+      },
+      "spec": {
+        "finish": "gloss"
+      },
+      "tags": [
+        "eight_number:#E3BC6A"
+      ]
+    },
+    {
+      "id": "balls_xezer",
+      "type": "ball_set",
+      "name": {
+        "az": "Xəzər",
+        "en": "Caspian"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 160
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_xezer.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#D9C08A",
+          "2": "#1C6E8E",
+          "3": "#0E3A5A",
+          "4": "#2E8E9E",
+          "5": "#8ED9CF",
+          "6": "#4FA8B8",
+          "7": "#0B2A40",
+          "cue": "#F3ECDE"
+        },
+        "eight": "#0B1E30"
+      },
+      "spec": {
+        "finish": "gloss"
+      }
+    },
+    {
+      "id": "balls_mermer",
+      "type": "ball_set",
+      "name": {
+        "az": "Mərmər",
+        "en": "Marble"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 440
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_mermer.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#D9A632",
+          "2": "#1F4A9A",
+          "3": "#A82428",
+          "4": "#4A2478",
+          "5": "#D8702A",
+          "6": "#1C6A3C",
+          "7": "#6A1A1E",
+          "cue": "#F2EEE6"
+        },
+        "eight": "#141416"
+      },
+      "spec": {
+        "finish": "marble_veins"
+      }
+    },
+    {
+      "id": "balls_neon_gece",
+      "type": "ball_set",
+      "name": {
+        "az": "Neon Gecə",
+        "en": "Neon Night"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 440
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_neon_gece.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#FFE14F",
+          "2": "#3EE6FF",
+          "3": "#FF4F6E",
+          "4": "#B48CFF",
+          "5": "#FF9A3E",
+          "6": "#56FFB0",
+          "7": "#FF4FD8",
+          "cue": "#E8F4FF"
+        },
+        "eight": "#FFFFFF"
+      },
+      "spec": {
+        "finish": "emissive_ring"
+      },
+      "tags": [
+        "body:#0B0B12"
+      ]
+    },
+    {
+      "id": "balls_nar",
+      "type": "ball_set",
+      "name": {
+        "az": "Nar",
+        "en": "Pomegranate"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 440
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_nar.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#E85A6A",
+          "2": "#B0182C",
+          "3": "#7A0E1E",
+          "4": "#C83A4A",
+          "5": "#F28F88",
+          "6": "#9A2230",
+          "7": "#5A0A16",
+          "cue": "#F7EDE6"
+        },
+        "eight": "#2A060C"
+      },
+      "spec": {
+        "finish": "seed_texture"
+      }
+    },
+    {
+      "id": "balls_qizil_saray",
+      "type": "ball_set",
+      "name": {
+        "az": "Qızıl Saray",
+        "en": "Golden Palace"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1100
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_qizil_saray.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "solids": "#121214",
+          "stripes": "#E3BC6A",
+          "numbers": "#E3BC6A",
+          "cue": "gold_metal"
+        },
+        "eight": "#121214"
+      },
+      "spec": {
+        "finish": "black_lacquer_gold"
+      }
+    },
+    {
+      "id": "balls_xalca",
+      "type": "ball_set",
+      "name": {
+        "az": "Xalça",
+        "en": "Carpet"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1100
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_xalca.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#D9A632",
+          "2": "#1E2A5A",
+          "3": "#8A1F24",
+          "4": "#2E5A3A",
+          "5": "#C87830",
+          "6": "#3A5A2A",
+          "7": "#5A1A14",
+          "cue": "#F3ECDE"
+        },
+        "eight": "#1E2A5A"
+      },
+      "spec": {
+        "finish": "carpet_stripes"
+      },
+      "tags": [
+        "eight_number:#E3BC6A"
+      ]
+    },
+    {
+      "id": "balls_kristal",
+      "type": "ball_set",
+      "name": {
+        "az": "Kristal",
+        "en": "Crystal"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 1100
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_kristal.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "colors": {
+        "palette": {
+          "1": "#FFD24F",
+          "2": "#4F8CFF",
+          "3": "#FF4F5E",
+          "4": "#B27BFF",
+          "5": "#FF9A3E",
+          "6": "#3FD08A",
+          "7": "#C83A4A",
+          "cue": "#FFFFFF"
+        },
+        "eight": "#1A1A28"
+      },
+      "spec": {
+        "finish": "glass_core"
+      },
+      "tags": [
+        "shader:refraction"
+      ]
+    },
+    {
+      "id": "balls_kosmos",
+      "type": "ball_set",
+      "name": {
+        "az": "Kosmos",
+        "en": "Cosmos"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 2200
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_kosmos.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "limited": {
+        "total": 500,
+        "numbered": true
+      },
+      "colors": {
+        "palette": {
+          "1": "#E8B04F",
+          "2": "#3F6AE8",
+          "3": "#E84F7A",
+          "4": "#8A4FE8",
+          "5": "#E8804F",
+          "6": "#3FC8D0",
+          "7": "#A83F5A",
+          "cue": "#D9E6FF"
+        },
+        "eight": "#2A1A5A"
+      },
+      "spec": {
+        "finish": "galaxy"
+      }
+    },
+    {
+      "id": "balls_metal_ustasi",
+      "type": "ball_set",
+      "name": {
+        "az": "Metal Ustası",
+        "en": "Metal Master"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 2200
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/balls_metal_ustasi.png",
+      "sheet": "reference/sheets/Daslar.png",
+      "limited": {
+        "total": 500,
+        "numbered": true
+      },
+      "colors": {
+        "palette": {
+          "1": "#E3BC6A",
+          "2": "#8DA6C8",
+          "3": "#C87850",
+          "4": "#B0A090",
+          "5": "#D8A070",
+          "6": "#6E8E6A",
+          "7": "#8A5A4A",
+          "cue": "#DCE2E8"
+        },
+        "eight": "#2A2A30"
+      },
+      "spec": {
+        "finish": "metallic"
+      },
+      "tags": [
+        "materials:gold,titanium,copper,bronze,chrome"
+      ]
+    },
+    {
+      "id": "pocket_qizili_halqa",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Qızılı halqa",
+        "en": "Golden Rings"
+      },
+      "rarity": "common",
+      "price": {
+        "currency": "chalk",
+        "amount": 800
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_qizili_halqa.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FCE9B6"
+      }
+    },
+    {
+      "id": "pocket_alov",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Alov",
+        "en": "Flame"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_alov.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FFC24A"
+      }
+    },
+    {
+      "id": "pocket_buz",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Buz",
+        "en": "Ice"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_buz.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#DCF5FF"
+      }
+    },
+    {
+      "id": "pocket_neon",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Neon",
+        "en": "Neon"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_neon.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#3EE6FF"
+      }
+    },
+    {
+      "id": "pocket_ulduz_tozu",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Ulduz tozu",
+        "en": "Stardust"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_ulduz_tozu.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FCE9B6"
+      }
+    },
+    {
+      "id": "pocket_nar_deneleri",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Nar dənələri",
+        "en": "Pomegranate Seeds"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_nar_deneleri.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FF6A7A"
+      }
+    },
+    {
+      "id": "pocket_simsek",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Şimşək",
+        "en": "Lightning"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 720
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_simsek.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FFFBE0"
+      }
+    },
+    {
+      "id": "pocket_qara_delik",
+      "type": "pocket_effect",
+      "name": {
+        "az": "Qara dəlik",
+        "en": "Black Hole"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 1600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/pocket_qara_delik.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#8A4FE8"
+      }
+    },
+    {
+      "id": "trail_kometa",
+      "type": "break_trail",
+      "name": {
+        "az": "Kometa",
+        "en": "Comet"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_kometa.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#A0C8FF"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "trail_qor",
+      "type": "break_trail",
+      "name": {
+        "az": "Qor",
+        "en": "Embers"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_qor.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#F06A28"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "trail_aurora",
+      "type": "break_trail",
+      "name": {
+        "az": "Aurora",
+        "en": "Aurora"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 720
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_aurora.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#50FFAA"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "trail_qizil_toz",
+      "type": "break_trail",
+      "name": {
+        "az": "Qızıl toz",
+        "en": "Gold Dust"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_qizil_toz.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FCE9B6"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "trail_duman",
+      "type": "break_trail",
+      "name": {
+        "az": "Duman",
+        "en": "Smoke"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_duman.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#E6E6EB"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "trail_elektrik",
+      "type": "break_trail",
+      "name": {
+        "az": "Elektrik",
+        "en": "Electric"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 720
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/trail_elektrik.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#3EE6FF"
+      },
+      "tags": [
+        "trigger:power>=70%"
+      ]
+    },
+    {
+      "id": "aim_klassik",
+      "type": "aim_line_style",
+      "name": {
+        "az": "Klassik",
+        "en": "Classic"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/aim_klassik.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FFFFFF"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "aim_qizili_noqte",
+      "type": "aim_line_style",
+      "name": {
+        "az": "Qızılı nöqtə",
+        "en": "Gold Dots"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "chalk",
+        "amount": 1500
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/aim_qizili_noqte.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#F0CE83"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "aim_neon",
+      "type": "aim_line_style",
+      "name": {
+        "az": "Neon",
+        "en": "Neon"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 240
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/aim_neon.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#3EE6FF"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "aim_lazer",
+      "type": "aim_line_style",
+      "name": {
+        "az": "Lazer",
+        "en": "Laser"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 240
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/aim_lazer.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#FF5A4F"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "aim_ipek_ip",
+      "type": "aim_line_style",
+      "name": {
+        "az": "İpək ip",
+        "en": "Silk Rope"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/aim_ipek_ip.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#E3BC6A"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "aim_kristal",
+      "type": "aim_line_style",
+      "name": {
+        "az": "Kristal",
+        "en": "Crystal"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/aim_kristal.png",
+      "sheet": "reference/sheets/Effektler.png",
+      "colors": {
+        "primary": "#E8F8FF"
+      },
+      "tags": [
+        "length:fixed_for_all",
+        "cosmetic_only"
+      ]
+    },
+    {
+      "id": "victory_qizil_konfeti",
+      "type": "victory_effect",
+      "name": {
+        "az": "Qızıl konfeti",
+        "en": "Gold Confetti"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 320
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/victory_qizil_konfeti.png",
+      "sheet": "reference/sheets/Effektler.png"
+    },
+    {
+      "id": "victory_sua_partlayisi",
+      "type": "victory_effect",
+      "name": {
+        "az": "Şüa partlayışı",
+        "en": "Ray Burst"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 720
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/victory_sua_partlayisi.png",
+      "sheet": "reference/sheets/Effektler.png"
+    },
+    {
+      "id": "victory_defne_taci",
+      "type": "victory_effect",
+      "name": {
+        "az": "Dəfnə tacı",
+        "en": "Laurel Crown"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 720
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/victory_defne_taci.png",
+      "sheet": "reference/sheets/Effektler.png"
+    },
+    {
+      "id": "victory_atesfesanliq",
+      "type": "victory_effect",
+      "name": {
+        "az": "Atəşfəşanlıq",
+        "en": "Fireworks"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 1600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/victory_atesfesanliq.png",
+      "sheet": "reference/sheets/Effektler.png"
+    },
+    {
+      "id": "frame_gumus",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Gümüş",
+        "en": "Silver"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/frame_gumus.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_pirinc",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Pirinç",
+        "en": "Brass"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "chalk",
+        "amount": 2000
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_pirinc.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_zumrud",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Zümrüd",
+        "en": "Emerald"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 90
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_zumrud.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_yaqut",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Yaqut",
+        "en": "Ruby"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_yaqut.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_neon",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Neon",
+        "en": "Neon"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_neon.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_sapfir",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Sapfir",
+        "en": "Sapphire"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_sapfir.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_defne",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Dəfnə",
+        "en": "Laurel"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 700
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_defne.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_tacli",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Taclı",
+        "en": "Crowned"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 700
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_tacli.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_nar",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Nar",
+        "en": "Pomegranate"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 700
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_nar.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "frame_alov_taci",
+      "type": "avatar_frame",
+      "name": {
+        "az": "Alov tacı",
+        "en": "Flame Crown"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 1500
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/frame_alov_taci.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_ela_zerbe",
+      "type": "emote",
+      "name": {
+        "az": "Əla zərbə!",
+        "en": "Great shot!"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/emote_ela_zerbe.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_gg",
+      "type": "emote",
+      "name": {
+        "az": "GG",
+        "en": "GG"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/emote_gg.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_dusunurem",
+      "type": "emote",
+      "name": {
+        "az": "Düşünürəm…",
+        "en": "Thinking…"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/emote_dusunurem.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_bu_ne_idi",
+      "type": "emote",
+      "name": {
+        "az": "Bu nə idi?!",
+        "en": "What was that?!"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/emote_bu_ne_idi.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_salam",
+      "type": "emote",
+      "name": {
+        "az": "Salam!",
+        "en": "Hello!"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/emote_salam.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_bravo",
+      "type": "emote",
+      "name": {
+        "az": "Bravo",
+        "en": "Bravo"
+      },
+      "rarity": "epic",
+      "price": null,
+      "acquisition": "pack:emote_pack_1",
+      "preview": "reference/items/emote_bravo.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_alovdayam",
+      "type": "emote",
+      "name": {
+        "az": "Alovdayam",
+        "en": "On fire"
+      },
+      "rarity": "epic",
+      "price": null,
+      "acquisition": "pack:emote_pack_1",
+      "preview": "reference/items/emote_alovdayam.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_revans",
+      "type": "emote",
+      "name": {
+        "az": "Revanş?",
+        "en": "Rematch?"
+      },
+      "rarity": "rare",
+      "price": null,
+      "acquisition": "pack:emote_pack_1",
+      "preview": "reference/items/emote_revans.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "emote_hedefde",
+      "type": "emote",
+      "name": {
+        "az": "Hədəfdə",
+        "en": "On target"
+      },
+      "rarity": "legendary",
+      "price": null,
+      "acquisition": "pack:emote_pack_1",
+      "preview": "reference/items/emote_hedefde.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "animated"
+      ]
+    },
+    {
+      "id": "emote_sonuncu_sendedir",
+      "type": "emote",
+      "name": {
+        "az": "Sonuncu səndədir",
+        "en": "Last one's yours"
+      },
+      "rarity": "legendary",
+      "price": null,
+      "acquisition": "pack:emote_pack_1",
+      "preview": "reference/items/emote_sonuncu_sendedir.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "animated"
+      ]
+    },
+    {
+      "id": "name_standart",
+      "type": "nameplate",
+      "name": {
+        "az": "Standart · Həvəskar",
+        "en": "Standard · Amateur"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/name_standart.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "name_sapfir",
+      "type": "nameplate",
+      "name": {
+        "az": "Sapfir · Bort ustası",
+        "en": "Sapphire · Cushion Master"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 90
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/name_sapfir.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "name_neon",
+      "type": "nameplate",
+      "name": {
+        "az": "Neon · Gecə şahı",
+        "en": "Neon · Night King"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/name_neon.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "name_qizili",
+      "type": "nameplate",
+      "name": {
+        "az": "Qızılı · Kombinasiya ustası",
+        "en": "Gold · Combo Master"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 700
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/name_qizili.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "name_yaqut",
+      "type": "nameplate",
+      "name": {
+        "az": "Yaqut · Yaqut əl",
+        "en": "Ruby · Ruby Hand"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 700
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/name_yaqut.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png"
+    },
+    {
+      "id": "name_mevsum_ustasi",
+      "type": "nameplate",
+      "name": {
+        "az": "Mövsüm ustası · Qrossmeyster",
+        "en": "Season Master · Grandmaster"
+      },
+      "rarity": "mythic",
+      "price": null,
+      "acquisition": "earned",
+      "preview": "reference/items/name_mevsum_ustasi.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "source:season_grandmaster",
+        "not_for_sale"
+      ]
+    },
+    {
+      "id": "decor_divar_qoz",
+      "type": "room_decor",
+      "name": {
+        "az": "Divar · Qoz panel",
+        "en": "Wall · Walnut Panel"
+      },
+      "rarity": "common",
+      "price": null,
+      "acquisition": "free",
+      "preview": "reference/items/decor_divar_qoz.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:wall"
+      ]
+    },
+    {
+      "id": "decor_divar_mexmer",
+      "type": "room_decor",
+      "name": {
+        "az": "Divar · Yaşıl məxmər",
+        "en": "Wall · Green Velvet"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_divar_mexmer.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:wall"
+      ]
+    },
+    {
+      "id": "decor_divar_mermer",
+      "type": "room_decor",
+      "name": {
+        "az": "Divar · Mərmər",
+        "en": "Wall · Marble"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_divar_mermer.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:wall"
+      ]
+    },
+    {
+      "id": "decor_isiq_neon",
+      "type": "room_decor",
+      "name": {
+        "az": "İşıq · Neon xətt",
+        "en": "Light · Neon Strip"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_isiq_neon.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:light"
+      ]
+    },
+    {
+      "id": "decor_isiq_pirinc_lampa",
+      "type": "room_decor",
+      "name": {
+        "az": "İşıq · Pirinç lampa",
+        "en": "Light · Brass Lamp"
+      },
+      "rarity": "rare",
+      "price": {
+        "currency": "gold",
+        "amount": 120
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_isiq_pirinc_lampa.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:light"
+      ]
+    },
+    {
+      "id": "decor_dosheme_xalca",
+      "type": "room_decor",
+      "name": {
+        "az": "Döşəmə · Xalça",
+        "en": "Floor · Carpet"
+      },
+      "rarity": "mythic",
+      "price": {
+        "currency": "gold",
+        "amount": 1400
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_dosheme_xalca.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:floor"
+      ]
+    },
+    {
+      "id": "decor_ref_suse_vitrin",
+      "type": "room_decor",
+      "name": {
+        "az": "Rəf · Şüşə vitrin",
+        "en": "Shelf · Glass Cabinet"
+      },
+      "rarity": "epic",
+      "price": {
+        "currency": "gold",
+        "amount": 260
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_ref_suse_vitrin.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:shelf"
+      ]
+    },
+    {
+      "id": "decor_ref_pirinc",
+      "type": "room_decor",
+      "name": {
+        "az": "Rəf · Pirinç kiy rəfi",
+        "en": "Shelf · Brass Cue Rack"
+      },
+      "rarity": "legendary",
+      "price": {
+        "currency": "gold",
+        "amount": 600
+      },
+      "acquisition": "shop",
+      "preview": "reference/items/decor_ref_pirinc.png",
+      "sheet": "reference/sheets/ProfilKosmetika.png",
+      "tags": [
+        "slot:shelf"
+      ]
+    },
+    {
+      "id": "aura_xalca_collection",
+      "type": "collection_aura",
+      "name": {
+        "az": "Xalça kolleksiya aurası",
+        "en": "Carpet Collection Aura"
+      },
+      "rarity": "mythic",
+      "acquisition": "collection_complete",
+      "requires": [
+        "cue_xalca_ustasi",
+        "table_xalca_sarayi",
+        "balls_xalca",
+        "decor_dosheme_xalca"
+      ],
+      "preview": null
+    },
+    {
+      "id": "emote_pack_1",
+      "type": "emote_pack",
+      "name": {
+        "az": "Emosiya paketi",
+        "en": "Emote Pack"
+      },
+      "rarity": "epic",
+      "acquisition": "shop",
+      "price": {
+        "currency": "gold",
+        "amount": 340
+      },
+      "contains": [
+        "emote_bravo",
+        "emote_alovdayam",
+        "emote_revans",
+        "emote_hedefde"
+      ],
+      "preview": "reference/sheets/ProfilKosmetika.png"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle_xezer_gecesi",
+      "name": {
+        "az": "Xəzər Gecəsi",
+        "en": "Caspian Night"
+      },
+      "rarity": "mythic",
+      "items": [
+        "cue_xezer_gecesi",
+        "table_gece_mavisi",
+        "balls_xezer",
+        "frame_yaqut",
+        "trail_kometa"
+      ],
+      "listPrice": {
+        "currency": "gold",
+        "amount": 4120
+      },
+      "price": {
+        "currency": "gold",
+        "amount": 2990
+      },
+      "availability": "permanent",
+      "limited": {
+        "follows": "cue_xezer_gecesi"
+      },
+      "preview": "reference/items/bundle_xezer_gecesi.png"
+    },
+    {
+      "id": "bundle_qizil_saray",
+      "name": {
+        "az": "Qızıl Saray",
+        "en": "Golden Palace"
+      },
+      "rarity": "legendary",
+      "items": [
+        "cue_mermer_saray",
+        "table_mermer_saray",
+        "balls_qizil_saray",
+        "name_qizili",
+        "victory_qizil_konfeti"
+      ],
+      "listPrice": {
+        "currency": "gold",
+        "amount": 4620
+      },
+      "price": {
+        "currency": "gold",
+        "amount": 3200
+      },
+      "availability": "permanent",
+      "preview": "reference/items/bundle_qizil_saray.png"
+    },
+    {
+      "id": "bundle_xalca_ustasi",
+      "name": {
+        "az": "Xalça Ustası",
+        "en": "Carpet Master"
+      },
+      "rarity": "mythic",
+      "items": [
+        "cue_xalca_ustasi",
+        "table_xalca_sarayi",
+        "balls_xalca",
+        "decor_dosheme_xalca",
+        "aura_xalca_collection"
+      ],
+      "listPrice": {
+        "currency": "gold",
+        "amount": 8300
+      },
+      "price": {
+        "currency": "gold",
+        "amount": 5400
+      },
+      "availability": "limited",
+      "limited": {
+        "total": 1000
+      },
+      "preview": "reference/items/bundle_xalca_ustasi.png"
+    },
+    {
+      "id": "bundle_neon_baki",
+      "name": {
+        "az": "Neon Bakı",
+        "en": "Neon Baku"
+      },
+      "rarity": "epic",
+      "items": [
+        "cue_neon_baki",
+        "table_neon_gece",
+        "balls_neon_gece",
+        "frame_neon",
+        "aim_neon"
+      ],
+      "listPrice": {
+        "currency": "gold",
+        "amount": 2840
+      },
+      "price": {
+        "currency": "gold",
+        "amount": 1990
+      },
+      "availability": "permanent",
+      "preview": "reference/items/bundle_neon_baki.png"
+    },
+    {
+      "id": "bundle_novruz",
+      "name": {
+        "az": "Novruz",
+        "en": "Novruz"
+      },
+      "rarity": "legendary",
+      "items": [
+        "cue_nar",
+        "table_semeni",
+        "balls_nar",
+        "frame_nar",
+        "pocket_nar_deneleri"
+      ],
+      "listPrice": {
+        "currency": "gold",
+        "amount": 2920
+      },
+      "price": {
+        "currency": "gold",
+        "amount": 1990
+      },
+      "availability": "event:novruz_week",
+      "durationDays": 7,
+      "newItems": [
+        {
+          "id": "table_semeni",
+          "type": "table",
+          "name": {
+            "az": "Səməni",
+            "en": "Semeni"
+          },
+          "rarity": "epic",
+          "acquisition": "bundle_only",
+          "colors": {
+            "felt": "#2E5A2A",
+            "rail": "mahogany",
+            "pocketRing": "brass"
+          },
+          "preview": "reference/items/bundle_novruz.png"
+        }
+      ],
+      "preview": "reference/items/bundle_novruz.png"
+    },
+    {
+      "id": "bundle_baslangic_klubu",
+      "name": {
+        "az": "Başlanğıc Klubu",
+        "en": "Starter Club"
+      },
+      "rarity": "rare",
+      "items": [
+        "cue_gece_abanozu",
+        "table_turnir_mavisi",
+        "balls_pastel",
+        "frame_pirinc",
+        "currency:gold:300"
+      ],
+      "price": {
+        "currency": "real",
+        "storeSku": "kiy.starter.199",
+        "tier": "1.99 USD"
+      },
+      "availability": "once_per_account",
+      "preview": "reference/items/bundle_baslangic_klubu.png"
+    }
+  ],
+  "counts": {
+    "cue": 12,
+    "table": 12,
+    "ball_set": 12,
+    "pocket_effect": 8,
+    "break_trail": 6,
+    "aim_line_style": 6,
+    "victory_effect": 4,
+    "avatar_frame": 10,
+    "emote": 10,
+    "nameplate": 6,
+    "room_decor": 8
+  }
+}

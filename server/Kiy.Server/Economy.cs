@@ -1,0 +1,292 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Kiy.Server;
+
+/// <summary>One cosmetic as catalog.json describes it; chalk/gold are filled from economy.json "prices" (0 = not priced in it).</summary>
+public sealed class CatalogItem
+{
+    public string id { get; set; }
+    public string type { get; set; }
+    public string slot { get; set; }              // "emote" fits emote1..4, "aura" the collection aura, "" for emote_pack
+    public string name { get; set; }
+    public string nameEn { get; set; }
+    public string rarity { get; set; }
+    public string acquisition { get; set; }
+    public bool isDefault { get; set; }
+    public bool free { get; set; }                // owned by everyone, never stored
+    public bool earnOnly { get; set; }
+    public bool bundleOnly { get; set; }
+    public string pack { get; set; } = "";        // only sold through this pack item
+    public int limited { get; set; }              // total copies (0 = unlimited)
+    public bool numbered { get; set; }            // each copy carries its serial
+    public List<string> tags { get; set; } = new();
+    public List<string> requires { get; set; } = new();   // collection aura: granted once all of these are owned
+    [JsonIgnore] public int chalk { get; set; }
+    [JsonIgnore] public int gold { get; set; }
+
+    [JsonIgnore] public bool IsPack => type == "emote_pack";
+    [JsonIgnore] public bool IsAura => requires.Count > 0;
+}
+
+public sealed class Bundle
+{
+    public string id { get; set; }
+    public string name { get; set; }
+    public string nameEn { get; set; }
+    public List<string> items { get; set; } = new();
+    public int gold { get; set; }                 // extra gold that comes with it
+    public string availability { get; set; } = "permanent";   // permanent | limited | event | once_per_account
+    [JsonPropertyName("event")] public string Event { get; set; } = "";
+    public int limited { get; set; }              // the bundle's own total (availability "limited")
+    public string follows { get; set; } = "";     // a numbered item whose stock the bundle shares
+    public string product { get; set; } = "";     // store SKU when it is sold for real money
+    [JsonIgnore] public int priceGold { get; set; }
+    [JsonIgnore] public int listGold { get; set; }
+    [JsonIgnore] public decimal priceUsd { get; set; }
+}
+
+public sealed class EventWindow
+{
+    public DateTimeOffset from { get; set; }
+    public DateTimeOffset to { get; set; }
+}
+
+public sealed class GoldPack
+{
+    public string product { get; set; }
+    public int gold { get; set; }
+    public decimal priceUsd { get; set; }
+}
+
+public sealed class Rewards
+{
+    public int rankedWin { get; set; }
+    public int rankedLoss { get; set; }
+    public int practiceWin { get; set; }
+    public int practiceLoss { get; set; }
+    public int friendGame { get; set; }
+    public int firstWinOfDay { get; set; }
+    public int tutorial { get; set; }        // once per account, for finishing the tutorial
+}
+
+public sealed class StartingBalance
+{
+    public int chalk { get; set; }
+    public int gold { get; set; }
+}
+
+/// <summary>shared/config/economy.json and catalog.json: the only place prices and rewards come from.</summary>
+public sealed class Economy
+{
+    /// <summary>Everything a player can wear, in the order the loadout is sent.</summary>
+    public static readonly string[] Slots =
+    {
+        "cue", "table", "balls", "pocket", "trail", "aim", "victory", "frame", "nameplate",
+        "room_wall", "room_light", "room_floor", "room_shelf", "emote1", "emote2", "emote3", "emote4", "aura", "avatar",
+    };
+    /// <summary>Slots that always show something: each has exactly one default item.</summary>
+    public static readonly string[] DefaultedSlots = { "cue", "table", "balls", "aim", "frame", "nameplate", "room_wall", "avatar" };
+    public static readonly string[] EmoteSlots = { "emote1", "emote2", "emote3", "emote4" };
+
+    public StartingBalance StartingBalance { get; private set; }
+    public Rewards Rewards { get; private set; }
+    public IReadOnlyList<GoldPack> GoldPacks { get; private set; }
+    /// <summary>The first gold pack an account buys gives this many times its gold (1 = no bonus).</summary>
+    public int FirstPurchaseMultiplier { get; private set; } = 1;
+    public IReadOnlyDictionary<string, CatalogItem> Items { get; private set; }
+    public IReadOnlyDictionary<string, Bundle> Bundles { get; private set; }
+    public IReadOnlyDictionary<string, EventWindow> Events { get; private set; }
+    public IReadOnlyList<string> DefaultEmotes { get; private set; }
+    public string CatalogJson { get; private set; }
+    /// <summary>The folder the config was read from (the admin panel edits the files there).</summary>
+    public string Dir { get; private set; }
+
+    public Economy(IConfiguration config) : this(config["Economy:Dir"] ?? FindConfigDir(), true) { }
+
+    private Economy(string dir, bool _) { Load(dir); }
+
+    /// <summary>Reads (and validates) a config folder without touching the running one: throws when it is broken.</summary>
+    public static Economy FromDir(string dir) => new(dir, true);
+
+    /// <summary>The admin panel saved a config file: the running server switches to it (it was validated with <see cref="FromDir"/>).</summary>
+    public void Reload()
+    {
+        Economy fresh = FromDir(Dir);
+        StartingBalance = fresh.StartingBalance; Rewards = fresh.Rewards; GoldPacks = fresh.GoldPacks;
+        FirstPurchaseMultiplier = fresh.FirstPurchaseMultiplier; Items = fresh.Items; Bundles = fresh.Bundles;
+        Events = fresh.Events; DefaultEmotes = fresh.DefaultEmotes; CatalogJson = fresh.CatalogJson;
+    }
+
+    private void Load(string dir)
+    {
+        Dir = dir;
+        var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = false };
+        CatalogJson = File.ReadAllText(Path.Combine(dir, "catalog.json"));
+        using (var cat = JsonDocument.Parse(CatalogJson))
+        {
+            Items = cat.RootElement.GetProperty("items").Deserialize<List<CatalogItem>>(opts).ToDictionary(i => i.id);
+            Bundles = cat.RootElement.GetProperty("bundles").Deserialize<List<Bundle>>(opts).ToDictionary(b => b.id);
+            DefaultEmotes = cat.RootElement.GetProperty("defaultEmotes").Deserialize<List<string>>(opts);
+        }
+        using (var econ = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "economy.json"))))
+        {
+            JsonElement root = econ.RootElement;
+            StartingBalance = root.GetProperty("startingBalance").Deserialize<StartingBalance>(opts);
+            Rewards = root.GetProperty("rewards").Deserialize<Rewards>(opts);
+            GoldPacks = root.GetProperty("goldPacks").Deserialize<List<GoldPack>>(opts);
+            if (root.TryGetProperty("firstPurchaseMultiplier", out JsonElement fm)) FirstPurchaseMultiplier = Math.Max(1, fm.GetInt32());
+            foreach (JsonProperty price in root.GetProperty("prices").EnumerateObject())
+            {
+                if (!Items.TryGetValue(price.Name, out CatalogItem item)) throw new InvalidOperationException("economy: price for unknown item " + price.Name);
+                item.chalk = Int(price.Value, "chalk"); item.gold = Int(price.Value, "gold");
+            }
+            foreach (JsonProperty price in root.GetProperty("bundlePrices").EnumerateObject())
+            {
+                if (!Bundles.TryGetValue(price.Name, out Bundle b)) throw new InvalidOperationException("economy: price for unknown bundle " + price.Name);
+                b.priceGold = Int(price.Value, "gold"); b.listGold = Int(price.Value, "list");
+                if (price.Value.TryGetProperty("usd", out JsonElement usd)) b.priceUsd = usd.GetDecimal();
+            }
+            var events = new Dictionary<string, EventWindow>();
+            if (root.TryGetProperty("events", out JsonElement ev))
+                foreach (JsonProperty e in ev.EnumerateObject())
+                    events[e.Name] = new EventWindow
+                    {
+                        from = DateTimeOffset.Parse(e.Value.GetProperty("from").GetString(), CultureInfo.InvariantCulture),
+                        to = DateTimeOffset.Parse(e.Value.GetProperty("to").GetString(), CultureInfo.InvariantCulture),
+                    };
+            Events = events;
+        }
+        Validate();
+    }
+
+    private static int Int(JsonElement e, string name) => e.TryGetProperty(name, out JsonElement v) ? v.GetInt32() : 0;
+
+    /// <summary>A broken config must stop the server at start, not surface as a strange purchase later.</summary>
+    private void Validate()
+    {
+        foreach (string slot in DefaultedSlots)
+            if (Items.Values.Count(i => i.slot == slot && i.isDefault) != 1) throw new InvalidOperationException("catalog: exactly one default per slot (" + slot + ")");
+        foreach (CatalogItem i in Items.Values)
+        {
+            if (!i.IsPack && !Fits(i, i.slot == "emote" ? "emote1" : i.slot)) throw new InvalidOperationException("catalog: unknown slot " + i.slot + " of " + i.id);
+            if (i.chalk > 0 && i.gold > 0) throw new InvalidOperationException("catalog: two prices for " + i.id);
+            if (!string.IsNullOrEmpty(i.pack) && !(Items.TryGetValue(i.pack, out CatalogItem p) && p.IsPack)) throw new InvalidOperationException("catalog: unknown pack of " + i.id);
+            foreach (string r in i.requires) if (!Items.ContainsKey(r)) throw new InvalidOperationException("catalog: " + i.id + " requires unknown " + r);
+        }
+        foreach (string e in DefaultEmotes)
+            if (!(Items.TryGetValue(e, out CatalogItem it) && it.slot == "emote" && it.free)) throw new InvalidOperationException("catalog: default emote " + e + " is not a free emote");
+        foreach (Bundle b in Bundles.Values)
+        {
+            foreach (string id in b.items)
+                if (!Items.TryGetValue(id, out CatalogItem it) || it.earnOnly) throw new InvalidOperationException("catalog: bundle " + b.id + " holds " + id);
+            if (b.availability == "event" && !Events.ContainsKey(b.Event)) throw new InvalidOperationException("catalog: bundle " + b.id + " has no event window");
+            if (!string.IsNullOrEmpty(b.follows) && !(Items.TryGetValue(b.follows, out CatalogItem f) && f.limited > 0)) throw new InvalidOperationException("catalog: bundle " + b.id + " follows an unlimited item");
+        }
+    }
+
+    /// <summary>
+    /// The prices now in force, shaped like economy.json "prices" / "bundlePrices": the phone shows these instead of the
+    /// copy built into the app, so a price changed in the admin panel shows at once.
+    /// </summary>
+    public string PricesJson()
+    {
+        var prices = Items.Values.Where(i => i.chalk > 0 || i.gold > 0)
+            .ToDictionary(i => i.id, i => i.chalk > 0 ? new Dictionary<string, object> { ["chalk"] = i.chalk } : new Dictionary<string, object> { ["gold"] = i.gold });
+        var bundles = Bundles.Values.Where(b => b.priceGold > 0 || b.priceUsd > 0)
+            .ToDictionary(b => b.id, b => new Dictionary<string, object> { ["gold"] = b.priceGold, ["list"] = b.listGold, ["usd"] = b.priceUsd });
+        return JsonSerializer.Serialize(new Dictionary<string, object> { ["prices"] = prices, ["bundlePrices"] = bundles });
+    }
+
+    public string DefaultFor(string slot) => Items.Values.First(i => i.slot == slot && i.isDefault).id;
+
+    public GoldPack Pack(string product) => GoldPacks.FirstOrDefault(p => p.product == product);
+
+    /// <summary>The bundle sold as this store product (the starter bundle), or null.</summary>
+    public Bundle BundleForProduct(string product) =>
+        string.IsNullOrEmpty(product) ? null : Bundles.Values.FirstOrDefault(b => b.product == product);
+
+    /// <summary>The items an emote pack gives.</summary>
+    public IEnumerable<CatalogItem> PackItems(string packId) => Items.Values.Where(i => i.pack == packId);
+
+    /// <summary>Whether the item can be worn in this slot.</summary>
+    public static bool Fits(CatalogItem item, string slot) =>
+        item.slot == "emote" ? EmoteSlots.Contains(slot) : item.slot == slot && Slots.Contains(slot);
+
+    /// <summary>Slots that may be left empty (everything that has no default item).</summary>
+    public static bool Clearable(string slot) => Slots.Contains(slot) && !DefaultedSlots.Contains(slot);
+
+    /// <summary>
+    /// What a player wears, as "slot=item" in <see cref="Slots"/> order: their equipped rows (an empty item = cleared on purpose),
+    /// else the default item, else the default emotes. Rows naming an unknown or misfitting item are ignored.
+    /// </summary>
+    public string[] Loadout(IReadOnlyDictionary<string, string> rows)
+    {
+        var list = new List<string>(Slots.Length);
+        foreach (string slot in Slots)
+        {
+            string item = null;
+            if (rows != null && rows.TryGetValue(slot, out string row) && (row == "" || (Items.TryGetValue(row, out CatalogItem it) && Fits(it, slot)))) item = row;
+            else if (DefaultedSlots.Contains(slot)) item = DefaultFor(slot);
+            else if (Array.IndexOf(EmoteSlots, slot) is int e and >= 0 && e < DefaultEmotes.Count) item = DefaultEmotes[e];
+            if (!string.IsNullOrEmpty(item)) list.Add(slot + "=" + item);
+        }
+        return list.ToArray();
+    }
+
+    /// <summary>What other players see of someone in a list: their avatar picture and frame, "avatar|frame".</summary>
+    public static string Face(string[] loadout) => (InSlot(loadout, "avatar") ?? "") + "|" + (InSlot(loadout, "frame") ?? "");
+
+    /// <summary>The item in one slot of a loadout, or null.</summary>
+    public static string InSlot(string[] loadout, string slot)
+    {
+        string prefix = slot + "=";
+        foreach (string e in loadout ?? Array.Empty<string>()) if (e.StartsWith(prefix, StringComparison.Ordinal)) return e[prefix.Length..];
+        return null;
+    }
+
+    /// <summary>
+    /// Gold a bundle costs a player who already owns some of it: its price times the share of its value still missing.
+    /// An item's value is its own gold price; chalk-priced or unpriced sellable items share what is left of the list price;
+    /// bundle-only items and the collection aura are worth nothing. 0 = nothing of value is missing.
+    /// </summary>
+    public int BundlePrice(Bundle b, Func<string, bool> owned)
+    {
+        var values = BundleValues(b);
+        long total = values.Values.Sum(), missing = values.Where(v => !owned(v.Key)).Sum(v => (long)v.Value);
+        if (missing <= 0 || total <= 0) return 0;
+        return (int)Math.Max(1, Math.Round((double)b.priceGold * missing / total, MidpointRounding.AwayFromZero));
+    }
+
+    public Dictionary<string, int> BundleValues(Bundle b)
+    {
+        var values = new Dictionary<string, int>();
+        var shared = new List<string>();
+        foreach (string id in b.items)
+        {
+            CatalogItem it = Items[id];
+            if (it.bundleOnly || it.IsAura) values[id] = 0;
+            else if (it.gold > 0) values[id] = it.gold;
+            else shared.Add(id);
+        }
+        int left = Math.Max(0, b.listGold - values.Values.Sum());
+        foreach (string id in shared) values[id] = left / shared.Count;
+        return values;
+    }
+
+    public static string FindConfigDir()
+    {
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            string dir = start;
+            for (int i = 0; i < 10 && dir != null; i++)
+            {
+                string candidate = Path.Combine(dir, "shared", "config");
+                if (File.Exists(Path.Combine(candidate, "economy.json"))) return candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
+        }
+        throw new FileNotFoundException("shared/config/economy.json not found; set Economy:Dir");
+    }
+}

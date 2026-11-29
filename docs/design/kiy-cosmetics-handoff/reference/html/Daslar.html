@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Kiy — daş dəstləri</title>
+<link rel="stylesheet" href="kiy.css">
+</head>
+<body>
+<div class="x-dc">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070708}
+.dc{padding:18px;display:flex;flex-direction:column;gap:13px;background:linear-gradient(180deg,#17171B,#0F0F12) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--rc) 70%,transparent),rgba(255,236,200,.04) 45%,color-mix(in srgb,var(--rc) 35%,transparent)) border-box}
+.stg{position:relative;height:150px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:20px;overflow:hidden;background:radial-gradient(70% 90% at 50% 40%,#13805C,#0B5C41 55%,#063A29);box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),inset 0 4px 14px rgba(0,0,0,.55)}
+.stg::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(60% 50% at 50% 25%,rgba(255,248,220,.14),rgba(0,0,0,0))}
+.rw{position:relative;display:grid;grid-template-columns:repeat(3,30px);gap:8px}
+.bx{position:relative;flex:none;width:var(--d,30px);height:var(--d,30px);border-radius:50%;background:var(--c);box-shadow:calc(var(--d,30px)*.1) calc(var(--d,30px)*.18) calc(var(--d,30px)*.22) rgba(0,0,0,.6)}
+.bx::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.35) 11%,rgba(255,255,255,0) 26%),radial-gradient(circle at 68% 80%,rgba(140,255,200,.18),rgba(0,0,0,0) 30%),radial-gradient(circle at 45% 40%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);z-index:2}
+.bx.st{background:radial-gradient(ellipse 125% 31% at 50% 50%,var(--c) 0 97%,rgba(0,0,0,0) 100%),var(--w,#F3ECDE)}
+.bx i{position:absolute;left:31%;top:30%;width:38%;height:38%;border-radius:50%;background:var(--n,#F7F1E4);color:var(--nt,#141414);font:800 calc(var(--d,30px)*.24)/1 Inter,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;z-index:1}
+.marble .bx{background:linear-gradient(115deg,rgba(0,0,0,0) 0 28%,rgba(255,255,255,.4) 30%,rgba(0,0,0,0) 34% 58%,rgba(0,0,0,.28) 60%,rgba(0,0,0,0) 64% 80%,rgba(255,255,255,.25) 82%,rgba(0,0,0,0) 85%),var(--c)}
+.marble .bx.st{background:linear-gradient(115deg,rgba(0,0,0,0) 0 28%,rgba(120,120,130,.45) 30%,rgba(0,0,0,0) 34% 70%,rgba(120,120,130,.35) 72%,rgba(0,0,0,0) 75%),radial-gradient(ellipse 125% 31% at 50% 50%,var(--c) 0 97%,rgba(0,0,0,0) 100%),#F2EEE6}
+.crystal .bx{background:radial-gradient(circle at 55% 60%,var(--c) 0 28%,color-mix(in srgb,var(--c) 45%,transparent) 62%,color-mix(in srgb,var(--c) 15%,transparent) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -6px 10px rgba(255,255,255,.12),0 6px 10px rgba(0,0,0,.4)}
+.crystal .bx i{background:rgba(255,255,255,.85)}
+.neon .bx{background:#0B0B12;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 8px var(--c),0 0 12px var(--c),3px 5px 6px rgba(0,0,0,.6)}
+.neon .bx i{background:transparent;color:var(--c);text-shadow:0 0 6px var(--c);box-shadow:none}
+.neon .bx.st{background:linear-gradient(transparent 38%,color-mix(in srgb,var(--c) 70%,transparent) 38% 62%,transparent 62%),#0B0B12}
+.gold .bx{background:#121214}
+.gold .bx.st{background:radial-gradient(ellipse 125% 31% at 50% 50%,#E3BC6A 0 97%,rgba(0,0,0,0) 100%),#121214}
+.gold .bx i{background:linear-gradient(160deg,#FCE9B6,#C9963F);color:#241705}
+.nar .bx{background:radial-gradient(circle,rgba(255,180,170,.55) 0 1px,rgba(0,0,0,0) 1.6px) 0 0/5px 5px,var(--c)}
+.cosmos .bx{background:radial-gradient(circle at 28% 62%,#FFFFFF 0 .9px,rgba(0,0,0,0) 1.5px),radial-gradient(circle at 70% 30%,#FFFFFF 0 .7px,rgba(0,0,0,0) 1.2px),radial-gradient(circle at 58% 76%,#D9E6FF 0 .7px,rgba(0,0,0,0) 1.2px),radial-gradient(circle at 60% 65%,var(--c),#0B0820 75%)}
+.carpet .bx.st{background:radial-gradient(ellipse 125% 31% at 50% 50%,rgba(0,0,0,0) 0 97%,#F3ECDE 100%),repeating-linear-gradient(90deg,var(--c) 0 3px,#E3BC6A 3px 4px,#1E2A5A 4px 6px,#E3BC6A 6px 7px)}
+.metal .bx{background:conic-gradient(from 200deg,color-mix(in srgb,var(--c) 30%,white),var(--c),color-mix(in srgb,var(--c) 60%,black),var(--c),color-mix(in srgb,var(--c) 30%,white))}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meta{font:500 11.5px/1.45 Inter;color:#9F988B;min-height:34px}
+.ft{display:flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(255,255,255,.12)}
+.pr{margin-left:auto;display:flex;align-items:center;gap:7px;font:800 14px/1 Inter;color:#F5EDDE;font-variant-numeric:tabular-nums}
+.leg{display:flex;align-items:center;gap:8px;font:600 12px/1 Inter;color:#9F988B}
+</style>
+
+<div class="grain" style="position:relative;width:1760px;height:1400px;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;gap:30px;color:#F5EDDE;font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 50% at 15% 0%,#1C1630 0%,rgba(7,7,8,0) 70%),#070708">
+
+<header style="display:flex;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span class="cap orn gold">Kosmetik kolleksiya · K3</span>
+<h1 class="disp" style="margin:0;font-size:52px;line-height:1">Daş <span class="disp-i gt">dəstləri</span></h1>
+<span class="sub" style="font-size:14px">12 dəst · rənglər hər dəstdə fərqlənir, amma düzlər/zolaqlılar və 8-ci daş həmişə aydın oxunur</span>
+</div>
+<div style="display:flex;gap:18px">
+<span class="leg"><span class="tag r1">Adi</span>1</span><span class="leg"><span class="tag r2">Nadir</span>3</span><span class="leg"><span class="tag r3">Epik</span>3</span><span class="leg"><span class="tag r4">Əfsanəvi</span>3</span><span class="leg"><span class="tag r5">Mifik</span>2</span>
+</div>
+</header>
+<div class="rule"></div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+
+<div class="card dc" style="--rc:#BFC4CB">
+<div class="stg"><span class="bx" style="--d:76px;--c:#121212"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F3ECDE"></span><span class="bx" style="--c:#EAB421"><i>1</i></span><span class="bx" style="--c:#2552BC"><i>2</i></span><span class="bx" style="--c:#C9292C"><i>3</i></span><span class="bx st" style="--c:#5C2B88"><i>12</i></span><span class="bx st" style="--c:#E9741F"><i>13</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Klassik Pro</span><span class="tag r1">Adi</span></div>
+<div class="meta">Standart turnir rəngləri. Başlanğıc dəsti.</div>
+<div class="ft"><span class="sw" style="background:#EAB421"></span><span class="sw" style="background:#2552BC"></span><span class="sw" style="background:#C9292C"></span><span class="pr" style="color:#56D3A4">Pulsuz</span></div>
+</div>
+
+<div class="card dc" style="--rc:#7DAEF7">
+<div class="stg"><span class="bx" style="--d:76px;--c:#3A3A46"><i>8</i></span><div class="rw"><span class="bx" style="--c:#FFFDF8"></span><span class="bx" style="--c:#F6D88A"><i>1</i></span><span class="bx" style="--c:#9CC0FF"><i>2</i></span><span class="bx" style="--c:#F4A3A0"><i>3</i></span><span class="bx st" style="--c:#C9B1FF"><i>12</i></span><span class="bx st" style="--c:#9FE0C8"><i>14</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Pastel</span><span class="tag r2">Nadir</span></div>
+<div class="meta">Yumşaq, süd rəngli tonlar. Tünd stollarda çox seçilir.</div>
+<div class="ft"><span class="sw" style="background:#F6D88A"></span><span class="sw" style="background:#9CC0FF"></span><span class="sw" style="background:#F4A3A0"></span><span class="pr"><span class="chalk"></span>5 000</span></div>
+</div>
+
+<div class="card dc" style="--rc:#7DAEF7">
+<div class="stg"><span class="bx" style="--d:76px;--c:#050506;--n:#E3BC6A"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F5F5F2"></span><span class="bx" style="--c:#D4D4D8"><i>1</i></span><span class="bx" style="--c:#8E8E96"><i>2</i></span><span class="bx" style="--c:#4A4A52"><i>3</i></span><span class="bx st" style="--c:#2A2A30"><i>11</i></span><span class="bx st" style="--c:#6E6E76"><i>13</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Noir</span><span class="tag r2">Nadir</span></div>
+<div class="meta">Monoxrom: ağdan qrafitə. 8-ci daşda qızılı nömrə.</div>
+<div class="ft"><span class="sw" style="background:#D4D4D8"></span><span class="sw" style="background:#4A4A52"></span><span class="sw" style="background:#050506"></span><span class="pr"><span class="coin"></span>160</span></div>
+</div>
+
+<div class="card dc" style="--rc:#7DAEF7">
+<div class="stg"><span class="bx" style="--d:76px;--c:#0B1E30"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F3ECDE"></span><span class="bx" style="--c:#D9C08A"><i>1</i></span><span class="bx" style="--c:#1C6E8E"><i>2</i></span><span class="bx" style="--c:#0E3A5A"><i>3</i></span><span class="bx st" style="--c:#8ED9CF"><i>10</i></span><span class="bx st" style="--c:#2E8E9E"><i>14</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Xəzər</span><span class="tag r2">Nadir</span></div>
+<div class="meta">Dəniz mavisi, firuzə və sahil qumu.</div>
+<div class="ft"><span class="sw" style="background:#1C6E8E"></span><span class="sw" style="background:#8ED9CF"></span><span class="sw" style="background:#D9C08A"></span><span class="pr"><span class="coin"></span>160</span></div>
+</div>
+
+<div class="card dc" style="--rc:#BE98F5">
+<div class="stg marble"><span class="bx" style="--d:76px;--c:#141416"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F2EEE6"></span><span class="bx" style="--c:#D9A632"><i>1</i></span><span class="bx" style="--c:#1F4A9A"><i>2</i></span><span class="bx" style="--c:#A82428"><i>3</i></span><span class="bx st" style="--c:#4A2478"><i>12</i></span><span class="bx st" style="--c:#1C6A3C"><i>14</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Mərmər</span><span class="tag r3">Epik</span></div>
+<div class="meta">Hər daşda daş damarları; zolaqlılar ağ mərmər üzərində.</div>
+<div class="ft"><span class="sw" style="background:#F2EEE6"></span><span class="sw" style="background:#A82428"></span><span class="sw" style="background:#141416"></span><span class="pr"><span class="coin"></span>440</span></div>
+</div>
+
+<div class="card dc" style="--rc:#BE98F5">
+<div class="stg neon" style="background:radial-gradient(70% 90% at 50% 40%,#1A1440,#0B0920 60%,#06050F)"><span class="bx" style="--d:76px;--c:#FFFFFF"><i>8</i></span><div class="rw"><span class="bx" style="--c:#E8F4FF"></span><span class="bx" style="--c:#FFE14F"><i>1</i></span><span class="bx" style="--c:#3EE6FF"><i>2</i></span><span class="bx" style="--c:#FF4F6E"><i>3</i></span><span class="bx st" style="--c:#FF4FD8"><i>12</i></span><span class="bx st" style="--c:#56FFB0"><i>14</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Neon Gecə</span><span class="tag r3">Epik</span></div>
+<div class="meta">Qara gövdə, işıqlanan halqalar. Neon Gecə stolu ilə uyğun.</div>
+<div class="ft"><span class="sw" style="background:#3EE6FF"></span><span class="sw" style="background:#FF4FD8"></span><span class="sw" style="background:#FFE14F"></span><span class="pr"><span class="coin"></span>440</span></div>
+</div>
+
+<div class="card dc" style="--rc:#BE98F5">
+<div class="stg nar"><span class="bx" style="--d:76px;--c:#2A060C"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F7EDE6"></span><span class="bx" style="--c:#E85A6A"><i>1</i></span><span class="bx" style="--c:#B0182C"><i>2</i></span><span class="bx" style="--c:#7A0E1E"><i>3</i></span><span class="bx" style="--c:#F28F88"><i>5</i></span><span class="bx" style="--c:#5A0A16"><i>7</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Nar</span><span class="tag r3">Epik</span></div>
+<div class="meta">Nar dənələri dokusu, yaqutdan tünd albalıya keçid.</div>
+<div class="ft"><span class="sw" style="background:#E85A6A"></span><span class="sw" style="background:#B0182C"></span><span class="sw" style="background:#5A0A16"></span><span class="pr"><span class="coin"></span>440</span></div>
+</div>
+
+<div class="card dc" style="--rc:#F2B45A">
+<div class="stg gold" style="background:radial-gradient(70% 90% at 50% 40%,#1E1A12,#0E0C08 60%,#060504)"><span class="bx" style="--d:76px"><i>8</i></span><div class="rw"><span class="bx" style="background:radial-gradient(circle at 40% 35%,#FFF4D6,#E3BC6A 50%,#94672A)"></span><span class="bx"><i>1</i></span><span class="bx"><i>2</i></span><span class="bx"><i>3</i></span><span class="bx st"><i>9</i></span><span class="bx st"><i>10</i></span></div></div>
+<div class="hd"><span class="disp gt" style="font-size:20px">Qızıl Saray</span><span class="tag r4">Əfsanəvi</span></div>
+<div class="meta">Lak qara gövdə, qızılı nömrə və zolaqlar, qızıl ağ daş.</div>
+<div class="ft"><span class="sw" style="background:#121214"></span><span class="sw" style="background:#E3BC6A"></span><span class="sw" style="background:#FCE9B6"></span><span class="pr"><span class="coin"></span>1 100</span></div>
+</div>
+
+<div class="card dc" style="--rc:#F2B45A">
+<div class="stg carpet" style="background:radial-gradient(70% 90% at 50% 40%,#7A1F2A,#5E1620 55%,#3A0C12)"><span class="bx" style="--d:76px;--c:#1E2A5A;--n:#E3BC6A"><i>8</i></span><div class="rw"><span class="bx" style="--c:#F3ECDE"></span><span class="bx" style="--c:#D9A632"><i>1</i></span><span class="bx" style="--c:#1E2A5A"><i>2</i></span><span class="bx" style="--c:#8A1F24"><i>3</i></span><span class="bx st" style="--c:#8A1F24"><i>11</i></span><span class="bx st" style="--c:#2E5A3A"><i>14</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Xalça</span><span class="tag r4">Əfsanəvi</span></div>
+<div class="meta">Qırmızı boyaq, lacivərd, zəfəran. Zolaqlarda xalça haşiyəsi.</div>
+<div class="ft"><span class="sw" style="background:#8A1F24"></span><span class="sw" style="background:#1E2A5A"></span><span class="sw" style="background:#D9A632"></span><span class="pr"><span class="coin"></span>1 100</span></div>
+</div>
+
+<div class="card dc" style="--rc:#F2B45A">
+<div class="stg crystal" style="background:radial-gradient(70% 90% at 50% 40%,#123A4A,#0A1E28 60%,#050C10)"><span class="bx" style="--d:76px;--c:#1A1A28"><i>8</i></span><div class="rw"><span class="bx" style="--c:#FFFFFF"></span><span class="bx" style="--c:#FFD24F"><i>1</i></span><span class="bx" style="--c:#4F8CFF"><i>2</i></span><span class="bx" style="--c:#FF4F5E"><i>3</i></span><span class="bx" style="--c:#B27BFF"><i>4</i></span><span class="bx" style="--c:#3FD08A"><i>6</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Kristal</span><span class="tag r4">Əfsanəvi</span></div>
+<div class="meta">Şəffaf şüşə, rəngli nüvə. Zərbədə işıq sınır.</div>
+<div class="ft"><span class="sw" style="background:#4F8CFF"></span><span class="sw" style="background:#FF4F5E"></span><span class="sw" style="background:#FFFFFF"></span><span class="pr"><span class="coin"></span>1 100</span></div>
+</div>
+
+<div class="card dc" style="--rc:#F0776D">
+<div class="stg cosmos" style="background:radial-gradient(70% 90% at 50% 40%,#1C1640,#0B0820 60%,#040310)"><span class="bx" style="--d:76px;--c:#2A1A5A"><i>8</i></span><div class="rw"><span class="bx" style="--c:#D9E6FF"></span><span class="bx" style="--c:#E8B04F"><i>1</i></span><span class="bx" style="--c:#3F6AE8"><i>2</i></span><span class="bx" style="--c:#E84F7A"><i>3</i></span><span class="bx" style="--c:#8A4FE8"><i>4</i></span><span class="bx" style="--c:#3FC8D0"><i>6</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Kosmos</span><span class="tag r5">Mifik</span></div>
+<div class="meta">Hər daş bir planet: ulduz tozu və dumanlıq. Nömrəli tiraj.</div>
+<div class="ft"><span class="sw" style="background:#3F6AE8"></span><span class="sw" style="background:#8A4FE8"></span><span class="sw" style="background:#E84F7A"></span><span class="pr"><span class="coin"></span>2 200</span></div>
+</div>
+
+<div class="card dc" style="--rc:#F0776D">
+<div class="stg metal" style="background:radial-gradient(70% 90% at 50% 40%,#2A2620,#141210 60%,#080706)"><span class="bx" style="--d:76px;--c:#2A2A30"><i>8</i></span><div class="rw"><span class="bx" style="--c:#DCE2E8"></span><span class="bx" style="--c:#E3BC6A"><i>1</i></span><span class="bx" style="--c:#8DA6C8"><i>2</i></span><span class="bx" style="--c:#C87850"><i>3</i></span><span class="bx" style="--c:#B0A090"><i>4</i></span><span class="bx" style="--c:#6E8E6A"><i>6</i></span></div></div>
+<div class="hd"><span class="disp" style="font-size:20px">Metal Ustası</span><span class="tag r5">Mifik</span></div>
+<div class="meta">Xrom, qızıl, mis, titan: hər daş fərqli metal. Nömrəli tiraj.</div>
+<div class="ft"><span class="sw" style="background:#DCE2E8"></span><span class="sw" style="background:#E3BC6A"></span><span class="sw" style="background:#C87850"></span><span class="pr"><span class="coin"></span>2 200</span></div>
+</div>
+
+</div>
+</div>
+</div>
+</body>
+</html>

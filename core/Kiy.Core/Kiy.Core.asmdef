@@ -1,0 +1,6 @@
+{
+  "name": "Kiy.Core",
+  "rootNamespace": "Kiy.Core",
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

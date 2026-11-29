@@ -1,0 +1,3968 @@
+{
+ "entries": [
+  {
+   "k": "Lobbi",
+   "v": "Lobby"
+  },
+  {
+   "k": "Rəqabət",
+   "v": "Compete"
+  },
+  {
+   "k": "Mağaza",
+   "v": "Shop"
+  },
+  {
+   "k": "Pass",
+   "v": "Pass"
+  },
+  {
+   "k": "Profil",
+   "v": "Profile"
+  },
+  {
+   "k": "Tamam",
+   "v": "Done"
+  },
+  {
+   "k": "Al",
+   "v": "Claim"
+  },
+  {
+   "k": "AL",
+   "v": "CLAIM"
+  },
+  {
+   "k": "· Al",
+   "v": "· Buy"
+  },
+  {
+   "k": "Alındı",
+   "v": "Claimed"
+  },
+  {
+   "k": "Davam et",
+   "v": "Continue"
+  },
+  {
+   "k": "Tezliklə",
+   "v": "Soon"
+  },
+  {
+   "k": "TEZLİKLƏ",
+   "v": "SOON"
+  },
+  {
+   "k": "Sən",
+   "v": "You"
+  },
+  {
+   "k": "OYUN",
+   "v": "GAME"
+  },
+  {
+   "k": "Oyna",
+   "v": "Play"
+  },
+  {
+   "k": "OYNA",
+   "v": "PLAY"
+  },
+  {
+   "k": "Başla",
+   "v": "Start"
+  },
+  {
+   "k": "Ləğv et",
+   "v": "Cancel"
+  },
+  {
+   "k": "Bağla",
+   "v": "Link"
+  },
+  {
+   "k": "Bağlıdır",
+   "v": "Linked"
+  },
+  {
+   "k": "Qəbul",
+   "v": "Accept"
+  },
+  {
+   "k": "Duel",
+   "v": "Duel"
+  },
+  {
+   "k": "İzlə",
+   "v": "Watch"
+  },
+  {
+   "k": "Xatırlat",
+   "v": "Remind me"
+  },
+  {
+   "k": "Cəhd",
+   "v": "Attempt"
+  },
+  {
+   "k": "Təbaşir",
+   "v": "Chalk"
+  },
+  {
+   "k": "Qızıl",
+   "v": "Gold"
+  },
+  {
+   "k": "qızıl",
+   "v": "Gold"
+  },
+  {
+   "k": "{0} Qızıl",
+   "v": "{0} Gold"
+  },
+  {
+   "k": "{0} Təbaşir",
+   "v": "{0} Chalk"
+  },
+  {
+   "k": "+{0} qızıl",
+   "v": "+{0} Gold"
+  },
+  {
+   "k": "Kiy",
+   "v": "Cue"
+  },
+  {
+   "k": "KİY",
+   "v": "CUE"
+  },
+  {
+   "k": "Stol",
+   "v": "Table"
+  },
+  {
+   "k": "stol",
+   "v": "table"
+  },
+  {
+   "k": "Daş dəsti",
+   "v": "Ball set"
+  },
+  {
+   "k": "ADİ",
+   "v": "COMMON"
+  },
+  {
+   "k": "NADİR",
+   "v": "RARE"
+  },
+  {
+   "k": "EPİK",
+   "v": "EPIC"
+  },
+  {
+   "k": "ƏFSANƏVİ",
+   "v": "LEGENDARY"
+  },
+  {
+   "k": "MİFİK",
+   "v": "MYTHIC"
+  },
+  {
+   "k": "XP",
+   "v": "XP"
+  },
+  {
+   "k": "Bürünc",
+   "v": "Bronze"
+  },
+  {
+   "k": "Bürünc I",
+   "v": "Bronze I"
+  },
+  {
+   "k": "Bürünc I ·",
+   "v": "Bronze I ·"
+  },
+  {
+   "k": "Bürünc I-ə",
+   "v": "To Bronze I"
+  },
+  {
+   "k": "Bürüncə",
+   "v": "To Bronze"
+  },
+  {
+   "k": "Gümüş",
+   "v": "Silver"
+  },
+  {
+   "k": "Gümüş II",
+   "v": "Silver II"
+  },
+  {
+   "k": "Gümüş II ·",
+   "v": "Silver II ·"
+  },
+  {
+   "k": "Gümüş II-yə",
+   "v": "To Silver II"
+  },
+  {
+   "k": "Gümüşə",
+   "v": "To Silver"
+  },
+  {
+   "k": "Qızıl III",
+   "v": "Gold III"
+  },
+  {
+   "k": "Qızıl III ·",
+   "v": "Gold III ·"
+  },
+  {
+   "k": "Qızıl III-ə",
+   "v": "To Gold III"
+  },
+  {
+   "k": "Qızıla",
+   "v": "To Gold"
+  },
+  {
+   "k": "Platin",
+   "v": "Platinum"
+  },
+  {
+   "k": "Platin IV",
+   "v": "Platinum IV"
+  },
+  {
+   "k": "Platin IV ·",
+   "v": "Platinum IV ·"
+  },
+  {
+   "k": "Platin IV-ə",
+   "v": "To Platinum IV"
+  },
+  {
+   "k": "Platinə",
+   "v": "To Platinum"
+  },
+  {
+   "k": "Almaz",
+   "v": "Diamond"
+  },
+  {
+   "k": "Almaz V",
+   "v": "Diamond V"
+  },
+  {
+   "k": "Almaz V ·",
+   "v": "Diamond V ·"
+  },
+  {
+   "k": "Almaz V-ə",
+   "v": "To Diamond V"
+  },
+  {
+   "k": "Almaza",
+   "v": "To Diamond"
+  },
+  {
+   "k": "Usta",
+   "v": "Master"
+  },
+  {
+   "k": "Usta VI",
+   "v": "Master VI"
+  },
+  {
+   "k": "Usta VI ·",
+   "v": "Master VI ·"
+  },
+  {
+   "k": "Usta VI-ya",
+   "v": "To Master VI"
+  },
+  {
+   "k": "Ustaya",
+   "v": "To Master"
+  },
+  {
+   "k": "Qrossmeyster",
+   "v": "Grandmaster"
+  },
+  {
+   "k": "Qrossmeyster QM",
+   "v": "Grandmaster"
+  },
+  {
+   "k": "Qrossmeyster QM ·",
+   "v": "Grandmaster ·"
+  },
+  {
+   "k": "Qrossmeyster QM-ə",
+   "v": "To Grandmaster"
+  },
+  {
+   "k": "Qrossmeysterə",
+   "v": "To Grandmaster"
+  },
+  {
+   "k": "Klassik",
+   "v": "Classic"
+  },
+  {
+   "k": "Abanoz",
+   "v": "Ebony"
+  },
+  {
+   "k": "Al Qan",
+   "v": "Crimson"
+  },
+  {
+   "k": "Okean",
+   "v": "Ocean"
+  },
+  {
+   "k": "Fil Sümüyü",
+   "v": "Ivory"
+  },
+  {
+   "k": "Əjdaha",
+   "v": "Dragon"
+  },
+  {
+   "k": "Aurum",
+   "v": "Aurum"
+  },
+  {
+   "k": "Çempion",
+   "v": "Champion"
+  },
+  {
+   "k": "Elit",
+   "v": "Elite"
+  },
+  {
+   "k": "Əfsanə",
+   "v": "Legend"
+  },
+  {
+   "k": "Xəzər gecəsi",
+   "v": "Caspian Night"
+  },
+  {
+   "k": "Xəzər Gecəsi",
+   "v": "Caspian Night"
+  },
+  {
+   "k": "Klassik Yaşıl",
+   "v": "Classic Green"
+  },
+  {
+   "k": "Kral Mavisi",
+   "v": "Royal Blue"
+  },
+  {
+   "k": "Buz",
+   "v": "Ice"
+  },
+  {
+   "k": "Bordo",
+   "v": "Bordeaux"
+  },
+  {
+   "k": "Gecəyarı",
+   "v": "Midnight"
+  },
+  {
+   "k": "Pastel",
+   "v": "Pastel"
+  },
+  {
+   "k": "Kral Daşları",
+   "v": "Royal Set"
+  },
+  {
+   "k": "Nuar",
+   "v": "Noir"
+  },
+  {
+   "k": "Şahdağ Kəhrəbası",
+   "v": "Shahdag Amber"
+  },
+  {
+   "k": "Gecə Bənövşəsi",
+   "v": "Night Violet"
+  },
+  {
+   "k": "Gecə",
+   "v": "Night"
+  },
+  {
+   "k": "Bənövşəsi",
+   "v": "Violet"
+  },
+  {
+   "k": "Gecə mavisi",
+   "v": "Night Blue"
+  },
+  {
+   "k": "Saray daşları",
+   "v": "Palace Set"
+  },
+  {
+   "k": "KLASSİK YAŞIL STOLU · 1-Cİ FREYM",
+   "v": "CLASSIC GREEN TABLE · FRAME 1"
+  },
+  {
+   "k": "KRAL MAVİSİ STOLU · 1-Cİ FREYM",
+   "v": "ROYAL BLUE TABLE · FRAME 1"
+  },
+  {
+   "k": "BUZ STOLU · 1-Cİ FREYM",
+   "v": "ICE TABLE · FRAME 1"
+  },
+  {
+   "k": "BORDO STOLU · 1-Cİ FREYM",
+   "v": "BORDEAUX TABLE · FRAME 1"
+  },
+  {
+   "k": "GECƏYARI STOLU · 1-Cİ FREYM",
+   "v": "MIDNIGHT TABLE · FRAME 1"
+  },
+  {
+   "k": "ELİT STOLU · 1-Cİ FREYM",
+   "v": "ELITE TABLE · FRAME 1"
+  },
+  {
+   "k": "{0} stolu · 1-ci freym",
+   "v": "{0} table · frame 1"
+  },
+  {
+   "k": "stolu · 1-ci freym",
+   "v": "table · frame 1"
+  },
+  {
+   "k": "ZÜMRÜD GECƏ STOLU · 1-Cİ FREYM",
+   "v": "EMERALD NIGHT TABLE · FRAME 1"
+  },
+  {
+   "k": "EV SAHİBİ STOLU",
+   "v": "HOST'S TABLE"
+  },
+  {
+   "k": "Başlayır",
+   "v": "Starting"
+  },
+  {
+   "k": "Ustalıq · 214 qələbə",
+   "v": "Mastery · 214 wins"
+  },
+  {
+   "k": "Ustalıq · 88 qələbə",
+   "v": "Mastery · 88 wins"
+  },
+  {
+   "k": "Ustalıq · {0} qələbə",
+   "v": "Mastery · {0} wins"
+  },
+  {
+   "k": "Ustalıq ·",
+   "v": "Mastery ·"
+  },
+  {
+   "k": "qələbə",
+   "v": "wins"
+  },
+  {
+   "k": "Ayarlar",
+   "v": "Settings"
+  },
+  {
+   "k": "Zərbədə yaxınlaşma",
+   "v": "Zoom on shot"
+  },
+  {
+   "k": "Vibrasiya",
+   "v": "Vibration"
+  },
+  {
+   "k": "Nişan xətti",
+   "v": "Aim line"
+  },
+  {
+   "k": "SƏS",
+   "v": "SOUND"
+  },
+  {
+   "k": "Musiqi",
+   "v": "Music"
+  },
+  {
+   "k": "Effektlər",
+   "v": "Effects"
+  },
+  {
+   "k": "HESAB",
+   "v": "ACCOUNT"
+  },
+  {
+   "k": "Dil",
+   "v": "Language"
+  },
+  {
+   "k": "Bildirişlər",
+   "v": "Notifications"
+  },
+  {
+   "k": "Matç, turnir",
+   "v": "Matches, cups"
+  },
+  {
+   "k": "Alışları bərpa et",
+   "v": "Restore purchases"
+  },
+  {
+   "k": "Məxfilik siyasəti",
+   "v": "Privacy policy"
+  },
+  {
+   "k": "Hesabı sil",
+   "v": "Delete account"
+  },
+  {
+   "k": "KLUB DOSTLARI",
+   "v": "CLUB FRIENDS"
+  },
+  {
+   "k": "Dostlar",
+   "v": "Friends"
+  },
+  {
+   "k": "DOST DUELİ YARAT",
+   "v": "CREATE A FRIEND DUEL"
+  },
+  {
+   "k": "Reytinqə təsir etmir · revanş istənilən qədər",
+   "v": "Unranked · rematch as often as you like"
+  },
+  {
+   "k": "OYUNÇU AXTAR",
+   "v": "FIND A PLAYER"
+  },
+  {
+   "k": "DOSTUN KODU İLƏ QOŞUL",
+   "v": "JOIN WITH A FRIEND'S CODE"
+  },
+  {
+   "k": "OFLAYN",
+   "v": "OFFLINE"
+  },
+  {
+   "k": "Ad və ya ID",
+   "v": "Name or ID"
+  },
+  {
+   "k": "5 simvollu kod",
+   "v": "5-character code"
+  },
+  {
+   "k": "Kod köçürüldü: dostuna göndər",
+   "v": "Code copied: send it to a friend"
+  },
+  {
+   "k": "Kod 5 simvoldur",
+   "v": "The code is 5 characters"
+  },
+  {
+   "k": "Belə kod tapılmadı",
+   "v": "No such code"
+  },
+  {
+   "k": "№ 214 · 28 NOYABR",
+   "v": "№ 214 · 28 NOVEMBER"
+  },
+  {
+   "k": "Günün zərbəsi",
+   "v": "Shot of the day"
+  },
+  {
+   "k": "Günün",
+   "v": "Shot of"
+  },
+  {
+   "k": "zərbəsi",
+   "v": "the day"
+  },
+  {
+   "k": "6 GÜN",
+   "v": "6 DAYS"
+  },
+  {
+   "k": "Bir zərbə ilə",
+   "v": "In one shot, pot"
+  },
+  {
+   "k": "-ü sol yan luzaya sal, ağ",
+   "v": "in the left side pocket; the cue"
+  },
+  {
+   "k": "daş bortdan qayıdıb",
+   "v": "ball comes off the cushion and takes"
+  },
+  {
+   "k": "-i küncə aparsın.",
+   "v": "to the corner."
+  },
+  {
+   "k": "Zərbəni qur",
+   "v": "Set up the shot"
+  },
+  {
+   "k": "Qara ebonit, yaqut lak və qızılı birləşmə həlqəsi. Hər",
+   "v": "Black ebonite, ruby lacquer and a gold joint ring. Each"
+  },
+  {
+   "k": "nüsxə nömrəlidir; tiraj bitəndə bir daha satılmır.",
+   "v": "copy is numbered; once sold out, never sold again."
+  },
+  {
+   "k": "Tiraj {0} nüsxə; bitəndə bir daha satılmır.",
+   "v": "Edition of {0}; never sold again once gone."
+  },
+  {
+   "k": "Tiraj",
+   "v": "Edition"
+  },
+  {
+   "k": "nüsxə; bitəndə bir daha satılmır.",
+   "v": "copies; never sold again once gone."
+  },
+  {
+   "k": "Əl işi kiy,",
+   "v": "Handcrafted cue,"
+  },
+  {
+   "k": "· məşq",
+   "v": "· practice"
+  },
+  {
+   "k": "MATERİAL",
+   "v": "MATERIAL"
+  },
+  {
+   "k": "Ebonit",
+   "v": "Ebonite"
+  },
+  {
+   "k": "UC",
+   "v": "TIP"
+  },
+  {
+   "k": "EFFEKT",
+   "v": "EFFECT"
+  },
+  {
+   "k": "Yaqut iz",
+   "v": "Ruby trail"
+  },
+  {
+   "k": "NÖV",
+   "v": "TYPE"
+  },
+  {
+   "k": "NADİRLİK",
+   "v": "RARITY"
+  },
+  {
+   "k": "TİRAJ",
+   "v": "EDITION"
+  },
+  {
+   "k": "Yalnız görünüş · zərbəyə təsir etmir",
+   "v": "Cosmetic only · no effect on play"
+  },
+  {
+   "k": "USTALIQ · QƏLƏBƏLƏRLƏ AÇILIR",
+   "v": "MASTERY · UNLOCKED BY WINS"
+  },
+  {
+   "k": "Baza",
+   "v": "Base"
+  },
+  {
+   "k": "Həkk",
+   "v": "Engraving"
+  },
+  {
+   "k": "Parıltı",
+   "v": "Glow"
+  },
+  {
+   "k": "Aura",
+   "v": "Aura"
+  },
+  {
+   "k": "NÖMRƏN",
+   "v": "YOUR NUMBER"
+  },
+  {
+   "k": "Taxılıb",
+   "v": "Equipped"
+  },
+  {
+   "k": "Tax",
+   "v": "Equip"
+  },
+  {
+   "k": "Turnir mükafatı",
+   "v": "Tournament prize"
+  },
+  {
+   "k": "· Təsdiqlə",
+   "v": "· Confirm"
+  },
+  {
+   "k": "Matçda sənin stolun: mahud və bort bu rəngdə.",
+   "v": "Your table in matches: cloth and rails in this colour."
+  },
+  {
+   "k": "Bütün 16 daş bu üslubda.",
+   "v": "All 16 balls in this style."
+  },
+  {
+   "k": "Əl işi kiy, {0} seriyadan.",
+   "v": "Handcrafted cue from the {0} series."
+  },
+  {
+   "k": "Əl işi kiy, adi seriyadan.",
+   "v": "Handcrafted cue from the common series."
+  },
+  {
+   "k": "Əl işi kiy, nadir seriyadan.",
+   "v": "Handcrafted cue from the rare series."
+  },
+  {
+   "k": "Əl işi kiy, epik seriyadan.",
+   "v": "Handcrafted cue from the epic series."
+  },
+  {
+   "k": "Əl işi kiy, əfsanəvi seriyadan.",
+   "v": "Handcrafted cue from the legendary series."
+  },
+  {
+   "k": "Əl işi kiy, mifik seriyadan.",
+   "v": "Handcrafted cue from the mythic series."
+  },
+  {
+   "k": "MÖVSÜM 3 · XƏZƏR GECƏSİ",
+   "v": "SEASON 3 · CASPIAN NIGHT"
+  },
+  {
+   "k": "Klub",
+   "v": "Club"
+  },
+  {
+   "k": "12 gün",
+   "v": "12d"
+  },
+  {
+   "k": "{0} gün",
+   "v": "{0}d"
+  },
+  {
+   "k": "15-ci səviyyəyə",
+   "v": "To level 15"
+  },
+  {
+   "k": "{0} səviyyəyə",
+   "v": "To level {0}"
+  },
+  {
+   "k": "Son səviyyə",
+   "v": "Max level"
+  },
+  {
+   "k": "PULSUZ",
+   "v": "FREE"
+  },
+  {
+   "k": "PREMİUM",
+   "v": "PREMIUM"
+  },
+  {
+   "k": "250 Təbaşir",
+   "v": "250 Chalk"
+  },
+  {
+   "k": "300 Təbaşir",
+   "v": "300 Chalk"
+  },
+  {
+   "k": "400 Təbaşir",
+   "v": "400 Chalk"
+  },
+  {
+   "k": "60 Qızıl",
+   "v": "60 Gold"
+  },
+  {
+   "k": "80 Qızıl",
+   "v": "80 Gold"
+  },
+  {
+   "k": "Avatar çərçivə",
+   "v": "Avatar frame"
+  },
+  {
+   "k": "Qızılı luza",
+   "v": "Golden pocket"
+  },
+  {
+   "k": "effekti",
+   "v": "effect"
+  },
+  {
+   "k": "Qırış izi · Qor",
+   "v": "Break trail · Ember"
+  },
+  {
+   "k": "Emosiya",
+   "v": "Emote"
+  },
+  {
+   "k": "Mövsüm kiyi",
+   "v": "Season cue"
+  },
+  {
+   "k": "Premium aç",
+   "v": "Unlock Premium"
+  },
+  {
+   "k": "Premium açıqdır",
+   "v": "Premium unlocked"
+  },
+  {
+   "k": "Premium+",
+   "v": "Premium+"
+  },
+  {
+   "k": "Premium+ açıqdır",
+   "v": "Premium+ unlocked"
+  },
+  {
+   "k": "9.99 $ · +10 səv.",
+   "v": "9.99 $ · +10 lvl"
+  },
+  {
+   "k": "{0} Qızıl · +{1} səv.",
+   "v": "{0} Gold · +{1} lvl"
+  },
+  {
+   "k": "Qızıl çatmır: {0} lazımdır",
+   "v": "Not enough Gold: {0} needed"
+  },
+  {
+   "k": "{0} Qızıl ödəniləcək. Təsdiq üçün yenə toxun.",
+   "v": "{0} Gold will be charged. Tap again to confirm."
+  },
+  {
+   "k": "Klub Pass",
+   "v": "Club Pass"
+  },
+  {
+   "k": "Klub Pass XP",
+   "v": "Club Pass XP"
+  },
+  {
+   "k": "Mövsüm {0}",
+   "v": "Season {0}"
+  },
+  {
+   "k": "MÖVSÜM 3",
+   "v": "SEASON 3"
+  },
+  {
+   "k": "MÖVSÜM 3 · 12 GÜN",
+   "v": "SEASON 3 · 12 DAYS"
+  },
+  {
+   "k": "Bakı payızı",
+   "v": "Baku Autumn"
+  },
+  {
+   "k": "Qızıl yarpaq",
+   "v": "Golden Leaf"
+  },
+  {
+   "k": "Qış kuboku",
+   "v": "Winter Cup"
+  },
+  {
+   "k": "Novruz",
+   "v": "Novruz"
+  },
+  {
+   "k": "Bahar duelləri",
+   "v": "Spring Duels"
+  },
+  {
+   "k": "Qız qalası",
+   "v": "Maiden Tower"
+  },
+  {
+   "k": "Yay gecələri",
+   "v": "Summer Nights"
+  },
+  {
+   "k": "Şirvan",
+   "v": "Shirvan"
+  },
+  {
+   "k": "Neft daşları",
+   "v": "Oil Rocks"
+  },
+  {
+   "k": "Qarabağ",
+   "v": "Karabakh"
+  },
+  {
+   "k": "Abşeron",
+   "v": "Absheron"
+  },
+  {
+   "k": "Liqa",
+   "v": "League"
+  },
+  {
+   "k": "Turnirlər",
+   "v": "Tournaments"
+  },
+  {
+   "k": "12 gün qalıb",
+   "v": "12d left"
+  },
+  {
+   "k": "{0} qalıb",
+   "v": "{0} left"
+  },
+  {
+   "k": "Qlobal",
+   "v": "Global"
+  },
+  {
+   "k": "Azərbaycan",
+   "v": "Azerbaijan"
+  },
+  {
+   "k": "Bakı",
+   "v": "Baku"
+  },
+  {
+   "k": "Bu həftə",
+   "v": "This week"
+  },
+  {
+   "k": "Bu siyahı tezliklə",
+   "v": "This list is coming soon"
+  },
+  {
+   "k": "Reytinqli",
+   "v": "Ranked"
+  },
+  {
+   "k": "8-top · 1 qarşı 1 · ~4 dəq",
+   "v": "8-ball · 1v1 · ~4 min"
+  },
+  {
+   "k": "58 xal",
+   "v": "58 pts"
+  },
+  {
+   "k": "xal",
+   "v": "pts"
+  },
+  {
+   "k": "{0} xal",
+   "v": "{0} pts"
+  },
+  {
+   "k": "Yeni · 6 gün",
+   "v": "New · 6d"
+  },
+  {
+   "k": "Sürətli kubok",
+   "v": "Quick Cup"
+  },
+  {
+   "k": "5 / 8 nəfər",
+   "v": "5 / 8 players"
+  },
+  {
+   "k": "{0} / {1} nəfər",
+   "v": "{0} / {1} players"
+  },
+  {
+   "k": "Giriş pulsuz",
+   "v": "Free entry"
+  },
+  {
+   "k": "GİRİŞ PULSUZ",
+   "v": "FREE ENTRY"
+  },
+  {
+   "k": "Məşq",
+   "v": "Practice"
+  },
+  {
+   "k": "məşq",
+   "v": "practice"
+  },
+  {
+   "k": "Oflayn",
+   "v": "Offline"
+  },
+  {
+   "k": "GÜNDƏLİK TAPŞIRIQLAR",
+   "v": "DAILY QUESTS"
+  },
+  {
+   "k": "Gündəlik tapşırıqlar",
+   "v": "Daily quests"
+  },
+  {
+   "k": "{0} hazır",
+   "v": "{0} ready"
+  },
+  {
+   "k": "3 matç qazan",
+   "v": "Win 3 matches"
+  },
+  {
+   "k": "Bort zərbəsi ilə 2 daş sal",
+   "v": "Pot 2 balls off the cushion"
+  },
+  {
+   "k": "Vitrin",
+   "v": "Featured"
+  },
+  {
+   "k": "Kiylər",
+   "v": "Cues"
+  },
+  {
+   "k": "Stollar",
+   "v": "Tables"
+  },
+  {
+   "k": "Daşlar",
+   "v": "Balls"
+  },
+  {
+   "k": "MİFİK · MƏHDUD",
+   "v": "MYTHIC · LIMITED"
+  },
+  {
+   "k": "Nömrəli kiy · tiraj 500",
+   "v": "Numbered cue · edition of 500"
+  },
+  {
+   "k": "{0} · tiraj {1}",
+   "v": "{0} · edition of {1}"
+  },
+  {
+   "k": "· tiraj",
+   "v": "· edition of"
+  },
+  {
+   "k": "tiraj",
+   "v": "edition"
+  },
+  {
+   "k": "Qalıb",
+   "v": "Left"
+  },
+  {
+   "k": "GÜNDƏLİK TƏKLİFLƏR",
+   "v": "DAILY DEALS"
+  },
+  {
+   "k": "Başlanğıc paketi",
+   "v": "Starter pack"
+  },
+  {
+   "k": "Nadir kiy + 300 Qızıl · bir dəfə",
+   "v": "Rare cue + 300 Gold · once"
+  },
+  {
+   "k": "1 866 xal",
+   "v": "1 866 pts"
+  },
+  {
+   "k": "Kiy ustalığı",
+   "v": "Cue mastery"
+  },
+  {
+   "k": "DƏQİQLİK",
+   "v": "ACCURACY"
+  },
+  {
+   "k": "SERİYA",
+   "v": "STREAK"
+  },
+  {
+   "k": "MÜDDƏT",
+   "v": "DURATION"
+  },
+  {
+   "k": "Revanş",
+   "v": "Rematch"
+  },
+  {
+   "k": "Lobbiyə qayıt",
+   "v": "Back to lobby"
+  },
+  {
+   "k": "Qələbə",
+   "v": "Victory"
+  },
+  {
+   "k": "Məğlubiyyət",
+   "v": "Defeat"
+  },
+  {
+   "k": "Kubok cədvəli",
+   "v": "Cup bracket"
+  },
+  {
+   "k": "Düzlər",
+   "v": "Solids"
+  },
+  {
+   "k": "Zolaqlılar",
+   "v": "Stripes"
+  },
+  {
+   "k": "Stol açıqdır",
+   "v": "Table open"
+  },
+  {
+   "k": "Düzlər · 18 san",
+   "v": "Solids · 18 s"
+  },
+  {
+   "k": "san",
+   "v": "s"
+  },
+  {
+   "k": "{0} san",
+   "v": "{0} s"
+  },
+  {
+   "k": "Sənin növbən",
+   "v": "Your turn"
+  },
+  {
+   "k": "FREYM 1 · ZƏRBƏ 3",
+   "v": "FRAME 1 · SHOT 3"
+  },
+  {
+   "k": "FREYM 1 · ZƏRBƏ",
+   "v": "FRAME 1 · SHOT"
+  },
+  {
+   "k": "FREYM {0} · ZƏRBƏ {1}",
+   "v": "FRAME {0} · SHOT {1}"
+  },
+  {
+   "k": "Top əldədir: ağ topu sürüşdür",
+   "v": "Ball in hand: drag the cue ball"
+  },
+  {
+   "k": "Qırış sənindir",
+   "v": "Your break"
+  },
+  {
+   "k": "Rəqib düşünür…",
+   "v": "Opponent is thinking…"
+  },
+  {
+   "k": "oynayır…",
+   "v": "is playing…"
+  },
+  {
+   "k": "{0} oynayır…",
+   "v": "{0} is playing…"
+  },
+  {
+   "k": "Faul: ağ top luzaya düşdü",
+   "v": "Foul: cue ball potted"
+  },
+  {
+   "k": "Faul: heç bir topa dəymədi",
+   "v": "Foul: no ball hit"
+  },
+  {
+   "k": "Faul: yanlış topa dəydi",
+   "v": "Foul: wrong ball hit first"
+  },
+  {
+   "k": "Faul: top borta çatmadı",
+   "v": "Foul: no ball reached a cushion"
+  },
+  {
+   "k": "Sən bütövləri vurursan",
+   "v": "You're on solids"
+  },
+  {
+   "k": "Sən zolaqlıları vurursan",
+   "v": "You're on stripes"
+  },
+  {
+   "k": "Davam et!",
+   "v": "Keep going!"
+  },
+  {
+   "k": "davam edir",
+   "v": "keeps going"
+  },
+  {
+   "k": "{0} davam edir",
+   "v": "{0} keeps going"
+  },
+  {
+   "k": "Təslim olmaq üçün yenə toxun",
+   "v": "Tap again to resign"
+  },
+  {
+   "k": "Vaxtın bitdi: rəqibin əlində top",
+   "v": "Time's up: opponent has ball in hand"
+  },
+  {
+   "k": "Rəqibin vaxtı bitdi: top əlindədir",
+   "v": "Opponent's time is up: ball in hand"
+  },
+  {
+   "k": "Rəqib qayıtdı",
+   "v": "Opponent is back"
+  },
+  {
+   "k": "Rəqib bağlantını itirdi",
+   "v": "Opponent lost connection"
+  },
+  {
+   "k": "Zərbə qəbul edilmədi",
+   "v": "Shot not accepted"
+  },
+  {
+   "k": "Matç bərpa olundu",
+   "v": "Match restored"
+  },
+  {
+   "k": "Bağlantı kəsildi, bərpa olunur…",
+   "v": "Connection lost, reconnecting…"
+  },
+  {
+   "k": "Rəqib oyunu tərk etdi",
+   "v": "Opponent left the game"
+  },
+  {
+   "k": "Bağlantı vaxtında bərpa olunmadı",
+   "v": "Connection wasn't restored in time"
+  },
+  {
+   "k": "Rəqib təslim oldu",
+   "v": "Opponent resigned"
+  },
+  {
+   "k": "Təslim oldun",
+   "v": "You resigned"
+  },
+  {
+   "k": "8 nömrəli top qaydaya zidd düşdü",
+   "v": "8-ball potted illegally"
+  },
+  {
+   "k": "8 nömrəli top luzada",
+   "v": "8-ball potted"
+  },
+  {
+   "k": "Rəqib 8-i saldı",
+   "v": "Opponent potted the 8"
+  },
+  {
+   "k": "8 nömrəli top vaxtından əvvəl düşdü",
+   "v": "8-ball potted too early"
+  },
+  {
+   "k": "Dost oyunu",
+   "v": "Friend game"
+  },
+  {
+   "k": "QRAN-PRİ KİYİ",
+   "v": "GRAND PRIX CUE"
+  },
+  {
+   "k": "bəyənmə",
+   "v": "likes"
+  },
+  {
+   "k": "VIP",
+   "v": "VIP"
+  },
+  {
+   "k": "Vitrini düzəlt",
+   "v": "Arrange showcase"
+  },
+  {
+   "k": "MATÇ",
+   "v": "MATCHES"
+  },
+  {
+   "k": "QƏLƏBƏ",
+   "v": "WINS"
+  },
+  {
+   "k": "QƏLƏBƏ %",
+   "v": "WIN %"
+  },
+  {
+   "k": "KUBOK",
+   "v": "CUPS"
+  },
+  {
+   "k": "KOLLEKSİYA",
+   "v": "COLLECTION"
+  },
+  {
+   "k": "MASA SEÇ",
+   "v": "PICK A TABLE"
+  },
+  {
+   "k": "Reytinqli duel",
+   "v": "Ranked duel"
+  },
+  {
+   "k": "8-top · liqa xalı · 25 san zərbə",
+   "v": "8-ball · league pts · 25 s per shot"
+  },
+  {
+   "k": "Dost dueli",
+   "v": "Friend duel"
+  },
+  {
+   "k": "Kod və ya link · reytinqə təsirsiz",
+   "v": "Code or link · unranked"
+  },
+  {
+   "k": "Sürətli kubok başlayır ·",
+   "v": "Quick Cup starts ·"
+  },
+  {
+   "k": "Məşq · bota qarşı",
+   "v": "Practice · vs bot"
+  },
+  {
+   "k": "İnternetsiz də işləyir",
+   "v": "Works offline too"
+  },
+  {
+   "k": "Asan",
+   "v": "Easy"
+  },
+  {
+   "k": "Orta",
+   "v": "Medium"
+  },
+  {
+   "k": "Çətin",
+   "v": "Hard"
+  },
+  {
+   "k": "9-top",
+   "v": "9-ball"
+  },
+  {
+   "k": "3–4 dəqiqəlik matç",
+   "v": "3–4 min match"
+  },
+  {
+   "k": "Rus bilyardı",
+   "v": "Russian billiards"
+  },
+  {
+   "k": "Sərbəst piramida",
+   "v": "Free pyramid"
+  },
+  {
+   "k": "Rəqib axtarılır",
+   "v": "Finding an opponent"
+  },
+  {
+   "k": "00:08 · ±60 xal pəncərəsi",
+   "v": "00:08 · ±60 pts range"
+  },
+  {
+   "k": "xal pəncərəsi",
+   "v": "pts range"
+  },
+  {
+   "k": "±{0} xal pəncərəsi",
+   "v": "±{0} pts range"
+  },
+  {
+   "k": "Məşq rəqibi tapılır…",
+   "v": "Finding a practice opponent…"
+  },
+  {
+   "k": "BİLYARD KLUBU",
+   "v": "BILLIARDS CLUB"
+  },
+  {
+   "k": "Bacarıq qalib gətirir.",
+   "v": "Skill wins."
+  },
+  {
+   "k": "Üslub hamıya görünür.",
+   "v": "Style is seen by all."
+  },
+  {
+   "k": "Qonaq kimi başla",
+   "v": "Play as guest"
+  },
+  {
+   "k": "Apple ilə davam et",
+   "v": "Continue with Apple"
+  },
+  {
+   "k": "Google ilə davam et",
+   "v": "Continue with Google"
+  },
+  {
+   "k": "Şərtlər",
+   "v": "Terms"
+  },
+  {
+   "k": "Məxfilik",
+   "v": "Privacy"
+  },
+  {
+   "k": "Hesab bağlama tezliklə; indi qonaq hesabı ilə oynayırsan",
+   "v": "Account linking is coming; for now you're playing as a guest"
+  },
+  {
+   "k": "SEÇMƏ GEDİR",
+   "v": "QUALIFIER LIVE"
+  },
+  {
+   "k": "Seçmə gedir",
+   "v": "Qualifier live"
+  },
+  {
+   "k": "Seçmə bağlıdır",
+   "v": "Qualifier closed"
+  },
+  {
+   "k": "Ən yaxşı 10 oyunun xalı sayılır. İlk 16 nəfər",
+   "v": "Your best 10 games count. The top 16"
+  },
+  {
+   "k": "canlı finala çıxır.",
+   "v": "go to the live final."
+  },
+  {
+   "k": "YERİN",
+   "v": "YOUR RANK"
+  },
+  {
+   "k": "XAL",
+   "v": "POINTS"
+  },
+  {
+   "k": "№ 001–003 kiy + kubok",
+   "v": "№ 001–003 cue + trophy"
+  },
+  {
+   "k": "Seçmə oyna",
+   "v": "Play qualifier"
+  },
+  {
+   "k": "Cümə açılır",
+   "v": "Opens Friday"
+  },
+  {
+   "k": "8 nəfər · pley-off · ~15 dəq",
+   "v": "8 players · playoff · ~15 min"
+  },
+  {
+   "k": "Qoşuldun",
+   "v": "Joined"
+  },
+  {
+   "k": "Qoşul",
+   "v": "Join"
+  },
+  {
+   "k": "Günün kuboku",
+   "v": "Cup of the day"
+  },
+  {
+   "k": "64 nəfər · bu gün 20:00",
+   "v": "64 players · today 20:00"
+  },
+  {
+   "k": "Canlı · Bakı kuboku finalı",
+   "v": "Live · Baku Cup final"
+  },
+  {
+   "k": "Rauf_8ball – Elvin.cue · 1 240 izləyici",
+   "v": "Rauf_8ball – Elvin.cue · 1 240 viewers"
+  },
+  {
+   "k": "Həftəsonu Qran-prisi",
+   "v": "Weekend Grand Prix"
+  },
+  {
+   "k": "Pley-off · 8 nəfər",
+   "v": "Playoff · 8 players"
+  },
+  {
+   "k": "Sürətli",
+   "v": "Quick"
+  },
+  {
+   "k": "kubok",
+   "v": "cup"
+  },
+  {
+   "k": "Çeyrək final",
+   "v": "Quarter-final"
+  },
+  {
+   "k": "Yarımfinal",
+   "v": "Semi-final"
+  },
+  {
+   "k": "Final",
+   "v": "Final"
+  },
+  {
+   "k": "Oyunçular toplanır",
+   "v": "Gathering players"
+  },
+  {
+   "k": "{0} san sonra boş yerlərə məşq rəqibləri gəlir",
+   "v": "Practice opponents fill empty seats in {0} s"
+  },
+  {
+   "k": "Kubok başlayır…",
+   "v": "Cup starting…"
+  },
+  {
+   "k": "Kubokdan çıx",
+   "v": "Leave cup"
+  },
+  {
+   "k": "Kubok bitdi",
+   "v": "Cup over"
+  },
+  {
+   "k": "Qalib: {0}",
+   "v": "Winner: {0}"
+  },
+  {
+   "k": "Mükafatlar",
+   "v": "Prizes"
+  },
+  {
+   "k": "1-ci yer",
+   "v": "1st place"
+  },
+  {
+   "k": "2-ci yer",
+   "v": "2nd place"
+  },
+  {
+   "k": "3–4-cü yer",
+   "v": "3rd–4th place"
+  },
+  {
+   "k": "5–8-ci yer",
+   "v": "5th–8th place"
+  },
+  {
+   "k": "{0}-ci yer!",
+   "v": "#{0}!"
+  },
+  {
+   "k": "{0}-ci yer",
+   "v": "#{0}"
+  },
+  {
+   "k": "{0} yer",
+   "v": "Finished {0}"
+  },
+  {
+   "k": "Kubok sənindir",
+   "v": "The cup is yours"
+  },
+  {
+   "k": "Kubok sənindir!",
+   "v": "The cup is yours!"
+  },
+  {
+   "k": "Yenidən qoşul",
+   "v": "Join again"
+  },
+  {
+   "k": "Sən çıxdın, kubok davam edir",
+   "v": "You're out; the cup goes on"
+  },
+  {
+   "k": "{0}-də ×{1}",
+   "v": "×{1} at {0}"
+  },
+  {
+   "k": "{0}-ci",
+   "v": "#{0}"
+  },
+  {
+   "k": "{0}-cı",
+   "v": "#{0}"
+  },
+  {
+   "k": "{0}-cu",
+   "v": "#{0}"
+  },
+  {
+   "k": "{0}-cü",
+   "v": "#{0}"
+  },
+  {
+   "k": "Karyera yolu",
+   "v": "Career road"
+  },
+  {
+   "k": "Karyera",
+   "v": "Career"
+  },
+  {
+   "k": "yolu",
+   "v": "road"
+  },
+  {
+   "k": "Səviyyə {0} / {1}",
+   "v": "Level {0} / {1}"
+  },
+  {
+   "k": "{0} / {1} XP",
+   "v": "{0} / {1} XP"
+  },
+  {
+   "k": "Yolun sonu",
+   "v": "End of the road"
+  },
+  {
+   "k": "Növbəti mərhələ: {0} · {1} səviyyə",
+   "v": "Next stage: {0} · level {1}"
+  },
+  {
+   "k": "Ən yüksək mərhələdəsən",
+   "v": "You're at the top stage"
+  },
+  {
+   "k": "Yeni mərhələ",
+   "v": "New stage"
+  },
+  {
+   "k": "Nailiyyətlər",
+   "v": "Achievements"
+  },
+  {
+   "k": "Nailiyyət",
+   "v": "Achievement"
+  },
+  {
+   "k": "divarı",
+   "v": "wall"
+  },
+  {
+   "k": "Açılmış pillələr",
+   "v": "Unlocked tiers"
+  },
+  {
+   "k": "Hər gün yenilənir",
+   "v": "Refreshed daily"
+  },
+  {
+   "k": "Gündəlik",
+   "v": "Daily"
+  },
+  {
+   "k": "tapşırıqlar",
+   "v": "quests"
+  },
+  {
+   "k": "Bu günün tapşırıqları",
+   "v": "Today's quests"
+  },
+  {
+   "k": "Yenilənmə {0}",
+   "v": "Refresh in {0}"
+  },
+  {
+   "k": "Qələbə seriyası",
+   "v": "Win streak"
+  },
+  {
+   "k": "dalbadal",
+   "v": "in a row"
+  },
+  {
+   "k": "Seriya hələ başlamayıb",
+   "v": "No streak yet"
+  },
+  {
+   "k": "{0} qələbədə ×{1}",
+   "v": "×{1} at {0} wins"
+  },
+  {
+   "k": "{0} · {1} dalbadal",
+   "v": "{0} · {1} in a row"
+  },
+  {
+   "k": "Seriya · {0} dalbadal",
+   "v": "Streak · {0} in a row"
+  },
+  {
+   "k": "XP · yeni səviyyə {0}!",
+   "v": "XP · new level {0}!"
+  },
+  {
+   "k": "XP · səviyyə {0}",
+   "v": "XP · level {0}"
+  },
+  {
+   "k": "{0} qələbə dalbadal · qazanc ×{1}",
+   "v": "{0} wins in a row · rewards ×{1}"
+  },
+  {
+   "k": "Səviyyə {0}!",
+   "v": "Level {0}!"
+  },
+  {
+   "k": "Nailiyyət: {0}",
+   "v": "Achievement: {0}"
+  },
+  {
+   "k": "Tapşırıq tamamlandı",
+   "v": "Quest complete"
+  },
+  {
+   "k": "mükafatı götür",
+   "v": "claim your reward"
+  },
+  {
+   "k": "Həvəskar",
+   "v": "Amateur"
+  },
+  {
+   "k": "Klub oyunçusu",
+   "v": "Club player"
+  },
+  {
+   "k": "Peşəkar",
+   "v": "Pro"
+  },
+  {
+   "k": "Ekspert",
+   "v": "Expert"
+  },
+  {
+   "k": "Isınma",
+   "v": "Warm-up"
+  },
+  {
+   "k": "Alovlu seriya",
+   "v": "Hot streak"
+  },
+  {
+   "k": "Fırtına",
+   "v": "Storm"
+  },
+  {
+   "k": "Durdurulmaz",
+   "v": "Unstoppable"
+  },
+  {
+   "k": "Əfsanəvi seriya",
+   "v": "Legendary streak"
+  },
+  {
+   "k": "{0} matç oyna",
+   "v": "Play {0} matches"
+  },
+  {
+   "k": "{0} matç qazan",
+   "v": "Win matches: {0}"
+  },
+  {
+   "k": "{0} daş sal",
+   "v": "Pot {0} balls"
+  },
+  {
+   "k": "Qırışda daş sal",
+   "v": "Pot a ball on the break"
+  },
+  {
+   "k": "Reytinqli duel qazan",
+   "v": "Win a ranked duel"
+  },
+  {
+   "k": "Bir zərbədə 2 daş sal",
+   "v": "Pot 2 balls in one shot"
+  },
+  {
+   "k": "Bir növbədə {0} daş sal",
+   "v": "Pot {0} balls in one turn"
+  },
+  {
+   "k": "Faulsuz qələbə qazan",
+   "v": "Win without a foul"
+  },
+  {
+   "k": "{0} qələbə dalbadal",
+   "v": "Win {0} in a row"
+  },
+  {
+   "k": "Qalib",
+   "v": "Winner"
+  },
+  {
+   "k": "Veteran",
+   "v": "Veteran"
+  },
+  {
+   "k": "Daş ovçusu",
+   "v": "Ball hunter"
+  },
+  {
+   "k": "Seriya ustası",
+   "v": "Streak master"
+  },
+  {
+   "k": "Masanı təmizlə",
+   "v": "Clear the table"
+  },
+  {
+   "k": "Dəqiq qırış",
+   "v": "Precise break"
+  },
+  {
+   "k": "Təmiz oyun",
+   "v": "Clean game"
+  },
+  {
+   "k": "Yüksəliş",
+   "v": "Ascent"
+  },
+  {
+   "k": "Yolçu",
+   "v": "Traveller"
+  },
+  {
+   "k": "Kubok qalibi",
+   "v": "Cup winner"
+  },
+  {
+   "k": "Kolleksiyaçı",
+   "v": "Collector"
+  },
+  {
+   "k": "Bir zərbədə {0} daş sal",
+   "v": "Pot {0} balls in one shot"
+  },
+  {
+   "k": "{0} faulsuz qələbə",
+   "v": "{0} clean wins"
+  },
+  {
+   "k": "{0} reytinqə çat",
+   "v": "Reach a rating of {0}"
+  },
+  {
+   "k": "Karyera yolunda {0}-cu səviyyə",
+   "v": "Career road level {0}"
+  },
+  {
+   "k": "{0} dəfə Sürətli kubok qazan",
+   "v": "Win the Quick Cup {0}×"
+  },
+  {
+   "k": "{0} əşyaya sahib ol",
+   "v": "Own {0} items"
+  },
+  {
+   "k": "Stolda baxış tezliklə",
+   "v": "Table preview coming soon"
+  },
+  {
+   "k": "Hesab, reytinq və əşyalar silinəcək. Təsdiq üçün yenə toxun.",
+   "v": "Account, rating and items will be deleted. Tap again to confirm."
+  },
+  {
+   "k": "Alışlar mağazadan yoxlanılır",
+   "v": "Checking purchases with the store"
+  },
+  {
+   "k": "Bu cihazda mağaza alışı yoxdur",
+   "v": "No store purchases on this device"
+  },
+  {
+   "k": "Bu bölmə tezliklə açılır",
+   "v": "This section opens soon"
+  },
+  {
+   "k": "Serverə qoşulmaq olmur",
+   "v": "Can't connect to the server"
+  },
+  {
+   "k": "Bu əşya yalnız turnirdə qazanılır",
+   "v": "This item can only be won in tournaments"
+  },
+  {
+   "k": "Qızıl çatmır",
+   "v": "Not enough Gold"
+  },
+  {
+   "k": "Təbaşir çatmır: matç oyna",
+   "v": "Not enough Chalk: play a match"
+  },
+  {
+   "k": "Almaq üçün yenə toxun",
+   "v": "Tap again to buy"
+  },
+  {
+   "k": "Mağaza hələ hazır deyil",
+   "v": "The store isn't ready yet"
+  },
+  {
+   "k": "Əşya",
+   "v": "Item"
+  },
+  {
+   "k": "sənindir və taxıldı",
+   "v": "is yours and equipped"
+  },
+  {
+   "k": "{0} sənindir və taxıldı",
+   "v": "{0} is yours and equipped"
+  },
+  {
+   "k": "Hesab silindi",
+   "v": "Account deleted"
+  },
+  {
+   "k": "Ad yalnız hərf, rəqəm və boşluqdan ibarət ola bilər",
+   "v": "Names may only use letters, digits and spaces"
+  },
+  {
+   "k": "Hesab başqa cihazda açıldı",
+   "v": "Account opened on another device"
+  },
+  {
+   "k": "Balans çatmır",
+   "v": "Insufficient balance"
+  },
+  {
+   "k": "Bu artıq sənindir",
+   "v": "You already own this"
+  },
+  {
+   "k": "Bütün nüsxələr satılıb",
+   "v": "Sold out"
+  },
+  {
+   "k": "Bu əşya satılmır",
+   "v": "This item isn't for sale"
+  },
+  {
+   "k": "Bu ödəniş artıq istifadə olunub",
+   "v": "This payment has already been used"
+  },
+  {
+   "k": "Mağaza cavab vermir, sonra yenə yoxlanacaq",
+   "v": "Store not responding; we'll check again later"
+  },
+  {
+   "k": "Ödəniş təsdiqlənmədi",
+   "v": "Payment not confirmed"
+  },
+  {
+   "k": "Bu gün",
+   "v": "Today"
+  },
+  {
+   "k": "Götür",
+   "v": "Collect"
+  },
+  {
+   "k": "Gün {0}",
+   "v": "Day {0}"
+  },
+  {
+   "k": "Gündəlik bonus",
+   "v": "Daily bonus"
+  },
+  {
+   "k": "Hər gün gəl, mükafat böyüsün",
+   "v": "Come back daily, rewards grow"
+  },
+  {
+   "k": "Qazanılır",
+   "v": "Earned only"
+  },
+  {
+   "k": "{0} gün dalbadal gəlirsən",
+   "v": "{0} days in a row"
+  },
+  {
+   "k": "Karyera xəritəsi",
+   "v": "Career map"
+  },
+  {
+   "k": "Növbəti mükafat",
+   "v": "Next reward"
+  },
+  {
+   "k": "Bölgə {0}",
+   "v": "Region {0}"
+  },
+  {
+   "k": "Məhəllə klubu",
+   "v": "Corner club"
+  },
+  {
+   "k": "Şəhər zalı",
+   "v": "City hall"
+  },
+  {
+   "k": "Bakı bulvarı",
+   "v": "Baku Boulevard"
+  },
+  {
+   "k": "İçərişəhər",
+   "v": "Old City"
+  },
+  {
+   "k": "Elit klub",
+   "v": "Elite club"
+  },
+  {
+   "k": "Əfsanələr zalı",
+   "v": "Hall of Legends"
+  },
+  {
+   "k": "1/{0} final",
+   "v": "1/{0} final"
+  },
+  {
+   "k": "30 nəfərə qədər; klub cədvəlində birlikdə yarışırsınız",
+   "v": "Up to 30 players; compete together on the club table"
+  },
+  {
+   "k": "6 simvollu kod",
+   "v": "6-character code"
+  },
+  {
+   "k": "ABŞ",
+   "v": "USA"
+  },
+  {
+   "k": "Ad ən azı 3 hərf olmalıdır",
+   "v": "The name needs at least 3 letters"
+  },
+  {
+   "k": "Almaniya",
+   "v": "Germany"
+  },
+  {
+   "k": "Belə klub tapılmadı",
+   "v": "No club with that code"
+  },
+  {
+   "k": "Birlikdə oynayın",
+   "v": "Play together"
+  },
+  {
+   "k": "Bu adda klub artıq var",
+   "v": "That club name is taken"
+  },
+  {
+   "k": "Böyük Britaniya",
+   "v": "United Kingdom"
+  },
+  {
+   "k": "Canlı",
+   "v": "Live"
+  },
+  {
+   "k": "Gedir",
+   "v": "Live now"
+  },
+  {
+   "k": "Gedir · {0} nəfər",
+   "v": "Live now · {0} players"
+  },
+  {
+   "k": "Günün kuboku finalı",
+   "v": "Daily Cup final"
+  },
+  {
+   "k": "Gürcüstan",
+   "v": "Georgia"
+  },
+  {
+   "k": "Haradan",
+   "v": "Where do"
+  },
+  {
+   "k": "Klub doludur",
+   "v": "The club is full"
+  },
+  {
+   "k": "Klub yarat",
+   "v": "Create a club"
+  },
+  {
+   "k": "Kluba qoşul",
+   "v": "Join a club"
+  },
+  {
+   "k": "Klubdan çıx",
+   "v": "Leave the club"
+  },
+  {
+   "k": "Klubun adı",
+   "v": "Club name"
+  },
+  {
+   "k": "Kod",
+   "v": "Code"
+  },
+  {
+   "k": "Kod 6 simvoldur",
+   "v": "The code has 6 characters"
+  },
+  {
+   "k": "Kod köçürüldü",
+   "v": "Code copied"
+  },
+  {
+   "k": "Kubok matçı",
+   "v": "Cup match"
+  },
+  {
+   "k": "Köçür",
+   "v": "Copy"
+  },
+  {
+   "k": "Liqa cədvəli üçün",
+   "v": "For the league table"
+  },
+  {
+   "k": "Pley-off · {0} nəfər",
+   "v": "Knockout · {0} players"
+  },
+  {
+   "k": "Qazaxıstan",
+   "v": "Kazakhstan"
+  },
+  {
+   "k": "Rusiya",
+   "v": "Russia"
+  },
+  {
+   "k": "Sən artıq klubdasan",
+   "v": "You are already in a club"
+  },
+  {
+   "k": "Sənin",
+   "v": "Your"
+  },
+  {
+   "k": "Səviyyə {0}",
+   "v": "Level {0}"
+  },
+  {
+   "k": "Türkiyə",
+   "v": "Türkiye"
+  },
+  {
+   "k": "Ukrayna",
+   "v": "Ukraine"
+  },
+  {
+   "k": "Yadda saxla",
+   "v": "Save"
+  },
+  {
+   "k": "Yarat",
+   "v": "Create"
+  },
+  {
+   "k": "Yazıl",
+   "v": "Sign up"
+  },
+  {
+   "k": "Yazıldın",
+   "v": "Signed up"
+  },
+  {
+   "k": "Yazıldın: kubok {0}-da başlayır, oyunda ol",
+   "v": "Signed up: the cup starts at {0}, be online"
+  },
+  {
+   "k": "klubun",
+   "v": "club"
+  },
+  {
+   "k": "kuboku",
+   "v": "Cup"
+  },
+  {
+   "k": "oynayırsan?",
+   "v": "you play from?"
+  },
+  {
+   "k": "{0} izləyici",
+   "v": "{0} watching"
+  },
+  {
+   "k": "{0} nəfər · {1}",
+   "v": "{0} players · {1}"
+  },
+  {
+   "k": "{0} oyunçu qalıb",
+   "v": "{0} players left"
+  },
+  {
+   "k": "{0} qalib gəldi",
+   "v": "{0} won"
+  },
+  {
+   "k": "{0} sonra",
+   "v": "in {0}"
+  },
+  {
+   "k": "{0} yazılıb",
+   "v": "{0} signed up"
+  },
+  {
+   "k": "{0} üzv",
+   "v": "{0} members"
+  },
+  {
+   "k": "Çıxmaq üçün yenə toxun",
+   "v": "Tap again to leave"
+  },
+  {
+   "k": "Ölkə",
+   "v": "Country"
+  },
+  {
+   "k": "Özbəkistan",
+   "v": "Uzbekistan"
+  },
+  {
+   "k": "Üzvlər",
+   "v": "Members"
+  },
+  {
+   "k": "İndi canlı matç yoxdur",
+   "v": "No live match right now"
+  },
+  {
+   "k": "Şəhər",
+   "v": "City"
+  },
+  {
+   "k": "Şəhəri seç və ya yaz",
+   "v": "Pick or type your city"
+  },
+  {
+   "k": "Şəhərin adı",
+   "v": "City name"
+  },
+  {
+   "k": "Kubokdasan: növbəti matçını gözlə",
+   "v": "You are in the cup: wait for your next match"
+  },
+  {
+   "k": "Ölkə və ya şəhər qəbul edilmədi",
+   "v": "Country or city not accepted"
+  },
+  {
+   "k": "Abanoz, gümüş xətt",
+   "v": "Ebony, silver line"
+  },
+  {
+   "k": "Ad lövhələri",
+   "v": "Nameplates"
+  },
+  {
+   "k": "Ad lövhəsi",
+   "v": "Nameplate"
+  },
+  {
+   "k": "Adının rəngi və titulun: VS-də, profildə, cədvəldə.",
+   "v": "Your name's colour and title: on VS, your profile and the table."
+  },
+  {
+   "k": "Aksent",
+   "v": "Accent"
+  },
+  {
+   "k": "Alov",
+   "v": "Flame"
+  },
+  {
+   "k": "Alov tacı",
+   "v": "Crown of Flame"
+  },
+  {
+   "k": "Alovdayam",
+   "v": "On fire"
+  },
+  {
+   "k": "Ametist xətlər",
+   "v": "Amethyst lines"
+  },
+  {
+   "k": "Atəşfəşanlıq",
+   "v": "Fireworks"
+  },
+  {
+   "k": "Aurora",
+   "v": "Aurora"
+  },
+  {
+   "k": "Avatar çərçivələri",
+   "v": "Avatar frames"
+  },
+  {
+   "k": "Avatar çərçivəsi",
+   "v": "Avatar frame"
+  },
+  {
+   "k": "Avatarının ətrafında: lobbidə, VS-də, cədvəldə.",
+   "v": "Around your avatar: in the lobby, on VS, in the table."
+  },
+  {
+   "k": "Azərbaycan xalçasının rəngləri və haşiyəsi · kolleksiya dəsti",
+   "v": "The colours and border of an Azerbaijani carpet · a collection set"
+  },
+  {
+   "k": "Açılıb",
+   "v": "Unlocked"
+  },
+  {
+   "k": "Açıq palıd",
+   "v": "Light oak"
+  },
+  {
+   "k": "Ağ mərmər",
+   "v": "White marble"
+  },
+  {
+   "k": "Ağ mərmər, qara lak və qızıl · ən \"bahalı\" görünüş",
+   "v": "White marble, black lacquer and gold · the most \"expensive\" look"
+  },
+  {
+   "k": "Ağ mərmər, qızılı damar",
+   "v": "White marble, gold veins"
+  },
+  {
+   "k": "Ağ palıd",
+   "v": "White oak"
+  },
+  {
+   "k": "Başlanğıc Klubu",
+   "v": "Starter Club"
+  },
+  {
+   "k": "Beş emosiya birdən.",
+   "v": "Five emotes at once."
+  },
+  {
+   "k": "Bir az gözlə",
+   "v": "Wait a moment"
+  },
+  {
+   "k": "Birləşmə",
+   "v": "Joint"
+  },
+  {
+   "k": "Bordo Klub",
+   "v": "Bordeaux Club"
+  },
+  {
+   "k": "Bort",
+   "v": "Rail"
+  },
+  {
+   "k": "Bort ustası",
+   "v": "Rail master"
+  },
+  {
+   "k": "Boş",
+   "v": "Empty"
+  },
+  {
+   "k": "Bravo",
+   "v": "Bravo"
+  },
+  {
+   "k": "Bu emosiya emosiya paketindədir",
+   "v": "This emote comes in the emote pack"
+  },
+  {
+   "k": "Bu nə idi?!",
+   "v": "What was that?!"
+  },
+  {
+   "k": "Bu paket hesaba bir dəfə verilir",
+   "v": "This bundle is once per account"
+  },
+  {
+   "k": "Bu paket indi satışda deyil",
+   "v": "This bundle isn't on sale now"
+  },
+  {
+   "k": "Bu paket mağaza ödənişi ilədir",
+   "v": "This bundle is bought through the store"
+  },
+  {
+   "k": "Bu əşya bu yerə taxılmır",
+   "v": "This item doesn't go in that slot"
+  },
+  {
+   "k": "Bu əşya səndə yoxdur",
+   "v": "You don't own this item"
+  },
+  {
+   "k": "Bu əşya yalnız paketdə gəlir",
+   "v": "This item only comes in a bundle"
+  },
+  {
+   "k": "Bütün 16 daş bu üslubda; düzlər, zolaqlılar və 8 aydın seçilir.",
+   "v": "All 16 balls in this style; solids, stripes and the 8 stay clear."
+  },
+  {
+   "k": "Bənövşəyi Məxmər",
+   "v": "Violet Velvet"
+  },
+  {
+   "k": "Daş luzaya düşəndə bir anlıq effekt.",
+   "v": "A moment's effect when a ball drops in a pocket."
+  },
+  {
+   "k": "Dib",
+   "v": "Butt"
+  },
+  {
+   "k": "Divar · Mərmər",
+   "v": "Wall · Marble"
+  },
+  {
+   "k": "Divar · Qoz panel",
+   "v": "Wall · Walnut Panel"
+  },
+  {
+   "k": "Divar · Yaşıl məxmər",
+   "v": "Wall · Green Velvet"
+  },
+  {
+   "k": "Duman",
+   "v": "Mist"
+  },
+  {
+   "k": "Döşəmə · Xalça",
+   "v": "Floor · Carpet"
+  },
+  {
+   "k": "Düşünürəm…",
+   "v": "Thinking…"
+  },
+  {
+   "k": "Dəfnə",
+   "v": "Laurel"
+  },
+  {
+   "k": "Dəfnə tacı",
+   "v": "Laurel Crown"
+  },
+  {
+   "k": "Dəniz dalğası",
+   "v": "Sea wave"
+  },
+  {
+   "k": "Dəniz mavisi, firuzə və sahil qumu.",
+   "v": "Sea blue, turquoise and beach sand."
+  },
+  {
+   "k": "Dənizə düşən şəhər işıqları · yaqut və gecə mavisi",
+   "v": "City lights falling on the sea · ruby and night blue"
+  },
+  {
+   "k": "Dəst tam yığılanda",
+   "v": "When the set is complete"
+  },
+  {
+   "k": "Dəst tam yığılanda öz-özünə açılır.",
+   "v": "Unlocks by itself when the set is complete."
+  },
+  {
+   "k": "Dəvəyunu",
+   "v": "Camel"
+  },
+  {
+   "k": "Ebonit, yaqut lak",
+   "v": "Ebonite, ruby lacquer"
+  },
+  {
+   "k": "Effekt",
+   "v": "Effect"
+  },
+  {
+   "k": "Elektrik",
+   "v": "Electric"
+  },
+  {
+   "k": "Emosiya 1",
+   "v": "Emote 1"
+  },
+  {
+   "k": "Emosiya 2",
+   "v": "Emote 2"
+  },
+  {
+   "k": "Emosiya 3",
+   "v": "Emote 3"
+  },
+  {
+   "k": "Emosiya 4",
+   "v": "Emote 4"
+  },
+  {
+   "k": "Emosiya paketi",
+   "v": "Emote pack"
+  },
+  {
+   "k": "Emosiya paketində",
+   "v": "In the emote pack"
+  },
+  {
+   "k": "Emosiya yalnız matçda göndərilir",
+   "v": "Emotes are sent only in a match"
+  },
+  {
+   "k": "Emosiyalar",
+   "v": "Emotes"
+  },
+  {
+   "k": "Ev sahibi olduğun freymdə rəqib də bu stolda oynayır.",
+   "v": "In frames you host, your rival plays on this table too."
+  },
+  {
+   "k": "Firuzə",
+   "v": "Turquoise"
+  },
+  {
+   "k": "Firuzə, dalğa naxışı",
+   "v": "Turquoise, wave pattern"
+  },
+  {
+   "k": "GG",
+   "v": "GG"
+  },
+  {
+   "k": "Gecə Abanozu",
+   "v": "Night Ebony"
+  },
+  {
+   "k": "Gecə Mavisi",
+   "v": "Night Blue"
+  },
+  {
+   "k": "Gecə indiqosu",
+   "v": "Night indigo"
+  },
+  {
+   "k": "Gecə şahı",
+   "v": "King of the Night"
+  },
+  {
+   "k": "Gecə şəhəri işıqları",
+   "v": "Night city lights"
+  },
+  {
+   "k": "Gecə şəhərinin neon işıqları · gənc və cəsarətli",
+   "v": "Neon lights of the night city · young and bold"
+  },
+  {
+   "k": "Güclü zərbədə (70%+) ağ daşın arxasında iz.",
+   "v": "A trail behind the cue ball on strong strokes (70%+)."
+  },
+  {
+   "k": "Hamısı səndədir",
+   "v": "You own them all"
+  },
+  {
+   "k": "Hansı yerə qoyulsun?",
+   "v": "Which slot?"
+  },
+  {
+   "k": "Hədəfdə",
+   "v": "On target"
+  },
+  {
+   "k": "Həkk olunmuş qızıl",
+   "v": "Engraved gold"
+  },
+  {
+   "k": "Hər daş bir planet: ulduz tozu və dumanlıq. Nömrəli tiraj.",
+   "v": "Every ball a planet: stardust and nebula. Numbered edition."
+  },
+  {
+   "k": "Hər daşda daş damarları; zolaqlılar ağ mərmər üzərində.",
+   "v": "Stone veins on every ball; stripes on white marble."
+  },
+  {
+   "k": "Karbon Pro",
+   "v": "Carbon Pro"
+  },
+  {
+   "k": "Karbon lif",
+   "v": "Carbon fibre"
+  },
+  {
+   "k": "Kiy emblemi",
+   "v": "Kiy emblem"
+  },
+  {
+   "k": "Klassik Pro",
+   "v": "Classic Pro"
+  },
+  {
+   "k": "Klassik Qoz",
+   "v": "Classic Walnut"
+  },
+  {
+   "k": "Klassik Zümrüd",
+   "v": "Classic Emerald"
+  },
+  {
+   "k": "Kolleksiya aurası",
+   "v": "Collection aura"
+  },
+  {
+   "k": "Kolleksiya paketi",
+   "v": "Collection bundle"
+  },
+  {
+   "k": "Kolleksiyalar",
+   "v": "Collections"
+  },
+  {
+   "k": "Kolleksiyam",
+   "v": "My collection"
+  },
+  {
+   "k": "Kombinasiya ustası",
+   "v": "Combination master"
+  },
+  {
+   "k": "Kometa",
+   "v": "Comet"
+  },
+  {
+   "k": "Kosmos",
+   "v": "Cosmos"
+  },
+  {
+   "k": "Kristal",
+   "v": "Crystal"
+  },
+  {
+   "k": "Kəhrəba qatranı, qızıl ləkələr",
+   "v": "Amber resin, gold flecks"
+  },
+  {
+   "k": "Lak qara gövdə, qızılı nömrə və zolaqlar, qızıl ağ daş.",
+   "v": "Black lacquer body, gold numbers and stripes, a gold cue ball."
+  },
+  {
+   "k": "Lazer",
+   "v": "Laser"
+  },
+  {
+   "k": "Luza",
+   "v": "Pocket"
+  },
+  {
+   "k": "Luza effekti",
+   "v": "Pocket effect"
+  },
+  {
+   "k": "Luza effektləri",
+   "v": "Pocket effects"
+  },
+  {
+   "k": "Mahud",
+   "v": "Cloth"
+  },
+  {
+   "k": "Mat qara",
+   "v": "Matte black"
+  },
+  {
+   "k": "Matçda",
+   "v": "In a match"
+  },
+  {
+   "k": "Matçda 4 emosiya əlinin altında olur",
+   "v": "Four emotes are at hand in a match"
+  },
+  {
+   "k": "Matçda zərbələr arasında göndərilir.",
+   "v": "Sent between shots in a match."
+  },
+  {
+   "k": "Metal Ustası",
+   "v": "Metal Master"
+  },
+  {
+   "k": "Monoxrom: ağdan qrafitə. 8-ci daşda qızılı nömrə.",
+   "v": "Monochrome: white to graphite. A gold number on the 8."
+  },
+  {
+   "k": "Mövsüm",
+   "v": "Season"
+  },
+  {
+   "k": "Mövsüm ustası · Qrossmeyster",
+   "v": "Season Master · Grandmaster"
+  },
+  {
+   "k": "Mərkəz",
+   "v": "Centre"
+  },
+  {
+   "k": "Mərmər",
+   "v": "Marble"
+  },
+  {
+   "k": "Mərmər Saray",
+   "v": "Marble Palace"
+  },
+  {
+   "k": "Məxmər bənövşəyi",
+   "v": "Velvet violet"
+  },
+  {
+   "k": "Nadirlik",
+   "v": "Rarity"
+  },
+  {
+   "k": "Nar",
+   "v": "Pomegranate"
+  },
+  {
+   "k": "Nar dənələri",
+   "v": "Pomegranate Seeds"
+  },
+  {
+   "k": "Nar dənələri dokusu, yaqutdan tünd albalıya keçid.",
+   "v": "Pomegranate-seed texture, ruby fading to dark cherry."
+  },
+  {
+   "k": "Nar, səməni yaşılı və tonqal qızılı · yalnız bayram həftəsi",
+   "v": "Pomegranate, semeni green and bonfire gold · holiday week only"
+  },
+  {
+   "k": "Naxış",
+   "v": "Pattern"
+  },
+  {
+   "k": "Neon",
+   "v": "Neon"
+  },
+  {
+   "k": "Neon Bakı",
+   "v": "Neon Baku"
+  },
+  {
+   "k": "Neon Gecə",
+   "v": "Neon Night"
+  },
+  {
+   "k": "Neon iz",
+   "v": "Neon trail"
+  },
+  {
+   "k": "Neon · Gecə şahı",
+   "v": "Neon · King of the Night"
+  },
+  {
+   "k": "Nişan xətti üslubu",
+   "v": "Aim line style"
+  },
+  {
+   "k": "Nişan xəttinin rəngi və naxışı; uzunluğu hamı üçün eynidir.",
+   "v": "The aim line's colour and pattern; its length is the same for everyone."
+  },
+  {
+   "k": "Nişanlar",
+   "v": "Sights"
+  },
+  {
+   "k": "Noir",
+   "v": "Noir"
+  },
+  {
+   "k": "Nömrəli kiy",
+   "v": "Numbered cue"
+  },
+  {
+   "k": "Növ",
+   "v": "Kind"
+  },
+  {
+   "k": "Otaq dekoru",
+   "v": "Room decor"
+  },
+  {
+   "k": "Otaq · divar",
+   "v": "Room · wall"
+  },
+  {
+   "k": "Otaq · döşəmə",
+   "v": "Room · floor"
+  },
+  {
+   "k": "Otaq · işıq",
+   "v": "Room · light"
+  },
+  {
+   "k": "Otaq · rəf",
+   "v": "Room · shelf"
+  },
+  {
+   "k": "Paket",
+   "v": "Bundle"
+  },
+  {
+   "k": "Paketi al",
+   "v": "Buy bundle"
+  },
+  {
+   "k": "Payız",
+   "v": "Autumn"
+  },
+  {
+   "k": "Pirinç",
+   "v": "Brass"
+  },
+  {
+   "k": "Profil otağı",
+   "v": "Profile room"
+  },
+  {
+   "k": "Profil otağını bəzəyir; qonaqların görür.",
+   "v": "Decorates your profile room; your visitors see it."
+  },
+  {
+   "k": "Qara dəlik",
+   "v": "Black Hole"
+  },
+  {
+   "k": "Qara gövdə, işıqlanan halqalar. Neon Gecə stolu ilə uyğun.",
+   "v": "Black body, glowing rings. Matches the Neon Night table."
+  },
+  {
+   "k": "Qara kətan",
+   "v": "Black linen"
+  },
+  {
+   "k": "Qara lak",
+   "v": "Black lacquer"
+  },
+  {
+   "k": "Qara mərmər",
+   "v": "Black marble"
+  },
+  {
+   "k": "Qara, neon kənar",
+   "v": "Black, neon edge"
+  },
+  {
+   "k": "Qor",
+   "v": "Embers"
+  },
+  {
+   "k": "Qoz",
+   "v": "Walnut"
+  },
+  {
+   "k": "Qoz + pirinç",
+   "v": "Walnut + brass"
+  },
+  {
+   "k": "Qoz, fil sümüyü uclar",
+   "v": "Walnut, ivory points"
+  },
+  {
+   "k": "Qrafit",
+   "v": "Graphite"
+  },
+  {
+   "k": "Qran-pri 1-ci yer",
+   "v": "Grand Prix 1st place"
+  },
+  {
+   "k": "Qrossmeyster · S3",
+   "v": "Grandmaster · S3"
+  },
+  {
+   "k": "Qum Səhrası",
+   "v": "Sand Desert"
+  },
+  {
+   "k": "Qırmızı ağac",
+   "v": "Mahogany"
+  },
+  {
+   "k": "Qırmızı boyaq, lacivərd, zəfəran. Zolaqlarda xalça haşiyəsi.",
+   "v": "Madder red, indigo, saffron. A carpet border on the stripes."
+  },
+  {
+   "k": "Qırmızı, xalça haşiyəsi və mərkəz ornament",
+   "v": "Red, carpet border and centre medallion"
+  },
+  {
+   "k": "Qırış izi",
+   "v": "Break trail"
+  },
+  {
+   "k": "Qızıl Dövr",
+   "v": "Golden Age"
+  },
+  {
+   "k": "Qızıl Saray",
+   "v": "Golden Palace"
+  },
+  {
+   "k": "Qızıl konfeti",
+   "v": "Gold Confetti"
+  },
+  {
+   "k": "Qızıl toz",
+   "v": "Gold Dust"
+  },
+  {
+   "k": "Qızıl, həkk",
+   "v": "Gold, engraved"
+  },
+  {
+   "k": "Qızılgül metal",
+   "v": "Rose gold"
+  },
+  {
+   "k": "Qızılı",
+   "v": "Golden"
+  },
+  {
+   "k": "Qızılı halqa",
+   "v": "Golden Rings"
+  },
+  {
+   "k": "Qızılı nöqtə",
+   "v": "Golden Dots"
+  },
+  {
+   "k": "Qızılı · Kombinasiya ustası",
+   "v": "Golden · Combination Master"
+  },
+  {
+   "k": "Qələbə anında başlığın ətrafında; rəqib də qısaca görür.",
+   "v": "Around the title when you win; your rival sees it briefly too."
+  },
+  {
+   "k": "Qələbə effekti",
+   "v": "Victory effect"
+  },
+  {
+   "k": "Revanş?",
+   "v": "Rematch?"
+  },
+  {
+   "k": "Rəf · Pirinç kiy rəfi",
+   "v": "Shelf · Brass Cue Rack"
+  },
+  {
+   "k": "Rəf · Şüşə vitrin",
+   "v": "Shelf · Glass Case"
+  },
+  {
+   "k": "Rəqibin daş dəstini standart göstər",
+   "v": "Show the rival's ball set as standard"
+  },
+  {
+   "k": "Salam!",
+   "v": "Hello!"
+  },
+  {
+   "k": "Sapfir",
+   "v": "Sapphire"
+  },
+  {
+   "k": "Sapfir · Bort ustası",
+   "v": "Sapphire · Rail Master"
+  },
+  {
+   "k": "Sarğı",
+   "v": "Wrap"
+  },
+  {
+   "k": "Sonuncu səndədir",
+   "v": "Your last one"
+  },
+  {
+   "k": "Standart turnir rəngləri. Başlanğıc dəsti.",
+   "v": "Standard tournament colours. The starter set."
+  },
+  {
+   "k": "Standart · Həvəskar",
+   "v": "Standard · Amateur"
+  },
+  {
+   "k": "Səməni",
+   "v": "Semeni"
+  },
+  {
+   "k": "Səndə",
+   "v": "Owned"
+  },
+  {
+   "k": "Səndə olan əşyaların payı qiymətdən çıxılıb",
+   "v": "What you already own is taken off the price"
+  },
+  {
+   "k": "Sənin əşyaların",
+   "v": "Your items"
+  },
+  {
+   "k": "Sənindir",
+   "v": "Yours"
+  },
+  {
+   "k": "Taclı",
+   "v": "Crowned"
+  },
+  {
+   "k": "Taxılanlar",
+   "v": "Worn"
+  },
+  {
+   "k": "Tematik kolleksiyalar",
+   "v": "Themed collections"
+  },
+  {
+   "k": "Tiraj {0}",
+   "v": "Edition of {0}"
+  },
+  {
+   "k": "Turnir Mavisi",
+   "v": "Tournament Blue"
+  },
+  {
+   "k": "Turnir mavisi",
+   "v": "Tournament blue"
+  },
+  {
+   "k": "Tünd bənövşəyi lak",
+   "v": "Dark violet lacquer"
+  },
+  {
+   "k": "Tünd yaşıl",
+   "v": "Dark green"
+  },
+  {
+   "k": "Təsdiqlə",
+   "v": "Confirm"
+  },
+  {
+   "k": "Ulduz tozu",
+   "v": "Stardust"
+  },
+  {
+   "k": "Val",
+   "v": "Shaft"
+  },
+  {
+   "k": "Xalça",
+   "v": "Carpet"
+  },
+  {
+   "k": "Xalça Sarayı",
+   "v": "Carpet Palace"
+  },
+  {
+   "k": "Xalça Ustası",
+   "v": "Carpet Master"
+  },
+  {
+   "k": "Xalça haşiyəsi: qırmızı, lacivərd, zəfəran",
+   "v": "Carpet border: red, indigo, saffron"
+  },
+  {
+   "k": "Xalça kolleksiya aurası",
+   "v": "Carpet Collection Aura"
+  },
+  {
+   "k": "Xrom",
+   "v": "Chrome"
+  },
+  {
+   "k": "Xrom, qızıl, mis, titan: hər daş fərqli metal. Nömrəli tiraj.",
+   "v": "Chrome, gold, copper, titanium: every ball a different metal. Numbered edition."
+  },
+  {
+   "k": "Xəzər",
+   "v": "Caspian"
+  },
+  {
+   "k": "Xəzər Dalğası",
+   "v": "Caspian Wave"
+  },
+  {
+   "k": "Yalnız",
+   "v": "Only"
+  },
+  {
+   "k": "Yalnız paketdə",
+   "v": "Bundle only"
+  },
+  {
+   "k": "Yaqut",
+   "v": "Ruby"
+  },
+  {
+   "k": "Yaqut · Yaqut əl",
+   "v": "Ruby · Ruby Hand"
+  },
+  {
+   "k": "Yaqut əl",
+   "v": "Ruby hand"
+  },
+  {
+   "k": "Yumşaq, süd rəngli tonlar. Tünd stollarda çox seçilir.",
+   "v": "Soft, milky tones. Stand out on dark tables."
+  },
+  {
+   "k": "Zümrüd",
+   "v": "Emerald"
+  },
+  {
+   "k": "Zümrüd gecə",
+   "v": "Emerald night"
+  },
+  {
+   "k": "Zümrüd həlqə",
+   "v": "Emerald ring"
+  },
+  {
+   "k": "hesaba bir dəfə",
+   "v": "once per account"
+  },
+  {
+   "k": "tiraj {0}",
+   "v": "edition of {0}"
+  },
+  {
+   "k": "yalnız Novruz həftəsi",
+   "v": "Novruz week only"
+  },
+  {
+   "k": "daimi",
+   "v": "permanent"
+  },
+  {
+   "k": "kiyin tirajı ilə",
+   "v": "with the cue's edition"
+  },
+  {
+   "k": "{0} / {1} əşya",
+   "v": "{0} / {1} items"
+  },
+  {
+   "k": "{0} emosiya birdən, bəziləri animasiyalı",
+   "v": "{0} emotes at once, some animated"
+  },
+  {
+   "k": "{0} paketi sənindir",
+   "v": "The {0} bundle is yours"
+  },
+  {
+   "k": "{0} san sonra",
+   "v": "in {0} s"
+  },
+  {
+   "k": "{0} sənindir",
+   "v": "{0} is yours"
+  },
+  {
+   "k": "{0} əşya",
+   "v": "{0} items"
+  },
+  {
+   "k": "İlk alış üçün · ilk gündən fərqli görün",
+   "v": "For your first purchase · look different from day one"
+  },
+  {
+   "k": "İpək ip",
+   "v": "Silk Rope"
+  },
+  {
+   "k": "İsti parıltı",
+   "v": "Warm glow"
+  },
+  {
+   "k": "İçində",
+   "v": "Inside"
+  },
+  {
+   "k": "İşıq · Neon xətt",
+   "v": "Light · Neon Line"
+  },
+  {
+   "k": "İşıq · Pirinç lampa",
+   "v": "Light · Brass Lamp"
+  },
+  {
+   "k": "İşıqlı",
+   "v": "Lit"
+  },
+  {
+   "k": "Şimşək",
+   "v": "Lightning"
+  },
+  {
+   "k": "Şüa partlayışı",
+   "v": "Ray Burst"
+  },
+  {
+   "k": "Şəffaf şüşə, rəngli nüvə. Zərbədə işıq sınır.",
+   "v": "Clear glass, a coloured core. Light bends as it rolls."
+  },
+  {
+   "k": "Əl işi kiy: rəqib sənin növbəndə onu görür.",
+   "v": "A handmade cue: your rival sees it on your turn."
+  },
+  {
+   "k": "Əla zərbə!",
+   "v": "Great shot!"
+  },
+  {
+   "k": "Qran-pri mükafatı",
+   "v": "Grand Prix prize"
+  },
+  {
+   "k": "Mövsüm mükafatı",
+   "v": "Season prize"
+  },
+  {
+   "k": "Pulsuz",
+   "v": "Free"
+  },
+  {
+   "k": "Taxılıb · çıxar",
+   "v": "Worn · take off"
+  },
+  {
+   "k": "Açıq",
+   "v": "On"
+  },
+  {
+   "k": "Bağlı",
+   "v": "Off"
+  },
+  {
+   "k": "Hər nüsxə nömrəlidir; tiraj {0}, bitəndə bir daha satılmır.",
+   "v": "Every copy is numbered; edition of {0}, never sold again once gone."
+  },
+  {
+   "k": "Avatarının ətrafında",
+   "v": "Around your avatar"
+  },
+  {
+   "k": "Kiy arxası",
+   "v": "Behind the cue"
+  },
+  {
+   "k": "Bucaq",
+   "v": "Angle"
+  },
+  {
+   "k": "Yuxarıdan",
+   "v": "From above"
+  },
+  {
+   "k": "İzləyirsən · çıxmaq üçün hesaba toxun",
+   "v": "Watching · tap the score to leave"
+  },
+  {
+   "k": "8-TOP · FREYM {0} · ",
+   "v": "8-BALL · FRAME {0} · "
+  },
+  {
+   "k": "8-TOP · FREYM {0} · ZƏRBƏ {1}",
+   "v": "8-BALL · FRAME {0} · SHOT {1}"
+  },
+  {
+   "k": "SAN",
+   "v": "SEC"
+  },
+  {
+   "k": "SƏNİN NÖVBƏN",
+   "v": "YOUR TURN"
+  },
+  {
+   "k": "8-TOP · FREYM 3 ·",
+   "v": "8-BALL · FRAME 3 ·"
+  },
+  {
+   "k": "Avatar",
+   "v": "Avatar"
+  },
+  {
+   "k": "Şəkil",
+   "v": "Picture"
+  },
+  {
+   "k": "Çərçivə",
+   "v": "Frame"
+  },
+  {
+   "k": "Avatar şəkli",
+   "v": "Avatar picture"
+  },
+  {
+   "k": "Avatar şəkilləri",
+   "v": "Avatar pictures"
+  },
+  {
+   "k": "Lobbidə, VS-də, matçda və cədvəldə görünür",
+   "v": "Shown in the lobby, on the VS screen, in matches and on the board"
+  },
+  {
+   "k": "Al · {0}",
+   "v": "Buy · {0}"
+  },
+  {
+   "k": "Təsdiqlə · {0}",
+   "v": "Confirm · {0}"
+  },
+  {
+   "k": "{0} qızıl çatmır",
+   "v": "{0} gold short"
+  },
+  {
+   "k": "Al ·",
+   "v": "Buy ·"
+  },
+  {
+   "k": "Təsdiqlə ·",
+   "v": "Confirm ·"
+  },
+  {
+   "k": "duel",
+   "v": "duel"
+  },
+  {
+   "k": "sol aşağı künc",
+   "v": "bottom-left corner"
+  },
+  {
+   "k": "sağ aşağı künc",
+   "v": "bottom-right corner"
+  },
+  {
+   "k": "sol yuxarı künc",
+   "v": "top-left corner"
+  },
+  {
+   "k": "sağ yuxarı künc",
+   "v": "top-right corner"
+  },
+  {
+   "k": "sol yan",
+   "v": "left side"
+  },
+  {
+   "k": "sağ yan",
+   "v": "right side"
+  },
+  {
+   "k": "Bir zərbə ilə {0} nömrəni {1} luzaya sal, ağ daş masada qalsın.",
+   "v": "In one shot, pot the {0} in the {1} pocket and keep the cue ball on the table."
+  },
+  {
+   "k": "Tapmaca yüklənir…",
+   "v": "Loading the puzzle…"
+  },
+  {
+   "k": "{0} GÜN",
+   "v": "{0} DAYS"
+  },
+  {
+   "k": "Həll olundu · sabah yenisi",
+   "v": "Solved · a new one tomorrow"
+  },
+  {
+   "k": "Cəhdlər bitdi · sabah yenisi",
+   "v": "No tries left · a new one tomorrow"
+  },
+  {
+   "k": "Bugünkü tapmaca həll olunub · sabah yenisi",
+   "v": "Today's puzzle is solved · a new one tomorrow"
+  },
+  {
+   "k": "Tapmaca",
+   "v": "Puzzle"
+  },
+  {
+   "k": "Cəhd {0}/{1}",
+   "v": "Try {0}/{1}"
+  },
+  {
+   "k": "Yoxlanılır…",
+   "v": "Checking…"
+  },
+  {
+   "k": "Alınmadı",
+   "v": "Missed"
+  },
+  {
+   "k": "Tapmaca həll olundu!",
+   "v": "Puzzle solved!"
+  },
+  {
+   "k": "+{0} Təbaşir · seriya {1} gün",
+   "v": "+{0} Chalk · {1}-day streak"
+  },
+  {
+   "k": "Daha {0} cəhd qalıb",
+   "v": "{0} more tries"
+  },
+  {
+   "k": "Bugünkü tapmaca bağlıdır",
+   "v": "Today's puzzle is closed"
+  },
+  {
+   "k": "Həll olundu ✓",
+   "v": "Solved ✓"
+  },
+  {
+   "k": "Yeni · {0} gün",
+   "v": "New · {0} days"
+  },
+  {
+   "k": "Populyar",
+   "v": "Popular"
+  },
+  {
+   "k": "Ən sərfəli",
+   "v": "Best value"
+  },
+  {
+   "k": "Qızıl yalnız görünüş əşyalarına xərclənir, pula çevrilmir və başqasına verilmir",
+   "v": "Gold buys looks only; it never turns into money and cannot be given away"
+  },
+  {
+   "k": "İlk alış ikiqat",
+   "v": "First purchase doubled"
+  },
+  {
+   "k": "Hansı paketi alsan, qızılı iki dəfə çox gəlir",
+   "v": "Whichever pack you pick, its gold comes twice"
+  },
+  {
+   "k": "{0} + {1} bonus",
+   "v": "{0} + {1} bonus"
+  },
+  {
+   "k": "{0} qızıl",
+   "v": "{0} gold"
+  },
+  {
+   "k": "İlk alış: qızıl ikiqat",
+   "v": "First purchase: gold doubled"
+  },
+  {
+   "k": "Qızıl paketi",
+   "v": "Gold pack"
+  },
+  {
+   "k": "Alışı təsdiqlə",
+   "v": "Confirm purchase"
+  },
+  {
+   "k": "Qiymət",
+   "v": "Price"
+  },
+  {
+   "k": "Ödəniş",
+   "v": "Payment"
+  },
+  {
+   "k": "Sonra qalacaq",
+   "v": "Left after"
+  },
+  {
+   "k": "{0} əşya birdən",
+   "v": "{0} items at once"
+  },
+  {
+   "k": "{0} bəyənmə",
+   "v": "{0} likes"
+  },
+  {
+   "k": "· bəyəndin",
+   "v": "· you like it"
+  },
+  {
+   "k": "· bəyən",
+   "v": "· like"
+  },
+  {
+   "k": "Oynadığı",
+   "v": "Plays with"
+  },
+  {
+   "k": "SƏVİYYƏ",
+   "v": "LEVEL"
+  },
+  {
+   "k": "Finala çıxdın · ilk {0}",
+   "v": "You made the final · top {0}"
+  },
+  {
+   "k": "Qran-pri finalı",
+   "v": "Grand Prix final"
+  },
+  {
+   "k": "Məşqçi",
+   "v": "Coach"
+  },
+  {
+   "k": "Təlim",
+   "v": "Tutorial"
+  },
+  {
+   "k": "Keç",
+   "v": "Skip"
+  },
+  {
+   "k": "Nişan al: barmağını masada sürüşdür, kiy ağ daşın ətrafında dönür. Xətti sarı 1-ə yönəlt.",
+   "v": "Aim: slide your finger on the table and the cue turns round the cue ball. Point the line at the yellow 1."
+  },
+  {
+   "k": "Zərbə: sağdakı güc zolağını aşağı çək və burax. Nə qədər çox çəksən, o qədər güclü.",
+   "v": "Shoot: pull the power strip on the right down and let go. The further you pull, the harder the shot."
+  },
+  {
+   "k": "Vint: sağ aşağıdakı ağ daşa toxunub nöqtəni sürüşdür. Aşağı vint ağ daşı geri qaytarır. Vint ver və 1-i sal.",
+   "v": "Spin: touch the white ball at the bottom right and move the dot. Low spin draws the cue ball back. Add spin and pot the 1."
+  },
+  {
+   "k": "Kamera: yuxarıdakı düymə görünüşü dəyişir, iki barmaqla yaxınlaşdırırsan. Görünüşü bir dəfə dəyiş.",
+   "v": "Camera: the button at the top changes the view, two fingers zoom. Change the view once."
+  },
+  {
+   "k": "Hazırsan! İndi reytinqli duelə çıx və ya məşq et.",
+   "v": "You are ready! Play a ranked duel or practise."
+  },
+  {
+   "k": "Əla! Daş luzada",
+   "v": "Great! It went in"
+  },
+  {
+   "k": "Az qaldı: yenə cəhd et",
+   "v": "Close: try again"
+  },
+  {
+   "k": "Vintli zərbə!",
+   "v": "A spin shot!"
+  },
+  {
+   "k": "Daş düşdü, amma vint vermədin",
+   "v": "In, but without spin"
+  },
+  {
+   "k": "Yenə cəhd et",
+   "v": "Try again"
+  },
+  {
+   "k": "+{0} Təbaşir · təlim mükafatı",
+   "v": "+{0} Chalk · tutorial reward"
+  },
+  {
+   "k": "Yeni tapmaca hazırdır · 3 cəhd",
+   "v": "A new puzzle is ready · 3 tries"
+  },
+  {
+   "k": "Vintli zərbə! Ağ daş da düşdü: daha güclü aşağı vint onu saxlayır",
+   "v": "Spin shot! The cue ball dropped too: stronger draw keeps it on the table"
+  },
+  {
+   "k": "Bitir",
+   "v": "Finish"
+  },
+  {
+   "k": "Sınaq",
+   "v": "Try-on"
+  },
+  {
+   "k": "Aç",
+   "v": "Unlock"
+  },
+  {
+   "k": "Çıx",
+   "v": "Leave"
+  },
+  {
+   "k": "Bu əşya stolda yox, profildə görünür",
+   "v": "This item shows on your profile, not on the table"
+  },
+  {
+   "k": "Klubdan çıxırsan?",
+   "v": "Leave the club?"
+  },
+  {
+   "k": "{0} klubundan çıxacaqsan. Yenidən qoşulmaq üçün kod lazım olacaq.",
+   "v": "You will leave {0}. You'll need the code to join again."
+  },
+  {
+   "k": "Hesab silinsin?",
+   "v": "Delete your account?"
+  },
+  {
+   "k": "Hesab, reytinq, əşyalar və alınan Qızıl həmişəlik silinəcək. Bunu geri qaytarmaq olmur.",
+   "v": "Your account, rating, items and purchased Gold will be deleted for good. This can't be undone."
+  },
+  {
+   "k": "Təslim olursan?",
+   "v": "Resign?"
+  },
+  {
+   "k": "Matç rəqibin qələbəsi ilə bitəcək və reytinq xalı itiriləcək.",
+   "v": "The match ends as a win for your opponent and you lose rating."
+  },
+  {
+   "k": "Təslim ol",
+   "v": "Resign"
+  },
+  {
+   "k": "Bu mövsümün bütün premium mükafatları açılır.",
+   "v": "Unlocks every premium reward this season."
+  },
+  {
+   "k": "Bu mövsümün bütün premium mükafatları və +{0} səviyyə.",
+   "v": "Every premium reward this season and +{0} levels."
+  },
+  {
+   "k": "Freym {0}",
+   "v": "Frame {0}"
+  },
+  {
+   "k": "ÇƏK",
+   "v": "PULL"
+  },
+  {
+   "k": "FIRLANMA",
+   "v": "SPIN"
+  },
+  {
+   "k": "Fırlanma",
+   "v": "Spin"
+  },
+  {
+   "k": "Kiyin topa dəyəcəyi nöqtəni sürüşdür",
+   "v": "Drag the point where the cue meets the ball"
+  },
+  {
+   "k": "Üst vint",
+   "v": "Top spin"
+  },
+  {
+   "k": "Alt vint",
+   "v": "Back spin"
+  },
+  {
+   "k": "Sol",
+   "v": "Left"
+  },
+  {
+   "k": "Sağ",
+   "v": "Right"
+  },
+  {
+   "k": "Sıfırla",
+   "v": "Reset"
+  },
+  {
+   "k": "Hazır",
+   "v": "Done"
+  },
+  {
+   "k": "Sənin növbən · daşa toxunub seç",
+   "v": "Your turn · tap a ball to strike it"
+  },
+  {
+   "k": "Sənin növbən · hədəf {0}",
+   "v": "Your turn · target {0}"
+  },
+  {
+   "k": "9 nömrəli top luzada",
+   "v": "The 9 is down"
+  },
+  {
+   "k": "Rəqib 9-u saldı",
+   "v": "Your opponent potted the 9"
+  },
+  {
+   "k": "8 xal toplandı",
+   "v": "8 points reached"
+  },
+  {
+   "k": "Rəqib 8 xal topladı",
+   "v": "Your opponent reached 8"
+  },
+  {
+   "k": "Bota qarşı məşq",
+   "v": "Practice vs bot"
+  },
+  {
+   "k": "Əvvəl həmişə ən kiçik nömrəyə dəy. 9-u düzgün salan qazanır.",
+   "v": "Always hit the lowest number first. Pot the 9 legally to win."
+  },
+  {
+   "k": "68 mm daşlar, dar luzalar. İstənilən daşla vur, hər düşən daş 1 xal. 8 xala ilk çatan qazanır.",
+   "v": "68 mm balls, tight pockets. Strike with any ball; every ball potted is a point. First to 8 wins."
+  },
+  {
+   "k": "Bu kodla {0} oynanılır",
+   "v": "This code plays {0}"
+  },
+  {
+   "k": "YENİ",
+   "v": "NEW"
+  },
+  {
+   "k": "8-TOP",
+   "v": "8-BALL"
+  },
+  {
+   "k": "9-TOP",
+   "v": "9-BALL"
+  },
+  {
+   "k": "PİRAMİDA",
+   "v": "PYRAMID"
+  },
+  {
+   "k": "{0} XALA QƏDƏR",
+   "v": "FIRST TO {0}"
+  },
+  {
+   "k": "HƏDƏF · {0}",
+   "v": "TARGET · {0}"
+  },
+  {
+   "k": "FREYM {0}",
+   "v": "FRAME {0}"
+  },
+  {
+   "k": "Faul: əvvəl ən kiçik nömrəyə dəymədi",
+   "v": "Foul: the lowest ball wasn't hit first"
+  },
+  {
+   "k": "Faul: daş borta çatmadı · 1 xal cəza",
+   "v": "Foul: no ball reached a cushion · 1 point penalty"
+  },
+  {
+   "k": "Faul: heç bir daşa dəymədi · 1 xal cəza",
+   "v": "Foul: no ball was hit · 1 point penalty"
+  },
+  {
+   "k": "İstənilən daşa toxun: onunla vuracaqsan",
+   "v": "Tap any ball: you'll strike with it"
+  },
+  {
+   "k": "Hədəf: {0}",
+   "v": "Target: {0}"
+  },
+  {
+   "k": "Snuker",
+   "v": "Snooker"
+  },
+  {
+   "k": "SNUKER",
+   "v": "SNOOKER"
+  },
+  {
+   "k": "15 qırmızı · 6 rəngli · 147 xal",
+   "v": "15 reds · 6 colours · 147 points"
+  },
+  {
+   "k": "Növbə ilə qırmızı, sonra rəngli. Qırmızılar bitəndə rənglilər sarıdan qaraya. Faul rəqibə ən azı 4 xal verir.",
+   "v": "A red, then a colour, in turn. With the reds gone, the colours from yellow to black. A foul gives the opponent at least 4 points."
+  },
+  {
+   "k": "Freym sənindir",
+   "v": "The frame is yours"
+  },
+  {
+   "k": "Freym rəqibindir",
+   "v": "The frame goes to your opponent"
+  },
+  {
+   "k": "Top əldə: D-də sürüşdür",
+   "v": "Ball in hand: slide it in the D"
+  },
+  {
+   "k": "qırmızı",
+   "v": "a red"
+  },
+  {
+   "k": "rəngli",
+   "v": "a colour"
+  },
+  {
+   "k": "sarı",
+   "v": "yellow"
+  },
+  {
+   "k": "yaşıl",
+   "v": "green"
+  },
+  {
+   "k": "qəhvəyi",
+   "v": "brown"
+  },
+  {
+   "k": "göy",
+   "v": "blue"
+  },
+  {
+   "k": "çəhrayı",
+   "v": "pink"
+  },
+  {
+   "k": "qara",
+   "v": "black"
+  },
+  {
+   "k": "QIRMIZI",
+   "v": "RED"
+  },
+  {
+   "k": "RƏNGLİ",
+   "v": "COLOUR"
+  },
+  {
+   "k": "SARI",
+   "v": "YELLOW"
+  },
+  {
+   "k": "YAŞIL",
+   "v": "GREEN"
+  },
+  {
+   "k": "QƏHVƏYİ",
+   "v": "BROWN"
+  },
+  {
+   "k": "GÖY",
+   "v": "BLUE"
+  },
+  {
+   "k": "ÇƏHRAYI",
+   "v": "PINK"
+  },
+  {
+   "k": "QARA",
+   "v": "BLACK"
+  },
+  {
+   "k": "{0} QALIB",
+   "v": "{0} LEFT"
+  },
+  {
+   "k": "Faul: hədəf topa dəymədi",
+   "v": "Foul: the ball on was missed"
+  },
+  {
+   "k": "Faul: əvvəl başqa topa dəydi",
+   "v": "Foul: another ball was hit first"
+  },
+  {
+   "k": "Faul: hədəf olmayan top düşdü",
+   "v": "Foul: a ball that was not on went down"
+  },
+  {
+   "k": "rəqibə +{0}",
+   "v": "+{0} to the opponent"
+  },
+  {
+   "k": "Oyun növü",
+   "v": "Game"
+  },
+  {
+   "k": "Piramida",
+   "v": "Pyramid"
+  },
+  {
+   "k": "147 xal",
+   "v": "147 points"
+  },
+  {
+   "k": "8-top",
+   "v": "8-ball"
+  },
+  {
+   "k": "Həmişə ən kiçik nömrəyə dəy, 9-u sal · ~3 dəq",
+   "v": "Always hit the lowest number first, pot the 9 · ~3 min"
+  },
+  {
+   "k": "68 mm daşlar, dar luzalar · 8 xala qədər",
+   "v": "68 mm balls, tight pockets · first to 8"
+  },
+  {
+   "k": "Qırmızı, sonra rəngli · bir freym, 147 xal",
+   "v": "A red, then a colour · one frame, 147 max"
+  },
+  {
+   "k": "Tam və ya zolaqlı daşlar, sonda 8 · ~4 dəq",
+   "v": "Solids or stripes, then the 8 · ~4 min"
+  },
+  {
+   "k": "{0} · liqa xalı",
+   "v": "{0} · league points"
+  }
+ ]
+}

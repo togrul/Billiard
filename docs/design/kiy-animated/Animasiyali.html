@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Kiy · Animasiyalı avatarlar və çərçivələr</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<!--
+  The game's animated avatar pictures and frames (slot "avatar", and animated items of slot "frame").
+  Every animation loops in exactly 2 s (P). tools/design/animated.mjs pauses each item at 32 moments of that loop
+  and lays them out as a sprite sheet the game plays back (Resources/AnimatedArt/<id>.png, 16 frames a second).
+  Avatars are 96 px discs; frames are 128 px with the avatar's 88 px hole at the centre.
+  Open this file in a browser to see them move.
+-->
+<style>
+:root { --gold:#E2B56B; --gold2:#F4D99A; --ivory:#F3ECDE; --muted:#8C857A; --bg:#0B0B0C; --card:#141416;
+  --common:#9AA0A6; --rare:#4E8FE0; --epic:#A46BE8; --legendary:#E2B56B; --mythic:#E5484D; }
+* { box-sizing:border-box; margin:0; padding:0 }
+body { background:var(--bg); color:var(--ivory); font-family:Inter, system-ui, sans-serif; padding:40px 48px 80px }
+header h1 { font:700 34px 'Playfair Display', serif } header h1 i { color:var(--gold); font-weight:600 }
+header p { color:var(--muted); margin-top:6px; font-size:14px; max-width:720px; line-height:1.5 }
+.layout { display:flex; gap:48px; margin-top:32px; align-items:flex-start }
+.sec h2 { font:700 11px Inter; letter-spacing:.2em; color:var(--gold); text-transform:uppercase; margin:8px 0 14px }
+.sec h2::before { content:'◆  ' }
+.grid { display:grid; grid-template-columns:repeat(4, 168px); gap:14px; margin-bottom:34px }
+.it { background:linear-gradient(#17171a,#0f0f12); border:1px solid rgba(255,255,255,.07); border-radius:16px; padding:10px 10px 12px }
+.it .stg { height:148px; border-radius:12px; background:radial-gradient(circle at 50% 40%, rgba(226,181,107,.10), rgba(0,0,0,.35) 70%); display:flex; align-items:center; justify-content:center }
+.it .nm { font:700 15px 'Playfair Display', serif; margin-top:9px } .it .nm.g { color:var(--gold2) }
+.it .ft { display:flex; justify-content:space-between; align-items:center; margin-top:6px; font:700 12px Inter }
+.tag { font:700 9px Inter; letter-spacing:.12em; padding:3px 7px; border-radius:6px; text-transform:uppercase }
+.r-rare{color:var(--rare);background:rgba(78,143,224,.13)} .r-epic{color:var(--epic);background:rgba(164,107,232,.13)}
+.r-legendary{color:var(--legendary);background:rgba(226,181,107,.13)} .r-mythic{color:var(--mythic);background:rgba(229,72,77,.13)}
+.pr { color:var(--gold2) } .pr::before { content:'◆ '; color:var(--gold) }
+
+/* ------------------------------------------------------------------ the avatar disc */
+.av { width:96px; height:96px; border-radius:50%; overflow:hidden; position:relative; flex:none; isolation:isolate }
+.av > * { position:absolute }
+.av .gloss { inset:0; border-radius:50%; background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.34), rgba(255,255,255,0) 34%),
+  radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.45) 100%) }
+
+/* 1 · Səkkizlik: the 8 rolls over the black ball */
+.a-8 { background:radial-gradient(circle at 36% 30%, #4a4a4e, #141416 48%, #030303 78%) }
+.a-8 .num { left:28px; top:28px; width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #fff, #e9e4d8);
+  font:800 25px/40px 'Playfair Display', serif; color:#111; text-align:center; animation:roll 2s linear infinite }
+@keyframes roll { 0% { transform:translateX(-58px) scaleX(.25); opacity:0 } 8% { opacity:1 } 50% { transform:translateX(0) scaleX(1) }
+  92% { opacity:1 } 100% { transform:translateX(58px) scaleX(.25); opacity:0 } }
+
+/* 2 · Zərbə: the cue strikes, the red goes down */
+.a-zerbe { background:radial-gradient(circle at 50% 45%, #17784c, #0a4a2e 62%, #052a1a) }
+.a-zerbe .pk { right:6px; top:6px; width:22px; height:22px; border-radius:50%; background:radial-gradient(circle, #000 55%, #2a1a0a 70%, rgba(0,0,0,0) 72%) }
+.a-zerbe .ball { width:17px; height:17px; border-radius:50%; box-shadow:1px 2px 3px rgba(0,0,0,.5) }
+.a-zerbe .w { left:24px; top:56px; background:radial-gradient(circle at 35% 30%, #fff, #ddd6c8 60%, #a8a090); animation:zw 2s infinite }
+.a-zerbe .r { left:50px; top:34px; background:radial-gradient(circle at 35% 30%, #ff8a7a, #c8202a 55%, #6a0a10); animation:zr 2s infinite }
+.a-zerbe .cue { left:-62px; top:84px; width:84px; height:5px; border-radius:3px; transform-origin:100% 50%;
+  background:linear-gradient(90deg, #3a1d0c, #8a5a2a 60%, #e8d8b8 92%, #4f8fc8 92%); rotate:-40deg; animation:zc 2s infinite }
+@keyframes zc { 0% { translate:-4px 4px } 20% { translate:-14px 12px } 28% { translate:2px -2px } 40% { translate:-6px 6px; opacity:1 }
+  60%, 86% { translate:-30px 26px; opacity:0 } 100% { translate:-4px 4px; opacity:1 } }
+@keyframes zw { 0%, 28% { translate:0 0; opacity:1 } 42% { translate:20px -17px } 60% { translate:24px -10px } 78% { translate:26px -8px; opacity:1 }
+  84% { opacity:0 } 90% { translate:0 0; opacity:0 } 100% { translate:0 0; opacity:1 } }
+@keyframes zr { 0%, 40% { translate:0 0; scale:1; opacity:1 } 62% { translate:22px -21px; scale:1 } 70% { translate:25px -24px; scale:.5; opacity:0 }
+  88% { translate:0 0; scale:1; opacity:0 } 100% { opacity:1 } }
+
+/* 3 · Alov topu: a ball on fire */
+.a-alov { background:radial-gradient(circle at 50% 65%, #4a1400, #1a0600 60%, #080200) }
+.a-alov .core { left:30px; top:44px; width:36px; height:36px; border-radius:50%; background:radial-gradient(circle at 42% 38%, #fff6c8, #ffc23a 35%, #ff6a00 70%, #a02000);
+  box-shadow:0 0 18px 6px rgba(255,120,0,.55); animation:glow 1s ease-in-out infinite }
+.a-alov .fl { width:26px; height:48px; border-radius:50% 50% 45% 45% / 70% 70% 30% 30%; transform-origin:50% 100%;
+  background:linear-gradient(to top, rgba(255,240,170,.95), rgba(255,160,20,.9) 35%, rgba(255,60,0,.6) 70%, rgba(255,40,0,0)); filter:blur(1.2px); animation:lick 1s ease-in-out infinite }
+.a-alov .em { width:3px; height:3px; border-radius:50%; background:#ffd27a; box-shadow:0 0 4px #ff9a2a; animation:ember 2s linear infinite }
+@keyframes glow { 0%, 100% { box-shadow:0 0 16px 5px rgba(255,120,0,.5) } 50% { box-shadow:0 0 24px 9px rgba(255,140,0,.7) } }
+@keyframes lick { 0%, 100% { transform:scale(1, 1) skewX(0) } 25% { transform:scale(.9, 1.18) skewX(5deg) } 50% { transform:scale(1.06, .86) skewX(-3deg) } 75% { transform:scale(.94, 1.1) skewX(-6deg) } }
+@keyframes ember { 0% { translate:0 0; opacity:0 } 10% { opacity:1 } 100% { translate:var(--dx) var(--up, -46px); opacity:0 } }
+
+/* 4 · Neon kiy */
+.a-neon { background:radial-gradient(circle at 50% 50%, #241040, #0c0518 70%);
+  background-image:radial-gradient(circle at 50% 50%, rgba(36,16,64,0), #0c0518 72%), linear-gradient(rgba(140,80,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(140,80,255,.13) 1px, transparent 1px), radial-gradient(circle, #241040, #0c0518);
+  background-size:auto, 12px 12px, 12px 12px, auto }
+.a-neon .ring { left:22px; top:22px; width:52px; height:52px; border-radius:50%; border:3px solid #ff4fd8;
+  box-shadow:0 0 8px #ff4fd8, inset 0 0 8px #ff4fd8; animation:np 1s ease-in-out infinite }
+.a-neon .cue { left:4px; top:46px; width:92px; height:3px; border-radius:2px; background:#5ff3ff; rotate:-32deg; box-shadow:0 0 8px #5ff3ff, 0 0 16px #2bd8ff; animation:np 1s ease-in-out -.5s infinite }
+.a-neon .orb { left:0; top:0; width:96px; height:96px; animation:spin 2s linear infinite }
+.a-neon .orb i { position:absolute; left:45px; top:19px; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff, 0 0 12px #ff4fd8 }
+@keyframes np { 0%, 100% { opacity:1; filter:brightness(1.15) } 50% { opacity:.6; filter:brightness(.8) } }
+@keyframes spin { to { rotate:360deg } }
+
+/* 5 · Xəzər gecəsi */
+.a-xezer { background:linear-gradient(#08122c, #13305a 58%, #0a2244 58%, #061632) }
+.a-xezer .moon { right:16px; top:14px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fffbe8, #f1dfa8); box-shadow:0 0 14px 4px rgba(255,236,170,.35) }
+.a-xezer .st { width:2px; height:2px; border-radius:50%; background:#fff; animation:tw 2s ease-in-out infinite }
+.a-xezer .wv { left:0; width:192px; height:20px; background-repeat:repeat-x; animation:wave 2s linear infinite }
+.a-xezer .w1 { top:52px; height:16px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 8 Q12 2 24 8 T48 8 V16 H0Z' fill='%23174a7e'/%3E%3Cpath d='M0 8 Q12 2 24 8 T48 8' stroke='%235f9fd8' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"); opacity:.95 }
+.a-xezer .w2 { top:62px; height:18px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18'%3E%3Cpath d='M0 9 Q12 3 24 9 T48 9 V18 H0Z' fill='%23103a68'/%3E%3Cpath d='M0 9 Q12 3 24 9 T48 9' stroke='%237fb8e8' stroke-width='1.3' fill='none'/%3E%3C/svg%3E"); animation-direction:reverse }
+.a-xezer .w3 { top:74px; height:24px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 10 Q12 3 24 10 T48 10 V24 H0Z' fill='%230a2a52'/%3E%3Cpath d='M0 10 Q12 3 24 10 T48 10' stroke='%23a8d2f2' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") }
+.a-xezer .ref { right:18px; top:56px; width:16px; height:3px; border-radius:2px; background:rgba(255,236,170,.7); animation:tw 1s ease-in-out infinite }
+@keyframes wave { from { translate:0 0 } to { translate:-48px 0 } }
+@keyframes tw { 0%, 100% { opacity:.25; scale:.7 } 50% { opacity:1; scale:1.2 } }
+
+/* 6 · Alov qüllələri: three flame towers burning at night */
+.a-quller { background:linear-gradient(#0a0a24, #1c1440 55%, #2a1428) }
+.a-quller .st { width:2px; height:2px; border-radius:50%; background:#fff; animation:tw 2s ease-in-out infinite }
+.a-quller .tw { bottom:0; background:repeating-linear-gradient(to top, #ff3d00 0, #ff8a00 10px, #ffd24a 18px, #ff8a00 26px, #ff3d00 36px);
+  background-size:100% 36px; animation:burn 1s linear infinite; filter:drop-shadow(0 0 4px rgba(255,120,0,.6)) }
+.a-quller .t1 { left:16px; width:22px; height:46px; clip-path:path('M0 46 L0 18 C2 8 10 2 22 0 C18 8 20 18 22 26 L22 46 Z') }
+.a-quller .t2 { left:36px; width:26px; height:62px; clip-path:path('M0 62 L0 22 C2 10 12 2 26 0 C21 10 24 22 26 32 L26 62 Z') }
+.a-quller .t3 { left:60px; width:22px; height:40px; clip-path:path('M0 40 L0 16 C2 7 10 2 22 0 C18 7 20 16 22 22 L22 40 Z') }
+.a-quller .ground { left:0; right:0; bottom:0; height:12px; background:linear-gradient(#120818, #050208) }
+@keyframes burn { from { background-position:0 0 } to { background-position:0 -36px } }
+
+/* 7 · Nar */
+.a-nar { background:radial-gradient(circle at 50% 45%, #5a0c1c, #2a0510 65%, #120208) }
+.a-nar .fruit { left:20px; top:24px; width:56px; height:56px; transform-origin:50% 0; animation:sway 2s ease-in-out infinite }
+.a-nar .fruit b { position:absolute; inset:6px 0 0 0; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ff7a6a, #d1182c 45%, #7a0614 85%);
+  box-shadow:inset -4px -6px 10px rgba(0,0,0,.35) }
+.a-nar .fruit s { position:absolute; left:19px; top:-2px; width:18px; height:12px; background:#a8122a;
+  clip-path:polygon(0 100%, 8% 10%, 28% 60%, 50% 0, 72% 60%, 92% 10%, 100% 100%) }
+.a-nar .fruit u { position:absolute; left:14px; top:18px; width:10px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); rotate:-30deg; filter:blur(1px) }
+.a-nar .sp { width:10px; height:10px; background:#ffe7b0; clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation:tw 1s ease-in-out infinite }
+.a-nar .seed { width:5px; height:6px; border-radius:50% 50% 45% 45%; background:radial-gradient(circle at 40% 30%, #ffb0b8, #e0203c); animation:fall 2s ease-in infinite }
+@keyframes sway { 0%, 100% { rotate:-6deg } 50% { rotate:6deg } }
+@keyframes fall { 0% { translate:0 0; opacity:0 } 15% { opacity:1 } 100% { translate:0 34px; opacity:0 } }
+
+/* 8 · Qızıl tac */
+.a-tac { background:radial-gradient(circle at 50% 45%, #4a0e1e, #1e040c 70%) }
+.a-tac .crown { left:18px; top:28px; width:60px; height:40px; overflow:hidden;
+  clip-path:polygon(0 30%, 18% 62%, 30% 8%, 50% 52%, 70% 8%, 82% 62%, 100% 30%, 92% 100%, 8% 100%);
+  background:linear-gradient(170deg, #fff1c0, #e8b558 35%, #a86e20 70%, #6a4010) }
+.a-tac .crown i { position:absolute; left:-60px; top:-10px; width:24px; height:70px; rotate:20deg; background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,240,.95), rgba(255,255,255,0)); animation:sweep 2s ease-in-out infinite }
+.a-tac .band { left:22px; top:62px; width:52px; height:8px; border-radius:2px; background:linear-gradient(#ffe9a8, #b07a28) }
+.a-tac .gem { width:6px; height:6px; border-radius:50%; top:63px; box-shadow:0 0 4px currentColor }
+.a-tac .sp { width:9px; height:9px; background:#fff4cf; clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation:tw 1s ease-in-out infinite }
+@keyframes sweep { 0%, 15% { left:-30px } 70%, 100% { left:80px } }
+
+/* ------------------------------------------------------------------ frames: 128 px, the avatar's hole is 88 px */
+.fr { width:128px; height:128px; position:relative; flex:none }
+.fr > * { position:absolute }
+.fr .hole { left:20px; top:20px; width:88px; height:88px; border-radius:50% }
+.ring { --in:44px; --out:56px; left:0; top:0; width:128px; height:128px; border-radius:50%;
+  -webkit-mask:radial-gradient(circle at 50% 50%, transparent calc(var(--in) - .5px), #000 var(--in), #000 calc(var(--out) - .5px), transparent var(--out));
+          mask:radial-gradient(circle at 50% 50%, transparent calc(var(--in) - .5px), #000 var(--in), #000 calc(var(--out) - .5px), transparent var(--out)) }
+
+/* 1 · Qızıl axın: light runs round the gold ring */
+.f-axin .base { --in:44px; --out:54px; background:conic-gradient(from 0deg, #8a5a18, #e8b860, #fff0c0, #c88a30, #7a4a10, #d8a850, #f8e0a0, #a06a20, #8a5a18) }
+.f-axin .run { --in:44px; --out:54px; background:conic-gradient(from 0deg, rgba(255,255,255,0) 0 62%, rgba(255,250,225,.2) 78%, rgba(255,252,235,1) 90%, rgba(255,255,255,0) 91%); animation:spin 2s linear infinite }
+.f-axin .edge { left:9px; top:9px; width:110px; height:110px; border-radius:50%; border:1px solid rgba(255,236,180,.7); box-shadow:0 0 10px rgba(226,181,107,.45) }
+.f-axin .edge2 { left:19px; top:19px; width:90px; height:90px; border-radius:50%; border:1px solid rgba(80,50,10,.8) }
+
+/* 2 · Neon nəbz */
+.f-neon .c { left:17px; top:17px; width:94px; height:94px; border-radius:50%; border:3px solid #5ff3ff; box-shadow:0 0 8px #5ff3ff, 0 0 18px #2bd8ff, inset 0 0 8px #5ff3ff; animation:np 1s ease-in-out infinite }
+.f-neon .m { left:11px; top:11px; width:106px; height:106px; border-radius:50%; border:2px solid #ff4fd8; box-shadow:0 0 6px #ff4fd8, 0 0 10px #ff2bc8; animation:np 1s ease-in-out -.5s infinite }
+.f-neon .ticks { left:0; top:0; width:128px; height:128px; animation:spin 2s linear infinite reverse }
+.f-neon .ticks i { position:absolute; left:63px; top:2px; width:2px; height:6px; border-radius:1px; background:#fff; box-shadow:0 0 5px #ff4fd8; transform-origin:1px 62px }
+
+/* 3 · Ulduz orbiti */
+.f-orbit .thin { left:18px; top:18px; width:92px; height:92px; border-radius:50%; border:2px solid #e2b56b; box-shadow:0 0 6px rgba(226,181,107,.6) }
+.f-orbit .dots { left:6px; top:6px; width:116px; height:116px; border-radius:50%; border:1.5px dotted rgba(244,217,154,.55) }
+.f-orbit .sweep { --in:46px; --out:62px; animation:spin 2s linear infinite;
+  background:conic-gradient(from 0deg, rgba(255,230,170,0) 0deg, rgba(255,230,170,.55) 38deg, rgba(255,230,170,0) 40deg, rgba(255,230,170,0) 120deg, rgba(255,230,170,.55) 158deg, rgba(255,230,170,0) 160deg, rgba(255,230,170,0) 240deg, rgba(255,230,170,.55) 278deg, rgba(255,230,170,0) 280deg) }
+.f-orbit .orb { left:0; top:0; width:128px; height:128px; animation:spin 2s linear infinite }
+.f-orbit .orb i { position:absolute; left:57px; top:3px; width:14px; height:14px; background:#fff8e0; transform-origin:7px 61px;
+  clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter:drop-shadow(0 0 3px #ffd27a) }
+
+/* 4 · Şimşək */
+.f-simsek .ring { --in:44px; --out:49px; background:radial-gradient(circle, #bfe8ff, #6fc8ff); box-shadow:0 0 12px #6fc8ff }
+.f-simsek .glow { left:16px; top:16px; width:96px; height:96px; border-radius:50%; box-shadow:0 0 14px 2px rgba(111,200,255,.75), inset 0 0 10px rgba(111,200,255,.6) }
+.f-simsek svg { left:0; top:0; width:128px; height:128px; overflow:visible }
+.f-simsek svg path { fill:none; stroke:#eaf8ff; stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 0 2px #8fd8ff) drop-shadow(0 0 5px #3aa8ff); opacity:0 }
+.f-simsek svg path:nth-child(3n+1) { animation:zap .5s steps(1) infinite }
+.f-simsek svg path:nth-child(3n+2) { animation:zap .5s steps(1) -.166s infinite }
+.f-simsek svg path:nth-child(3n+3) { animation:zap .5s steps(1) -.333s infinite }
+@keyframes zap { 0% { opacity:1 } 16% { opacity:.5 } 33% { opacity:0 } 100% { opacity:0 } }
+
+/* 5 · Alov halqası */
+.f-alov .base { --in:44px; --out:50px; background:conic-gradient(#ff8a00, #ffcf4a, #ff5a00, #ffb020, #ff6a00, #ffd060, #ff8a00); box-shadow:0 0 14px #ff6a00 }
+.f-alov .inner { left:18px; top:18px; width:92px; height:92px; border-radius:50%; box-shadow:0 0 16px 3px rgba(255,110,0,.7), inset 0 0 8px rgba(255,170,40,.8) }
+.f-alov .tongue { left:57px; top:-2px; width:14px; height:24px; transform-origin:7px 66px;
+  border-radius:50% 50% 45% 45% / 70% 70% 30% 30%; background:linear-gradient(to top, rgba(255,230,140,.95), rgba(255,140,0,.9) 40%, rgba(255,50,0,.5) 75%, rgba(255,40,0,0)); filter:blur(.6px) }
+.f-alov .tongue b { position:absolute; inset:0; border-radius:inherit; background:inherit; transform-origin:50% 100%; animation:lick 1s ease-in-out infinite; animation-delay:inherit }
+.f-alov .em { width:3px; height:3px; border-radius:50%; background:#ffd27a; box-shadow:0 0 4px #ff9a2a; animation:ember 2s linear infinite }
+
+/* ------------------------------------------------------------------ the studio, as the game lays it out */
+.phone { width:390px; flex:none; background:#070708; border-radius:36px; border:1px solid rgba(255,255,255,.08); padding:22px 20px 26px; position:relative; overflow:hidden }
+.phone .kick { font:700 11px Inter; letter-spacing:.2em; color:var(--muted); text-transform:uppercase }
+.phone .ttl { font:700 28px 'Playfair Display', serif; margin-top:2px }
+.hero { margin-top:16px; border-radius:22px; padding:22px 0 18px; text-align:center; border:1px solid rgba(226,181,107,.22);
+  background:radial-gradient(circle at 50% 38%, rgba(226,181,107,.18), rgba(0,0,0,0) 58%), linear-gradient(#141210, #0b0a09) }
+.hero .pv { width:148px; height:148px; margin:0 auto; position:relative }
+.hero .pv .av { position:absolute; left:20px; top:20px; width:108px; height:108px; transform:scale(1) }
+.hero .nmx { font:700 22px 'Playfair Display', serif; margin-top:10px; color:var(--gold2); text-shadow:0 0 10px rgba(226,181,107,.6) }
+.hero .sub { color:var(--muted); font:600 11px Inter; margin-top:4px }
+.seg { display:flex; margin-top:16px; background:#121214; border-radius:14px; padding:4px; border:1px solid rgba(255,255,255,.06) }
+.seg span { flex:1; text-align:center; font:700 13px/34px Inter; color:var(--muted); border-radius:10px }
+.seg span.on { background:linear-gradient(#e9c27a, #b98a3e); color:#1a1206 }
+.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px }
+.tile { background:linear-gradient(#17171a, #0f0f12); border-radius:14px; border:1px solid rgba(255,255,255,.07); padding:8px 6px 9px; text-align:center }
+.tile.on { border:1.5px solid var(--gold); box-shadow:0 0 14px rgba(226,181,107,.25) }
+.tile .tv { height:78px; display:flex; align-items:center; justify-content:center }
+.tile .tv .av { transform:scale(.72) } .tile .tv .fr { transform:scale(.6) }
+.tile b { display:block; font:700 12px 'Playfair Display', serif; margin-top:3px }
+.tile em { display:block; font:700 11px Inter; font-style:normal; margin-top:3px; color:var(--gold2) }
+.tile em.ok { color:#3FBF7F }
+.act { margin-top:16px; height:52px; border-radius:16px; background:linear-gradient(#f0cd86, #b98a3e); color:#1a1206; font:800 15px/52px Inter; text-align:center; box-shadow:0 6px 20px rgba(226,181,107,.25) }
+.note { color:#3FBF7F; font:600 12px Inter; margin-top:12px; text-align:center }
+.mono { background:radial-gradient(circle at 35% 28%, #3a5a9a, #1e3a6a 55%, #0e1e3a); display:flex; align-items:center; justify-content:center }
+.mono span { position:static; font:700 44px 'Playfair Display', serif; color:var(--ivory) }
+</style>
+</head>
+<body>
+<header>
+  <h1>Animasiyalı <i>avatar</i> və çərçivələr</h1>
+  <p>Profildə adının yanındakı dairə: hərflə monoqram əvəzinə hərəkətli şəkil, ətrafında hərəkətli çərçivə. Qızılla alınır, profildən
+    seçilib taxılır; lobbidə, VS ekranında, matçda və cədvəldə görünür. Yalnız görünüşdür, zərbəyə təsir etmir.</p>
+</header>
+
+<div class="layout">
+<div>
+  <div class="sec"><h2>Avatar şəkilləri</h2>
+  <div class="grid">
+    <div class="it" data-id="avatar_sekkizlik"><div class="stg"><div class="av art a-8"><div class="num">8</div><div class="gloss"></div></div></div>
+      <div class="nm">Səkkizlik</div><div class="ft"><span class="tag r-rare">Nadir</span><span class="pr">240</span></div></div>
+    <div class="it" data-id="avatar_zerbe"><div class="stg"><div class="av art a-zerbe"><div class="pk"></div><div class="ball r"></div><div class="ball w"></div><div class="cue"></div><div class="gloss"></div></div></div>
+      <div class="nm">Zərbə</div><div class="ft"><span class="tag r-rare">Nadir</span><span class="pr">240</span></div></div>
+    <div class="it" data-id="avatar_alov_topu"><div class="stg"><div class="av art a-alov">
+        <div class="fl" style="left:20px;top:22px;animation-delay:-.1s"></div><div class="fl" style="left:35px;top:10px;height:56px;animation-delay:-.55s"></div>
+        <div class="fl" style="left:50px;top:20px;animation-delay:-.3s"></div><div class="fl" style="left:28px;top:30px;width:20px;height:36px;animation-delay:-.8s"></div>
+        <div class="core"></div>
+        <i class="em" style="left:34px;top:46px;--dx:-8px"></i><i class="em" style="left:52px;top:46px;--dx:6px;animation-delay:-.7s"></i><i class="em" style="left:44px;top:46px;--dx:-2px;animation-delay:-1.3s"></i>
+        <div class="gloss"></div></div></div>
+      <div class="nm">Alov topu</div><div class="ft"><span class="tag r-epic">Epik</span><span class="pr">480</span></div></div>
+    <div class="it" data-id="avatar_neon_kiy"><div class="stg"><div class="av art a-neon"><div class="ring"></div><div class="cue"></div><div class="orb"><i></i></div><div class="gloss"></div></div></div>
+      <div class="nm">Neon kiy</div><div class="ft"><span class="tag r-epic">Epik</span><span class="pr">480</span></div></div>
+    <div class="it" data-id="avatar_xezer_gecesi"><div class="stg"><div class="av art a-xezer">
+        <i class="st" style="left:14px;top:14px"></i><i class="st" style="left:34px;top:24px;animation-delay:-.7s"></i><i class="st" style="left:56px;top:12px;animation-delay:-1.3s"></i><i class="st" style="left:24px;top:38px;animation-delay:-1s"></i>
+        <div class="moon"></div><div class="ref"></div><div class="wv w1"></div><div class="wv w2"></div><div class="wv w3"></div><div class="gloss"></div></div></div>
+      <div class="nm">Xəzər gecəsi</div><div class="ft"><span class="tag r-epic">Epik</span><span class="pr">480</span></div></div>
+    <div class="it" data-id="avatar_alov_qulleleri"><div class="stg"><div class="av art a-quller">
+        <i class="st" style="left:14px;top:20px"></i><i class="st" style="left:70px;top:14px;animation-delay:-.6s"></i><i class="st" style="left:84px;top:34px;animation-delay:-1.2s"></i><i class="st" style="left:40px;top:12px;animation-delay:-1.6s"></i>
+        <div class="tw t1"></div><div class="tw t2" style="animation-delay:-.33s"></div><div class="tw t3" style="animation-delay:-.66s"></div><div class="ground"></div><div class="gloss"></div></div></div>
+      <div class="nm g">Alov qüllələri</div><div class="ft"><span class="tag r-legendary">Əfsanəvi</span><span class="pr">960</span></div></div>
+    <div class="it" data-id="avatar_nar"><div class="stg"><div class="av art a-nar">
+        <div class="fruit"><s></s><b></b><u></u></div>
+        <i class="sp" style="left:14px;top:22px"></i><i class="sp" style="left:72px;top:30px;animation-delay:-.5s"></i><i class="sp" style="left:66px;top:66px;animation-delay:-.25s;scale:.7"></i>
+        <i class="seed" style="left:40px;top:62px"></i><i class="seed" style="left:52px;top:60px;animation-delay:-1s"></i>
+        <div class="gloss"></div></div></div>
+      <div class="nm g">Nar</div><div class="ft"><span class="tag r-legendary">Əfsanəvi</span><span class="pr">960</span></div></div>
+    <div class="it" data-id="avatar_qizil_tac"><div class="stg"><div class="av art a-tac">
+        <div class="crown"><i></i></div><div class="band"></div>
+        <i class="gem" style="left:31px;color:#ff3a4a;background:#ff3a4a"></i><i class="gem" style="left:45px;color:#3affa0;background:#2ad88a"></i><i class="gem" style="left:59px;color:#5aa8ff;background:#4a90ff"></i>
+        <i class="sp" style="left:14px;top:30px"></i><i class="sp" style="left:43px;top:22px;animation-delay:-.33s"></i><i class="sp" style="left:73px;top:30px;animation-delay:-.66s"></i>
+        <div class="gloss"></div></div></div>
+      <div class="nm g">Qızıl tac</div><div class="ft"><span class="tag r-mythic">Mifik</span><span class="pr">1800</span></div></div>
+  </div></div>
+
+  <div class="sec"><h2>Animasiyalı çərçivələr</h2>
+  <div class="grid">
+    <div class="it" data-id="frame_qizil_axin"><div class="stg"><div class="fr art f-axin"><div class="ring base"></div><div class="ring run"></div><div class="edge"></div><div class="edge2"></div></div></div>
+      <div class="nm">Qızıl axın</div><div class="ft"><span class="tag r-epic">Epik</span><span class="pr">520</span></div></div>
+    <div class="it" data-id="frame_neon_nebz"><div class="stg"><div class="fr art f-neon"><div class="m"></div><div class="c"></div><div class="ticks"></div></div></div>
+      <div class="nm">Neon nəbz</div><div class="ft"><span class="tag r-epic">Epik</span><span class="pr">520</span></div></div>
+    <div class="it" data-id="frame_ulduz_orbiti"><div class="stg"><div class="fr art f-orbit"><div class="dots"></div><div class="ring sweep"></div><div class="thin"></div><div class="orb"></div></div></div>
+      <div class="nm g">Ulduz orbiti</div><div class="ft"><span class="tag r-legendary">Əfsanəvi</span><span class="pr">1000</span></div></div>
+    <div class="it" data-id="frame_simsek"><div class="stg"><div class="fr art f-simsek"><div class="glow"></div><div class="ring"></div><svg viewBox="0 0 128 128"></svg></div></div>
+      <div class="nm g">Şimşək</div><div class="ft"><span class="tag r-legendary">Əfsanəvi</span><span class="pr">1000</span></div></div>
+    <div class="it" data-id="frame_alov_halqasi"><div class="stg"><div class="fr art f-alov"><div class="inner"></div><div class="ring base"></div></div></div>
+      <div class="nm g">Alov halqası</div><div class="ft"><span class="tag r-mythic">Mifik</span><span class="pr">2000</span></div></div>
+  </div></div>
+</div>
+
+<!-- the studio page in the profile -->
+<div class="phone">
+  <div class="kick">Profil</div>
+  <div class="ttl">Avatar</div>
+  <div class="hero">
+    <div class="pv" id="pv"></div>
+    <div class="nmx">Toğrul</div>
+    <div class="sub">Lobbidə, VS-də, matçda və cədvəldə görünür</div>
+  </div>
+  <div class="seg"><span class="on">Şəkil</span><span>Çərçivə</span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="act">Al · ◆ 960</div>
+  <div class="note">✓ Yalnız görünüş · zərbəyə təsir etmir</div>
+</div>
+</div>
+
+<script>
+// Şimşək: jagged arcs round the ring, the same every time (a fixed seed)
+(() => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const svg = document.querySelector('.f-simsek svg');
+  for (let k = 0; k < 9; k++) {
+    const a0 = k * 40 + rnd() * 20, len = 34 + rnd() * 30; let d = '';
+    for (let j = 0; j <= 7; j++) {
+      const a = (a0 + len * j / 7) * Math.PI / 180, r = 47 + (j === 0 || j === 7 ? 0 : (rnd() - .5) * 18);
+      d += (j ? ' L' : 'M') + (64 + Math.cos(a) * r).toFixed(1) + ' ' + (64 + Math.sin(a) * r).toFixed(1);
+    }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); svg.appendChild(p);
+  }
+})();
+// Alov halqası: 18 tongues round the ring, each flickering at its own moment; embers rising off it
+(() => {
+  const f = document.querySelector('.f-alov');
+  for (let i = 0; i < 18; i++) {
+    const t = document.createElement('div'); t.className = 'tongue';
+    t.style.rotate = (i * 20) + 'deg'; t.style.animationDelay = (-(i * 0.37) % 1).toFixed(2) + 's';
+    // the tongue stands on the ring's outer edge (radius 48) and turns round the centre
+    const h = 10 + (i * 7) % 6;   // the tallest reaches radius 60: inside the 128 px tile
+    t.style.height = h + 'px'; t.style.top = (64 - 48 - h + 3) + 'px'; t.style.transformOrigin = `7px ${48 + h - 3}px`;
+    t.appendChild(document.createElement('b')); f.appendChild(t);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i * 60 + 15, e = document.createElement('i'); e.className = 'em';
+    e.style.left = (64 + Math.cos(a * Math.PI / 180) * 50) + 'px'; e.style.top = (64 + Math.sin(a * Math.PI / 180) * 50) + 'px';
+    e.style.setProperty('--up', (Math.sin(a * Math.PI / 180) * 6 - 5).toFixed(1) + 'px'); e.style.setProperty('--dx', (Math.cos(a * Math.PI / 180) * 8).toFixed(1) + 'px'); e.style.animationDelay = (-i * 0.33).toFixed(2) + 's';
+    f.appendChild(e);
+  }
+})();
+// Neon nəbz: twelve ticks
+(() => { const t = document.querySelector('.f-neon .ticks'); for (let i = 0; i < 12; i++) { const x = document.createElement('i'); x.style.rotate = (i * 30) + 'deg'; t.appendChild(x); } })();
+// Ulduz orbiti: three stars
+(() => { const o = document.querySelector('.f-orbit .orb'); for (let i = 0; i < 3; i++) { const x = document.createElement('i'); x.style.rotate = (i * 120 + 40) + 'deg'; o.appendChild(x); } })();
+
+// the studio mock: the preview and the picture tiles
+(() => {
+  if (document.body.dataset.render) return;
+  const pv = document.getElementById('pv');
+  const fr = document.querySelector('[data-id=frame_qizil_axin] .art').cloneNode(true);
+  fr.style.cssText = 'position:absolute;left:10px;top:10px;transform:scale(1.0)'; fr.style.width = fr.style.height = '128px';
+  const av = document.querySelector('[data-id=avatar_alov_qulleleri] .art').cloneNode(true);
+  av.style.cssText = 'position:absolute;left:26px;top:26px;transform:scale(.917)';
+  pv.append(av, fr); pv.style.transform = 'scale(1.15)';
+  const tiles = document.getElementById('tiles');
+  const mono = '<div class="av mono"><span>T</span><div class="gloss"></div></div>';
+  const list = [['Monoqram', mono, 'Taxılıb', 'ok']];
+  document.querySelectorAll('.it[data-id^=avatar_]').forEach(it => list.push([it.querySelector('.nm').textContent, it.querySelector('.art').outerHTML, '◆ ' + it.querySelector('.pr').textContent, '']));
+  list.forEach(([n, html, st, ok], i) => {
+    const t = document.createElement('div'); t.className = 'tile' + (n === 'Alov qüllələri' ? ' on' : '');
+    t.innerHTML = `<div class="tv">${html}</div><b>${n}</b><em class="${ok}">${st}</em>`; tiles.appendChild(t);
+  });
+})();
+</script>
+</body>
+</html>

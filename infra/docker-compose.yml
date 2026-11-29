@@ -1,0 +1,57 @@
+# Production stack (Coolify or plain docker compose): PostgreSQL, the game server, Caddy in front for TLS.
+# The phone connects to wss://<KIY_DOMAIN>/ws; the admin panel calls https://<KIY_DOMAIN>/admin/* with the token.
+# Secrets come from the environment (.env next to this file, never committed): see infra/.env.example and docs/LAUNCH.md.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kiy
+      POSTGRES_USER: kiy
+      POSTGRES_PASSWORD: ${KIY_DB_PASSWORD:?set KIY_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kiy -d kiy"]
+      interval: 5s
+      retries: 20
+
+  server:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Kiy: Host=db;Database=kiy;Username=kiy;Password=${KIY_DB_PASSWORD}
+      Admin__Token: ${KIY_ADMIN_TOKEN:?set KIY_ADMIN_TOKEN (32+ random characters)}
+      Store__AllowFake: "false"
+      # store receipts: Google Play service account and App Store Connect API key (refunds, verification)
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: /secrets/google-play.json
+      APPLE_ISSUER_ID: ${KIY_APPLE_ISSUER_ID:-}
+      APPLE_KEY_ID: ${KIY_APPLE_STORE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: /secrets/appstore.p8
+      Push__AppleKeyPath: /secrets/apns.p8
+      Push__AppleKeyId: ${KIY_APNS_KEY_ID:-}
+      Push__AppleTeamId: ${KIY_APPLE_TEAM:-}
+      Push__AppleSandbox: "false"
+      Push__GoogleServiceAccountPath: /secrets/firebase.json
+      Push__GoogleProjectId: ${KIY_FIREBASE_PROJECT:-}
+    volumes:
+      - ./secrets:/secrets:ro
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [server]
+    ports: ["80:80", "443:443"]
+    environment:
+      KIY_DOMAIN: ${KIY_DOMAIN:?set KIY_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  pgdata:
+  caddy:

@@ -1,0 +1,7 @@
+{
+  "name": "Kiy.Editor",
+  "rootNamespace": "Kiy.EditorTools",
+  "references": ["Kiy.Core", "Kiy.Runtime", "UnityEngine.UI", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Core.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

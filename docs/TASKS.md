@@ -1,0 +1,159 @@
+# Mərhələlər və vəziyyət
+
+Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" üçündür.
+
+## M0: Hiss prototipi
+- [x] Repo skeleti, `make` hədəfləri, başsız Unity skripti (`tools/unity.sh`)
+- [x] `Kiy.Core`: Q31.32 fixed-point (`Fx`), vektor, bucaq (`FxTrig`)
+- [x] Fizika: sürüşmə/diyirlənmə, 3 oxlu vint, daş-daş (eyni anda toxunan cütlər birgə həll olunur), bort, luza çənələri
+- [x] 8-top düzülüşü, zərbə hash-i, 24 etalon zərbə (`shared/golden/shots.txt`)
+- [x] Testlər: .NET (xUnit) və Unity EditMode eyni hash-ləri verir
+- [x] Unity: stol fizika cədvəlindən qurulur, 16 top, kiy, nişan xətti, güc/vint/incə nişan, səs
+- [ ] Real Android cihazında sınaq (APK: `make android`)
+- [ ] Fizika sazlaması: qırışda düşən top sayı azdır (orta 0.2), luza ölçüsü və bort sıçrayışı yoxlanmalıdır
+- [ ] 5-10 nəfərlə "zərbə hissi" sınağı, davam qərarı
+
+## M1: Core tam
+- [x] Oyun stolu `TableSpec.Game()`: 0.92 x 1.84 m, toplar stola nisbətən iri, künc luzası ~1.85 top, yan luza ~2 top enində
+- [x] 8-top qaydaları (`EightBallRules`): açıq stol, qrup seçimi, 4 növ faul, əldə top, 8-in qırışda yerinə qaytarılması, qələbə/məğlubiyyət
+- [x] Bot (`Bot`, 3 səviyyə): xəyali top nişanı, öz simulyasiyasında yoxlama, səviyyəyə görə nişan xətası
+- [x] `BotMatch` və `make sim`: bot-bot statistikası (orta ~20 zərbə, güclü bot zəifi ~68% udur)
+- [x] Müştəri: oyunçu vs bot matçı, oyunçu kartları, qrup topları, faul bildirişləri, əldə top, nəticə pəncərəsi
+- [x] Təkrar (replay): `Kiy.Core.Replay` (mətn formatı `kiy-replay 1`, zərbə/vaxt/təslim), oxuyub yenidən oynayır və dəyişdirilmiş zərbəni hash ilə tapır; server hər matçı `matches` cədvəlinə yazır, `replay` mesajı ilə verir
+- [x] Fiziki sabitlər `shared/config/physics.json`-da; `PhysicsParams.Pool()` onun kompilyasiya olunmuş surətidir (telefon və server fərqli fayl yükləyə bilməsin), test ikisinin eyni olduğunu yoxlayır
+- [ ] Qırış sazlaması: orta 0.5 top düşür, ağ top 14% luzaya gedir
+- [ ] Sadələşdirmələr: luza elan etmə yoxdur; qırışda "4 top borta" qaydası yoxdur; əldə top hər yerə qoyulur
+
+## M2: Onlayn duel
+- [x] Server `server/Kiy.Server` (.NET 8, ASP.NET Core, WebSocket `/ws`, `/health`); mesaj formatı `Kiy.Core.Msg` (JSON)
+- [x] Qonaq hesabı: cihaz id + gizli açar (SHA-256 ilə saxlanır), ilk mesaj `login`
+- [x] Uyğunlaşdırma: reytinq pəncərəsi 100-dən başlayır, saniyədə 40 genişlənir; 8 san-dən sonra məşq rəqibi (bot, reytinqsiz)
+- [x] Matç otağı: zərbəni server hesablayır, hər iki tərəfə zərbə + masa + hash göndərir; telefon canlandırıb hash-i yoxlayır
+- [x] Növbə taymeri 30 san (canlandırma vaxtı əlavə), vaxt bitəndə rəqibə əldə top
+- [x] Qopma: 30 san qayıtma haqqı, qayıdanda matç bərpa olunur; qayıtmasa rəqib qalib
+- [x] Canlı nişan ötürülməsi (saniyədə ~10), təslim olma (iki toxunuş), Elo (K=32)
+- [x] Dost dueli: 5 simvollu kod, reytinqsiz
+- [x] Müştəri: ana ekran (onlayn duel, dostla oyna, məşq), axtarış, kod pəncərəsi, onlayn matç, taymer halqası, nəticə + reytinq dəyişikliyi
+- [x] Testlər: 8 server testi real WebSocket müştəriləri ilə (tam oyun, növbə, vaxt, qopma, bot, dost kodu, reytinq pəncərəsi)
+- [x] Hesablar və reytinq PostgreSQL-də (M3-də edildi)
+- [ ] Bir server üçündür; bir neçə server üçün növbə və otaq indeksi Redis-ə keçməlidir
+- [ ] Google/Apple ilə hesab bağlama, hesab silmə (M3)
+- [ ] Real telefonda iki cihazla sınaq; mobil şəbəkədə gecikmə ölçülməyib
+- [ ] TLS (wss://) və domen: prod-dan əvvəl
+
+## M3: İqtisadiyyat və mağaza
+- [x] `shared/config/economy.json` (başlanğıc balans, matç mükafatları, qızıl paketləri) və `catalog.json` (17 kosmetik əşya: 8 kiy, 5 stol, 4 top dəsti)
+- [x] PostgreSQL sxemi (`server/Kiy.Server/Data/Db.cs`): players, wallets, ledger (idempotent), inventory, equipped, editions, purchases
+- [x] Cüzdan: Təbaşir (qazanılan) və Qızıl (alınan); hər dəyişiklik ledger sətri + sətir kilidi; mənfiyə düşmür (geri qaytarma istisna)
+- [x] Mağaza: alış (iki toxunuşla təsdiq), taxmaq, nömrəli məhdud əşyalar (№ 001/500), satılmayan turnir əşyaları (kilidli görünür)
+- [x] Ödəniş yoxlaması serverdə: Apple (JWS zənciri → Apple Root CA G3), Google Play (Android Publisher API + acknowledge), inkişaf üçün saxta mağaza (`Store:AllowFake`)
+- [x] Bir ödəniş bir dəfə və bir hesaba; geri qaytarma: Apple bildirişləri (`/store/apple/notifications`), Google ləğv edilmiş alışlar (saatlıq sorğu)
+- [x] Matç mükafatı: reytinqli 40/10, məşq 15/5, dost 0; təslim/qaçan uduzan 0; günün ilk qələbəsi +60
+- [x] Hesab silmə (server tərəfi, `delete_account`)
+- [x] Müştəri: cüzdan ana ekranda, mağaza (4 rəf), kosmetika matçda görünür (kiy növbəyə görə, stol və toplar qıran oyunçunun), VS ekranı
+- [x] Testlər: 21 server testi (13-ü yeni: cüzdan, eyni anda alış, nömrələr, ödəniş, geri qaytarma, mükafat, yenidən başlama, silmə, Apple zənciri)
+- [x] Unity IAP 5.6.0-a keçirildi (`IapStore`: StoreController, FetchProducts, PendingOrder → server yoxlaması → ConfirmPurchase; Apple üçün StoreKit 2 JWS; "Alışları bərpa et" işləyir)
+- [ ] Real mağaza alışı heç sınanmayıb (Play Console / App Store Connect məhsulları yoxdur); Android build-i IAP 5 ilə yığılmayıb
+- [x] Hesab silmə düyməsi (Ayarlar, iki toxunuş) və ad dəyişmə (profildə ada toxun; server `rename`, `bad_name`)
+- [ ] Google/Apple ilə hesab bağlama
+- [ ] Profil otağı (3D vitrin) və kiy ustalığı: M4-ə keçdi
+- [x] Kosmetika sənəti dizaynerin kolleksiya paketindən (`docs/design/kiy-cosmetics-handoff`) götürülür; 3D kiy və stol üçün ayrıca rəssam modeli hələ yoxdur (bir model + dəri)
+
+## Dizayn təhvili (docs/design/kiy-design-handoff) — 28.11.2026
+- [x] Şriftlər: Inter 400–800 (kitdən), Playfair Display 600/700 + italik (Google Fonts reposundan, OFL)
+- [x] Çevirici `tools/design/convert.mjs` + `trim.py`: 15 ekran → UI Toolkit ağacı + kəsilmiş şəkillər; `art.mjs`: kataloqdakı 17 əşya + 7 liqa daşı dizayn CSS-i ilə
+- [x] UI Toolkit qatı (`Runtime/UI/Design`), tokenlər, panel 390×844 (ScaleWithScreenSize, match 0.5)
+- [x] Dizaynla tutuşdurma `make design-check`: 15 ekranın hamısı ~1–1.6% fərqli piksel (Chrome render-inin özü dizaynerin PNG-sindən 1–2.6% fərqlənir)
+- [x] Köhnə uGUI menyular silindi; axın: Açılış → Lobbi → Rejimlər → (axtarış) → VS → Matç → Nəticə; Mağaza → Əşya; Dostlar (kod), Ayarlar (hesab silmə), Profil, Liqa
+- [x] Matç: 3D stol dizayndakı stol yerinə RenderTexture ilə; güc zolağı, çarx, vint, taymer qövsü, mini daşlar dizayn elementləri üzərində
+- [x] Simulyatorda yoxlanıb: açılış, lobbi (real ad/valyuta/liqa), rejimlər, məşq matçı və zərbə, mağaza (real əşyalar)
+- [x] Simulyatorda yoxlanıb (28.11): onlayn duel (axtarış → VS → matç → təslim → nəticə), mağaza → əşya səhifəsi → "Qızıl çatmır", profil, ayarlar (keçidlər), dostlar (kod, köçür). Tapılıb düzəldilib: növbə keçəndə kartların pozulması, stolun ətrafında qara düzbucaqlı (URP alfa), boş liqa daşları, real faizi göstərməyən zolaqlar, nadirlik nişanlarının rəng/eni, mağaza kartının boş əşya səhifəsi açması, profildə nümunə kiy/kuboklar və səhv saylar, söndürülmüş keçidin görünüşü, dostlarda boşluq və işləməyən köçür düyməsi
+- [ ] Simulyatorda yoxlanmayıb: uğurlu alış (balans yoxdur; server testləri əhatə edir), hesab silmə, liqa ekranı, dost kodu ilə qoşulma (iki cihaz lazımdır)
+- [x] VS: kartlardakı kiçik daşlar hər oyunçunun öz daş dəstindən (`art.mjs` mini daşlar, `myBalls`/`oppBalls`), rəqibin liqa daşı və liqa adı onun reytinqindən
+- [x] Tərəqqi sistemləri (`docs/PROGRESSION.md`, `shared/config/progression.json`): karyera yolu (60 səviyyə, 6 mərhələ), qələbə seriyası çarpanları, gündəlik tapşırıqlar, 11 nailiyyət, Klub Pass (20 səviyyə, Qızılla premium), Sürətli kubok (8 nəfər, botlarla dolur), Həftəsonu Qran-prisi (seçmə + ödəniş), reytinq cədvəli (həftəlik dəyişmə), gündəlik giriş bonusu (7 gün)
+- [x] Ekranlar canlıdır: Lobbi (mövsüm, səviyyə nişanı, tapşırıqlar, Pass, kubok), Liqa, Turnirlər, Klub Pass, Profil (yol və nailiyyət kartları); yeni səhifələr: Karyera yolu, Nailiyyətlər, Gündəlik tapşırıqlar + seriya pilləkəni, Sürətli kubok
+- [x] Mükafat anları: qələbədə konfetti və başlığın yaylanması, nəticədə sayılan Təbaşir/seriya/XP sətirləri, ardıcıl bannerlər (seriya pilləsi, səviyyə, nailiyyət, tapşırıq, kubok yeri), yeni mərhələ ekranı, giriş bonusu təqvimi
+- [x] Günün kuboku (64 nəfər, hər gün cədvəllə; yazılma/geri çəkilmə, geri sayım, boş yerlərə botlar, yerə görə mükafat aralıqları "33–64-cü yer"), 64 nəfərlik setka səhifəsi; server `daily`, `daily_join/leave`, test DailyCupTests
+- [x] Canlı izləmə: Turnirlərdə "Canlı" kartı, tamaşaçı rejimi (idarəetmə gizli, rəqibin nişanı görünür, sonda qalib); server `live`, `spectate`, `spectate_leave`, test SpectateTests
+- [x] Liqa cədvəli bölmələri: Qlobal, Ölkə, Şəhər, Dostlar, Klub (çiplər uzun adlarda sıxılır); yer seçmə səhifəsi (ölkə + şəhər), Klublar (yarat, 6 simvollu kodla qoşul, üzvlər, çıx; 30 nəfər); server Social.cs, miqrasiya 5, test SocialTests
+- [x] Karyera xəritəsi (`MapPage.cs`): 6 bölgə (Məhəllə klubu → Əfsanələr zalı) öz mənzərəsi ilə, işıqlanan yol, avatar-pin, səviyyə qalxanda pin yol boyu gedir; lobbidə avatar nişanına toxunanda açılır
+- [x] Rəqəmlər dairə/altıbucaqlıların ortasında (Inter düz rəqəmləri, `Kit.Number`)
+- [x] Günün zərbəsi: `Kiy.Core.DailyShot` hər gün üçün toxumdan düzülüş qurur, fizika ən azı 5 işləyən zərbə tapmasa rədd edir; server (`DailyShots.cs`, miqrasiya 7) gündə 3 cəhdi sayır, hər cəhdi özü oynayır, həll edənə Təbaşir × seriya çarpanı (`progression.json dailyShot`); ekran düzülüşü, hədəf luzanı, cəhdləri göstərir, "Zərbəni qur" 3D masada tək zərbə; testlər DailyShotTests, DailyShotServerTests
+- [x] Profil otağının bəyənmələri: cədvəldə/klubda oyunçuya toxunanda onun otağı (avatar, çərçivə, ad lövhəsi, divar, kiy/stol/daş), ♥ bəyən / geri al; öz profilində say; açıq handle (md5 başı), id çölə çıxmır; miqrasiya 8, test ProfileLikeTests
+- [x] Həftəsonu Qran-prisinin canlı finalı: seçmə bağlananda ilk `finalSize` (16) oyunçu `finalDelayMinutes` sonra nokaut finalı oynayır; final yeri mükafatı verir (seçmə qalanları ödəyir; finalda olmayan finalçı sonuncu yer); canlı siyahıda birinci; Turnirlərdə finala geri sayım; test GrandPrixTests
+- [x] Qızıl mağazası (6 paket, balansa toxunanda açılır, ilk alış ×2: `economy.json firstPurchaseMultiplier`, geri qaytarmada bonus da geri gedir), alış təsdiq paneli (əşya, paket, avatar, qızıl: şəkil, qiymət, sonra qalan); Kiylər/Stollar/Daşlar rəfləri artıq var
+- [x] Keçidlər (HANDOFF §7): irəli sağdan 220 ms, VS/əşya aşağıdan, tab dəyişikliyi solma 120 ms; tokenlərdə `Motion*`
+- [x] Haptic (HANDOFF §8): düymə light, zərbə gücə görə medium/heavy, luza və qələbə/liqa yüksəlişi success (iOS Taptic `KiyHaptics.mm`, Android vibrator); Ayarlar → Vibrasiya söndürür. Real cihazda hiss edilməyib
+- [x] Dillər: AZ (mənbə), EN, RU, TR (`Runtime/UI/Loc.cs`, `Resources/Locale/*.json`, 577 açar); Ayarlar → Dil dövr edir, sistem dilindən başlayır
+- [x] Şəklə bişirilmiş qızılı sözlər ("duel", "Qələbə", "Həftəsonu Qran-prisi") başqa dildə gizlənir, yerinə tərcümə yazılır (`Screens.BakedWords`)
+- [ ] Tərcümələr doğma danışanla yoxlanmayıb
+- [ ] Baked şəkillər 21 MB (ASTC sıxılmadan əvvəl); real cihazda yaddaş/FPS ölçülməyib
+- [x] Server kosmetika (97 əşya, 6 paket; COSMETICS.md §4): 18 slotlu `loadout` (profil, `match_start`/`spectate_start` `oppLoadout`), `equip` + `slot` (emote1..4, boşaltma), paket alışı mütənasib qiymətlə (atomik, tiraj, `follows`, tədbir pəncərəsi, `Game:OpenEvents`), emosiya paketi, kolleksiya aurası, matçda `emote` (10 san), başlanğıc paketi IAP (hesaba bir dəfə), miqrasiya 6 (köhnə id-lər), Qran-pri "Qızıl Dövr" nömrəli; `Inventory.cs`, test CosmeticsTests. Mövsüm sonu prosesi yoxdur: `name_mevsum_ustasi` hələ verilmir
+
+## M2-M7
+GAME_PLAN.md, bölmə 5.
+
+## Kosmetik kolleksiya (docs/design/kiy-cosmetics-handoff) — 28.11.2026
+- [x] `make cosmetics`: `cosmetics_import.py` (handoff catalog.json → `shared/config/catalog.json`, qiymətlər `economy.json` "prices"/"bundlePrices"/"events"), `cosmetics.mjs` (6 lövhədən hər əşyanın şəkli: kart görünüşü `card-<id>`, ayrıca əşya, çərçivə halqası avatar yeri ilə, mahud; `cosmetics-style.json`: ad lövhəsinin rəngi/parıltısı/titulu, emosiya rəngləri, dizaynerin təsvir sətirləri), `cosmetics_textures.py` (kiy dəriləri, naxışlı mahudlar, 11 daş dəsti finişləri ilə)
+- [x] Mağaza: Vitrin (real nömrəli mifik kiy, gündəlik təkliflər, Başlanğıc Klubu 1.99 $), rəflər Kiylər/Stollar/Daşlar/Effektlər/Profil/Kolleksiyalar (`StorePages.cs`), paket səhifəsi (sahib olduğun əşyaların payı çıxılır), əşya səhifəsi bütün növlər üçün (dizaynerin faktları, real seriya nömrəsi, tax/çıxar), emosiya yerləri (4), "Kolleksiyam" (bütün slotlar, rəqibin daşlarını standart göstər seçimi)
+- [x] Matçda: kiy dizaynerin rəsmi ilə (CueSkins), stol (mahud, bort materialı, luza halqası, nişanlar, naxış/emblem), daş dəstinin finişi (neon halqalar işıqlanır, metal, lak), nişan xəttinin üslubu (nöqtə/ip/seqment/parıltı; uzunluq dəyişmir), luza effektləri (8), qırış izi (6, güc ≥70%), emosiyalar (düymə + balon, 10 san), qələbə effekti (4; rəqibə qısa variant) — hamısı vuran oyunçunun öz loadout-u ilə
+- [x] VS və lobbi/profil: avatar çərçivəsi (mifik fırlanır), ad lövhəsi (rəng, parıltı, titul), profil otağı dekoru (divar, işıq, döşəmə, rəf), kolleksiya aurası
+- [x] Tərcümələr: 251 yeni açar (EN/RU/TR); əşya adları EN-də handoff-un `name.en`-i ilə
+- [ ] Addressables/CDN (COSMETICS §5): hələ hamısı Resources-dadır (~şəkillər tətbiqdə); real cihazda yaddaş və 60 FPS ölçülməyib
+- [ ] Unity-də render edilən önizləmələrin etalonla avtomatik tutuşdurulması (§6) yoxdur; mağaza şəkli dizaynerin öz rəsmidir
+- [ ] Mövsüm sonu prosesi (`name_mevsum_ustasi`), Novruz tədbirinin tarixləri `economy.json`-da təxminidir (2027-03-17…24)
+
+## Kamera (28.11.2026)
+- [x] Matçda 3 baxış (`CameraRig.cs`, stolun sağ yuxarı küncündəki düymə): Yuxarıdan, Bucaq (oyunçunun tərəfindən 56°), Kiy arxası (ağ daşın arxasından nişan xətti boyunca; barmağı yana çəkmək nişanı fırladır). Seçim yadda qalır (`kiy.view`)
+- [x] İki barmaqla yaxınlaşdırma (1–3.2x, barmaqların arasındakı nöqtəyə) və sürüşdürmə; iki dəfə toxunmaq bütün stolu qaytarır; Editorda siçan çarxı
+- [x] Zərbə vaxtı: "Kiy arxası" baxışı daşlar diyirlənəndə Bucaq baxışına keçir; Ayarlar → "Zərbədə yaxınlaşma" artıq işləyir (zərbə anında qısa yaxınlaşma)
+- [x] Naxışlı mahudlar 2.5x dəqiqlikdə (yaxınlaşanda bulanmır)
+- [ ] Real telefonda çimdik jesti hiss edilməyib (simulyatorda iki barmaq yolu ilə sınanıb)
+
+## Dizayn kiti 3 — stolların 3D render-ləri (28.11.2026)
+- [x] Yeni kitdə (bundler səhifəsi) K2 Stollar lövhəsi 12 stolun 3D render-i ilə əvəz olunub; render-lər `docs/design/kiy-cosmetics-handoff/reference/renders/<id>.jpg`-də saxlanıb və mağazada stolun şəkli (kart, əşya səhifəsi, paket, Kolleksiyam) onlardır (`cosmetics_textures.py` → `DesignArt/(card-)<id>.jpg`). Səməninin render-i yoxdur, köhnə rəsmi qalır
+- [x] 3D stolun mahudu render-lərin üslubunda yenidən çəkilir: Xalça Sarayı (fil sümüyü qırıq haşiyə + romb medalyon), Qrafit (zəif K emblemi), Qızıl Dövr (qızılı K emblemi), Xəzər (zəif dalğalar); Neon Gecə mahudu sadədir
+- [x] `DesignImport` artıq `Resources/DesignArt`-ı da əhatə edir: şəkillər öz ölçüsündə qalır (əvvəl 2-nin qüvvəsinə sıxılırdı: kartlar, kiylər azca əyilirdi)
+
+## Matç ekranı 05b — klub atmosferi (28.11.2026)
+- [x] Kitin "05b Matç — klub atmosferi" lövhəsi yeni matç ekranıdır: `reference/html/OyunKlub.html` → `Resources/Design/OyunKlub` (`MatchHud.Screen`). Köhnə "Oyun" ekranı faylda qalır, oyunda işlənmir
+- [x] Otaq (döşəmə, bitki, lampanın işığı, xalça) dizaynerin şəklindən: `tools/design/room.py` stolu və kiyi silir → `Resources/Room/club.jpg`; `TableBuilder.Room` onu stolun altına dizayndakı miqyasda qoyur. 3D şəkil indi bütün ekranı tutur
+- [x] Yuxarı görünüş dizayndakı kimi: stol solda (sağda güc zolağı), oyunçu tərəfindən 10° maili
+- [x] Bort kvadrat künclü, top kölgələri sağa-aşağı
+- [x] HUD: monoqram + ad, 7 kiçik top (qalanlar/boş halqalar), kartın altında vaxt xətti, hesab (toxunanda menyu: çıxış/təslim), sağda güc zolağı, aşağıda növbə sətri (saniyələr qızılı), emosiya düyməsi, vint topu
+- [x] Dəqiq nişan: dizaynda çarx yoxdur, stolun kənarındakı döşəmədə barmağı sürüşdürmək kiyi yavaş döndürür
+- [ ] Bitki yarpağının bortun üstünə düşən ucu itir (şəkil stolun altındadır)
+
+## Kosmetika paketi 3D (kiy-cosmetics-handoff3d, 28.11.2026)
+- [x] Paketin yeni hissələri (`renders/`, `scene3d/`, COSMETICS.md §9) `docs/design/kiy-cosmetics-handoff`-a qoyulub; kataloq dəyişməyib
+- [x] Stolun materialları dizaynerin three.js mənbəyindən (`scene3d/table.html` CFG): `tools/design/table3d.py` teksturaları (qoz, palıd, ağ palıd, qırmızı ağac, abanoz, mərmər, mahud + normal) `Resources/Table3D`-yə gətirir, künc bəzəyini canvas-dakı kimi çəkir; `Looks.Table` mahudu CFG-nin 3D rəngi ilə, bortu öz ağacı ilə, luza halqasını, nişanları, qızılı xətti oradakı dəyərlərlə qurur
+- [x] Nişan xətti `scene.html`-dəki kimi: nazik ağ xətt, nazik ghost halqa, hədəf topun yolu ağ qırıq xətt, ağ topun yolu qızılı nöqtələr
+- [x] Xəta: matç şəkli ekranın ölçüsü bilinməmiş yaradılır və dartılırdı (stol dizayndakından ensiz görünürdü); indi ekran ölçüsündədir
+- [ ] Lampanın sol-yuxarıdakı işıq ləkəsi (scene.html spot) yoxdur: layihədə əlavə işıqlar söndürülüb
+
+## Animasiyalı avatar və çərçivələr (28.11.2026)
+- [x] Dizayn: `docs/design/kiy-animated/Animasiyali.html` (8 avatar şəkli, 5 çərçivə, studiya ekranı); hər animasiya 2 san-lik döngüdür
+- [x] `tools/design/animated.mjs` (make cosmetics): Chrome hər əşyanı 32 anda dayandırıb sprite sheet çəkir → `Resources/AnimatedArt/<id>.png` + `animated.json`; oyunda `Animated.Make` 16 kadr/san oynadır
+- [x] Kataloq: yeni slot `avatar` (`avatar_pic`, standart `avatar_monoqram`), 13 əşya Qızılla (240–2000), `docs/design/kiy-animated/catalog.json` → `cosmetics_import.py`; server testləri (alış, taxma, standart loadout)
+- [x] Profil: avatara toxunanda "Avatar" studiyası (önizləmə, Şəkil | Çərçivə, seç → Al (iki toxunuş) → taxılır); mağazanın Profil rəfi və Kolleksiyam da göstərir; lobbi, profil, VS, matç kartı, cədvəl animasiyanı oynadır
+- [x] Hər yerdə: server cədvəl, klub, dostlar, canlı matç və kubok siyahılarında hər oyunçunun avatar+çərçivəsini göndərir; oyun adla yadda saxlayır (`Faces`), hər avatar dairəsi göstərir
+- [x] Sürətli kubok testinin qeyri-sabitliyi: botların cütləri insanların matçları başlayandan sonra hesablanır (testlər 57 → 11 san)
+
+## M6–M7: əməliyyat və buraxılış hazırlığı (28.11.2026)
+- [x] Təlim: ilk "Qonaq kimi başla"dan sonra (və məşqdən əvvəl, bitənə qədər) real masada məşqçi kartı: nişan → güc zolağı → vint → kamera, sadə düzülüşlərdə; "Keç"; bitirəndə bir dəfəlik 200 Təbaşir (server `tutorial_done`, `economy.json rewards.tutorial`)
+- [x] Analitika: `events` cədvəli; server session_start, match_end yazır, telefon `track` ilə ekranları və təlim addımlarını (dəqiqədə ≤30, ad `[a-z0-9_]`); admin göstəriciləri DAU, yeni oyunçu, D1/D7, gəlir, ARPDAU
+- [x] Anti-çit: hər matçın rəqəmləri (`match_stats`: zərbə, daş salan zərbə, qərar vaxtı); "aim_assist" (7 gündə ≥10 matç, zərbələrin ≥72%-i daş salır və orta qərar ≤2.5 san) və "boosting" (bir gündə eyni rəqiblə ≥6 reytinqli matç, ≥90% birtərəfli) bayraqları; ban (giriş bağlanır); test OpsTests
+- [x] Push: `push_tokens`, APNs (token auth) və FCM HTTP v1 göndəricisi (açarlar olmadan yalnız log), iOS-da icazə + token (com.unity.mobile.notifications 2.4.3, Xcode Push imkanı), Qran-pri finalçılarına bildiriş, Günün zərbəsi üçün lokal xatırlatma (19:00)
+- [x] Admin API (`/admin/*`, Bearer `Admin:Token`): göstəricilər, oyunçular (axtarış, detallar, qızıl/təbaşir vermə ledger ilə, ban/unban), anti-çit növbəsi, alışlar, hadisələr, push
+- [x] Admin panel (`admin/`, Laravel 12 + Filament 5, `make admin`): göstəricilər + qrafiklər, oyunçular (baxış, vermə, ban), anti-çit növbəsi, alışlar, hadisələr, push; yalnız Admin API ilə danışır; 14 test (`php artisan test`)
+- [x] Tam Admin API (`docs/ADMIN_API.md`): matçlar + təkrar (server matçı öz fizikası ilə yenidən hesablayır, 30 kadr/san, mm), canlı otaqlar və stol, kuboklar; oyunçuya əşya vermə/alma, ad, reytinq, çıxarma; ledger; kataloq + qiymət dəyişmə, tədbir pəncərələri, economy/catalog/progression redaktəsi (yoxlanır, `.history`-də köhnəsi qalır, server dərhal keçir, onlayn telefonlara `prices`); reytinq cədvəli, Qran-pri, mövsüm, kuboklar, Günün zərbəsi statistikası; klublar; push seqmentləri; audit jurnalı (miqrasiya 10, `X-Admin-User`); sistem; test AdminPanelApiTests
+- [x] Telefon qiymətləri serverdən alır (`prices` girişdə və dəyişəndə): paneldə dəyişən qiymət mağazada dərhal görünür
+- [x] Buraxılış: `make android-release` (imzalı .aab, açar env-dən), `make ios-release` (TestFlight), `infra/` (Dockerfile, docker-compose: PostgreSQL + server + Caddy TLS), `docs/LAUNCH.md` (sənin addımların: hesablar, məhsullar, açarlar, mağaza mətni AZ/TR, beta və yumşaq buraxılış)
+- [x] Serverdə 9-ball və sərbəst piramida (rus bilyardı): hər oyun üçün ayrı növbə və bot, dost kodu yaradanın oyununu daşıyır (`queue`/`friend_create` `game`), zərbədə vurulan top (`ball`), `matches.game` (miqrasiya 11), admin təkrarı və canlı otaqlar oyuna görə; kuboklar, Qran-pri, Günün zərbəsi yalnız 8-ball; reytinq bütün oyunlar üçün ortaqdır; test GameModeTests
+- [x] Nüvə + müştəridə 9-top və sərbəst piramida: `GameMode`/`Games`, ortaq `Rules` (`NineBallRules`, `PyramidRules`), `TableSpec.Pyramid()` (dar luzalar) + `PhysicsParams.Pyramid()` (68 mm, physics.json "pyramid"), 10-toplu romb və 15+1 piramida düzümü, istənilən daşla vurma (`Shot.Ball`, replay v2), bot hər üç oyunda; müştəridə Rejimlər kartları → seçim pərdəsi (reytinq / dost / bot), rejimə görə dünya yenidən qurulur, piramida daş dəsti (`BallSets/pyramid`), daşa toxunub vuran daşı seçmək, HUD-da hədəf/xal; test GameModesTests (core)
+- [x] Snuker (15 qırmızı + 6 rəngli, 22 top): `SnookerRules` (qırmızı → rəngli növbəsi, rənglilər ardıcıl, faul = max(4, dəyər) rəqibə, rəngli faulda geri qayıdır, D-dən top əldə, qara ilə və ya rəqib çata bilməyəndə freym bitir, bərabərlikdə qara yenidən), `TableSpec.Snooker()` (dar dairəvi luzalar), `PhysicsParams.Snooker()` (48 mm, physics.json "snooker"), `Rules.Phase` + `Msg.phase`, `Foul.WrongPot`, bot D-də yer seçir və nazik qırış vurur; server "snooker" növbəsi/dost kodu, bitmə səbəbi `frame`; müştəridə Snuker kartı, 22 topluq dəst (`BallSets/snooker`), stolda baulk xətti + D + nöqtələr, HUD-da xal və "QIRMIZI · 147 QALIB", faulda "rəqibə +N"; admin təkrarında snuker rəngləri; test SnookerTests (core), GameModeTests (server)
+- [x] "Oyna" ekranı oyun növünə görə: yuxarıda 4 plitə (8-top, 9-top, Piramida, Snuker; hər birində çəkilmiş kiçik stol və düzülüş, `MatchGame.Modes.cs`), seçim yadda qalır (`kiy.game`), altında qayda sətri; Reytinqli duel / Dost dueli / Məşq seçilən növü oynayır; köhnə 9-top/Rus/Snuker kartları götürülüb
+- [x] Admin-də oyun növü: Matçlar cədvəlində "Oyun" sütunu + filtr, matç səhifəsində və başlığında, Canlı siyahıda və otaqda, oyunçunun matç tarixçəsində (server `match_stats` → `matches.game`), İcmal-da "Oyun növləri" diaqramı (`/admin/kpis` → `games`)
+- [x] Dost dueli kartında kodun iki dəfə görünməsi: dizaynın nümunə kodu `display:none` ilə gizlənir (BakedWords onu yenidən göstərirdi)
+- [ ] Cihaz attestasiyası (Play Integrity / App Attest), Google/Apple hesab bağlama, Firebase (Android uzaq push): mağaza hesabları lazımdır
+- [ ] Mağazalarda məhsullar, hesablar, beta və yumşaq buraxılışın özü: sənin addımların (docs/LAUNCH.md)

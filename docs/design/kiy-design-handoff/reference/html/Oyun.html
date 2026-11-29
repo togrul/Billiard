@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Kiy — matç ekranı</title>
+<link rel="stylesheet" href="kiy.css">
+</head>
+<body>
+<div class="x-dc">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070708}
+a{color:#E3BC6A}a:hover{color:#FCE9B6}
+.hud{flex:1;display:flex;flex-direction:column;gap:9px;padding:10px 11px;border-radius:18px}
+.mini{display:flex;gap:3px}
+.mini .b{--d:14px}
+.off{opacity:.16;filter:grayscale(1)}
+</style>
+
+<div class="ph" style="background:radial-gradient(80% 50% at 50% 50%,#17140F 0%,#0A0908 60%,#070708 100%)">
+
+<div style="position:absolute;left:12px;right:12px;top:52px;display:flex;align-items:center;gap:8px;z-index:5">
+<div class="hud card gold" style="padding:10px 11px">
+<div style="display:flex;align-items:center;gap:9px">
+<div style="position:relative;width:40px;height:40px;flex:none">
+<svg width="40" height="40" viewBox="0 0 40 40" style="position:absolute;left:0;top:0" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle cx="20" cy="20" r="18.5" fill="none" stroke="#F0CE83" stroke-width="3" stroke-linecap="round" stroke-dasharray="116.2" stroke-dashoffset="32" transform="rotate(-90 20 20)" style="filter:drop-shadow(0 0 4px rgba(227,188,106,.8))"/></svg>
+<span class="av plain" style="--d:30px;position:absolute;left:5px;top:5px;padding:0"><span style="--bg:#1E3A6A;font-size:13px">T</span></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font:700 13px/1 Inter">Toğrul</span><span class="num" style="font:600 10px/1 Inter;color:#F0CE83">Düzlər · 18 san</span></div>
+</div>
+<div class="mini"><span class="b rel" style="--c:#EAB421"></span><span class="b rel off" style="--c:#2552BC"></span><span class="b rel" style="--c:#C9292C"></span><span class="b rel" style="--c:#5C2B88"></span><span class="b rel" style="--c:#E9741F"></span><span class="b rel off" style="--c:#1C7C44"></span><span class="b rel off" style="--c:#7B2024"></span></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:none">
+<span class="b rel" style="--d:28px;--c:#121212;box-shadow:0 0 0 1.5px #E3BC6A,0 0 14px rgba(227,188,106,.4)"><i>8</i></span>
+<span class="num" style="font:700 10px/1 Inter;color:#9F988B">0 : 0</span>
+</div>
+<div class="hud card">
+<div style="display:flex;align-items:center;gap:9px;flex-direction:row-reverse">
+<span class="av sapph" style="--d:40px"><span style="--bg:#5C2B88;font-size:15px">N</span></span>
+<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:0"><span style="font:700 13px/1 Inter">Nigar.k</span><span style="font:600 10px/1 Inter;color:#9F988B">Zolaqlılar</span></div>
+</div>
+<div class="mini" style="justify-content:flex-end"><span class="b rel s" style="--c:#EAB421"></span><span class="b rel s" style="--c:#2552BC"></span><span class="b rel s off" style="--c:#C9292C"></span><span class="b rel s" style="--c:#5C2B88"></span><span class="b rel s" style="--c:#E9741F"></span><span class="b rel s" style="--c:#1C7C44"></span><span class="b rel s off" style="--c:#7B2024"></span></div>
+</div>
+</div>
+
+<div style="position:absolute;left:8px;top:210px;width:28px;height:430px;border-radius:14px;padding:3px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(227,188,106,.35),0 10px 20px rgba(0,0,0,.6)" role="img" aria-label="Güc 62 faiz">
+<div style="position:relative;width:100%;height:100%;border-radius:11px;overflow:hidden;background:rgba(0,0,0,.5);box-shadow:inset 0 2px 4px rgba(0,0,0,.8)">
+<div style="position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,#6E4A18,#C9963F 40%,#F0CE83 80%,#FFF4D6);box-shadow:0 0 16px rgba(227,188,106,.6)"></div>
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 20px,rgba(7,7,8,.6) 20px 22px)"></div>
+</div>
+<div style="position:absolute;left:-3px;right:-3px;bottom:calc(62% - 9px);height:18px;border-radius:9px;background:linear-gradient(180deg,#FFFDF6,#D8CFBE);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.7),0 0 0 1px rgba(227,188,106,.6)"></div>
+</div>
+<span class="num" style="position:absolute;left:4px;top:650px;width:36px;text-align:center;font:800 11px/1 Inter;color:#F0CE83;letter-spacing:.04em">62%</span>
+
+<div style="position:absolute;left:354px;top:210px;width:28px;height:430px;border-radius:14px;overflow:hidden;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(255,255,255,.08) 45%,rgba(0,0,0,.6)),repeating-linear-gradient(0deg,#2E2E36 0 3px,#121216 3px 6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 20px rgba(0,0,0,.6)" role="img" aria-label="Dəqiq tənzimləmə çarxı">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,#070708,rgba(7,7,8,0) 22%,rgba(7,7,8,0) 78%,#070708)"></div>
+<div style="position:absolute;left:4px;right:4px;top:calc(50% - 1px);height:2px;background:#E3BC6A;box-shadow:0 0 8px #E3BC6A"></div>
+</div>
+
+<div style="position:absolute;left:46px;top:150px;width:298px;height:540px">
+<div class="tbl" style="left:0;top:0;width:298px;height:540px"></div>
+<div class="cloth" style="left:20px;top:20px;width:258px;height:500px;--felt:#0B5C41">
+<span style="position:absolute;left:0;right:0;top:375px;height:1px;background:rgba(255,255,255,.1)"></span>
+<span style="position:absolute;left:127px;top:123px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.3)"></span>
+</div>
+<span class="dm" style="left:76px;top:7px"></span><span class="dm" style="left:146px;top:7px"></span><span class="dm" style="left:216px;top:7px"></span>
+<span class="dm" style="left:76px;top:527px"></span><span class="dm" style="left:146px;top:527px"></span><span class="dm" style="left:216px;top:527px"></span>
+<span class="dm" style="left:7px;top:140px"></span><span class="dm" style="left:7px;top:394px"></span><span class="dm" style="left:285px;top:140px"></span><span class="dm" style="left:285px;top:394px"></span>
+<span class="pk" style="left:6px;top:6px"></span><span class="pk" style="left:264px;top:6px"></span><span class="pk" style="left:1px;top:256px"></span><span class="pk" style="left:269px;top:256px"></span><span class="pk" style="left:6px;top:506px"></span><span class="pk" style="left:264px;top:506px"></span>
+
+<span class="aim-d" aria-hidden="true" style="left:196px;top:250px;width:236px;transform:rotate(-72.5deg)"></span>
+<span class="aim" aria-hidden="true" style="left:150px;top:399px;width:135px;transform:rotate(-72.95deg)"></span>
+<span class="ghost" aria-hidden="true" style="left:184.4px;top:255.9px;width:15px;height:15px"></span>
+<span class="aim-d" aria-hidden="true" style="left:192px;top:263px;width:40px;transform:rotate(17deg);border-top:1.5px dotted rgba(240,206,131,.9)"></span>
+
+<span class="b" style="--c:#EAB421;left:82.5px;top:142.5px;z-index:3"><i>1</i></span>
+<span class="b s" style="--c:#EAB421;left:212.5px;top:112.5px;z-index:3"><i>9</i></span>
+<span class="b" style="--c:#121212;left:132.5px;top:192.5px;z-index:3"><i>8</i></span>
+<span class="b s" style="--c:#1C7C44;left:232.5px;top:172.5px;z-index:3"><i>14</i></span>
+<span class="b s" style="--c:#E9741F;left:52.5px;top:232.5px;z-index:3"><i>13</i></span>
+<span class="b" style="--c:#C9292C;left:188.5px;top:242.5px;z-index:3"><i>3</i></span>
+<span class="b" style="--c:#5C2B88;left:92.5px;top:372.5px;z-index:3"><i>4</i></span>
+<span class="b s" style="--c:#2552BC;left:222.5px;top:342.5px;z-index:3"><i>10</i></span>
+<span class="b s" style="--c:#5C2B88;left:237.5px;top:412.5px;z-index:3"><i>12</i></span>
+<span class="b" style="--c:#E9741F;left:192.5px;top:452.5px;z-index:3"><i>5</i></span>
+<span class="b s" style="--c:#C9292C;left:102.5px;top:462.5px;z-index:3"><i>11</i></span>
+<span class="b cb" style="left:142.5px;top:392.5px;z-index:3;box-shadow:2px 3px 4px rgba(0,0,0,.6),0 0 12px rgba(255,255,255,.45)"></span>
+
+<div class="cue" aria-hidden="true" style="--h:9px;left:144px;top:414.5px;width:440px;transform:rotate(107.05deg);--fa:#16161A;--ac:#E3BC6A;--wr:#141416;--bt:#3A1A10"><i class="tp"></i><i class="fr"></i><i class="sh"></i><i class="jt"></i><i class="fa"></i><i class="wr"></i><i class="bt"></i></div>
+</div>
+
+<div style="position:absolute;left:16px;right:16px;bottom:30px;display:flex;align-items:center;justify-content:space-between;z-index:5">
+<button type="button" aria-label="Vint: alt-sağ" style="position:relative;width:72px;height:72px;border-radius:50%;padding:3px;border:0;cursor:pointer;background:conic-gradient(from 200deg,#FCE9B6,#94672A,#E3BC6A,#5E401A,#FCE9B6);box-shadow:0 12px 24px rgba(0,0,0,.7),0 0 24px rgba(227,188,106,.25)">
+<span style="position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 33% 27%,#FFFFFF 0 6%,rgba(255,255,255,.6) 14%,rgba(255,255,255,0) 30%),radial-gradient(circle at 45% 40%,#F5EFE2,#D8CFBE 70%,#A89F8E)"></span>
+<span style="position:absolute;left:35px;top:12px;width:1px;height:48px;background:rgba(0,0,0,.12)"></span>
+<span style="position:absolute;left:12px;top:35px;width:48px;height:1px;background:rgba(0,0,0,.12)"></span>
+<span style="position:absolute;left:40px;top:42px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF9A90,#D2453B);box-shadow:0 0 0 3px rgba(226,103,94,.25),0 0 10px rgba(226,103,94,.6)"></span>
+</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px">
+<span class="disp" style="font-size:19px;line-height:1">Sənin növbən</span>
+<span class="cap">Freym 1 · zərbə 3</span>
+</div>
+<button class="ib" type="button" aria-label="Emosiya" style="width:56px;height:56px;border-radius:50%;color:#F0CE83;box-shadow:inset 0 0 0 1px rgba(227,188,106,.4),inset 0 1px 0 rgba(255,255,255,.1),0 10px 20px rgba(0,0,0,.6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M15 10h.01"/></svg></button>
+</div>
+</div>
+</div>
+</body>
+</html>

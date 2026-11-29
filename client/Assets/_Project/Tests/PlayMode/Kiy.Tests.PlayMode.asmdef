@@ -1,0 +1,9 @@
+{
+  "name": "Kiy.Tests.PlayMode",
+  "rootNamespace": "Kiy.Tests",
+  "references": ["Kiy.Core", "Kiy.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

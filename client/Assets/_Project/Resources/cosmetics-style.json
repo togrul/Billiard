@@ -1,0 +1,440 @@
+{
+ "entries": [
+  {
+   "id": "cue_klassik_qoz",
+   "specs": [
+    "Naxış|Qoz, fil sümüyü uclar",
+    "Sarğı|Qara kətan"
+   ]
+  },
+  {
+   "id": "cue_gece_abanozu",
+   "specs": [
+    "Naxış|Abanoz, gümüş xətt",
+    "Birləşmə|Gümüş"
+   ]
+  },
+  {
+   "id": "cue_sahdag_kehrebasi",
+   "specs": [
+    "Naxış|Kəhrəba qatranı, qızıl ləkələr",
+    "Effekt|İsti parıltı"
+   ]
+  },
+  {
+   "id": "cue_gece_benovsesi",
+   "specs": [
+    "Naxış|Tünd bənövşəyi lak",
+    "Aksent|Ametist xətlər"
+   ]
+  },
+  {
+   "id": "cue_xezer_gecesi",
+   "specs": [
+    "Naxış|Ebonit, yaqut lak",
+    "Effekt|Yaqut iz"
+   ]
+  },
+  {
+   "id": "cue_xezer_dalgasi",
+   "specs": [
+    "Naxış|Dəniz dalğası",
+    "Aksent|Firuzə"
+   ]
+  },
+  {
+   "id": "cue_nar",
+   "specs": [
+    "Naxış|Nar dənələri",
+    "Mövsüm|Payız"
+   ]
+  },
+  {
+   "id": "cue_xalca_ustasi",
+   "specs": [
+    "Naxış|Xalça haşiyəsi: qırmızı, lacivərd, zəfəran"
+   ]
+  },
+  {
+   "id": "cue_karbon_pro",
+   "specs": [
+    "Val|Karbon lif",
+    "Aksent|Zümrüd həlqə"
+   ]
+  },
+  {
+   "id": "cue_mermer_saray",
+   "specs": [
+    "Naxış|Ağ mərmər, qızılı damar",
+    "Dib|Qara mərmər"
+   ]
+  },
+  {
+   "id": "cue_neon_baki",
+   "specs": [
+    "Naxış|Gecə şəhəri işıqları",
+    "Effekt|Neon iz"
+   ]
+  },
+  {
+   "id": "cue_qizil_dovr",
+   "specs": [
+    "Naxış|Həkk olunmuş qızıl",
+    "Yalnız|Qran-pri 1-ci yer"
+   ]
+  },
+  {
+   "id": "table_klassik_zumrud",
+   "specs": [
+    "Mahud|Zümrüd",
+    "Bort|Qoz",
+    "Luza|Pirinç"
+   ]
+  },
+  {
+   "id": "table_turnir_mavisi",
+   "specs": [
+    "Mahud|Turnir mavisi",
+    "Bort|Qara lak",
+    "Luza|Xrom"
+   ]
+  },
+  {
+   "id": "table_gece_mavisi",
+   "specs": [
+    "Mahud|Gecə mavisi",
+    "Bort|Abanoz",
+    "Luza|Xrom"
+   ]
+  },
+  {
+   "id": "table_bordo_klub",
+   "specs": [
+    "Mahud|Bordo",
+    "Bort|Qırmızı ağac",
+    "Luza|Pirinç"
+   ]
+  },
+  {
+   "id": "table_qum_sehrasi",
+   "specs": [
+    "Mahud|Dəvəyunu",
+    "Bort|Açıq palıd",
+    "Luza|Xrom"
+   ]
+  },
+  {
+   "id": "table_xezer",
+   "specs": [
+    "Mahud|Firuzə, dalğa naxışı",
+    "Bort|Ağ palıd",
+    "Luza|Xrom"
+   ]
+  },
+  {
+   "id": "table_qrafit",
+   "specs": [
+    "Mahud|Qrafit",
+    "Bort|Mat qara",
+    "Nişanlar|Qızılı"
+   ]
+  },
+  {
+   "id": "table_benovseyi_mexmer",
+   "specs": [
+    "Mahud|Məxmər bənövşəyi",
+    "Bort|Abanoz",
+    "Luza|Qızılgül metal"
+   ]
+  },
+  {
+   "id": "table_mermer_saray",
+   "specs": [
+    "Mahud|Tünd yaşıl",
+    "Bort|Ağ mərmər",
+    "Luza|Qızıl"
+   ]
+  },
+  {
+   "id": "table_neon_gece",
+   "specs": [
+    "Mahud|Gecə indiqosu",
+    "Bort|Qara, neon kənar",
+    "Luza|İşıqlı"
+   ]
+  },
+  {
+   "id": "table_xalca_sarayi",
+   "specs": [
+    "Mahud|Qırmızı, xalça haşiyəsi və mərkəz ornament",
+    "Bort|Qoz + pirinç"
+   ]
+  },
+  {
+   "id": "table_qizil_dovr",
+   "specs": [
+    "Mahud|Zümrüd gecə",
+    "Bort|Qızıl, həkk",
+    "Mərkəz|Kiy emblemi"
+   ]
+  },
+  {
+   "id": "balls_klassik_pro",
+   "desc": "Standart turnir rəngləri. Başlanğıc dəsti."
+  },
+  {
+   "id": "balls_pastel",
+   "desc": "Yumşaq, süd rəngli tonlar. Tünd stollarda çox seçilir."
+  },
+  {
+   "id": "balls_noir",
+   "desc": "Monoxrom: ağdan qrafitə. 8-ci daşda qızılı nömrə."
+  },
+  {
+   "id": "balls_xezer",
+   "desc": "Dəniz mavisi, firuzə və sahil qumu."
+  },
+  {
+   "id": "balls_mermer",
+   "desc": "Hər daşda daş damarları; zolaqlılar ağ mərmər üzərində."
+  },
+  {
+   "id": "balls_neon_gece",
+   "desc": "Qara gövdə, işıqlanan halqalar. Neon Gecə stolu ilə uyğun."
+  },
+  {
+   "id": "balls_nar",
+   "desc": "Nar dənələri dokusu, yaqutdan tünd albalıya keçid."
+  },
+  {
+   "id": "balls_qizil_saray",
+   "desc": "Lak qara gövdə, qızılı nömrə və zolaqlar, qızıl ağ daş."
+  },
+  {
+   "id": "balls_xalca",
+   "desc": "Qırmızı boyaq, lacivərd, zəfəran. Zolaqlarda xalça haşiyəsi."
+  },
+  {
+   "id": "balls_kristal",
+   "desc": "Şəffaf şüşə, rəngli nüvə. Zərbədə işıq sınır."
+  },
+  {
+   "id": "balls_kosmos",
+   "desc": "Hər daş bir planet: ulduz tozu və dumanlıq. Nömrəli tiraj."
+  },
+  {
+   "id": "balls_metal_ustasi",
+   "desc": "Xrom, qızıl, mis, titan: hər daş fərqli metal. Nömrəli tiraj."
+  },
+  {
+   "id": "frame_gumus",
+   "ring": "conic-gradient(from 210deg,#F4F6F9,#69717C,#D3D8DF,#3E444C,#F4F6F9)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_pirinc",
+   "ring": "conic-gradient(from 210deg,#FCE9B6,#94672A,#E3BC6A,#5E401A,#FCE9B6)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_zumrud",
+   "ring": "conic-gradient(from 210deg,#C8FFE6,#0E6B4B,#56D3A4,#063A29,#C8FFE6)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_yaqut",
+   "ring": "conic-gradient(from 210deg,#FFD0CA,#8A2A24,#F0776D,#4A0E10,#FFD0CA)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_neon",
+   "ring": "conic-gradient(#3EE6FF,#FF4FD8,#3EE6FF)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_sapfir",
+   "ring": "conic-gradient(from 210deg,#D9E6FF,#2F4F96,#8DB3FA,#1C2E5A,#D9E6FF)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_defne",
+   "ring": "conic-gradient(from 210deg,#FCE9B6,#94672A,#E3BC6A,#5E401A,#FCE9B6)",
+   "hole": 0.5
+  },
+  {
+   "id": "frame_tacli",
+   "ring": "conic-gradient(from 210deg,#FCE9B6,#94672A,#E3BC6A,#5E401A,#FCE9B6)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_nar",
+   "ring": "radial-gradient(circle,#FFB0A8 0 1.2px,rgba(0,0,0,0) 2px) 0 0/6px 6px,conic-gradient(from 210deg,#E85A6A,#5A0A16,#B0182C,#3A0610,#E85A6A)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "frame_alov_taci",
+   "ring": "conic-gradient(#FFF4D6,#F2B45A,#E2675E,#F2B45A,#FFF4D6)",
+   "hole": 0.5483870967741935
+  },
+  {
+   "id": "name_standart",
+   "color": "rgb(245, 237, 222)",
+   "font": "Inter",
+   "weight": "700",
+   "italic": false,
+   "shadow": "none",
+   "gradient": false,
+   "title": "Həvəskar",
+   "titleColor": "rgb(159, 152, 139)"
+  },
+  {
+   "id": "name_sapfir",
+   "color": "rgb(141, 179, 250)",
+   "font": "Inter",
+   "weight": "700",
+   "italic": false,
+   "shadow": "none",
+   "gradient": false,
+   "title": "Bort ustası",
+   "titleColor": "rgb(141, 179, 250)"
+  },
+  {
+   "id": "name_neon",
+   "color": "rgb(232, 252, 255)",
+   "font": "Inter",
+   "weight": "800",
+   "italic": false,
+   "shadow": "rgb(62, 230, 255) 0px 0px 6px, rgb(62, 230, 255) 0px 0px 16px",
+   "gradient": false,
+   "title": "Gecə şahı",
+   "titleColor": "rgb(255, 143, 230)"
+  },
+  {
+   "id": "name_qizili",
+   "color": "rgba(0, 0, 0, 0)",
+   "font": "\"Playfair Display\", Georgia, serif",
+   "weight": "700",
+   "italic": false,
+   "shadow": "none",
+   "gradient": true,
+   "title": "Kombinasiya ustası",
+   "titleColor": "rgb(227, 188, 106)"
+  },
+  {
+   "id": "name_yaqut",
+   "color": "rgb(255, 208, 202)",
+   "font": "\"Playfair Display\", Georgia, serif",
+   "weight": "600",
+   "italic": true,
+   "shadow": "rgba(240, 119, 109, 0.6) 0px 0px 12px",
+   "gradient": false,
+   "title": "Yaqut əl",
+   "titleColor": "rgb(240, 119, 109)"
+  },
+  {
+   "id": "name_mevsum_ustasi",
+   "color": "rgb(245, 237, 222)",
+   "font": "Inter, system-ui, sans-serif",
+   "weight": "400",
+   "italic": false,
+   "shadow": "none",
+   "gradient": false,
+   "title": "Qrossmeyster · S3",
+   "titleColor": "rgb(227, 188, 106)"
+  },
+  {
+   "id": "emote_ela_zerbe",
+   "bubble": "rgb(28, 28, 34)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(227, 188, 106, 0.16)",
+   "icon": "rgb(240, 206, 131)"
+  },
+  {
+   "id": "emote_gg",
+   "bubble": "rgb(28, 28, 34)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(86, 211, 164, 0.16)",
+   "icon": "rgb(86, 211, 164)"
+  },
+  {
+   "id": "emote_dusunurem",
+   "bubble": "rgb(28, 28, 34)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(141, 179, 250, 0.16)",
+   "icon": "rgb(141, 179, 250)"
+  },
+  {
+   "id": "emote_bu_ne_idi",
+   "bubble": "rgb(28, 28, 34)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(240, 119, 109, 0.16)",
+   "icon": "rgb(240, 119, 109)"
+  },
+  {
+   "id": "emote_salam",
+   "bubble": "rgb(28, 28, 34)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(255, 255, 255, 0.08)",
+   "icon": "rgb(216, 207, 190)"
+  },
+  {
+   "id": "emote_bravo",
+   "bubble": "rgba(0, 0, 0, 0)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(0, 0, 0, 0)",
+   "icon": "rgb(36, 23, 5)"
+  },
+  {
+   "id": "emote_alovdayam",
+   "bubble": "rgba(0, 0, 0, 0)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(0, 0, 0, 0)",
+   "icon": "rgb(42, 10, 4)"
+  },
+  {
+   "id": "emote_revans",
+   "bubble": "rgba(0, 0, 0, 0)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgba(141, 179, 250, 0.2)",
+   "icon": "rgb(217, 230, 255)"
+  },
+  {
+   "id": "emote_hedefde",
+   "bubble": "rgba(0, 0, 0, 0)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgb(11, 11, 18)",
+   "icon": "rgb(62, 230, 255)"
+  },
+  {
+   "id": "emote_sonuncu_sendedir",
+   "bubble": "rgba(0, 0, 0, 0)",
+   "text": "rgb(245, 237, 222)",
+   "iconBg": "rgb(18, 18, 20)",
+   "icon": "rgb(245, 237, 222)"
+  },
+  {
+   "id": "bundle_xezer_gecesi",
+   "desc": "Dənizə düşən şəhər işıqları · yaqut və gecə mavisi"
+  },
+  {
+   "id": "bundle_qizil_saray",
+   "desc": "Ağ mərmər, qara lak və qızıl · ən \"bahalı\" görünüş"
+  },
+  {
+   "id": "bundle_xalca_ustasi",
+   "desc": "Azərbaycan xalçasının rəngləri və haşiyəsi · kolleksiya dəsti"
+  },
+  {
+   "id": "bundle_neon_baki",
+   "desc": "Gecə şəhərinin neon işıqları · gənc və cəsarətli"
+  },
+  {
+   "id": "bundle_novruz",
+   "desc": "Nar, səməni yaşılı və tonqal qızılı · yalnız bayram həftəsi"
+  },
+  {
+   "id": "bundle_baslangic_klubu",
+   "desc": "İlk alış üçün · ilk gündən fərqli görün"
+  }
+ ]
+}

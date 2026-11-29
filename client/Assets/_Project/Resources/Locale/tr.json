@@ -1,0 +1,3968 @@
+{
+ "entries": [
+  {
+   "k": "Lobbi",
+   "v": "Lobi"
+  },
+  {
+   "k": "Rəqabət",
+   "v": "Rekabet"
+  },
+  {
+   "k": "Mağaza",
+   "v": "Mağaza"
+  },
+  {
+   "k": "Pass",
+   "v": "Pass"
+  },
+  {
+   "k": "Profil",
+   "v": "Profil"
+  },
+  {
+   "k": "Tamam",
+   "v": "Tamam"
+  },
+  {
+   "k": "Al",
+   "v": "Al"
+  },
+  {
+   "k": "AL",
+   "v": "AL"
+  },
+  {
+   "k": "· Al",
+   "v": "· Al"
+  },
+  {
+   "k": "Alındı",
+   "v": "Alındı"
+  },
+  {
+   "k": "Davam et",
+   "v": "Devam et"
+  },
+  {
+   "k": "Tezliklə",
+   "v": "Yakında"
+  },
+  {
+   "k": "TEZLİKLƏ",
+   "v": "YAKINDA"
+  },
+  {
+   "k": "Sən",
+   "v": "Sen"
+  },
+  {
+   "k": "OYUN",
+   "v": "OYUN"
+  },
+  {
+   "k": "Oyna",
+   "v": "Oyna"
+  },
+  {
+   "k": "OYNA",
+   "v": "OYNA"
+  },
+  {
+   "k": "Başla",
+   "v": "Başla"
+  },
+  {
+   "k": "Ləğv et",
+   "v": "İptal"
+  },
+  {
+   "k": "Bağla",
+   "v": "Bağla"
+  },
+  {
+   "k": "Bağlıdır",
+   "v": "Bağlı"
+  },
+  {
+   "k": "Qəbul",
+   "v": "Kabul"
+  },
+  {
+   "k": "Duel",
+   "v": "Düello"
+  },
+  {
+   "k": "İzlə",
+   "v": "İzle"
+  },
+  {
+   "k": "Xatırlat",
+   "v": "Hatırlat"
+  },
+  {
+   "k": "Cəhd",
+   "v": "Deneme"
+  },
+  {
+   "k": "Təbaşir",
+   "v": "Tebeşir"
+  },
+  {
+   "k": "Qızıl",
+   "v": "Altın"
+  },
+  {
+   "k": "qızıl",
+   "v": "Altın"
+  },
+  {
+   "k": "{0} Qızıl",
+   "v": "{0} Altın"
+  },
+  {
+   "k": "{0} Təbaşir",
+   "v": "{0} Tebeşir"
+  },
+  {
+   "k": "+{0} qızıl",
+   "v": "+{0} Altın"
+  },
+  {
+   "k": "Kiy",
+   "v": "Istaka"
+  },
+  {
+   "k": "KİY",
+   "v": "ISTAKA"
+  },
+  {
+   "k": "Stol",
+   "v": "Masa"
+  },
+  {
+   "k": "stol",
+   "v": "masa"
+  },
+  {
+   "k": "Daş dəsti",
+   "v": "Top seti"
+  },
+  {
+   "k": "ADİ",
+   "v": "SIRADAN"
+  },
+  {
+   "k": "NADİR",
+   "v": "NADİR"
+  },
+  {
+   "k": "EPİK",
+   "v": "EPİK"
+  },
+  {
+   "k": "ƏFSANƏVİ",
+   "v": "EFSANEVİ"
+  },
+  {
+   "k": "MİFİK",
+   "v": "MİTİK"
+  },
+  {
+   "k": "XP",
+   "v": "XP"
+  },
+  {
+   "k": "Bürünc",
+   "v": "Bronz"
+  },
+  {
+   "k": "Bürünc I",
+   "v": "Bronz I"
+  },
+  {
+   "k": "Bürünc I ·",
+   "v": "Bronz I ·"
+  },
+  {
+   "k": "Bürünc I-ə",
+   "v": "Bronz I'e"
+  },
+  {
+   "k": "Bürüncə",
+   "v": "Bronz'a"
+  },
+  {
+   "k": "Gümüş",
+   "v": "Gümüş"
+  },
+  {
+   "k": "Gümüş II",
+   "v": "Gümüş II"
+  },
+  {
+   "k": "Gümüş II ·",
+   "v": "Gümüş II ·"
+  },
+  {
+   "k": "Gümüş II-yə",
+   "v": "Gümüş II'ye"
+  },
+  {
+   "k": "Gümüşə",
+   "v": "Gümüş'e"
+  },
+  {
+   "k": "Qızıl III",
+   "v": "Altın III"
+  },
+  {
+   "k": "Qızıl III ·",
+   "v": "Altın III ·"
+  },
+  {
+   "k": "Qızıl III-ə",
+   "v": "Altın III'e"
+  },
+  {
+   "k": "Qızıla",
+   "v": "Altın'a"
+  },
+  {
+   "k": "Platin",
+   "v": "Platin"
+  },
+  {
+   "k": "Platin IV",
+   "v": "Platin IV"
+  },
+  {
+   "k": "Platin IV ·",
+   "v": "Platin IV ·"
+  },
+  {
+   "k": "Platin IV-ə",
+   "v": "Platin IV'e"
+  },
+  {
+   "k": "Platinə",
+   "v": "Platin'e"
+  },
+  {
+   "k": "Almaz",
+   "v": "Elmas"
+  },
+  {
+   "k": "Almaz V",
+   "v": "Elmas V"
+  },
+  {
+   "k": "Almaz V ·",
+   "v": "Elmas V ·"
+  },
+  {
+   "k": "Almaz V-ə",
+   "v": "Elmas V'e"
+  },
+  {
+   "k": "Almaza",
+   "v": "Elmas'a"
+  },
+  {
+   "k": "Usta",
+   "v": "Usta"
+  },
+  {
+   "k": "Usta VI",
+   "v": "Usta VI"
+  },
+  {
+   "k": "Usta VI ·",
+   "v": "Usta VI ·"
+  },
+  {
+   "k": "Usta VI-ya",
+   "v": "Usta VI'ya"
+  },
+  {
+   "k": "Ustaya",
+   "v": "Usta'ya"
+  },
+  {
+   "k": "Qrossmeyster",
+   "v": "Büyük Usta"
+  },
+  {
+   "k": "Qrossmeyster QM",
+   "v": "Büyük Usta"
+  },
+  {
+   "k": "Qrossmeyster QM ·",
+   "v": "Büyük Usta ·"
+  },
+  {
+   "k": "Qrossmeyster QM-ə",
+   "v": "Büyük Usta'ya"
+  },
+  {
+   "k": "Qrossmeysterə",
+   "v": "Büyük Usta'ya"
+  },
+  {
+   "k": "Klassik",
+   "v": "Klasik"
+  },
+  {
+   "k": "Abanoz",
+   "v": "Abanoz"
+  },
+  {
+   "k": "Al Qan",
+   "v": "Al Kan"
+  },
+  {
+   "k": "Okean",
+   "v": "Okyanus"
+  },
+  {
+   "k": "Fil Sümüyü",
+   "v": "Fildişi"
+  },
+  {
+   "k": "Əjdaha",
+   "v": "Ejderha"
+  },
+  {
+   "k": "Aurum",
+   "v": "Aurum"
+  },
+  {
+   "k": "Çempion",
+   "v": "Şampiyon"
+  },
+  {
+   "k": "Elit",
+   "v": "Elit"
+  },
+  {
+   "k": "Əfsanə",
+   "v": "Efsane"
+  },
+  {
+   "k": "Xəzər gecəsi",
+   "v": "Hazar Gecesi"
+  },
+  {
+   "k": "Xəzər Gecəsi",
+   "v": "Hazar Gecesi"
+  },
+  {
+   "k": "Klassik Yaşıl",
+   "v": "Klasik Yeşil"
+  },
+  {
+   "k": "Kral Mavisi",
+   "v": "Kraliyet Mavisi"
+  },
+  {
+   "k": "Buz",
+   "v": "Buz"
+  },
+  {
+   "k": "Bordo",
+   "v": "Bordo"
+  },
+  {
+   "k": "Gecəyarı",
+   "v": "Gece Yarısı"
+  },
+  {
+   "k": "Pastel",
+   "v": "Pastel"
+  },
+  {
+   "k": "Kral Daşları",
+   "v": "Kraliyet Topları"
+  },
+  {
+   "k": "Nuar",
+   "v": "Noir"
+  },
+  {
+   "k": "Şahdağ Kəhrəbası",
+   "v": "Şahdağ Kehribarı"
+  },
+  {
+   "k": "Gecə Bənövşəsi",
+   "v": "Gece Menekşesi"
+  },
+  {
+   "k": "Gecə",
+   "v": "Gece"
+  },
+  {
+   "k": "Bənövşəsi",
+   "v": "Menekşesi"
+  },
+  {
+   "k": "Gecə mavisi",
+   "v": "Gece Mavisi"
+  },
+  {
+   "k": "Saray daşları",
+   "v": "Saray Topları"
+  },
+  {
+   "k": "KLASSİK YAŞIL STOLU · 1-Cİ FREYM",
+   "v": "KLASİK YEŞİL MASASI · 1. FRAME"
+  },
+  {
+   "k": "KRAL MAVİSİ STOLU · 1-Cİ FREYM",
+   "v": "KRALİYET MAVİSİ MASASI · 1. FRAME"
+  },
+  {
+   "k": "BUZ STOLU · 1-Cİ FREYM",
+   "v": "BUZ MASASI · 1. FRAME"
+  },
+  {
+   "k": "BORDO STOLU · 1-Cİ FREYM",
+   "v": "BORDO MASASI · 1. FRAME"
+  },
+  {
+   "k": "GECƏYARI STOLU · 1-Cİ FREYM",
+   "v": "GECE YARISI MASASI · 1. FRAME"
+  },
+  {
+   "k": "ELİT STOLU · 1-Cİ FREYM",
+   "v": "ELİT MASASI · 1. FRAME"
+  },
+  {
+   "k": "{0} stolu · 1-ci freym",
+   "v": "{0} masası · 1. frame"
+  },
+  {
+   "k": "stolu · 1-ci freym",
+   "v": "masası · 1. frame"
+  },
+  {
+   "k": "ZÜMRÜD GECƏ STOLU · 1-Cİ FREYM",
+   "v": "ZÜMRÜT GECE MASASI · 1. FRAME"
+  },
+  {
+   "k": "EV SAHİBİ STOLU",
+   "v": "EV SAHİBİ MASASI"
+  },
+  {
+   "k": "Başlayır",
+   "v": "Başlıyor"
+  },
+  {
+   "k": "Ustalıq · 214 qələbə",
+   "v": "Ustalık · 214 galibiyet"
+  },
+  {
+   "k": "Ustalıq · 88 qələbə",
+   "v": "Ustalık · 88 galibiyet"
+  },
+  {
+   "k": "Ustalıq · {0} qələbə",
+   "v": "Ustalık · {0} galibiyet"
+  },
+  {
+   "k": "Ustalıq ·",
+   "v": "Ustalık ·"
+  },
+  {
+   "k": "qələbə",
+   "v": "galibiyet"
+  },
+  {
+   "k": "Ayarlar",
+   "v": "Ayarlar"
+  },
+  {
+   "k": "Zərbədə yaxınlaşma",
+   "v": "Vuruşta yakınlaştır"
+  },
+  {
+   "k": "Vibrasiya",
+   "v": "Titreşim"
+  },
+  {
+   "k": "Nişan xətti",
+   "v": "Nişan çizgisi"
+  },
+  {
+   "k": "SƏS",
+   "v": "SES"
+  },
+  {
+   "k": "Musiqi",
+   "v": "Müzik"
+  },
+  {
+   "k": "Effektlər",
+   "v": "Efektler"
+  },
+  {
+   "k": "HESAB",
+   "v": "HESAP"
+  },
+  {
+   "k": "Dil",
+   "v": "Dil"
+  },
+  {
+   "k": "Bildirişlər",
+   "v": "Bildirimler"
+  },
+  {
+   "k": "Matç, turnir",
+   "v": "Maç, turnuva"
+  },
+  {
+   "k": "Alışları bərpa et",
+   "v": "Satın alımları geri yükle"
+  },
+  {
+   "k": "Məxfilik siyasəti",
+   "v": "Gizlilik politikası"
+  },
+  {
+   "k": "Hesabı sil",
+   "v": "Hesabı sil"
+  },
+  {
+   "k": "KLUB DOSTLARI",
+   "v": "KULÜP ARKADAŞLARI"
+  },
+  {
+   "k": "Dostlar",
+   "v": "Arkadaşlar"
+  },
+  {
+   "k": "DOST DUELİ YARAT",
+   "v": "ARKADAŞ DÜELLOSU KUR"
+  },
+  {
+   "k": "Reytinqə təsir etmir · revanş istənilən qədər",
+   "v": "Dereceyi etkilemez · sınırsız rövanş"
+  },
+  {
+   "k": "OYUNÇU AXTAR",
+   "v": "OYUNCU ARA"
+  },
+  {
+   "k": "DOSTUN KODU İLƏ QOŞUL",
+   "v": "ARKADAŞ KODUYLA KATIL"
+  },
+  {
+   "k": "OFLAYN",
+   "v": "ÇEVRİMDIŞI"
+  },
+  {
+   "k": "Ad və ya ID",
+   "v": "Ad veya ID"
+  },
+  {
+   "k": "5 simvollu kod",
+   "v": "5 karakterli kod"
+  },
+  {
+   "k": "Kod köçürüldü: dostuna göndər",
+   "v": "Kod kopyalandı: arkadaşına gönder"
+  },
+  {
+   "k": "Kod 5 simvoldur",
+   "v": "Kod 5 karakterdir"
+  },
+  {
+   "k": "Belə kod tapılmadı",
+   "v": "Böyle bir kod bulunamadı"
+  },
+  {
+   "k": "№ 214 · 28 NOYABR",
+   "v": "№ 214 · 28 KASIM"
+  },
+  {
+   "k": "Günün zərbəsi",
+   "v": "Günün vuruşu"
+  },
+  {
+   "k": "Günün",
+   "v": "Günün"
+  },
+  {
+   "k": "zərbəsi",
+   "v": "vuruşu"
+  },
+  {
+   "k": "6 GÜN",
+   "v": "6 GÜN"
+  },
+  {
+   "k": "Bir zərbə ilə",
+   "v": "Tek vuruşta"
+  },
+  {
+   "k": "-ü sol yan luzaya sal, ağ",
+   "v": "'ü sol yan cebe at, beyaz"
+  },
+  {
+   "k": "daş bortdan qayıdıb",
+   "v": "top banttan dönüp"
+  },
+  {
+   "k": "-i küncə aparsın.",
+   "v": "'i köşeye götürsün."
+  },
+  {
+   "k": "Zərbəni qur",
+   "v": "Vuruşu kur"
+  },
+  {
+   "k": "Qara ebonit, yaqut lak və qızılı birləşmə həlqəsi. Hər",
+   "v": "Siyah ebonit, yakut cila ve altın bağlantı halkası. Her"
+  },
+  {
+   "k": "nüsxə nömrəlidir; tiraj bitəndə bir daha satılmır.",
+   "v": "kopya numaralıdır; tükenince bir daha satılmaz."
+  },
+  {
+   "k": "Tiraj {0} nüsxə; bitəndə bir daha satılmır.",
+   "v": "{0} adet; tükenince bir daha satılmaz."
+  },
+  {
+   "k": "Tiraj",
+   "v": "Adet"
+  },
+  {
+   "k": "nüsxə; bitəndə bir daha satılmır.",
+   "v": "adet; tükenince bir daha satılmaz."
+  },
+  {
+   "k": "Əl işi kiy,",
+   "v": "El yapımı ıstaka,"
+  },
+  {
+   "k": "· məşq",
+   "v": "· antrenman"
+  },
+  {
+   "k": "MATERİAL",
+   "v": "MALZEME"
+  },
+  {
+   "k": "Ebonit",
+   "v": "Ebonit"
+  },
+  {
+   "k": "UC",
+   "v": "UÇ"
+  },
+  {
+   "k": "EFFEKT",
+   "v": "EFEKT"
+  },
+  {
+   "k": "Yaqut iz",
+   "v": "Yakut iz"
+  },
+  {
+   "k": "NÖV",
+   "v": "TÜR"
+  },
+  {
+   "k": "NADİRLİK",
+   "v": "NADİRLİK"
+  },
+  {
+   "k": "TİRAJ",
+   "v": "ADET"
+  },
+  {
+   "k": "Yalnız görünüş · zərbəyə təsir etmir",
+   "v": "Yalnızca görünüm · vuruşu etkilemez"
+  },
+  {
+   "k": "USTALIQ · QƏLƏBƏLƏRLƏ AÇILIR",
+   "v": "USTALIK · GALİBİYETLERLE AÇILIR"
+  },
+  {
+   "k": "Baza",
+   "v": "Temel"
+  },
+  {
+   "k": "Həkk",
+   "v": "Gravür"
+  },
+  {
+   "k": "Parıltı",
+   "v": "Parıltı"
+  },
+  {
+   "k": "Aura",
+   "v": "Aura"
+  },
+  {
+   "k": "NÖMRƏN",
+   "v": "NUMARAN"
+  },
+  {
+   "k": "Taxılıb",
+   "v": "Takılı"
+  },
+  {
+   "k": "Tax",
+   "v": "Tak"
+  },
+  {
+   "k": "Turnir mükafatı",
+   "v": "Turnuva ödülü"
+  },
+  {
+   "k": "· Təsdiqlə",
+   "v": "· Onayla"
+  },
+  {
+   "k": "Matçda sənin stolun: mahud və bort bu rəngdə.",
+   "v": "Maçlarda senin masan: çuha ve bantlar bu renkte."
+  },
+  {
+   "k": "Bütün 16 daş bu üslubda.",
+   "v": "16 topun hepsi bu tarzda."
+  },
+  {
+   "k": "Əl işi kiy, {0} seriyadan.",
+   "v": "El yapımı ıstaka, {0} seriden."
+  },
+  {
+   "k": "Əl işi kiy, adi seriyadan.",
+   "v": "El yapımı ıstaka, sıradan seriden."
+  },
+  {
+   "k": "Əl işi kiy, nadir seriyadan.",
+   "v": "El yapımı ıstaka, nadir seriden."
+  },
+  {
+   "k": "Əl işi kiy, epik seriyadan.",
+   "v": "El yapımı ıstaka, epik seriden."
+  },
+  {
+   "k": "Əl işi kiy, əfsanəvi seriyadan.",
+   "v": "El yapımı ıstaka, efsanevi seriden."
+  },
+  {
+   "k": "Əl işi kiy, mifik seriyadan.",
+   "v": "El yapımı ıstaka, mitik seriden."
+  },
+  {
+   "k": "MÖVSÜM 3 · XƏZƏR GECƏSİ",
+   "v": "SEZON 3 · HAZAR GECESİ"
+  },
+  {
+   "k": "Klub",
+   "v": "Kulüp"
+  },
+  {
+   "k": "12 gün",
+   "v": "12 gün"
+  },
+  {
+   "k": "{0} gün",
+   "v": "{0} gün"
+  },
+  {
+   "k": "15-ci səviyyəyə",
+   "v": "15. seviyeye"
+  },
+  {
+   "k": "{0} səviyyəyə",
+   "v": "{0} seviyeye"
+  },
+  {
+   "k": "Son səviyyə",
+   "v": "Son seviye"
+  },
+  {
+   "k": "PULSUZ",
+   "v": "ÜCRETSİZ"
+  },
+  {
+   "k": "PREMİUM",
+   "v": "PREMİUM"
+  },
+  {
+   "k": "250 Təbaşir",
+   "v": "250 Tebeşir"
+  },
+  {
+   "k": "300 Təbaşir",
+   "v": "300 Tebeşir"
+  },
+  {
+   "k": "400 Təbaşir",
+   "v": "400 Tebeşir"
+  },
+  {
+   "k": "60 Qızıl",
+   "v": "60 Altın"
+  },
+  {
+   "k": "80 Qızıl",
+   "v": "80 Altın"
+  },
+  {
+   "k": "Avatar çərçivə",
+   "v": "Avatar çerçevesi"
+  },
+  {
+   "k": "Qızılı luza",
+   "v": "Altın cep"
+  },
+  {
+   "k": "effekti",
+   "v": "efekti"
+  },
+  {
+   "k": "Qırış izi · Qor",
+   "v": "Açılış izi · Köz"
+  },
+  {
+   "k": "Emosiya",
+   "v": "İfade"
+  },
+  {
+   "k": "Mövsüm kiyi",
+   "v": "Sezon ıstakası"
+  },
+  {
+   "k": "Premium aç",
+   "v": "Premium'u aç"
+  },
+  {
+   "k": "Premium açıqdır",
+   "v": "Premium açık"
+  },
+  {
+   "k": "Premium+",
+   "v": "Premium+"
+  },
+  {
+   "k": "Premium+ açıqdır",
+   "v": "Premium+ açık"
+  },
+  {
+   "k": "9.99 $ · +10 səv.",
+   "v": "9.99 $ · +10 sv."
+  },
+  {
+   "k": "{0} Qızıl · +{1} səv.",
+   "v": "{0} Altın · +{1} sv."
+  },
+  {
+   "k": "Qızıl çatmır: {0} lazımdır",
+   "v": "Altın yetmiyor: {0} gerekli"
+  },
+  {
+   "k": "{0} Qızıl ödəniləcək. Təsdiq üçün yenə toxun.",
+   "v": "{0} Altın ödenecek. Onaylamak için tekrar dokun."
+  },
+  {
+   "k": "Klub Pass",
+   "v": "Kulüp Pass"
+  },
+  {
+   "k": "Klub Pass XP",
+   "v": "Kulüp Pass XP"
+  },
+  {
+   "k": "Mövsüm {0}",
+   "v": "Sezon {0}"
+  },
+  {
+   "k": "MÖVSÜM 3",
+   "v": "SEZON 3"
+  },
+  {
+   "k": "MÖVSÜM 3 · 12 GÜN",
+   "v": "SEZON 3 · 12 GÜN"
+  },
+  {
+   "k": "Bakı payızı",
+   "v": "Bakü Sonbaharı"
+  },
+  {
+   "k": "Qızıl yarpaq",
+   "v": "Altın Yaprak"
+  },
+  {
+   "k": "Qış kuboku",
+   "v": "Kış Kupası"
+  },
+  {
+   "k": "Novruz",
+   "v": "Nevruz"
+  },
+  {
+   "k": "Bahar duelləri",
+   "v": "Bahar Düelloları"
+  },
+  {
+   "k": "Qız qalası",
+   "v": "Kız Kulesi"
+  },
+  {
+   "k": "Yay gecələri",
+   "v": "Yaz Geceleri"
+  },
+  {
+   "k": "Şirvan",
+   "v": "Şirvan"
+  },
+  {
+   "k": "Neft daşları",
+   "v": "Neft Taşları"
+  },
+  {
+   "k": "Qarabağ",
+   "v": "Karabağ"
+  },
+  {
+   "k": "Abşeron",
+   "v": "Abşeron"
+  },
+  {
+   "k": "Liqa",
+   "v": "Lig"
+  },
+  {
+   "k": "Turnirlər",
+   "v": "Turnuvalar"
+  },
+  {
+   "k": "12 gün qalıb",
+   "v": "12 gün kaldı"
+  },
+  {
+   "k": "{0} qalıb",
+   "v": "{0} kaldı"
+  },
+  {
+   "k": "Qlobal",
+   "v": "Global"
+  },
+  {
+   "k": "Azərbaycan",
+   "v": "Azerbaycan"
+  },
+  {
+   "k": "Bakı",
+   "v": "Bakü"
+  },
+  {
+   "k": "Bu həftə",
+   "v": "Bu hafta"
+  },
+  {
+   "k": "Bu siyahı tezliklə",
+   "v": "Bu liste yakında"
+  },
+  {
+   "k": "Reytinqli",
+   "v": "Dereceli"
+  },
+  {
+   "k": "8-top · 1 qarşı 1 · ~4 dəq",
+   "v": "8 Top · 1'e 1 · ~4 dk"
+  },
+  {
+   "k": "58 xal",
+   "v": "58 puan"
+  },
+  {
+   "k": "xal",
+   "v": "puan"
+  },
+  {
+   "k": "{0} xal",
+   "v": "{0} puan"
+  },
+  {
+   "k": "Yeni · 6 gün",
+   "v": "Yeni · 6 gün"
+  },
+  {
+   "k": "Sürətli kubok",
+   "v": "Hızlı Kupa"
+  },
+  {
+   "k": "5 / 8 nəfər",
+   "v": "5 / 8 kişi"
+  },
+  {
+   "k": "{0} / {1} nəfər",
+   "v": "{0} / {1} kişi"
+  },
+  {
+   "k": "Giriş pulsuz",
+   "v": "Giriş ücretsiz"
+  },
+  {
+   "k": "GİRİŞ PULSUZ",
+   "v": "GİRİŞ ÜCRETSİZ"
+  },
+  {
+   "k": "Məşq",
+   "v": "Antrenman"
+  },
+  {
+   "k": "məşq",
+   "v": "antrenman"
+  },
+  {
+   "k": "Oflayn",
+   "v": "Çevrimdışı"
+  },
+  {
+   "k": "GÜNDƏLİK TAPŞIRIQLAR",
+   "v": "GÜNLÜK GÖREVLER"
+  },
+  {
+   "k": "Gündəlik tapşırıqlar",
+   "v": "Günlük görevler"
+  },
+  {
+   "k": "{0} hazır",
+   "v": "{0} hazır"
+  },
+  {
+   "k": "3 matç qazan",
+   "v": "3 maç kazan"
+  },
+  {
+   "k": "Bort zərbəsi ilə 2 daş sal",
+   "v": "Banttan 2 top sok"
+  },
+  {
+   "k": "Vitrin",
+   "v": "Vitrin"
+  },
+  {
+   "k": "Kiylər",
+   "v": "Istakalar"
+  },
+  {
+   "k": "Stollar",
+   "v": "Masalar"
+  },
+  {
+   "k": "Daşlar",
+   "v": "Toplar"
+  },
+  {
+   "k": "MİFİK · MƏHDUD",
+   "v": "MİTİK · SINIRLI"
+  },
+  {
+   "k": "Nömrəli kiy · tiraj 500",
+   "v": "Numaralı ıstaka · 500 adet"
+  },
+  {
+   "k": "{0} · tiraj {1}",
+   "v": "{0} · {1} adet"
+  },
+  {
+   "k": "· tiraj",
+   "v": "· adet"
+  },
+  {
+   "k": "tiraj",
+   "v": "adet"
+  },
+  {
+   "k": "Qalıb",
+   "v": "Kalan"
+  },
+  {
+   "k": "GÜNDƏLİK TƏKLİFLƏR",
+   "v": "GÜNLÜK FIRSATLAR"
+  },
+  {
+   "k": "Başlanğıc paketi",
+   "v": "Başlangıç paketi"
+  },
+  {
+   "k": "Nadir kiy + 300 Qızıl · bir dəfə",
+   "v": "Nadir ıstaka + 300 Altın · tek sefer"
+  },
+  {
+   "k": "1 866 xal",
+   "v": "1 866 puan"
+  },
+  {
+   "k": "Kiy ustalığı",
+   "v": "Istaka ustalığı"
+  },
+  {
+   "k": "DƏQİQLİK",
+   "v": "İSABET"
+  },
+  {
+   "k": "SERİYA",
+   "v": "SERİ"
+  },
+  {
+   "k": "MÜDDƏT",
+   "v": "SÜRE"
+  },
+  {
+   "k": "Revanş",
+   "v": "Rövanş"
+  },
+  {
+   "k": "Lobbiyə qayıt",
+   "v": "Lobiye dön"
+  },
+  {
+   "k": "Qələbə",
+   "v": "Zafer"
+  },
+  {
+   "k": "Məğlubiyyət",
+   "v": "Mağlubiyet"
+  },
+  {
+   "k": "Kubok cədvəli",
+   "v": "Kupa tablosu"
+  },
+  {
+   "k": "Düzlər",
+   "v": "Düzler"
+  },
+  {
+   "k": "Zolaqlılar",
+   "v": "Çizgililer"
+  },
+  {
+   "k": "Stol açıqdır",
+   "v": "Masa açık"
+  },
+  {
+   "k": "Düzlər · 18 san",
+   "v": "Düzler · 18 sn"
+  },
+  {
+   "k": "san",
+   "v": "sn"
+  },
+  {
+   "k": "{0} san",
+   "v": "{0} sn"
+  },
+  {
+   "k": "Sənin növbən",
+   "v": "Sıra sende"
+  },
+  {
+   "k": "FREYM 1 · ZƏRBƏ 3",
+   "v": "FRAME 1 · VURUŞ 3"
+  },
+  {
+   "k": "FREYM 1 · ZƏRBƏ",
+   "v": "FRAME 1 · VURUŞ"
+  },
+  {
+   "k": "FREYM {0} · ZƏRBƏ {1}",
+   "v": "FRAME {0} · VURUŞ {1}"
+  },
+  {
+   "k": "Top əldədir: ağ topu sürüşdür",
+   "v": "Top elde: beyaz topu sürükle"
+  },
+  {
+   "k": "Qırış sənindir",
+   "v": "Açılış senin"
+  },
+  {
+   "k": "Rəqib düşünür…",
+   "v": "Rakip düşünüyor…"
+  },
+  {
+   "k": "oynayır…",
+   "v": "oynuyor…"
+  },
+  {
+   "k": "{0} oynayır…",
+   "v": "{0} oynuyor…"
+  },
+  {
+   "k": "Faul: ağ top luzaya düşdü",
+   "v": "Faul: beyaz top cebe düştü"
+  },
+  {
+   "k": "Faul: heç bir topa dəymədi",
+   "v": "Faul: hiçbir topa değmedi"
+  },
+  {
+   "k": "Faul: yanlış topa dəydi",
+   "v": "Faul: yanlış topa değdi"
+  },
+  {
+   "k": "Faul: top borta çatmadı",
+   "v": "Faul: top banda ulaşmadı"
+  },
+  {
+   "k": "Sən bütövləri vurursan",
+   "v": "Sen düzleri oynuyorsun"
+  },
+  {
+   "k": "Sən zolaqlıları vurursan",
+   "v": "Sen çizgilileri oynuyorsun"
+  },
+  {
+   "k": "Davam et!",
+   "v": "Devam et!"
+  },
+  {
+   "k": "davam edir",
+   "v": "devam ediyor"
+  },
+  {
+   "k": "{0} davam edir",
+   "v": "{0} devam ediyor"
+  },
+  {
+   "k": "Təslim olmaq üçün yenə toxun",
+   "v": "Pes etmek için tekrar dokun"
+  },
+  {
+   "k": "Vaxtın bitdi: rəqibin əlində top",
+   "v": "Süren doldu: top rakibin elinde"
+  },
+  {
+   "k": "Rəqibin vaxtı bitdi: top əlindədir",
+   "v": "Rakibin süresi doldu: top elinde"
+  },
+  {
+   "k": "Rəqib qayıtdı",
+   "v": "Rakip döndü"
+  },
+  {
+   "k": "Rəqib bağlantını itirdi",
+   "v": "Rakibin bağlantısı koptu"
+  },
+  {
+   "k": "Zərbə qəbul edilmədi",
+   "v": "Vuruş kabul edilmedi"
+  },
+  {
+   "k": "Matç bərpa olundu",
+   "v": "Maç geri yüklendi"
+  },
+  {
+   "k": "Bağlantı kəsildi, bərpa olunur…",
+   "v": "Bağlantı koptu, yeniden bağlanılıyor…"
+  },
+  {
+   "k": "Rəqib oyunu tərk etdi",
+   "v": "Rakip oyunu terk etti"
+  },
+  {
+   "k": "Bağlantı vaxtında bərpa olunmadı",
+   "v": "Bağlantı zamanında kurulamadı"
+  },
+  {
+   "k": "Rəqib təslim oldu",
+   "v": "Rakip pes etti"
+  },
+  {
+   "k": "Təslim oldun",
+   "v": "Pes ettin"
+  },
+  {
+   "k": "8 nömrəli top qaydaya zidd düşdü",
+   "v": "8 numaralı top kural dışı düştü"
+  },
+  {
+   "k": "8 nömrəli top luzada",
+   "v": "8 numaralı top cepte"
+  },
+  {
+   "k": "Rəqib 8-i saldı",
+   "v": "Rakip 8'i soktu"
+  },
+  {
+   "k": "8 nömrəli top vaxtından əvvəl düşdü",
+   "v": "8 numaralı top erken düştü"
+  },
+  {
+   "k": "Dost oyunu",
+   "v": "Arkadaş maçı"
+  },
+  {
+   "k": "QRAN-PRİ KİYİ",
+   "v": "GRAND PRİX ISTAKASI"
+  },
+  {
+   "k": "bəyənmə",
+   "v": "beğeni"
+  },
+  {
+   "k": "VIP",
+   "v": "VIP"
+  },
+  {
+   "k": "Vitrini düzəlt",
+   "v": "Vitrini düzenle"
+  },
+  {
+   "k": "MATÇ",
+   "v": "MAÇ"
+  },
+  {
+   "k": "QƏLƏBƏ",
+   "v": "GALİBİYET"
+  },
+  {
+   "k": "QƏLƏBƏ %",
+   "v": "GALİBİYET %"
+  },
+  {
+   "k": "KUBOK",
+   "v": "KUPA"
+  },
+  {
+   "k": "KOLLEKSİYA",
+   "v": "KOLEKSİYON"
+  },
+  {
+   "k": "MASA SEÇ",
+   "v": "MASA SEÇ"
+  },
+  {
+   "k": "Reytinqli duel",
+   "v": "Dereceli düello"
+  },
+  {
+   "k": "8-top · liqa xalı · 25 san zərbə",
+   "v": "8 Top · lig puanı · 25 sn vuruş"
+  },
+  {
+   "k": "Dost dueli",
+   "v": "Arkadaş düellosu"
+  },
+  {
+   "k": "Kod və ya link · reytinqə təsirsiz",
+   "v": "Kod veya link · derecesiz"
+  },
+  {
+   "k": "Sürətli kubok başlayır ·",
+   "v": "Hızlı Kupa başlıyor ·"
+  },
+  {
+   "k": "Məşq · bota qarşı",
+   "v": "Antrenman · bota karşı"
+  },
+  {
+   "k": "İnternetsiz də işləyir",
+   "v": "İnternetsiz de çalışır"
+  },
+  {
+   "k": "Asan",
+   "v": "Kolay"
+  },
+  {
+   "k": "Orta",
+   "v": "Orta"
+  },
+  {
+   "k": "Çətin",
+   "v": "Zor"
+  },
+  {
+   "k": "9-top",
+   "v": "9 Top"
+  },
+  {
+   "k": "3–4 dəqiqəlik matç",
+   "v": "3–4 dakikalık maç"
+  },
+  {
+   "k": "Rus bilyardı",
+   "v": "Rus bilardosu"
+  },
+  {
+   "k": "Sərbəst piramida",
+   "v": "Serbest piramit"
+  },
+  {
+   "k": "Rəqib axtarılır",
+   "v": "Rakip aranıyor"
+  },
+  {
+   "k": "00:08 · ±60 xal pəncərəsi",
+   "v": "00:08 · ±60 puan aralığı"
+  },
+  {
+   "k": "xal pəncərəsi",
+   "v": "puan aralığı"
+  },
+  {
+   "k": "±{0} xal pəncərəsi",
+   "v": "±{0} puan aralığı"
+  },
+  {
+   "k": "Məşq rəqibi tapılır…",
+   "v": "Antrenman rakibi bulunuyor…"
+  },
+  {
+   "k": "BİLYARD KLUBU",
+   "v": "BİLARDO KULÜBÜ"
+  },
+  {
+   "k": "Bacarıq qalib gətirir.",
+   "v": "Yetenek kazandırır."
+  },
+  {
+   "k": "Üslub hamıya görünür.",
+   "v": "Tarzını herkes görür."
+  },
+  {
+   "k": "Qonaq kimi başla",
+   "v": "Misafir olarak başla"
+  },
+  {
+   "k": "Apple ilə davam et",
+   "v": "Apple ile devam et"
+  },
+  {
+   "k": "Google ilə davam et",
+   "v": "Google ile devam et"
+  },
+  {
+   "k": "Şərtlər",
+   "v": "Şartlar"
+  },
+  {
+   "k": "Məxfilik",
+   "v": "Gizlilik"
+  },
+  {
+   "k": "Hesab bağlama tezliklə; indi qonaq hesabı ilə oynayırsan",
+   "v": "Hesap bağlama yakında; şimdilik misafir hesabıyla oynuyorsun"
+  },
+  {
+   "k": "SEÇMƏ GEDİR",
+   "v": "ELEME SÜRÜYOR"
+  },
+  {
+   "k": "Seçmə gedir",
+   "v": "Eleme sürüyor"
+  },
+  {
+   "k": "Seçmə bağlıdır",
+   "v": "Eleme kapalı"
+  },
+  {
+   "k": "Ən yaxşı 10 oyunun xalı sayılır. İlk 16 nəfər",
+   "v": "En iyi 10 oyunun puanı sayılır. İlk 16 kişi"
+  },
+  {
+   "k": "canlı finala çıxır.",
+   "v": "canlı finale çıkar."
+  },
+  {
+   "k": "YERİN",
+   "v": "SIRAN"
+  },
+  {
+   "k": "XAL",
+   "v": "PUAN"
+  },
+  {
+   "k": "№ 001–003 kiy + kubok",
+   "v": "№ 001–003 ıstaka + kupa"
+  },
+  {
+   "k": "Seçmə oyna",
+   "v": "Eleme oyna"
+  },
+  {
+   "k": "Cümə açılır",
+   "v": "Cuma açılır"
+  },
+  {
+   "k": "8 nəfər · pley-off · ~15 dəq",
+   "v": "8 kişi · eleme · ~15 dk"
+  },
+  {
+   "k": "Qoşuldun",
+   "v": "Katıldın"
+  },
+  {
+   "k": "Qoşul",
+   "v": "Katıl"
+  },
+  {
+   "k": "Günün kuboku",
+   "v": "Günün kupası"
+  },
+  {
+   "k": "64 nəfər · bu gün 20:00",
+   "v": "64 kişi · bugün 20:00"
+  },
+  {
+   "k": "Canlı · Bakı kuboku finalı",
+   "v": "Canlı · Bakü Kupası finali"
+  },
+  {
+   "k": "Rauf_8ball – Elvin.cue · 1 240 izləyici",
+   "v": "Rauf_8ball – Elvin.cue · 1 240 izleyici"
+  },
+  {
+   "k": "Həftəsonu Qran-prisi",
+   "v": "Hafta Sonu Grand Prix"
+  },
+  {
+   "k": "Pley-off · 8 nəfər",
+   "v": "Eleme · 8 kişi"
+  },
+  {
+   "k": "Sürətli",
+   "v": "Hızlı"
+  },
+  {
+   "k": "kubok",
+   "v": "kupa"
+  },
+  {
+   "k": "Çeyrək final",
+   "v": "Çeyrek final"
+  },
+  {
+   "k": "Yarımfinal",
+   "v": "Yarı final"
+  },
+  {
+   "k": "Final",
+   "v": "Final"
+  },
+  {
+   "k": "Oyunçular toplanır",
+   "v": "Oyuncular toplanıyor"
+  },
+  {
+   "k": "{0} san sonra boş yerlərə məşq rəqibləri gəlir",
+   "v": "{0} sn sonra boş yerlere antrenman rakipleri gelir"
+  },
+  {
+   "k": "Kubok başlayır…",
+   "v": "Kupa başlıyor…"
+  },
+  {
+   "k": "Kubokdan çıx",
+   "v": "Kupadan çık"
+  },
+  {
+   "k": "Kubok bitdi",
+   "v": "Kupa bitti"
+  },
+  {
+   "k": "Qalib: {0}",
+   "v": "Kazanan: {0}"
+  },
+  {
+   "k": "Mükafatlar",
+   "v": "Ödüller"
+  },
+  {
+   "k": "1-ci yer",
+   "v": "1. sıra"
+  },
+  {
+   "k": "2-ci yer",
+   "v": "2. sıra"
+  },
+  {
+   "k": "3–4-cü yer",
+   "v": "3–4. sıra"
+  },
+  {
+   "k": "5–8-ci yer",
+   "v": "5–8. sıra"
+  },
+  {
+   "k": "{0}-ci yer!",
+   "v": "{0}. sıra!"
+  },
+  {
+   "k": "{0}-ci yer",
+   "v": "{0}. sıra"
+  },
+  {
+   "k": "{0} yer",
+   "v": "{0} sıra"
+  },
+  {
+   "k": "Kubok sənindir",
+   "v": "Kupa senin"
+  },
+  {
+   "k": "Kubok sənindir!",
+   "v": "Kupa senin!"
+  },
+  {
+   "k": "Yenidən qoşul",
+   "v": "Yeniden katıl"
+  },
+  {
+   "k": "Sən çıxdın, kubok davam edir",
+   "v": "Elendin, kupa sürüyor"
+  },
+  {
+   "k": "{0}-də ×{1}",
+   "v": "{0}: ×{1}"
+  },
+  {
+   "k": "{0}-ci",
+   "v": "{0}."
+  },
+  {
+   "k": "{0}-cı",
+   "v": "{0}."
+  },
+  {
+   "k": "{0}-cu",
+   "v": "{0}."
+  },
+  {
+   "k": "{0}-cü",
+   "v": "{0}."
+  },
+  {
+   "k": "Karyera yolu",
+   "v": "Kariyer yolu"
+  },
+  {
+   "k": "Karyera",
+   "v": "Kariyer"
+  },
+  {
+   "k": "yolu",
+   "v": "yolu"
+  },
+  {
+   "k": "Səviyyə {0} / {1}",
+   "v": "Seviye {0} / {1}"
+  },
+  {
+   "k": "{0} / {1} XP",
+   "v": "{0} / {1} XP"
+  },
+  {
+   "k": "Yolun sonu",
+   "v": "Yolun sonu"
+  },
+  {
+   "k": "Növbəti mərhələ: {0} · {1} səviyyə",
+   "v": "Sonraki aşama: {0} · {1} seviye"
+  },
+  {
+   "k": "Ən yüksək mərhələdəsən",
+   "v": "En yüksek aşamadasın"
+  },
+  {
+   "k": "Yeni mərhələ",
+   "v": "Yeni aşama"
+  },
+  {
+   "k": "Nailiyyətlər",
+   "v": "Başarılar"
+  },
+  {
+   "k": "Nailiyyət",
+   "v": "Başarı"
+  },
+  {
+   "k": "divarı",
+   "v": "duvarı"
+  },
+  {
+   "k": "Açılmış pillələr",
+   "v": "Açılan kademeler"
+  },
+  {
+   "k": "Hər gün yenilənir",
+   "v": "Her gün yenilenir"
+  },
+  {
+   "k": "Gündəlik",
+   "v": "Günlük"
+  },
+  {
+   "k": "tapşırıqlar",
+   "v": "görevler"
+  },
+  {
+   "k": "Bu günün tapşırıqları",
+   "v": "Bugünün görevleri"
+  },
+  {
+   "k": "Yenilənmə {0}",
+   "v": "Yenilenme {0}"
+  },
+  {
+   "k": "Qələbə seriyası",
+   "v": "Galibiyet serisi"
+  },
+  {
+   "k": "dalbadal",
+   "v": "üst üste"
+  },
+  {
+   "k": "Seriya hələ başlamayıb",
+   "v": "Seri henüz başlamadı"
+  },
+  {
+   "k": "{0} qələbədə ×{1}",
+   "v": "{0} galibiyet: ×{1}"
+  },
+  {
+   "k": "{0} · {1} dalbadal",
+   "v": "{0} · üst üste {1}"
+  },
+  {
+   "k": "Seriya · {0} dalbadal",
+   "v": "Seri · üst üste {0}"
+  },
+  {
+   "k": "XP · yeni səviyyə {0}!",
+   "v": "XP · yeni seviye {0}!"
+  },
+  {
+   "k": "XP · səviyyə {0}",
+   "v": "XP · seviye {0}"
+  },
+  {
+   "k": "{0} qələbə dalbadal · qazanc ×{1}",
+   "v": "Üst üste {0} galibiyet · kazanç ×{1}"
+  },
+  {
+   "k": "Səviyyə {0}!",
+   "v": "Seviye {0}!"
+  },
+  {
+   "k": "Nailiyyət: {0}",
+   "v": "Başarı: {0}"
+  },
+  {
+   "k": "Tapşırıq tamamlandı",
+   "v": "Görev tamamlandı"
+  },
+  {
+   "k": "mükafatı götür",
+   "v": "ödülünü al"
+  },
+  {
+   "k": "Həvəskar",
+   "v": "Amatör"
+  },
+  {
+   "k": "Klub oyunçusu",
+   "v": "Kulüp oyuncusu"
+  },
+  {
+   "k": "Peşəkar",
+   "v": "Profesyonel"
+  },
+  {
+   "k": "Ekspert",
+   "v": "Uzman"
+  },
+  {
+   "k": "Isınma",
+   "v": "Isınma"
+  },
+  {
+   "k": "Alovlu seriya",
+   "v": "Alevli seri"
+  },
+  {
+   "k": "Fırtına",
+   "v": "Fırtına"
+  },
+  {
+   "k": "Durdurulmaz",
+   "v": "Durdurulamaz"
+  },
+  {
+   "k": "Əfsanəvi seriya",
+   "v": "Efsanevi seri"
+  },
+  {
+   "k": "{0} matç oyna",
+   "v": "{0} maç oyna"
+  },
+  {
+   "k": "{0} matç qazan",
+   "v": "{0} maç kazan"
+  },
+  {
+   "k": "{0} daş sal",
+   "v": "{0} top sok"
+  },
+  {
+   "k": "Qırışda daş sal",
+   "v": "Açılışta top sok"
+  },
+  {
+   "k": "Reytinqli duel qazan",
+   "v": "Dereceli düello kazan"
+  },
+  {
+   "k": "Bir zərbədə 2 daş sal",
+   "v": "Tek vuruşta 2 top sok"
+  },
+  {
+   "k": "Bir növbədə {0} daş sal",
+   "v": "Tek sırada {0} top sok"
+  },
+  {
+   "k": "Faulsuz qələbə qazan",
+   "v": "Faulsüz kazan"
+  },
+  {
+   "k": "{0} qələbə dalbadal",
+   "v": "Üst üste {0} galibiyet"
+  },
+  {
+   "k": "Qalib",
+   "v": "Galip"
+  },
+  {
+   "k": "Veteran",
+   "v": "Veteran"
+  },
+  {
+   "k": "Daş ovçusu",
+   "v": "Top avcısı"
+  },
+  {
+   "k": "Seriya ustası",
+   "v": "Seri ustası"
+  },
+  {
+   "k": "Masanı təmizlə",
+   "v": "Masayı temizle"
+  },
+  {
+   "k": "Dəqiq qırış",
+   "v": "Kusursuz açılış"
+  },
+  {
+   "k": "Təmiz oyun",
+   "v": "Temiz oyun"
+  },
+  {
+   "k": "Yüksəliş",
+   "v": "Yükseliş"
+  },
+  {
+   "k": "Yolçu",
+   "v": "Yolcu"
+  },
+  {
+   "k": "Kubok qalibi",
+   "v": "Kupa galibi"
+  },
+  {
+   "k": "Kolleksiyaçı",
+   "v": "Koleksiyoncu"
+  },
+  {
+   "k": "Bir zərbədə {0} daş sal",
+   "v": "Tek vuruşta {0} top sok"
+  },
+  {
+   "k": "{0} faulsuz qələbə",
+   "v": "{0} faulsüz galibiyet"
+  },
+  {
+   "k": "{0} reytinqə çat",
+   "v": "{0} derece puanına ulaş"
+  },
+  {
+   "k": "Karyera yolunda {0}-cu səviyyə",
+   "v": "Kariyer yolunda {0}. seviye"
+  },
+  {
+   "k": "{0} dəfə Sürətli kubok qazan",
+   "v": "{0} kez Hızlı Kupa kazan"
+  },
+  {
+   "k": "{0} əşyaya sahib ol",
+   "v": "{0} eşyaya sahip ol"
+  },
+  {
+   "k": "Stolda baxış tezliklə",
+   "v": "Masada önizleme yakında"
+  },
+  {
+   "k": "Hesab, reytinq və əşyalar silinəcək. Təsdiq üçün yenə toxun.",
+   "v": "Hesap, derece ve eşyalar silinecek. Onaylamak için tekrar dokun."
+  },
+  {
+   "k": "Alışlar mağazadan yoxlanılır",
+   "v": "Satın alımlar mağazadan kontrol ediliyor"
+  },
+  {
+   "k": "Bu cihazda mağaza alışı yoxdur",
+   "v": "Bu cihazda mağaza alımı yok"
+  },
+  {
+   "k": "Bu bölmə tezliklə açılır",
+   "v": "Bu bölüm yakında açılıyor"
+  },
+  {
+   "k": "Serverə qoşulmaq olmur",
+   "v": "Sunucuya bağlanılamıyor"
+  },
+  {
+   "k": "Bu əşya yalnız turnirdə qazanılır",
+   "v": "Bu eşya yalnızca turnuvada kazanılır"
+  },
+  {
+   "k": "Qızıl çatmır",
+   "v": "Altın yetmiyor"
+  },
+  {
+   "k": "Təbaşir çatmır: matç oyna",
+   "v": "Tebeşir yetmiyor: maç oyna"
+  },
+  {
+   "k": "Almaq üçün yenə toxun",
+   "v": "Almak için tekrar dokun"
+  },
+  {
+   "k": "Mağaza hələ hazır deyil",
+   "v": "Mağaza henüz hazır değil"
+  },
+  {
+   "k": "Əşya",
+   "v": "Eşya"
+  },
+  {
+   "k": "sənindir və taxıldı",
+   "v": "senin ve takıldı"
+  },
+  {
+   "k": "{0} sənindir və taxıldı",
+   "v": "{0} senin ve takıldı"
+  },
+  {
+   "k": "Hesab silindi",
+   "v": "Hesap silindi"
+  },
+  {
+   "k": "Ad yalnız hərf, rəqəm və boşluqdan ibarət ola bilər",
+   "v": "Ad yalnızca harf, rakam ve boşluk içerebilir"
+  },
+  {
+   "k": "Hesab başqa cihazda açıldı",
+   "v": "Hesap başka bir cihazda açıldı"
+  },
+  {
+   "k": "Balans çatmır",
+   "v": "Bakiye yetersiz"
+  },
+  {
+   "k": "Bu artıq sənindir",
+   "v": "Bu zaten senin"
+  },
+  {
+   "k": "Bütün nüsxələr satılıb",
+   "v": "Tüm kopyalar satıldı"
+  },
+  {
+   "k": "Bu əşya satılmır",
+   "v": "Bu eşya satılık değil"
+  },
+  {
+   "k": "Bu ödəniş artıq istifadə olunub",
+   "v": "Bu ödeme zaten kullanıldı"
+  },
+  {
+   "k": "Mağaza cavab vermir, sonra yenə yoxlanacaq",
+   "v": "Mağaza yanıt vermiyor, sonra tekrar denenecek"
+  },
+  {
+   "k": "Ödəniş təsdiqlənmədi",
+   "v": "Ödeme onaylanmadı"
+  },
+  {
+   "k": "Bu gün",
+   "v": "Bugün"
+  },
+  {
+   "k": "Götür",
+   "v": "Al"
+  },
+  {
+   "k": "Gün {0}",
+   "v": "Gün {0}"
+  },
+  {
+   "k": "Gündəlik bonus",
+   "v": "Günlük bonus"
+  },
+  {
+   "k": "Hər gün gəl, mükafat böyüsün",
+   "v": "Her gün gel, ödül büyüsün"
+  },
+  {
+   "k": "Qazanılır",
+   "v": "Kazanılır"
+  },
+  {
+   "k": "{0} gün dalbadal gəlirsən",
+   "v": "{0} gündür üst üste"
+  },
+  {
+   "k": "Karyera xəritəsi",
+   "v": "Kariyer haritası"
+  },
+  {
+   "k": "Növbəti mükafat",
+   "v": "Sonraki ödül"
+  },
+  {
+   "k": "Bölgə {0}",
+   "v": "Bölge {0}"
+  },
+  {
+   "k": "Məhəllə klubu",
+   "v": "Mahalle kulübü"
+  },
+  {
+   "k": "Şəhər zalı",
+   "v": "Şehir salonu"
+  },
+  {
+   "k": "Bakı bulvarı",
+   "v": "Bakü Bulvarı"
+  },
+  {
+   "k": "İçərişəhər",
+   "v": "İçerişehir"
+  },
+  {
+   "k": "Elit klub",
+   "v": "Elit kulüp"
+  },
+  {
+   "k": "Əfsanələr zalı",
+   "v": "Efsaneler salonu"
+  },
+  {
+   "k": "1/{0} final",
+   "v": "1/{0} final"
+  },
+  {
+   "k": "30 nəfərə qədər; klub cədvəlində birlikdə yarışırsınız",
+   "v": "30 kişiye kadar; kulüp tablosunda birlikte yarışın"
+  },
+  {
+   "k": "6 simvollu kod",
+   "v": "6 karakterli kod"
+  },
+  {
+   "k": "ABŞ",
+   "v": "ABD"
+  },
+  {
+   "k": "Ad ən azı 3 hərf olmalıdır",
+   "v": "Ad en az 3 harf olmalı"
+  },
+  {
+   "k": "Almaniya",
+   "v": "Almanya"
+  },
+  {
+   "k": "Belə klub tapılmadı",
+   "v": "Böyle bir kulüp yok"
+  },
+  {
+   "k": "Birlikdə oynayın",
+   "v": "Birlikte oynayın"
+  },
+  {
+   "k": "Bu adda klub artıq var",
+   "v": "Bu adda kulüp zaten var"
+  },
+  {
+   "k": "Böyük Britaniya",
+   "v": "Birleşik Krallık"
+  },
+  {
+   "k": "Canlı",
+   "v": "Canlı"
+  },
+  {
+   "k": "Gedir",
+   "v": "Sürüyor"
+  },
+  {
+   "k": "Gedir · {0} nəfər",
+   "v": "Sürüyor · {0} kişi"
+  },
+  {
+   "k": "Günün kuboku finalı",
+   "v": "Günün kupası finali"
+  },
+  {
+   "k": "Gürcüstan",
+   "v": "Gürcistan"
+  },
+  {
+   "k": "Haradan",
+   "v": "Nereden"
+  },
+  {
+   "k": "Klub doludur",
+   "v": "Kulüp dolu"
+  },
+  {
+   "k": "Klub yarat",
+   "v": "Kulüp kur"
+  },
+  {
+   "k": "Kluba qoşul",
+   "v": "Kulübe katıl"
+  },
+  {
+   "k": "Klubdan çıx",
+   "v": "Kulüpten çık"
+  },
+  {
+   "k": "Klubun adı",
+   "v": "Kulüp adı"
+  },
+  {
+   "k": "Kod",
+   "v": "Kod"
+  },
+  {
+   "k": "Kod 6 simvoldur",
+   "v": "Kod 6 karakterdir"
+  },
+  {
+   "k": "Kod köçürüldü",
+   "v": "Kod kopyalandı"
+  },
+  {
+   "k": "Kubok matçı",
+   "v": "Kupa maçı"
+  },
+  {
+   "k": "Köçür",
+   "v": "Kopyala"
+  },
+  {
+   "k": "Liqa cədvəli üçün",
+   "v": "Lig tablosu için"
+  },
+  {
+   "k": "Pley-off · {0} nəfər",
+   "v": "Eleme · {0} kişi"
+  },
+  {
+   "k": "Qazaxıstan",
+   "v": "Kazakistan"
+  },
+  {
+   "k": "Rusiya",
+   "v": "Rusya"
+  },
+  {
+   "k": "Sən artıq klubdasan",
+   "v": "Zaten bir kulüptesin"
+  },
+  {
+   "k": "Sənin",
+   "v": "Senin"
+  },
+  {
+   "k": "Səviyyə {0}",
+   "v": "Seviye {0}"
+  },
+  {
+   "k": "Türkiyə",
+   "v": "Türkiye"
+  },
+  {
+   "k": "Ukrayna",
+   "v": "Ukrayna"
+  },
+  {
+   "k": "Yadda saxla",
+   "v": "Kaydet"
+  },
+  {
+   "k": "Yarat",
+   "v": "Kur"
+  },
+  {
+   "k": "Yazıl",
+   "v": "Katıl"
+  },
+  {
+   "k": "Yazıldın",
+   "v": "Kayıtlısın"
+  },
+  {
+   "k": "Yazıldın: kubok {0}-da başlayır, oyunda ol",
+   "v": "Kayıt oldun: kupa {0}'da başlıyor, oyunda ol"
+  },
+  {
+   "k": "klubun",
+   "v": "kulübün"
+  },
+  {
+   "k": "kuboku",
+   "v": "kupası"
+  },
+  {
+   "k": "oynayırsan?",
+   "v": "oynuyorsun?"
+  },
+  {
+   "k": "{0} izləyici",
+   "v": "{0} izleyici"
+  },
+  {
+   "k": "{0} nəfər · {1}",
+   "v": "{0} kişi · {1}"
+  },
+  {
+   "k": "{0} oyunçu qalıb",
+   "v": "{0} oyuncu kaldı"
+  },
+  {
+   "k": "{0} qalib gəldi",
+   "v": "{0} kazandı"
+  },
+  {
+   "k": "{0} sonra",
+   "v": "{0} sonra"
+  },
+  {
+   "k": "{0} yazılıb",
+   "v": "{0} kayıtlı"
+  },
+  {
+   "k": "{0} üzv",
+   "v": "{0} üye"
+  },
+  {
+   "k": "Çıxmaq üçün yenə toxun",
+   "v": "Çıkmak için tekrar dokun"
+  },
+  {
+   "k": "Ölkə",
+   "v": "Ülke"
+  },
+  {
+   "k": "Özbəkistan",
+   "v": "Özbekistan"
+  },
+  {
+   "k": "Üzvlər",
+   "v": "Üyeler"
+  },
+  {
+   "k": "İndi canlı matç yoxdur",
+   "v": "Şu an canlı maç yok"
+  },
+  {
+   "k": "Şəhər",
+   "v": "Şehir"
+  },
+  {
+   "k": "Şəhəri seç və ya yaz",
+   "v": "Şehri seç ya da yaz"
+  },
+  {
+   "k": "Şəhərin adı",
+   "v": "Şehir adı"
+  },
+  {
+   "k": "Kubokdasan: növbəti matçını gözlə",
+   "v": "Kupadasın: sıradaki maçını bekle"
+  },
+  {
+   "k": "Ölkə və ya şəhər qəbul edilmədi",
+   "v": "Ülke veya şehir kabul edilmedi"
+  },
+  {
+   "k": "Abanoz, gümüş xətt",
+   "v": "Abanoz, gümüş çizgi"
+  },
+  {
+   "k": "Ad lövhələri",
+   "v": "İsim plakaları"
+  },
+  {
+   "k": "Ad lövhəsi",
+   "v": "İsim plakası"
+  },
+  {
+   "k": "Adının rəngi və titulun: VS-də, profildə, cədvəldə.",
+   "v": "Adının rengi ve unvanın: VS'de, profilde, tabloda."
+  },
+  {
+   "k": "Aksent",
+   "v": "Vurgu"
+  },
+  {
+   "k": "Alov",
+   "v": "Alev"
+  },
+  {
+   "k": "Alov tacı",
+   "v": "Alev tacı"
+  },
+  {
+   "k": "Alovdayam",
+   "v": "Alev aldım"
+  },
+  {
+   "k": "Ametist xətlər",
+   "v": "Ametist çizgiler"
+  },
+  {
+   "k": "Atəşfəşanlıq",
+   "v": "Havai fişek"
+  },
+  {
+   "k": "Aurora",
+   "v": "Aurora"
+  },
+  {
+   "k": "Avatar çərçivələri",
+   "v": "Avatar çerçeveleri"
+  },
+  {
+   "k": "Avatar çərçivəsi",
+   "v": "Avatar çerçevesi"
+  },
+  {
+   "k": "Avatarının ətrafında: lobbidə, VS-də, cədvəldə.",
+   "v": "Avatarının çevresinde: lobide, VS'de, tabloda."
+  },
+  {
+   "k": "Azərbaycan xalçasının rəngləri və haşiyəsi · kolleksiya dəsti",
+   "v": "Azerbaycan halısının renkleri ve bordürü · koleksiyon seti"
+  },
+  {
+   "k": "Açılıb",
+   "v": "Açıldı"
+  },
+  {
+   "k": "Açıq palıd",
+   "v": "Açık meşe"
+  },
+  {
+   "k": "Ağ mərmər",
+   "v": "Beyaz mermer"
+  },
+  {
+   "k": "Ağ mərmər, qara lak və qızıl · ən \"bahalı\" görünüş",
+   "v": "Beyaz mermer, siyah lake ve altın · en \"pahalı\" görünüm"
+  },
+  {
+   "k": "Ağ mərmər, qızılı damar",
+   "v": "Beyaz mermer, altın damarlar"
+  },
+  {
+   "k": "Ağ palıd",
+   "v": "Beyaz meşe"
+  },
+  {
+   "k": "Başlanğıc Klubu",
+   "v": "Başlangıç Kulübü"
+  },
+  {
+   "k": "Beş emosiya birdən.",
+   "v": "Beş ifade bir arada."
+  },
+  {
+   "k": "Bir az gözlə",
+   "v": "Biraz bekle"
+  },
+  {
+   "k": "Birləşmə",
+   "v": "Bağlantı"
+  },
+  {
+   "k": "Bordo Klub",
+   "v": "Bordo Kulüp"
+  },
+  {
+   "k": "Bort",
+   "v": "Bant"
+  },
+  {
+   "k": "Bort ustası",
+   "v": "Bant ustası"
+  },
+  {
+   "k": "Boş",
+   "v": "Boş"
+  },
+  {
+   "k": "Bravo",
+   "v": "Bravo"
+  },
+  {
+   "k": "Bu emosiya emosiya paketindədir",
+   "v": "Bu ifade ifade paketinde"
+  },
+  {
+   "k": "Bu nə idi?!",
+   "v": "Bu neydi?!"
+  },
+  {
+   "k": "Bu paket hesaba bir dəfə verilir",
+   "v": "Bu paket hesap başına bir kez"
+  },
+  {
+   "k": "Bu paket indi satışda deyil",
+   "v": "Bu paket şu an satışta değil"
+  },
+  {
+   "k": "Bu paket mağaza ödənişi ilədir",
+   "v": "Bu paket mağaza ödemesiyle alınır"
+  },
+  {
+   "k": "Bu əşya bu yerə taxılmır",
+   "v": "Bu eşya bu yuvaya takılmaz"
+  },
+  {
+   "k": "Bu əşya səndə yoxdur",
+   "v": "Bu eşya sende yok"
+  },
+  {
+   "k": "Bu əşya yalnız paketdə gəlir",
+   "v": "Bu eşya yalnızca pakette gelir"
+  },
+  {
+   "k": "Bütün 16 daş bu üslubda; düzlər, zolaqlılar və 8 aydın seçilir.",
+   "v": "16 topun hepsi bu tarzda; düzler, çizgililer ve 8 net seçilir."
+  },
+  {
+   "k": "Bənövşəyi Məxmər",
+   "v": "Mor Kadife"
+  },
+  {
+   "k": "Daş luzaya düşəndə bir anlıq effekt.",
+   "v": "Top cebe düştüğünde anlık bir efekt."
+  },
+  {
+   "k": "Dib",
+   "v": "Dip"
+  },
+  {
+   "k": "Divar · Mərmər",
+   "v": "Duvar · Mermer"
+  },
+  {
+   "k": "Divar · Qoz panel",
+   "v": "Duvar · Ceviz panel"
+  },
+  {
+   "k": "Divar · Yaşıl məxmər",
+   "v": "Duvar · Yeşil kadife"
+  },
+  {
+   "k": "Duman",
+   "v": "Sis"
+  },
+  {
+   "k": "Döşəmə · Xalça",
+   "v": "Zemin · Halı"
+  },
+  {
+   "k": "Düşünürəm…",
+   "v": "Düşünüyorum…"
+  },
+  {
+   "k": "Dəfnə",
+   "v": "Defne"
+  },
+  {
+   "k": "Dəfnə tacı",
+   "v": "Defne tacı"
+  },
+  {
+   "k": "Dəniz dalğası",
+   "v": "Deniz dalgası"
+  },
+  {
+   "k": "Dəniz mavisi, firuzə və sahil qumu.",
+   "v": "Deniz mavisi, turkuaz ve kıyı kumu."
+  },
+  {
+   "k": "Dənizə düşən şəhər işıqları · yaqut və gecə mavisi",
+   "v": "Denize düşen şehir ışıkları · yakut ve gece mavisi"
+  },
+  {
+   "k": "Dəst tam yığılanda",
+   "v": "Set tamamlanınca"
+  },
+  {
+   "k": "Dəst tam yığılanda öz-özünə açılır.",
+   "v": "Set tamamlanınca kendiliğinden açılır."
+  },
+  {
+   "k": "Dəvəyunu",
+   "v": "Deve tüyü"
+  },
+  {
+   "k": "Ebonit, yaqut lak",
+   "v": "Ebonit, yakut lake"
+  },
+  {
+   "k": "Effekt",
+   "v": "Efekt"
+  },
+  {
+   "k": "Elektrik",
+   "v": "Elektrik"
+  },
+  {
+   "k": "Emosiya 1",
+   "v": "İfade 1"
+  },
+  {
+   "k": "Emosiya 2",
+   "v": "İfade 2"
+  },
+  {
+   "k": "Emosiya 3",
+   "v": "İfade 3"
+  },
+  {
+   "k": "Emosiya 4",
+   "v": "İfade 4"
+  },
+  {
+   "k": "Emosiya paketi",
+   "v": "İfade paketi"
+  },
+  {
+   "k": "Emosiya paketində",
+   "v": "İfade paketinde"
+  },
+  {
+   "k": "Emosiya yalnız matçda göndərilir",
+   "v": "İfadeler yalnızca maçta gönderilir"
+  },
+  {
+   "k": "Emosiyalar",
+   "v": "İfadeler"
+  },
+  {
+   "k": "Ev sahibi olduğun freymdə rəqib də bu stolda oynayır.",
+   "v": "Ev sahibi olduğun karede rakip de bu masada oynar."
+  },
+  {
+   "k": "Firuzə",
+   "v": "Turkuaz"
+  },
+  {
+   "k": "Firuzə, dalğa naxışı",
+   "v": "Turkuaz, dalga deseni"
+  },
+  {
+   "k": "GG",
+   "v": "GG"
+  },
+  {
+   "k": "Gecə Abanozu",
+   "v": "Gece Abanozu"
+  },
+  {
+   "k": "Gecə Mavisi",
+   "v": "Gece Mavisi"
+  },
+  {
+   "k": "Gecə indiqosu",
+   "v": "Gece çivitı"
+  },
+  {
+   "k": "Gecə şahı",
+   "v": "Gecenin şahı"
+  },
+  {
+   "k": "Gecə şəhəri işıqları",
+   "v": "Gece şehri ışıkları"
+  },
+  {
+   "k": "Gecə şəhərinin neon işıqları · gənc və cəsarətli",
+   "v": "Gece şehrinin neon ışıkları · genç ve cesur"
+  },
+  {
+   "k": "Güclü zərbədə (70%+) ağ daşın arxasında iz.",
+   "v": "Güçlü vuruşta (%70+) beyaz topun ardında iz."
+  },
+  {
+   "k": "Hamısı səndədir",
+   "v": "Hepsi sende"
+  },
+  {
+   "k": "Hansı yerə qoyulsun?",
+   "v": "Hangi yuvaya?"
+  },
+  {
+   "k": "Hədəfdə",
+   "v": "Hedefte"
+  },
+  {
+   "k": "Həkk olunmuş qızıl",
+   "v": "Oyma altın"
+  },
+  {
+   "k": "Hər daş bir planet: ulduz tozu və dumanlıq. Nömrəli tiraj.",
+   "v": "Her top bir gezegen: yıldız tozu ve bulutsu. Numaralı seri."
+  },
+  {
+   "k": "Hər daşda daş damarları; zolaqlılar ağ mərmər üzərində.",
+   "v": "Her topta taş damarları; çizgililer beyaz mermer üzerinde."
+  },
+  {
+   "k": "Karbon Pro",
+   "v": "Karbon Pro"
+  },
+  {
+   "k": "Karbon lif",
+   "v": "Karbon lif"
+  },
+  {
+   "k": "Kiy emblemi",
+   "v": "Kiy amblemi"
+  },
+  {
+   "k": "Klassik Pro",
+   "v": "Klasik Pro"
+  },
+  {
+   "k": "Klassik Qoz",
+   "v": "Klasik Ceviz"
+  },
+  {
+   "k": "Klassik Zümrüd",
+   "v": "Klasik Zümrüt"
+  },
+  {
+   "k": "Kolleksiya aurası",
+   "v": "Koleksiyon aurası"
+  },
+  {
+   "k": "Kolleksiya paketi",
+   "v": "Koleksiyon paketi"
+  },
+  {
+   "k": "Kolleksiyalar",
+   "v": "Koleksiyonlar"
+  },
+  {
+   "k": "Kolleksiyam",
+   "v": "Koleksiyonum"
+  },
+  {
+   "k": "Kombinasiya ustası",
+   "v": "Kombinasyon ustası"
+  },
+  {
+   "k": "Kometa",
+   "v": "Kuyruklu yıldız"
+  },
+  {
+   "k": "Kosmos",
+   "v": "Kozmos"
+  },
+  {
+   "k": "Kristal",
+   "v": "Kristal"
+  },
+  {
+   "k": "Kəhrəba qatranı, qızıl ləkələr",
+   "v": "Kehribar reçine, altın benekler"
+  },
+  {
+   "k": "Lak qara gövdə, qızılı nömrə və zolaqlar, qızıl ağ daş.",
+   "v": "Siyah lake gövde, altın numara ve çizgiler, altın beyaz top."
+  },
+  {
+   "k": "Lazer",
+   "v": "Lazer"
+  },
+  {
+   "k": "Luza",
+   "v": "Cep"
+  },
+  {
+   "k": "Luza effekti",
+   "v": "Cep efekti"
+  },
+  {
+   "k": "Luza effektləri",
+   "v": "Cep efektleri"
+  },
+  {
+   "k": "Mahud",
+   "v": "Çuha"
+  },
+  {
+   "k": "Mat qara",
+   "v": "Mat siyah"
+  },
+  {
+   "k": "Matçda",
+   "v": "Maçta"
+  },
+  {
+   "k": "Matçda 4 emosiya əlinin altında olur",
+   "v": "Maçta 4 ifade elinin altında"
+  },
+  {
+   "k": "Matçda zərbələr arasında göndərilir.",
+   "v": "Maçta vuruşlar arasında gönderilir."
+  },
+  {
+   "k": "Metal Ustası",
+   "v": "Metal Ustası"
+  },
+  {
+   "k": "Monoxrom: ağdan qrafitə. 8-ci daşda qızılı nömrə.",
+   "v": "Monokrom: beyazdan grafite. 8'de altın numara."
+  },
+  {
+   "k": "Mövsüm",
+   "v": "Sezon"
+  },
+  {
+   "k": "Mövsüm ustası · Qrossmeyster",
+   "v": "Sezon ustası · Büyükusta"
+  },
+  {
+   "k": "Mərkəz",
+   "v": "Merkez"
+  },
+  {
+   "k": "Mərmər",
+   "v": "Mermer"
+  },
+  {
+   "k": "Mərmər Saray",
+   "v": "Mermer Saray"
+  },
+  {
+   "k": "Məxmər bənövşəyi",
+   "v": "Kadife mor"
+  },
+  {
+   "k": "Nadirlik",
+   "v": "Nadirlik"
+  },
+  {
+   "k": "Nar",
+   "v": "Nar"
+  },
+  {
+   "k": "Nar dənələri",
+   "v": "Nar taneleri"
+  },
+  {
+   "k": "Nar dənələri dokusu, yaqutdan tünd albalıya keçid.",
+   "v": "Nar tanesi dokusu, yakuttan koyu vişneye geçiş."
+  },
+  {
+   "k": "Nar, səməni yaşılı və tonqal qızılı · yalnız bayram həftəsi",
+   "v": "Nar, semeni yeşili ve şenlik ateşi altını · yalnızca bayram haftası"
+  },
+  {
+   "k": "Naxış",
+   "v": "Desen"
+  },
+  {
+   "k": "Neon",
+   "v": "Neon"
+  },
+  {
+   "k": "Neon Bakı",
+   "v": "Neon Bakü"
+  },
+  {
+   "k": "Neon Gecə",
+   "v": "Neon Gece"
+  },
+  {
+   "k": "Neon iz",
+   "v": "Neon iz"
+  },
+  {
+   "k": "Neon · Gecə şahı",
+   "v": "Neon · Gecenin şahı"
+  },
+  {
+   "k": "Nişan xətti üslubu",
+   "v": "Nişan çizgisi stili"
+  },
+  {
+   "k": "Nişan xəttinin rəngi və naxışı; uzunluğu hamı üçün eynidir.",
+   "v": "Nişan çizgisinin rengi ve deseni; uzunluğu herkes için aynı."
+  },
+  {
+   "k": "Nişanlar",
+   "v": "Nişanlar"
+  },
+  {
+   "k": "Noir",
+   "v": "Noir"
+  },
+  {
+   "k": "Nömrəli kiy",
+   "v": "Numaralı ıstaka"
+  },
+  {
+   "k": "Növ",
+   "v": "Tür"
+  },
+  {
+   "k": "Otaq dekoru",
+   "v": "Oda dekoru"
+  },
+  {
+   "k": "Otaq · divar",
+   "v": "Oda · duvar"
+  },
+  {
+   "k": "Otaq · döşəmə",
+   "v": "Oda · zemin"
+  },
+  {
+   "k": "Otaq · işıq",
+   "v": "Oda · ışık"
+  },
+  {
+   "k": "Otaq · rəf",
+   "v": "Oda · raf"
+  },
+  {
+   "k": "Paket",
+   "v": "Paket"
+  },
+  {
+   "k": "Paketi al",
+   "v": "Paketi al"
+  },
+  {
+   "k": "Payız",
+   "v": "Sonbahar"
+  },
+  {
+   "k": "Pirinç",
+   "v": "Pirinç"
+  },
+  {
+   "k": "Profil otağı",
+   "v": "Profil odası"
+  },
+  {
+   "k": "Profil otağını bəzəyir; qonaqların görür.",
+   "v": "Profil odanı süsler; ziyaretçilerin görür."
+  },
+  {
+   "k": "Qara dəlik",
+   "v": "Kara delik"
+  },
+  {
+   "k": "Qara gövdə, işıqlanan halqalar. Neon Gecə stolu ilə uyğun.",
+   "v": "Siyah gövde, parlayan halkalar. Neon Gece masasıyla uyumlu."
+  },
+  {
+   "k": "Qara kətan",
+   "v": "Siyah keten"
+  },
+  {
+   "k": "Qara lak",
+   "v": "Siyah lake"
+  },
+  {
+   "k": "Qara mərmər",
+   "v": "Siyah mermer"
+  },
+  {
+   "k": "Qara, neon kənar",
+   "v": "Siyah, neon kenar"
+  },
+  {
+   "k": "Qor",
+   "v": "Kor"
+  },
+  {
+   "k": "Qoz",
+   "v": "Ceviz"
+  },
+  {
+   "k": "Qoz + pirinç",
+   "v": "Ceviz + pirinç"
+  },
+  {
+   "k": "Qoz, fil sümüyü uclar",
+   "v": "Ceviz, fildişi uçlar"
+  },
+  {
+   "k": "Qrafit",
+   "v": "Grafit"
+  },
+  {
+   "k": "Qran-pri 1-ci yer",
+   "v": "Grand Prix 1.'liği"
+  },
+  {
+   "k": "Qrossmeyster · S3",
+   "v": "Büyükusta · S3"
+  },
+  {
+   "k": "Qum Səhrası",
+   "v": "Kum Çölü"
+  },
+  {
+   "k": "Qırmızı ağac",
+   "v": "Maun"
+  },
+  {
+   "k": "Qırmızı boyaq, lacivərd, zəfəran. Zolaqlarda xalça haşiyəsi.",
+   "v": "Kök boya kırmızısı, lacivert, safran. Çizgilerde halı bordürü."
+  },
+  {
+   "k": "Qırmızı, xalça haşiyəsi və mərkəz ornament",
+   "v": "Kırmızı, halı bordürü ve orta madalyon"
+  },
+  {
+   "k": "Qırış izi",
+   "v": "Kırış izi"
+  },
+  {
+   "k": "Qızıl Dövr",
+   "v": "Altın Çağ"
+  },
+  {
+   "k": "Qızıl Saray",
+   "v": "Altın Saray"
+  },
+  {
+   "k": "Qızıl konfeti",
+   "v": "Altın konfeti"
+  },
+  {
+   "k": "Qızıl toz",
+   "v": "Altın toz"
+  },
+  {
+   "k": "Qızıl, həkk",
+   "v": "Altın, oyma"
+  },
+  {
+   "k": "Qızılgül metal",
+   "v": "Gül altın"
+  },
+  {
+   "k": "Qızılı",
+   "v": "Altın"
+  },
+  {
+   "k": "Qızılı halqa",
+   "v": "Altın halka"
+  },
+  {
+   "k": "Qızılı nöqtə",
+   "v": "Altın nokta"
+  },
+  {
+   "k": "Qızılı · Kombinasiya ustası",
+   "v": "Altın · Kombinasyon ustası"
+  },
+  {
+   "k": "Qələbə anında başlığın ətrafında; rəqib də qısaca görür.",
+   "v": "Kazandığında başlığın çevresinde; rakip de kısaca görür."
+  },
+  {
+   "k": "Qələbə effekti",
+   "v": "Zafer efekti"
+  },
+  {
+   "k": "Revanş?",
+   "v": "Rövanş?"
+  },
+  {
+   "k": "Rəf · Pirinç kiy rəfi",
+   "v": "Raf · Pirinç ıstaka rafı"
+  },
+  {
+   "k": "Rəf · Şüşə vitrin",
+   "v": "Raf · Cam vitrin"
+  },
+  {
+   "k": "Rəqibin daş dəstini standart göstər",
+   "v": "Rakibin top setini standart göster"
+  },
+  {
+   "k": "Salam!",
+   "v": "Selam!"
+  },
+  {
+   "k": "Sapfir",
+   "v": "Safir"
+  },
+  {
+   "k": "Sapfir · Bort ustası",
+   "v": "Safir · Bant ustası"
+  },
+  {
+   "k": "Sarğı",
+   "v": "Sargı"
+  },
+  {
+   "k": "Sonuncu səndədir",
+   "v": "Sonuncusu sende"
+  },
+  {
+   "k": "Standart turnir rəngləri. Başlanğıc dəsti.",
+   "v": "Standart turnuva renkleri. Başlangıç seti."
+  },
+  {
+   "k": "Standart · Həvəskar",
+   "v": "Standart · Amatör"
+  },
+  {
+   "k": "Səməni",
+   "v": "Semeni"
+  },
+  {
+   "k": "Səndə",
+   "v": "Sende"
+  },
+  {
+   "k": "Səndə olan əşyaların payı qiymətdən çıxılıb",
+   "v": "Sende olan eşyaların payı fiyattan düşüldü"
+  },
+  {
+   "k": "Sənin əşyaların",
+   "v": "Senin eşyaların"
+  },
+  {
+   "k": "Sənindir",
+   "v": "Senin"
+  },
+  {
+   "k": "Taclı",
+   "v": "Taçlı"
+  },
+  {
+   "k": "Taxılanlar",
+   "v": "Takılanlar"
+  },
+  {
+   "k": "Tematik kolleksiyalar",
+   "v": "Tematik koleksiyonlar"
+  },
+  {
+   "k": "Tiraj {0}",
+   "v": "{0} adet"
+  },
+  {
+   "k": "Turnir Mavisi",
+   "v": "Turnuva Mavisi"
+  },
+  {
+   "k": "Turnir mavisi",
+   "v": "Turnuva mavisi"
+  },
+  {
+   "k": "Tünd bənövşəyi lak",
+   "v": "Koyu mor lake"
+  },
+  {
+   "k": "Tünd yaşıl",
+   "v": "Koyu yeşil"
+  },
+  {
+   "k": "Təsdiqlə",
+   "v": "Onayla"
+  },
+  {
+   "k": "Ulduz tozu",
+   "v": "Yıldız tozu"
+  },
+  {
+   "k": "Val",
+   "v": "Gövde"
+  },
+  {
+   "k": "Xalça",
+   "v": "Halı"
+  },
+  {
+   "k": "Xalça Sarayı",
+   "v": "Halı Sarayı"
+  },
+  {
+   "k": "Xalça Ustası",
+   "v": "Halı Ustası"
+  },
+  {
+   "k": "Xalça haşiyəsi: qırmızı, lacivərd, zəfəran",
+   "v": "Halı bordürü: kırmızı, lacivert, safran"
+  },
+  {
+   "k": "Xalça kolleksiya aurası",
+   "v": "Halı koleksiyon aurası"
+  },
+  {
+   "k": "Xrom",
+   "v": "Krom"
+  },
+  {
+   "k": "Xrom, qızıl, mis, titan: hər daş fərqli metal. Nömrəli tiraj.",
+   "v": "Krom, altın, bakır, titan: her top farklı metal. Numaralı seri."
+  },
+  {
+   "k": "Xəzər",
+   "v": "Hazar"
+  },
+  {
+   "k": "Xəzər Dalğası",
+   "v": "Hazar Dalgası"
+  },
+  {
+   "k": "Yalnız",
+   "v": "Yalnızca"
+  },
+  {
+   "k": "Yalnız paketdə",
+   "v": "Yalnızca pakette"
+  },
+  {
+   "k": "Yaqut",
+   "v": "Yakut"
+  },
+  {
+   "k": "Yaqut · Yaqut əl",
+   "v": "Yakut · Yakut el"
+  },
+  {
+   "k": "Yaqut əl",
+   "v": "Yakut el"
+  },
+  {
+   "k": "Yumşaq, süd rəngli tonlar. Tünd stollarda çox seçilir.",
+   "v": "Yumuşak, süt rengi tonlar. Koyu masalarda çok seçilir."
+  },
+  {
+   "k": "Zümrüd",
+   "v": "Zümrüt"
+  },
+  {
+   "k": "Zümrüd gecə",
+   "v": "Zümrüt gece"
+  },
+  {
+   "k": "Zümrüd həlqə",
+   "v": "Zümrüt halka"
+  },
+  {
+   "k": "hesaba bir dəfə",
+   "v": "hesap başına bir kez"
+  },
+  {
+   "k": "tiraj {0}",
+   "v": "{0} adet"
+  },
+  {
+   "k": "yalnız Novruz həftəsi",
+   "v": "yalnızca Nevruz haftası"
+  },
+  {
+   "k": "daimi",
+   "v": "kalıcı"
+  },
+  {
+   "k": "kiyin tirajı ilə",
+   "v": "ıstakanın serisiyle"
+  },
+  {
+   "k": "{0} / {1} əşya",
+   "v": "{0} / {1} eşya"
+  },
+  {
+   "k": "{0} emosiya birdən, bəziləri animasiyalı",
+   "v": "{0} ifade bir arada, bazıları animasyonlu"
+  },
+  {
+   "k": "{0} paketi sənindir",
+   "v": "{0} paketi senin"
+  },
+  {
+   "k": "{0} san sonra",
+   "v": "{0} sn sonra"
+  },
+  {
+   "k": "{0} sənindir",
+   "v": "{0} senin"
+  },
+  {
+   "k": "{0} əşya",
+   "v": "{0} eşya"
+  },
+  {
+   "k": "İlk alış üçün · ilk gündən fərqli görün",
+   "v": "İlk alışveriş için · ilk günden farklı görün"
+  },
+  {
+   "k": "İpək ip",
+   "v": "İpek ip"
+  },
+  {
+   "k": "İsti parıltı",
+   "v": "Sıcak parıltı"
+  },
+  {
+   "k": "İçində",
+   "v": "İçinde"
+  },
+  {
+   "k": "İşıq · Neon xətt",
+   "v": "Işık · Neon çizgi"
+  },
+  {
+   "k": "İşıq · Pirinç lampa",
+   "v": "Işık · Pirinç lamba"
+  },
+  {
+   "k": "İşıqlı",
+   "v": "Işıklı"
+  },
+  {
+   "k": "Şimşək",
+   "v": "Şimşek"
+  },
+  {
+   "k": "Şüa partlayışı",
+   "v": "Işın patlaması"
+  },
+  {
+   "k": "Şəffaf şüşə, rəngli nüvə. Zərbədə işıq sınır.",
+   "v": "Şeffaf cam, renkli çekirdek. Vuruşta ışık kırılır."
+  },
+  {
+   "k": "Əl işi kiy: rəqib sənin növbəndə onu görür.",
+   "v": "El yapımı ıstaka: rakip senin sıranda onu görür."
+  },
+  {
+   "k": "Əla zərbə!",
+   "v": "Harika vuruş!"
+  },
+  {
+   "k": "Qran-pri mükafatı",
+   "v": "Grand Prix ödülü"
+  },
+  {
+   "k": "Mövsüm mükafatı",
+   "v": "Sezon ödülü"
+  },
+  {
+   "k": "Pulsuz",
+   "v": "Ücretsiz"
+  },
+  {
+   "k": "Taxılıb · çıxar",
+   "v": "Takılı · çıkar"
+  },
+  {
+   "k": "Açıq",
+   "v": "Açık"
+  },
+  {
+   "k": "Bağlı",
+   "v": "Kapalı"
+  },
+  {
+   "k": "Hər nüsxə nömrəlidir; tiraj {0}, bitəndə bir daha satılmır.",
+   "v": "Her kopya numaralı; {0} adet, bitince bir daha satılmaz."
+  },
+  {
+   "k": "Avatarının ətrafında",
+   "v": "Avatarının çevresinde"
+  },
+  {
+   "k": "Kiy arxası",
+   "v": "Istaka arkası"
+  },
+  {
+   "k": "Bucaq",
+   "v": "Açı"
+  },
+  {
+   "k": "Yuxarıdan",
+   "v": "Yukarıdan"
+  },
+  {
+   "k": "İzləyirsən · çıxmaq üçün hesaba toxun",
+   "v": "İzliyorsun · çıkmak için skora dokun"
+  },
+  {
+   "k": "8-TOP · FREYM {0} · ",
+   "v": "8-TOP · FREYM {0} · "
+  },
+  {
+   "k": "8-TOP · FREYM {0} · ZƏRBƏ {1}",
+   "v": "8-TOP · FREYM {0} · ATIŞ {1}"
+  },
+  {
+   "k": "SAN",
+   "v": "SN"
+  },
+  {
+   "k": "SƏNİN NÖVBƏN",
+   "v": "SENİN SIRAN"
+  },
+  {
+   "k": "8-TOP · FREYM 3 ·",
+   "v": "8-TOP · FREYM 3 ·"
+  },
+  {
+   "k": "Avatar",
+   "v": "Avatar"
+  },
+  {
+   "k": "Şəkil",
+   "v": "Resim"
+  },
+  {
+   "k": "Çərçivə",
+   "v": "Çerçeve"
+  },
+  {
+   "k": "Avatar şəkli",
+   "v": "Avatar resmi"
+  },
+  {
+   "k": "Avatar şəkilləri",
+   "v": "Avatar resimleri"
+  },
+  {
+   "k": "Lobbidə, VS-də, matçda və cədvəldə görünür",
+   "v": "Lobide, VS ekranında, maçta ve tabloda görünür"
+  },
+  {
+   "k": "Al · {0}",
+   "v": "Satın al · {0}"
+  },
+  {
+   "k": "Təsdiqlə · {0}",
+   "v": "Onayla · {0}"
+  },
+  {
+   "k": "{0} qızıl çatmır",
+   "v": "{0} altın eksik"
+  },
+  {
+   "k": "Al ·",
+   "v": "Satın al ·"
+  },
+  {
+   "k": "Təsdiqlə ·",
+   "v": "Onayla ·"
+  },
+  {
+   "k": "duel",
+   "v": "düello"
+  },
+  {
+   "k": "sol aşağı künc",
+   "v": "sol alt köşe"
+  },
+  {
+   "k": "sağ aşağı künc",
+   "v": "sağ alt köşe"
+  },
+  {
+   "k": "sol yuxarı künc",
+   "v": "sol üst köşe"
+  },
+  {
+   "k": "sağ yuxarı künc",
+   "v": "sağ üst köşe"
+  },
+  {
+   "k": "sol yan",
+   "v": "sol yan"
+  },
+  {
+   "k": "sağ yan",
+   "v": "sağ yan"
+  },
+  {
+   "k": "Bir zərbə ilə {0} nömrəni {1} luzaya sal, ağ daş masada qalsın.",
+   "v": "Tek vuruşta {0} numarayı {1} cebe sok, beyaz top masada kalsın."
+  },
+  {
+   "k": "Tapmaca yüklənir…",
+   "v": "Bulmaca yükleniyor…"
+  },
+  {
+   "k": "{0} GÜN",
+   "v": "{0} GÜN"
+  },
+  {
+   "k": "Həll olundu · sabah yenisi",
+   "v": "Çözüldü · yarın yenisi"
+  },
+  {
+   "k": "Cəhdlər bitdi · sabah yenisi",
+   "v": "Deneme kalmadı · yarın yenisi"
+  },
+  {
+   "k": "Bugünkü tapmaca həll olunub · sabah yenisi",
+   "v": "Bugünün bulmacası çözüldü · yarın yenisi"
+  },
+  {
+   "k": "Tapmaca",
+   "v": "Bulmaca"
+  },
+  {
+   "k": "Cəhd {0}/{1}",
+   "v": "Deneme {0}/{1}"
+  },
+  {
+   "k": "Yoxlanılır…",
+   "v": "Kontrol ediliyor…"
+  },
+  {
+   "k": "Alınmadı",
+   "v": "Olmadı"
+  },
+  {
+   "k": "Tapmaca həll olundu!",
+   "v": "Bulmaca çözüldü!"
+  },
+  {
+   "k": "+{0} Təbaşir · seriya {1} gün",
+   "v": "+{0} Tebeşir · {1} günlük seri"
+  },
+  {
+   "k": "Daha {0} cəhd qalıb",
+   "v": "{0} deneme kaldı"
+  },
+  {
+   "k": "Bugünkü tapmaca bağlıdır",
+   "v": "Bugünün bulmacası kapandı"
+  },
+  {
+   "k": "Həll olundu ✓",
+   "v": "Çözüldü ✓"
+  },
+  {
+   "k": "Yeni · {0} gün",
+   "v": "Yeni · {0} gün"
+  },
+  {
+   "k": "Populyar",
+   "v": "Popüler"
+  },
+  {
+   "k": "Ən sərfəli",
+   "v": "En avantajlı"
+  },
+  {
+   "k": "Qızıl yalnız görünüş əşyalarına xərclənir, pula çevrilmir və başqasına verilmir",
+   "v": "Altın yalnızca görünüşe harcanır; paraya çevrilmez ve başkasına verilmez"
+  },
+  {
+   "k": "İlk alış ikiqat",
+   "v": "İlk alım iki kat"
+  },
+  {
+   "k": "Hansı paketi alsan, qızılı iki dəfə çox gəlir",
+   "v": "Hangi paketi alırsan al, altını iki kat gelir"
+  },
+  {
+   "k": "{0} + {1} bonus",
+   "v": "{0} + {1} bonus"
+  },
+  {
+   "k": "{0} qızıl",
+   "v": "{0} altın"
+  },
+  {
+   "k": "İlk alış: qızıl ikiqat",
+   "v": "İlk alım: altın iki kat"
+  },
+  {
+   "k": "Qızıl paketi",
+   "v": "Altın paketi"
+  },
+  {
+   "k": "Alışı təsdiqlə",
+   "v": "Satın almayı onayla"
+  },
+  {
+   "k": "Qiymət",
+   "v": "Fiyat"
+  },
+  {
+   "k": "Ödəniş",
+   "v": "Ödeme"
+  },
+  {
+   "k": "Sonra qalacaq",
+   "v": "Sonra kalacak"
+  },
+  {
+   "k": "{0} əşya birdən",
+   "v": "{0} eşya birden"
+  },
+  {
+   "k": "{0} bəyənmə",
+   "v": "{0} beğeni"
+  },
+  {
+   "k": "· bəyəndin",
+   "v": "· beğendin"
+  },
+  {
+   "k": "· bəyən",
+   "v": "· beğen"
+  },
+  {
+   "k": "Oynadığı",
+   "v": "Oynadığı"
+  },
+  {
+   "k": "SƏVİYYƏ",
+   "v": "SEVİYE"
+  },
+  {
+   "k": "Finala çıxdın · ilk {0}",
+   "v": "Finale kaldın · ilk {0}"
+  },
+  {
+   "k": "Qran-pri finalı",
+   "v": "Grand Prix finali"
+  },
+  {
+   "k": "Məşqçi",
+   "v": "Koç"
+  },
+  {
+   "k": "Təlim",
+   "v": "Eğitim"
+  },
+  {
+   "k": "Keç",
+   "v": "Geç"
+  },
+  {
+   "k": "Nişan al: barmağını masada sürüşdür, kiy ağ daşın ətrafında dönür. Xətti sarı 1-ə yönəlt.",
+   "v": "Nişan al: parmağını masada kaydır, ıstaka beyaz topun etrafında döner. Çizgiyi sarı 1'e çevir."
+  },
+  {
+   "k": "Zərbə: sağdakı güc zolağını aşağı çək və burax. Nə qədər çox çəksən, o qədər güclü.",
+   "v": "Vuruş: sağdaki güç şeridini aşağı çek ve bırak. Ne kadar çekersen o kadar güçlü."
+  },
+  {
+   "k": "Vint: sağ aşağıdakı ağ daşa toxunub nöqtəni sürüşdür. Aşağı vint ağ daşı geri qaytarır. Vint ver və 1-i sal.",
+   "v": "Falso: sağ alttaki beyaz topa dokun, noktayı kaydır. Alt falso beyazı geri getirir. Falso ver ve 1'i sok."
+  },
+  {
+   "k": "Kamera: yuxarıdakı düymə görünüşü dəyişir, iki barmaqla yaxınlaşdırırsan. Görünüşü bir dəfə dəyiş.",
+   "v": "Kamera: üstteki düğme görünümü değiştirir, iki parmakla yakınlaştırırsın. Görünümü bir kez değiştir."
+  },
+  {
+   "k": "Hazırsan! İndi reytinqli duelə çıx və ya məşq et.",
+   "v": "Hazırsın! Şimdi dereceli düelloya çık ya da antrenman yap."
+  },
+  {
+   "k": "Əla! Daş luzada",
+   "v": "Harika! Top cepte"
+  },
+  {
+   "k": "Az qaldı: yenə cəhd et",
+   "v": "Az kaldı: tekrar dene"
+  },
+  {
+   "k": "Vintli zərbə!",
+   "v": "Falsolu vuruş!"
+  },
+  {
+   "k": "Daş düşdü, amma vint vermədin",
+   "v": "Girdi, ama falso vermedin"
+  },
+  {
+   "k": "Yenə cəhd et",
+   "v": "Tekrar dene"
+  },
+  {
+   "k": "+{0} Təbaşir · təlim mükafatı",
+   "v": "+{0} Tebeşir · eğitim ödülü"
+  },
+  {
+   "k": "Yeni tapmaca hazırdır · 3 cəhd",
+   "v": "Yeni bulmaca hazır · 3 deneme"
+  },
+  {
+   "k": "Vintli zərbə! Ağ daş da düşdü: daha güclü aşağı vint onu saxlayır",
+   "v": "Falsolu vuruş! Beyaz top da düştü: daha güçlü geri falso onu masada tutar"
+  },
+  {
+   "k": "Bitir",
+   "v": "Bitir"
+  },
+  {
+   "k": "Sınaq",
+   "v": "Deneme"
+  },
+  {
+   "k": "Aç",
+   "v": "Aç"
+  },
+  {
+   "k": "Çıx",
+   "v": "Ayrıl"
+  },
+  {
+   "k": "Bu əşya stolda yox, profildə görünür",
+   "v": "Bu eşya masada değil, profilde görünür"
+  },
+  {
+   "k": "Klubdan çıxırsan?",
+   "v": "Kulüpten ayrılıyor musun?"
+  },
+  {
+   "k": "{0} klubundan çıxacaqsan. Yenidən qoşulmaq üçün kod lazım olacaq.",
+   "v": "{0} kulübünden ayrılacaksın. Tekrar katılmak için kod gerekecek."
+  },
+  {
+   "k": "Hesab silinsin?",
+   "v": "Hesap silinsin mi?"
+  },
+  {
+   "k": "Hesab, reytinq, əşyalar və alınan Qızıl həmişəlik silinəcək. Bunu geri qaytarmaq olmur.",
+   "v": "Hesabın, puanın, eşyaların ve aldığın Altın kalıcı olarak silinecek. Geri alınamaz."
+  },
+  {
+   "k": "Təslim olursan?",
+   "v": "Pes ediyor musun?"
+  },
+  {
+   "k": "Matç rəqibin qələbəsi ilə bitəcək və reytinq xalı itiriləcək.",
+   "v": "Maç rakibinin galibiyetiyle biter ve puan kaybedersin."
+  },
+  {
+   "k": "Təslim ol",
+   "v": "Pes et"
+  },
+  {
+   "k": "Bu mövsümün bütün premium mükafatları açılır.",
+   "v": "Bu sezonun tüm premium ödüllerini açar."
+  },
+  {
+   "k": "Bu mövsümün bütün premium mükafatları və +{0} səviyyə.",
+   "v": "Bu sezonun tüm premium ödülleri ve +{0} seviye."
+  },
+  {
+   "k": "Freym {0}",
+   "v": "Frame {0}"
+  },
+  {
+   "k": "ÇƏK",
+   "v": "ÇEK"
+  },
+  {
+   "k": "FIRLANMA",
+   "v": "FALSO"
+  },
+  {
+   "k": "Fırlanma",
+   "v": "Falso"
+  },
+  {
+   "k": "Kiyin topa dəyəcəyi nöqtəni sürüşdür",
+   "v": "Istakanın topa değeceği noktayı kaydır"
+  },
+  {
+   "k": "Üst vint",
+   "v": "Üst falso"
+  },
+  {
+   "k": "Alt vint",
+   "v": "Alt falso"
+  },
+  {
+   "k": "Sol",
+   "v": "Sol"
+  },
+  {
+   "k": "Sağ",
+   "v": "Sağ"
+  },
+  {
+   "k": "Sıfırla",
+   "v": "Sıfırla"
+  },
+  {
+   "k": "Hazır",
+   "v": "Tamam"
+  },
+  {
+   "k": "Sənin növbən · daşa toxunub seç",
+   "v": "Sıra sende · vuracağın topa dokun"
+  },
+  {
+   "k": "Sənin növbən · hədəf {0}",
+   "v": "Sıra sende · hedef {0}"
+  },
+  {
+   "k": "9 nömrəli top luzada",
+   "v": "9 numara cepte"
+  },
+  {
+   "k": "Rəqib 9-u saldı",
+   "v": "Rakip 9'u soktu"
+  },
+  {
+   "k": "8 xal toplandı",
+   "v": "8 puana ulaşıldı"
+  },
+  {
+   "k": "Rəqib 8 xal topladı",
+   "v": "Rakip 8 puana ulaştı"
+  },
+  {
+   "k": "Bota qarşı məşq",
+   "v": "Bota karşı antrenman"
+  },
+  {
+   "k": "Əvvəl həmişə ən kiçik nömrəyə dəy. 9-u düzgün salan qazanır.",
+   "v": "Önce hep en küçük numaraya vur. 9'u kurala uygun sokan kazanır."
+  },
+  {
+   "k": "68 mm daşlar, dar luzalar. İstənilən daşla vur, hər düşən daş 1 xal. 8 xala ilk çatan qazanır.",
+   "v": "68 mm toplar, dar cepler. İstediğin topla vur, her giren top 1 puan. 8'e ilk ulaşan kazanır."
+  },
+  {
+   "k": "Bu kodla {0} oynanılır",
+   "v": "Bu kodla {0} oynanır"
+  },
+  {
+   "k": "YENİ",
+   "v": "YENİ"
+  },
+  {
+   "k": "8-TOP",
+   "v": "8 TOP"
+  },
+  {
+   "k": "9-TOP",
+   "v": "9 TOP"
+  },
+  {
+   "k": "PİRAMİDA",
+   "v": "PİRAMİT"
+  },
+  {
+   "k": "{0} XALA QƏDƏR",
+   "v": "{0} PUANA KADAR"
+  },
+  {
+   "k": "HƏDƏF · {0}",
+   "v": "HEDEF · {0}"
+  },
+  {
+   "k": "FREYM {0}",
+   "v": "FRAME {0}"
+  },
+  {
+   "k": "Faul: əvvəl ən kiçik nömrəyə dəymədi",
+   "v": "Faul: önce en küçük numaraya vurulmadı"
+  },
+  {
+   "k": "Faul: daş borta çatmadı · 1 xal cəza",
+   "v": "Faul: hiçbir top bandı bulmadı · 1 puan ceza"
+  },
+  {
+   "k": "Faul: heç bir daşa dəymədi · 1 xal cəza",
+   "v": "Faul: hiçbir topa değmedi · 1 puan ceza"
+  },
+  {
+   "k": "İstənilən daşa toxun: onunla vuracaqsan",
+   "v": "İstediğin topa dokun: onunla vuracaksın"
+  },
+  {
+   "k": "Hədəf: {0}",
+   "v": "Hedef: {0}"
+  },
+  {
+   "k": "Snuker",
+   "v": "Snooker"
+  },
+  {
+   "k": "SNUKER",
+   "v": "SNOOKER"
+  },
+  {
+   "k": "15 qırmızı · 6 rəngli · 147 xal",
+   "v": "15 kırmızı · 6 renkli · 147 puan"
+  },
+  {
+   "k": "Növbə ilə qırmızı, sonra rəngli. Qırmızılar bitəndə rənglilər sarıdan qaraya. Faul rəqibə ən azı 4 xal verir.",
+   "v": "Sırayla kırmızı, sonra renkli. Kırmızılar bitince renkliler sarıdan siyaha. Faul rakibe en az 4 puan verir."
+  },
+  {
+   "k": "Freym sənindir",
+   "v": "Frame senin"
+  },
+  {
+   "k": "Freym rəqibindir",
+   "v": "Frame rakibin"
+  },
+  {
+   "k": "Top əldə: D-də sürüşdür",
+   "v": "Top elde: D'de kaydır"
+  },
+  {
+   "k": "qırmızı",
+   "v": "kırmızı"
+  },
+  {
+   "k": "rəngli",
+   "v": "renkli"
+  },
+  {
+   "k": "sarı",
+   "v": "sarı"
+  },
+  {
+   "k": "yaşıl",
+   "v": "yeşil"
+  },
+  {
+   "k": "qəhvəyi",
+   "v": "kahverengi"
+  },
+  {
+   "k": "göy",
+   "v": "mavi"
+  },
+  {
+   "k": "çəhrayı",
+   "v": "pembe"
+  },
+  {
+   "k": "qara",
+   "v": "siyah"
+  },
+  {
+   "k": "QIRMIZI",
+   "v": "KIRMIZI"
+  },
+  {
+   "k": "RƏNGLİ",
+   "v": "RENKLİ"
+  },
+  {
+   "k": "SARI",
+   "v": "SARI"
+  },
+  {
+   "k": "YAŞIL",
+   "v": "YEŞİL"
+  },
+  {
+   "k": "QƏHVƏYİ",
+   "v": "KAHVERENGİ"
+  },
+  {
+   "k": "GÖY",
+   "v": "MAVİ"
+  },
+  {
+   "k": "ÇƏHRAYI",
+   "v": "PEMBE"
+  },
+  {
+   "k": "QARA",
+   "v": "SİYAH"
+  },
+  {
+   "k": "{0} QALIB",
+   "v": "{0} KALDI"
+  },
+  {
+   "k": "Faul: hədəf topa dəymədi",
+   "v": "Faul: hedef topa değmedi"
+  },
+  {
+   "k": "Faul: əvvəl başqa topa dəydi",
+   "v": "Faul: önce başka topa değdi"
+  },
+  {
+   "k": "Faul: hədəf olmayan top düşdü",
+   "v": "Faul: hedef olmayan top düştü"
+  },
+  {
+   "k": "rəqibə +{0}",
+   "v": "rakibe +{0}"
+  },
+  {
+   "k": "Oyun növü",
+   "v": "Oyun türü"
+  },
+  {
+   "k": "Piramida",
+   "v": "Piramit"
+  },
+  {
+   "k": "147 xal",
+   "v": "147 puan"
+  },
+  {
+   "k": "8-top",
+   "v": "8 top"
+  },
+  {
+   "k": "Həmişə ən kiçik nömrəyə dəy, 9-u sal · ~3 dəq",
+   "v": "Önce hep en küçük numaraya vur, 9'u sok · ~3 dk"
+  },
+  {
+   "k": "68 mm daşlar, dar luzalar · 8 xala qədər",
+   "v": "68 mm toplar, dar cepler · 8 puana kadar"
+  },
+  {
+   "k": "Qırmızı, sonra rəngli · bir freym, 147 xal",
+   "v": "Kırmızı, sonra renkli · tek frame, 147 puan"
+  },
+  {
+   "k": "Tam və ya zolaqlı daşlar, sonda 8 · ~4 dəq",
+   "v": "Düz ya da çizgili toplar, sonunda 8 · ~4 dk"
+  },
+  {
+   "k": "{0} · liqa xalı",
+   "v": "{0} · lig puanı"
+  }
+ ]
+}

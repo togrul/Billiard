@@ -1,0 +1,835 @@
+{
+  "_comment": "Progression: experience and the career road, win streaks, daily quests, achievements, the Club Pass and tournaments. Read by the server (authoritative) and the client (to draw the road, the pass and the lists). Rewards are chalk, gold or a cosmetic from catalog.json (one already owned, or a numbered one sold out, becomes chalk). Nothing here is random and nothing is bought with a chance: see docs/adr/0003. Times are Baku time (UTC+4).",
+  "utcOffsetHours": 4,
+  "xp": {
+    "rankedWin": 60,
+    "rankedLoss": 20,
+    "practiceWin": 30,
+    "practiceLoss": 10,
+    "friendGame": 15,
+    "cupWin": 60,
+    "cupLoss": 20,
+    "perPot": 2
+  },
+  "login": {
+    "_comment": "Daily login bonus: paid on the first connection of each (Baku) day. Days in a row climb the week; day 7 pays gold, then the week starts again. Missing a day starts again from day 1.",
+    "days": [
+      {
+        "day": 1,
+        "chalk": 100
+      },
+      {
+        "day": 2,
+        "chalk": 150
+      },
+      {
+        "day": 3,
+        "chalk": 200
+      },
+      {
+        "day": 4,
+        "chalk": 250
+      },
+      {
+        "day": 5,
+        "gold": 5
+      },
+      {
+        "day": 6,
+        "chalk": 350
+      },
+      {
+        "day": 7,
+        "gold": 25
+      }
+    ]
+  },
+  "streak": {
+    "_comment": "Wins in a row in ranked, practice and cup matches (friend games neither count nor break it; a loss, resign or leave does). From 'at' wins on, a win's chalk and XP are multiplied; reaching 'at' exactly also pays 'gold' once.",
+    "tiers": [
+      {
+        "at": 3,
+        "mult": 1.25,
+        "gold": 0,
+        "name": "Isınma"
+      },
+      {
+        "at": 5,
+        "mult": 1.5,
+        "gold": 10,
+        "name": "Alovlu seriya"
+      },
+      {
+        "at": 10,
+        "mult": 2.0,
+        "gold": 30,
+        "name": "Fırtına"
+      },
+      {
+        "at": 15,
+        "mult": 2.5,
+        "gold": 50,
+        "name": "Durdurulmaz"
+      },
+      {
+        "at": 20,
+        "mult": 3.0,
+        "gold": 100,
+        "name": "Əfsanəvi seriya"
+      }
+    ]
+  },
+  "road": {
+    "_comment": "The career road: XP from every match and quest moves you along it; it never resets. Level n → n+1 costs base + step*(n-1) XP. Every level pays chalk (chalkBase + chalkPerLevel*level) unless the level has its own reward. Stages are what the road is called from that level on.",
+    "maxLevel": 60,
+    "base": 200,
+    "step": 40,
+    "chalkBase": 50,
+    "chalkPerLevel": 10,
+    "stages": [
+      {
+        "from": 1,
+        "id": "amateur",
+        "name": "Həvəskar"
+      },
+      {
+        "from": 10,
+        "id": "club",
+        "name": "Klub oyunçusu"
+      },
+      {
+        "from": 20,
+        "id": "pro",
+        "name": "Peşəkar"
+      },
+      {
+        "from": 30,
+        "id": "expert",
+        "name": "Ekspert"
+      },
+      {
+        "from": 40,
+        "id": "elite",
+        "name": "Elit"
+      },
+      {
+        "from": 50,
+        "id": "legend",
+        "name": "Əfsanə"
+      }
+    ],
+    "milestones": [
+      {
+        "level": 3,
+        "gold": 10
+      },
+      {
+        "level": 5,
+        "item": "cue_gece_abanozu"
+      },
+      {
+        "level": 10,
+        "gold": 50
+      },
+      {
+        "level": 15,
+        "item": "table_turnir_mavisi"
+      },
+      {
+        "level": 20,
+        "item": "balls_pastel",
+        "gold": 50
+      },
+      {
+        "level": 25,
+        "gold": 80
+      },
+      {
+        "level": 30,
+        "item": "cue_gece_benovsesi"
+      },
+      {
+        "level": 35,
+        "gold": 100
+      },
+      {
+        "level": 40,
+        "item": "frame_defne"
+      },
+      {
+        "level": 45,
+        "gold": 150
+      },
+      {
+        "level": 50,
+        "item": "table_mermer_saray"
+      },
+      {
+        "level": 55,
+        "gold": 200
+      },
+      {
+        "level": 60,
+        "item": "cue_sahdag_kehrebasi"
+      }
+    ]
+  },
+  "quests": {
+    "_comment": "Three a day (easy, medium, hard), picked from the pool by player and date, so everyone gets a different but fixed set. They reset at midnight Baku time. A finished quest is claimed by hand.",
+    "pool": [
+      {
+        "kind": "play",
+        "tier": 0,
+        "target": 3,
+        "chalk": 100,
+        "xp": 100,
+        "text": "{0} matç oyna"
+      },
+      {
+        "kind": "win",
+        "tier": 0,
+        "target": 1,
+        "chalk": 120,
+        "xp": 100,
+        "text": "{0} matç qazan"
+      },
+      {
+        "kind": "pots",
+        "tier": 0,
+        "target": 10,
+        "chalk": 100,
+        "xp": 100,
+        "text": "{0} daş sal"
+      },
+      {
+        "kind": "break_pot",
+        "tier": 1,
+        "target": 1,
+        "chalk": 200,
+        "xp": 150,
+        "text": "Qırışda daş sal"
+      },
+      {
+        "kind": "win",
+        "tier": 1,
+        "target": 3,
+        "chalk": 300,
+        "xp": 200,
+        "text": "{0} matç qazan"
+      },
+      {
+        "kind": "ranked_win",
+        "tier": 1,
+        "target": 1,
+        "chalk": 200,
+        "xp": 150,
+        "text": "Reytinqli duel qazan"
+      },
+      {
+        "kind": "pots",
+        "tier": 1,
+        "target": 25,
+        "chalk": 200,
+        "xp": 150,
+        "text": "{0} daş sal"
+      },
+      {
+        "kind": "two_in_one",
+        "tier": 2,
+        "target": 1,
+        "chalk": 250,
+        "xp": 250,
+        "text": "Bir zərbədə 2 daş sal"
+      },
+      {
+        "kind": "run",
+        "tier": 2,
+        "target": 4,
+        "chalk": 300,
+        "xp": 250,
+        "text": "Bir növbədə {0} daş sal"
+      },
+      {
+        "kind": "clean_win",
+        "tier": 2,
+        "target": 1,
+        "chalk": 300,
+        "xp": 250,
+        "text": "Faulsuz qələbə qazan"
+      },
+      {
+        "kind": "streak",
+        "tier": 2,
+        "target": 3,
+        "chalk": 350,
+        "xp": 300,
+        "text": "{0} qələbə dalbadal"
+      }
+    ]
+  },
+  "achievements": [
+    {
+      "id": "wins",
+      "stat": "wins",
+      "name": "Qalib",
+      "text": "{0} matç qazan",
+      "tiers": [
+        {
+          "at": 1,
+          "chalk": 100
+        },
+        {
+          "at": 10,
+          "chalk": 300
+        },
+        {
+          "at": 50,
+          "gold": 20
+        },
+        {
+          "at": 100,
+          "gold": 50
+        },
+        {
+          "at": 500,
+          "gold": 150
+        }
+      ]
+    },
+    {
+      "id": "matches",
+      "stat": "matches",
+      "name": "Veteran",
+      "text": "{0} matç oyna",
+      "tiers": [
+        {
+          "at": 10,
+          "chalk": 150
+        },
+        {
+          "at": 100,
+          "chalk": 500
+        },
+        {
+          "at": 1000,
+          "gold": 100
+        }
+      ]
+    },
+    {
+      "id": "pots",
+      "stat": "pots",
+      "name": "Daş ovçusu",
+      "text": "{0} daş sal",
+      "tiers": [
+        {
+          "at": 50,
+          "chalk": 150
+        },
+        {
+          "at": 250,
+          "chalk": 400
+        },
+        {
+          "at": 1000,
+          "gold": 40
+        },
+        {
+          "at": 5000,
+          "gold": 120
+        }
+      ]
+    },
+    {
+      "id": "streak",
+      "stat": "bestStreak",
+      "name": "Seriya ustası",
+      "text": "{0} qələbə dalbadal",
+      "tiers": [
+        {
+          "at": 3,
+          "chalk": 200
+        },
+        {
+          "at": 5,
+          "gold": 15
+        },
+        {
+          "at": 10,
+          "gold": 50
+        },
+        {
+          "at": 20,
+          "gold": 150
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "stat": "bestRun",
+      "name": "Masanı təmizlə",
+      "text": "Bir növbədə {0} daş sal",
+      "tiers": [
+        {
+          "at": 4,
+          "chalk": 200
+        },
+        {
+          "at": 6,
+          "gold": 20
+        },
+        {
+          "at": 8,
+          "gold": 60
+        }
+      ]
+    },
+    {
+      "id": "stroke",
+      "stat": "bestStroke",
+      "name": "Dəqiq qırış",
+      "text": "Bir zərbədə {0} daş sal",
+      "tiers": [
+        {
+          "at": 2,
+          "chalk": 150
+        },
+        {
+          "at": 3,
+          "gold": 20
+        },
+        {
+          "at": 4,
+          "gold": 60
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "stat": "cleanWins",
+      "name": "Təmiz oyun",
+      "text": "{0} faulsuz qələbə",
+      "tiers": [
+        {
+          "at": 5,
+          "chalk": 300
+        },
+        {
+          "at": 25,
+          "gold": 30
+        },
+        {
+          "at": 100,
+          "gold": 100
+        }
+      ]
+    },
+    {
+      "id": "league",
+      "stat": "maxRating",
+      "name": "Yüksəliş",
+      "text": "{0} reytinqə çat",
+      "tiers": [
+        {
+          "at": 1100,
+          "chalk": 300
+        },
+        {
+          "at": 1300,
+          "gold": 30
+        },
+        {
+          "at": 1500,
+          "gold": 60
+        },
+        {
+          "at": 1700,
+          "gold": 100
+        },
+        {
+          "at": 1900,
+          "gold": 150
+        },
+        {
+          "at": 2100,
+          "gold": 300
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "stat": "level",
+      "name": "Yolçu",
+      "text": "Karyera yolunda {0}-cu səviyyə",
+      "tiers": [
+        {
+          "at": 10,
+          "chalk": 300
+        },
+        {
+          "at": 20,
+          "gold": 30
+        },
+        {
+          "at": 30,
+          "gold": 60
+        },
+        {
+          "at": 40,
+          "gold": 100
+        },
+        {
+          "at": 50,
+          "gold": 150
+        },
+        {
+          "at": 60,
+          "gold": 300
+        }
+      ]
+    },
+    {
+      "id": "cup",
+      "stat": "cupWins",
+      "name": "Kubok qalibi",
+      "text": "{0} dəfə Sürətli kubok qazan",
+      "tiers": [
+        {
+          "at": 1,
+          "gold": 20
+        },
+        {
+          "at": 5,
+          "gold": 60
+        },
+        {
+          "at": 20,
+          "gold": 200
+        }
+      ]
+    },
+    {
+      "id": "collector",
+      "stat": "items",
+      "name": "Kolleksiyaçı",
+      "text": "{0} əşyaya sahib ol",
+      "tiers": [
+        {
+          "at": 5,
+          "chalk": 300
+        },
+        {
+          "at": 10,
+          "gold": 40
+        },
+        {
+          "at": 15,
+          "gold": 100
+        }
+      ]
+    }
+  ],
+  "pass": {
+    "_comment": "Club Pass: one season per calendar month (season 1 = September 2026). Pass XP is match XP plus quest XP. Every level has a free reward and a premium one; premium is opened with gold (no chance involved). Premium+ also skips 'plusLevels' levels.",
+    "firstSeason": "2026-09",
+    "names": [
+      "Bakı payızı",
+      "Qızıl yarpaq",
+      "Xəzər gecəsi",
+      "Qış kuboku",
+      "Novruz",
+      "Bahar duelləri",
+      "Qız qalası",
+      "Yay gecələri",
+      "Şirvan",
+      "Neft daşları",
+      "Qarabağ",
+      "Abşeron"
+    ],
+    "levels": 20,
+    "xpPerLevel": 600,
+    "premiumGold": 450,
+    "premiumPlusGold": 900,
+    "plusLevels": 10,
+    "free": [
+      {
+        "level": 1,
+        "chalk": 150
+      },
+      {
+        "level": 2,
+        "chalk": 150
+      },
+      {
+        "level": 3,
+        "chalk": 200
+      },
+      {
+        "level": 4,
+        "chalk": 200
+      },
+      {
+        "level": 5,
+        "gold": 10
+      },
+      {
+        "level": 6,
+        "chalk": 200
+      },
+      {
+        "level": 7,
+        "chalk": 250
+      },
+      {
+        "level": 8,
+        "chalk": 250
+      },
+      {
+        "level": 9,
+        "chalk": 250
+      },
+      {
+        "level": 10,
+        "gold": 20
+      },
+      {
+        "level": 11,
+        "chalk": 300
+      },
+      {
+        "level": 12,
+        "chalk": 300
+      },
+      {
+        "level": 13,
+        "chalk": 250
+      },
+      {
+        "level": 14,
+        "chalk": 300
+      },
+      {
+        "level": 15,
+        "chalk": 300
+      },
+      {
+        "level": 16,
+        "chalk": 350
+      },
+      {
+        "level": 17,
+        "chalk": 350
+      },
+      {
+        "level": 18,
+        "chalk": 350
+      },
+      {
+        "level": 19,
+        "chalk": 400
+      },
+      {
+        "level": 20,
+        "chalk": 400
+      }
+    ],
+    "premium": [
+      {
+        "level": 1,
+        "gold": 20
+      },
+      {
+        "level": 2,
+        "chalk": 400
+      },
+      {
+        "level": 3,
+        "gold": 30
+      },
+      {
+        "level": 4,
+        "chalk": 500
+      },
+      {
+        "level": 5,
+        "item": "balls_xezer"
+      },
+      {
+        "level": 6,
+        "gold": 40
+      },
+      {
+        "level": 7,
+        "chalk": 600
+      },
+      {
+        "level": 8,
+        "gold": 40
+      },
+      {
+        "level": 9,
+        "chalk": 700
+      },
+      {
+        "level": 10,
+        "item": "table_bordo_klub"
+      },
+      {
+        "level": 11,
+        "gold": 50
+      },
+      {
+        "level": 12,
+        "chalk": 800
+      },
+      {
+        "level": 13,
+        "gold": 60
+      },
+      {
+        "level": 14,
+        "chalk": 900
+      },
+      {
+        "level": 15,
+        "item": "cue_xezer_dalgasi"
+      },
+      {
+        "level": 16,
+        "gold": 80
+      },
+      {
+        "level": 17,
+        "chalk": 1000
+      },
+      {
+        "level": 18,
+        "gold": 80
+      },
+      {
+        "level": 19,
+        "gold": 100
+      },
+      {
+        "level": 20,
+        "item": "cue_nar"
+      }
+    ]
+  },
+  "clubs": {
+    "_comment": "Player clubs: one club per player, joined with the club's 6-letter code. The owner leaving passes the club to the oldest member; the last member leaving closes it.",
+    "maxMembers": 30
+  },
+  "tournaments": {
+    "quickCup": {
+      "_comment": "8 players, single elimination, free to enter. Empty seats are filled with practice opponents after fillSeconds. Prizes by place; places 3-4 and 5-8 are shared.",
+      "size": 8,
+      "fillSeconds": 25,
+      "prizes": [
+        {
+          "place": 1,
+          "gold": 60,
+          "trophy": true
+        },
+        {
+          "place": 2,
+          "gold": 25
+        },
+        {
+          "place": 3,
+          "chalk": 300
+        },
+        {
+          "place": 5,
+          "chalk": 100
+        }
+      ]
+    },
+    "dailyCup": {
+      "_comment": "Günün kuboku: one scheduled single-elimination cup a day at hour:minute Baku time, free to enter. Players register (daily_join) until the start; those online at the start take the seats, empty seats are practice opponents. Prizes by place; each entry covers the places down to the next one (3-4, 5-8, 9-16, 17-32, 33-64).",
+      "size": 64,
+      "hour": 20,
+      "minute": 0,
+      "prizes": [
+        {
+          "place": 1,
+          "gold": 150,
+          "trophy": true
+        },
+        {
+          "place": 2,
+          "gold": 60
+        },
+        {
+          "place": 3,
+          "gold": 30
+        },
+        {
+          "place": 5,
+          "chalk": 500
+        },
+        {
+          "place": 9,
+          "chalk": 300
+        },
+        {
+          "place": 17,
+          "chalk": 150
+        },
+        {
+          "place": 33,
+          "chalk": 50
+        }
+      ]
+    },
+    "grandPrix": {
+      "_comment": "Weekend Grand Prix qualifier: from Friday 00:00 to Sunday 20:00 Baku time every ranked, practice and cup match scores points; the best 'countBest' of a player's matches count. When it closes, places are paid once. The best 'finalSize' of the qualifier then play a live knock-out final 'finalDelayMinutes' after it closes; their place in the final decides their prize (a qualifier who is not online at the start takes the last final place).",
+      "countBest": 10,
+      "win": 100,
+      "loss": 20,
+      "perPot": 5,
+      "perStreak": 10,
+      "prizes": [
+        {
+          "place": 1,
+          "item": "cue_qizil_dovr",
+          "gold": 300,
+          "trophy": true
+        },
+        {
+          "place": 2,
+          "item": "table_qizil_dovr",
+          "gold": 200,
+          "trophy": true
+        },
+        {
+          "place": 3,
+          "item": "table_qizil_dovr",
+          "gold": 100,
+          "trophy": true
+        },
+        {
+          "place": 4,
+          "gold": 100
+        },
+        {
+          "place": 17,
+          "chalk": 500
+        },
+        {
+          "place": 101,
+          "chalk": 0
+        }
+      ],
+      "finalSize": 16,
+      "finalDelayMinutes": 30
+    }
+  },
+  "dailyShot": {
+    "chalk": 150,
+    "streakStep": 0.1,
+    "maxMult": 2.0,
+    "firstDay": "2026-04-28",
+    "_comment": "Günün zərbəsi: 3 cəhd; həll edən Təbaşir alır, ardıcıl günlərə görə çarpan (1 + addım × seriya, ən çox maxMult). Nömrə firstDay-dən sayılır."
+  }
+}

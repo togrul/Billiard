@@ -1,0 +1,431 @@
+<?php
+
+namespace App\Services;
+
+use Closure;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * The panel's only door into the game: the game server's Admin API (docs/ADMIN_API.md).
+ * Every call carries "Authorization: Bearer <KIY_API_TOKEN>" and "X-Admin-User: <panel user e-mail>" (the server's audit log);
+ * failures become a KiyApiException with an Azerbaijani message. The token never leaves this class (and never reaches a browser).
+ */
+class KiyApi
+{
+    /** GET responses already fetched in this request (the dashboard widgets share /admin/kpis). */
+    protected array $memo = [];
+
+    /** Server error codes (400 {error}) phrased for the admin. */
+    public const ERRORS = [
+        'not_enough' => 'Balans kifayət etmir: balans sıfırdan aşağı düşə bilməz.',
+        'unknown_item' => 'Belə əşya kataloqda yoxdur.',
+        'already_owned' => 'Oyunçuda bu əşya artıq var.',
+        'limited_sold_out' => 'Məhdud sayda əşyanın hamısı satılıb (yeni seriya nömrəsi qalmayıb).',
+        'default_item' => 'Standart əşyanı silmək olmaz.',
+    ];
+
+    /**
+     * @param  Closure(): ?string|null  $adminUser  who is acting (the logged-in panel user's e-mail), sent as X-Admin-User
+     */
+    public function __construct(
+        protected string $url,
+        protected string $token,
+        protected int $timeout = 8,
+        protected ?Closure $adminUser = null,
+    ) {}
+
+    public static function fromConfig(): self
+    {
+        return new self(
+            (string) config('services.kiy.url'),
+            (string) config('services.kiy.token'),
+            (int) config('services.kiy.timeout', 8),
+            fn () => auth()->user()?->email,
+        );
+    }
+
+    // ---------------------------------------------------------------- overview
+
+    public function kpis(int $days = 14): array
+    {
+        return $this->get('/admin/kpis', ['days' => $days]);
+    }
+
+    /** @return array{version: string, startedAt: string, uptimeSeconds: int, schemaVersion: int, dbSizeBytes: int, online: int, rooms: int, queue: int, configDir: string, memoryMb: float|int, push: array, store: array} */
+    public function system(): array
+    {
+        return $this->get('/admin/system');
+    }
+
+    /** @param  int  $page  zero-based */
+    public function audit(int $page = 0): array
+    {
+        return $this->get('/admin/audit', ['page' => $page]);
+    }
+
+    public function events(int $days = 7): array
+    {
+        return $this->get('/admin/events', ['days' => $days]);
+    }
+
+    // ---------------------------------------------------------------- players
+
+    /**
+     * @param  int  $page  zero-based, 50 per page
+     * @param  string|null  $sort  created|rating
+     * @param  bool|null  $banned  null = everyone
+     */
+    public function players(string $q = '', int $page = 0, ?string $sort = null, ?bool $banned = null): array
+    {
+        $query = ['q' => $q, 'page' => $page];
+        if (filled($sort)) {
+            $query['sort'] = $sort;
+        }
+        if ($banned !== null) {
+            $query['banned'] = $banned ? 1 : 0;
+        }
+
+        return $this->get('/admin/players', $query);
+    }
+
+    public function player(string $id): array
+    {
+        return $this->get('/admin/players/'.self::seg($id));
+    }
+
+    /** @return array{balance: int|null} */
+    public function grant(string $playerId, string $currency, int $amount, string $reason): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/grant', [
+            'currency' => $currency,
+            'amount' => $amount,
+            'reason' => $reason,
+        ]);
+    }
+
+    public function ban(string $playerId, string $reason): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/ban', ['reason' => $reason]);
+    }
+
+    public function unban(string $playerId): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/unban', []);
+    }
+
+    /** Gives a catalog item (limited items get the next serial). */
+    public function giveItem(string $playerId, string $itemId, string $reason): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/items', ['itemId' => $itemId, 'reason' => $reason]);
+    }
+
+    /** Takes an item away (and unequips it). */
+    public function removeItem(string $playerId, string $itemId): array
+    {
+        return $this->delete('/admin/players/'.self::seg($playerId).'/items/'.self::seg($itemId));
+    }
+
+    public function rename(string $playerId, string $name): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/rename', ['name' => $name]);
+    }
+
+    public function setRating(string $playerId, int $rating, string $reason): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/rating', ['rating' => $rating, 'reason' => $reason]);
+    }
+
+    /** @return array{ok: bool, wasOnline: bool} */
+    public function kick(string $playerId): array
+    {
+        return $this->post('/admin/players/'.self::seg($playerId).'/kick', []);
+    }
+
+    // ---------------------------------------------------------------- anti-cheat
+
+    public function flags(string $status = 'open'): array
+    {
+        return $this->get('/admin/flags', ['status' => $status]);
+    }
+
+    /** @param  string  $status  cleared|confirmed */
+    public function updateFlag(int|string $id, string $status, string $note = ''): array
+    {
+        return $this->post('/admin/flags/'.self::seg((string) $id), ['status' => $status, 'note' => $note]);
+    }
+
+    // ---------------------------------------------------------------- matches and live
+
+    /** @param  int  $page  zero-based, 50 per page */
+    public function matches(string $q = '', ?string $kind = null, int $page = 0, ?string $game = null): array
+    {
+        $query = ['q' => $q, 'page' => $page];
+        if (filled($kind)) {
+            $query['kind'] = $kind;
+        }
+        if (filled($game)) {
+            $query['game'] = $game;
+        }
+
+        return $this->get('/admin/matches', $query);
+    }
+
+    public function match(string $id): array
+    {
+        return $this->get('/admin/matches/'.self::seg($id));
+    }
+
+    /** The whole match re-simulated by the server (frames per stroke); can be large. */
+    public function replay(string $id): array
+    {
+        return $this->get('/admin/matches/'.self::seg($id).'/replay');
+    }
+
+    public function live(): array
+    {
+        return $this->get('/admin/live');
+    }
+
+    public function liveRoom(string $roomId): array
+    {
+        return $this->get('/admin/live/'.self::seg($roomId));
+    }
+
+    // ---------------------------------------------------------------- economy
+
+    public function purchases(int $page = 0): array
+    {
+        return $this->get('/admin/purchases', ['page' => $page]);
+    }
+
+    /** @return array{items: list<array>, bundles: list<array>, goldPacks: list<array>, events: array} */
+    public function catalog(): array
+    {
+        return $this->get('/admin/catalog');
+    }
+
+    /** One of chalk / gold is 0. */
+    public function setPrice(string $itemId, int $chalk, int $gold): array
+    {
+        return $this->post('/admin/catalog/'.self::seg($itemId).'/price', ['chalk' => $chalk, 'gold' => $gold]);
+    }
+
+    /** @param  int  $page  zero-based, 100 per page */
+    public function ledger(?string $playerId = null, ?string $currency = null, int $page = 0): array
+    {
+        $query = ['page' => $page];
+        if (filled($playerId)) {
+            $query['playerId'] = trim($playerId);
+        }
+        if (filled($currency)) {
+            $query['currency'] = $currency;
+        }
+
+        return $this->get('/admin/ledger', $query);
+    }
+
+    // ---------------------------------------------------------------- live-ops
+
+    /** @return array{events: array<string, array{from: string, to: string}>, now: string} */
+    public function liveopsEvents(): array
+    {
+        return $this->get('/admin/liveops/events');
+    }
+
+    /** @param  array<string, array{from: string, to: string}>  $events */
+    public function saveLiveopsEvents(array $events): array
+    {
+        return $this->put('/admin/liveops/events', ['events' => $events === [] ? new \stdClass : $events]);
+    }
+
+    /** @return array{files: list<array{name: string, modifiedAt: string, size: int}>} */
+    public function configFiles(): array
+    {
+        return $this->get('/admin/config');
+    }
+
+    /** @return array{name: string, json: string, modifiedAt: string, history: list<array{stamp: string, size: int}>} */
+    public function configFile(string $name): array
+    {
+        return $this->get('/admin/config/'.self::seg($name));
+    }
+
+    /** @param  string  $json  the whole file text */
+    public function saveConfigFile(string $name, string $json): array
+    {
+        return $this->put('/admin/config/'.self::seg($name), ['json' => $json]);
+    }
+
+    public function restoreConfigFile(string $name, string $stamp): array
+    {
+        return $this->post('/admin/config/'.self::seg($name).'/restore', ['stamp' => $stamp]);
+    }
+
+    // ---------------------------------------------------------------- competition and social
+
+    /** @param  int  $page  zero-based, 100 per page */
+    public function leaderboard(?string $country = null, int $page = 0): array
+    {
+        $query = ['page' => $page];
+        if (filled($country)) {
+            $query['country'] = trim($country);
+        }
+
+        return $this->get('/admin/leaderboard', $query);
+    }
+
+    public function grandPrix(?string $weekend = null): array
+    {
+        return $this->get('/admin/grandprix', filled($weekend) ? ['weekend' => $weekend] : []);
+    }
+
+    public function trophies(int $page = 0): array
+    {
+        return $this->get('/admin/trophies', ['page' => $page]);
+    }
+
+    public function season(): array
+    {
+        return $this->get('/admin/season');
+    }
+
+    public function dailyShot(int $days = 14): array
+    {
+        return $this->get('/admin/dailyshot', ['days' => $days]);
+    }
+
+    public function clubs(string $q = '', int $page = 0): array
+    {
+        return $this->get('/admin/clubs', ['q' => $q, 'page' => $page]);
+    }
+
+    public function club(string $id): array
+    {
+        return $this->get('/admin/clubs/'.self::seg($id));
+    }
+
+    public function removeClubMember(string $clubId, string $playerId): array
+    {
+        return $this->delete('/admin/clubs/'.self::seg($clubId).'/members/'.self::seg($playerId));
+    }
+
+    public function closeClub(string $clubId): array
+    {
+        return $this->delete('/admin/clubs/'.self::seg($clubId));
+    }
+
+    // ---------------------------------------------------------------- push
+
+    /**
+     * @param  array{country?: string, minRating?: int, maxRating?: int, inactiveDays?: int}|null  $segment
+     * @return array{sent: int, apple: bool, google: bool}
+     */
+    public function push(string $title, string $body, ?string $playerId = null, ?array $segment = null): array
+    {
+        return $this->post('/admin/push', ['title' => $title, 'body' => $body] + self::audience($playerId, $segment));
+    }
+
+    /** @return array{players: int, devices: int} */
+    public function pushPreview(?string $playerId = null, ?array $segment = null): array
+    {
+        return $this->post('/admin/push/preview', self::audience($playerId, $segment));
+    }
+
+    /** playerId / segment only when given; empty segment fields are dropped. */
+    protected static function audience(?string $playerId, ?array $segment): array
+    {
+        $out = [];
+        if (filled($playerId)) {
+            $out['playerId'] = trim($playerId);
+        }
+        $segment = array_filter($segment ?? [], fn ($v) => filled($v));
+        if ($segment !== []) {
+            $out['segment'] = $segment;
+        }
+
+        return $out;
+    }
+
+    // ---------------------------------------------------------------- transport
+
+    protected static function seg(string $s): string
+    {
+        return rawurlencode($s);
+    }
+
+    protected function get(string $path, array $query = []): array
+    {
+        $key = $path.'?'.http_build_query($query);
+
+        return $this->memo[$key] ??= $this->send(fn (PendingRequest $http) => $http->get($path, $query));
+    }
+
+    protected function post(string $path, array $payload): array
+    {
+        $this->memo = [];   // writes change what reads return
+
+        return $this->send(fn (PendingRequest $http) => $http->post($path, $payload === [] ? new \stdClass : $payload));
+    }
+
+    protected function put(string $path, array $payload): array
+    {
+        $this->memo = [];
+
+        return $this->send(fn (PendingRequest $http) => $http->put($path, $payload === [] ? new \stdClass : $payload));
+    }
+
+    protected function delete(string $path): array
+    {
+        $this->memo = [];
+
+        return $this->send(fn (PendingRequest $http) => $http->delete($path));
+    }
+
+    protected function send(callable $call): array
+    {
+        if (strlen($this->token) < 16) {
+            throw new KiyApiException('KIY_API_TOKEN təyin edilməyib (ən azı 16 simvol, serverin Admin:Token dəyəri ilə eyni olmalıdır).');
+        }
+
+        $http = Http::baseUrl($this->url)
+            ->withToken($this->token)
+            ->acceptJson()
+            ->asJson()
+            ->timeout($this->timeout)
+            ->connectTimeout(min(3, $this->timeout));
+
+        $user = $this->adminUser ? ($this->adminUser)() : null;
+        if (filled($user)) {
+            $http = $http->withHeaders(['X-Admin-User' => (string) $user]);
+        }
+
+        try {
+            /** @var Response $response */
+            $response = $call($http);
+        } catch (ConnectionException) {
+            throw new KiyApiException("Oyun serveri əlçatan deyil ({$this->url}). Serverin işlədiyini yoxlayın.", unreachable: true);
+        }
+
+        if ($response->successful()) {
+            $json = $response->json();
+
+            return is_array($json) ? $json : [];
+        }
+
+        $error = $response->json('error');
+        $error = is_string($error) ? $error : null;
+        $message = match (true) {
+            $response->status() === 401 => 'Admin API tokeni qəbul edilmədi (KIY_API_TOKEN serverin Admin:Token dəyəri ilə eyni deyil, yaxud serverdə token yoxdur).',
+            $response->status() === 404 => 'Tapılmadı (serverdə bu ünvan və ya qeyd yoxdur).',
+            $error !== null && isset(self::ERRORS[$error]) => self::ERRORS[$error],
+            $response->status() === 400 => 'Yanlış sorğu'.($error ? ": {$error}" : '.'),
+            $response->serverError() => "Oyun serverində xəta baş verdi (HTTP {$response->status()}).",
+            default => "Gözlənilməz cavab (HTTP {$response->status()}).",
+        };
+
+        throw new KiyApiException($message, $response->status(), serverError: $error);
+    }
+}

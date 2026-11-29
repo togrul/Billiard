@@ -1,0 +1,16 @@
+{
+  "name": "Kiy.Runtime",
+  "rootNamespace": "Kiy",
+  "references": [
+    "Kiy.Core",
+    "UnityEngine.UI",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.Purchasing",
+    "Unity.Purchasing.Stores",
+    "Unity.Notifications.iOS",
+    "Unity.Notifications.Android"
+  ],
+  "autoReferenced": true
+}

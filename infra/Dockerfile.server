@@ -1,0 +1,17 @@
+# The game server (server/Kiy.Server) with the shared config it reads (catalog, economy, progression).
+#   docker build -f infra/Dockerfile.server -t kiy-server .
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY Directory.Build.props ./
+COPY core/Kiy.Core/ core/Kiy.Core/
+COPY server/Kiy.Server/ server/Kiy.Server/
+RUN dotnet publish server/Kiy.Server -c Release -o /out /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /out ./
+COPY shared/config/ /app/config/
+ENV Economy__Dir=/app/config ASPNETCORE_URLS=http://0.0.0.0:8787
+EXPOSE 8787
+USER app
+ENTRYPOINT ["dotnet", "Kiy.Server.dll"]

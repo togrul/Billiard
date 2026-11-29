@@ -1,0 +1,181 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
+using Kiy.Server.Data;
+using Npgsql;
+
+namespace Kiy.Server;
+
+public sealed class Player
+{
+    public string Id, Name;
+    public byte[] SecretHash;
+    public int Rating = 1000, Wins, Losses;
+    // equipped cosmetics, kept in memory so the lobby and rooms can show them without a database call
+    public volatile string Cue, Table, Balls;
+    /// <summary>Everything worn, "slot=item" (see <see cref="Economy.Loadout"/>); replaced as a whole, never edited in place.</summary>
+    public volatile string[] Loadout = Array.Empty<string>();
+    // where the player says they are (country and city leaderboards); empty = not set
+    public volatile string Country = "", City = "";
+    public volatile bool Banned;   // set from the admin panel: the account cannot log in
+}
+
+/// <summary>
+/// Guest accounts: the device makes up an id and a secret on first start and shows them on every
+/// connection; only a hash of the secret is stored. Loaded players stay cached, so the lobby and
+/// the database always talk about the same object. (Google/Apple account linking comes later.)
+/// </summary>
+public sealed class Accounts
+{
+    private readonly Db _db;
+    private readonly Economy _econ;
+    private readonly ConcurrentDictionary<string, Player> _cache = new();
+    private readonly SemaphoreSlim _loginGate = new(1, 1);
+
+    public Accounts(Db db, Economy econ) { _db = db; _econ = econ; }
+
+    public async Task<Player> Login(string id, string secret, string name, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(id) || id.Length > 64 || string.IsNullOrEmpty(secret) || secret.Length > 128) return null;
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(secret));
+        await _loginGate.WaitAsync(ct);   // one login at a time keeps "load or create" simple; logins are rare
+        try
+        {
+            if (!_cache.TryGetValue(id, out Player p)) p = await Load(id, ct);
+            if (p == null) p = await Create(id, hash, Clean(name), ct);
+            if (!CryptographicOperations.FixedTimeEquals(p.SecretHash, hash)) return null;
+            _cache[id] = p;
+            return p;
+        }
+        finally { _loginGate.Release(); }
+    }
+
+    /// <summary>The in-memory player (logged in since the server started), or null.</summary>
+    public Player Cached(string id) => _cache.TryGetValue(id, out Player p) ? p : null;
+
+    /// <summary>The admin panel banned or let back an account: the cached player follows.</summary>
+    public void SetBanned(string id, bool banned)
+    {
+        if (_cache.TryGetValue(id, out Player p)) p.Banned = banned;
+    }
+
+    private async Task<Player> Load(string id, CancellationToken ct)
+    {
+        await using var c = await _db.Open(ct);
+        Player p;
+        await using (var cmd = new NpgsqlCommand("SELECT secret_hash, name, rating, wins, losses, country, city, banned_at IS NOT NULL FROM players WHERE id = $1", c))
+        {
+            cmd.Parameters.AddWithValue(id);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            if (!await r.ReadAsync(ct)) return null;
+            p = new Player { Id = id, SecretHash = (byte[])r[0], Name = r.GetString(1), Rating = r.GetInt32(2), Wins = r.GetInt32(3), Losses = r.GetInt32(4), Country = r.GetString(5), City = r.GetString(6), Banned = r.GetBoolean(7) };
+        }
+        SetLoadout(p, await Inventory.Rows(c, null, id, ct), _econ);
+        return p;
+    }
+
+    private async Task<Player> Create(string id, byte[] hash, string name, CancellationToken ct)
+    {
+        name ??= "Oyunçu " + RandomNumberGenerator.GetInt32(1000, 10000);
+        await using var c = await _db.Open(ct);
+        await using var tx = await c.BeginTransactionAsync(ct);
+        await using (var cmd = new NpgsqlCommand("INSERT INTO players (id, secret_hash, name) VALUES ($1, $2, $3)", c, tx))
+        {
+            cmd.Parameters.AddWithValue(id); cmd.Parameters.AddWithValue(hash); cmd.Parameters.AddWithValue(name);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        if (_econ.StartingBalance.chalk > 0) await Wallet.Post(c, tx, id, "chalk", _econ.StartingBalance.chalk, "start", "start:chalk:" + id, false, ct);
+        if (_econ.StartingBalance.gold > 0) await Wallet.Post(c, tx, id, "gold", _econ.StartingBalance.gold, "start", "start:gold:" + id, false, ct);
+        await tx.CommitAsync(ct);
+        var p = new Player { Id = id, SecretHash = hash, Name = name };
+        SetLoadout(p, null, _econ);
+        return p;
+    }
+
+    /// <summary>Caches what the player wears from their equipped rows (null = none: all defaults).</summary>
+    public static void SetLoadout(Player p, IReadOnlyDictionary<string, string> rows, Economy econ)
+    {
+        string[] loadout = econ.Loadout(rows);
+        p.Loadout = loadout;
+        p.Cue = Economy.InSlot(loadout, "cue"); p.Table = Economy.InSlot(loadout, "table"); p.Balls = Economy.InSlot(loadout, "balls");
+    }
+
+    public async Task SaveResult(Player p, CancellationToken ct = default)
+    {
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand("UPDATE players SET rating = $2, wins = $3, losses = $4 WHERE id = $1", c);
+        cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(p.Rating); cmd.Parameters.AddWithValue(p.Wins); cmd.Parameters.AddWithValue(p.Losses);
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>Changes the shown name. Returns the cleaned name, or null if nothing usable is left.</summary>
+    public async Task<string> Rename(Player p, string name, CancellationToken ct = default)
+    {
+        string clean = Clean(name);
+        if (clean == null) return null;
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand("UPDATE players SET name = $2 WHERE id = $1", c);
+        cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(clean);
+        await cmd.ExecuteNonQueryAsync(ct);
+        p.Name = clean;
+        return clean;
+    }
+
+    /// <summary>
+    /// Sets the country (ISO 3166 alpha-2, "AZ") and city (cleaned like a name, at most 32 characters). Empty clears one.
+    /// Returns false when the country is not two letters.
+    /// </summary>
+    public async Task<bool> SetPlace(Player p, string country, string city, CancellationToken ct = default)
+    {
+        country = (country ?? "").Trim().ToUpperInvariant();
+        if (country.Length != 0 && (country.Length != 2 || !country.All(ch => ch >= 'A' && ch <= 'Z'))) return false;
+        city = Clean(city, 32) ?? "";
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand("UPDATE players SET country = $2, city = $3 WHERE id = $1", c);
+        cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(country); cmd.Parameters.AddWithValue(city);
+        await cmd.ExecuteNonQueryAsync(ct);
+        p.Country = country; p.City = city;
+        return true;
+    }
+
+    public async Task SaveMatch(MatchRecord r, CancellationToken ct = default)
+    {
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand(
+            "INSERT INTO matches (id, kind, player0, player1, winner, reason, replay, game) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (id) DO NOTHING", c);
+        cmd.Parameters.AddWithValue(r.RoomId); cmd.Parameters.AddWithValue(r.Kind.ToString().ToLowerInvariant());
+        cmd.Parameters.AddWithValue((object)r.Player0 ?? DBNull.Value); cmd.Parameters.AddWithValue((object)r.Player1 ?? DBNull.Value);
+        cmd.Parameters.AddWithValue(r.Winner); cmd.Parameters.AddWithValue(r.Reason); cmd.Parameters.AddWithValue(r.Replay); cmd.Parameters.AddWithValue(r.Game ?? "8ball");
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>The replay of a match this player took part in; an empty id means their latest match.</summary>
+    public async Task<string> Replay(Player p, string matchId, CancellationToken ct = default)
+    {
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand(string.IsNullOrEmpty(matchId)
+            ? "SELECT replay FROM matches WHERE player0 = $1 OR player1 = $1 ORDER BY created_at DESC LIMIT 1"
+            : "SELECT replay FROM matches WHERE id = $2 AND (player0 = $1 OR player1 = $1)", c);
+        cmd.Parameters.AddWithValue(p.Id);
+        if (!string.IsNullOrEmpty(matchId)) cmd.Parameters.AddWithValue(matchId);
+        return await cmd.ExecuteScalarAsync(ct) as string;
+    }
+
+    /// <summary>Deletes the account and everything that belongs to it (store rule). Store purchase records stay, unlinked.</summary>
+    public async Task Delete(Player p, CancellationToken ct = default)
+    {
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand("DELETE FROM players WHERE id = $1", c);
+        cmd.Parameters.AddWithValue(p.Id);
+        await cmd.ExecuteNonQueryAsync(ct);
+        _cache.TryRemove(p.Id, out _);
+    }
+
+    /// <summary>Letters, digits, spaces and underscores only, cut to <paramref name="max"/>; null if nothing is left.</summary>
+    public static string Clean(string name, int max = 16)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        name = new string(name.Trim().Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '_').ToArray()).Trim();
+        return name.Length == 0 ? null : (name.Length > max ? name[..max].TrimEnd() : name);
+    }
+}

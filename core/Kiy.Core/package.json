@@ -1,0 +1,7 @@
+{
+  "name": "com.kiy.core",
+  "version": "0.1.0",
+  "displayName": "Kiy Core",
+  "description": "Deterministic billiards physics and rules shared by the Unity client and the server.",
+  "unity": "6000.0"
+}
