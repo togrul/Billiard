@@ -7,9 +7,9 @@ namespace Kiy.Core
         {
             TableSpec table = Games.Table(mode);
             PhysicsParams p = Games.Physics(mode);
-            Ball[] balls = Games.Rack(mode, table, p);
-            Rules rules = Games.NewRules(mode);
             var rng = new Rng(seed);
+            Ball[] balls = Games.Rack(mode, table, p, Games.NewRackSeed(ref rng));   // racked loose, like a real game
+            Rules rules = Games.NewRules(mode);
             int shots = 0, fouls = 0;
             while (rules.Winner < 0 && shots < maxShots)
             {
