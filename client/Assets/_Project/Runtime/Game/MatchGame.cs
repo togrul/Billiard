@@ -156,6 +156,7 @@ namespace Kiy
             Celebrate.Init(_ui);
             MapPage.Init(_ui);
             SocialPages.Init(_ui, m => { if (Online()) _net.Send(m); });
+            GhostInit();
             StorePages.Init(_ui, m => { if (Online()) _net.Send(m); }, product => { if (Online()) BuyGold(product); }, OpenItem);
             Prog.Reported += OnReport;
             Prog.Changed += () =>
@@ -277,7 +278,7 @@ namespace Kiy
             switch (v.Screen)
             {
                 case "Lobbi":
-                    Screens.Lobbi(v); FillProgress(v);
+                    Screens.Lobbi(v); FillProgress(v); GhostLobby(v);
                     DailyShotInfo ds = Prog.DShot;
                     v.SetText("Yeni · 6 gün", ds == null ? Loc.T("Yeni") : ds.solvedToday >= 4 ? Loc.T("Həll olundu ✓")
                         : ds.solvedToday > 0 ? Loc.F("{0}/4 həll · {1} gün", ds.solvedToday, ds.streak) : ds.streak > 0 ? Loc.F("Yeni · {0} gün", ds.streak) : Loc.T("Yeni"));
@@ -916,6 +917,7 @@ namespace Kiy
             _tryOn = null;
             if (_tryOnBar != null) { _tryOnBar.RemoveFromHierarchy(); _tryOnBar = null; }
             _puzzle = null;
+            GhostReset();
             HideCoach();
             _phase = Phase.Home;
             _mode = Mode.Practice;
@@ -1432,12 +1434,14 @@ namespace Kiy
 
         void Handle(Msg m, double receivedAt)
         {
+            if (GhostHandle(m)) return;   // Ruh dueli (MatchGame.Ghost)
             switch (m.t)
             {
                 case "hello":
                     _net.Send(new Msg { t = "catalog", code = Catalog.Hash });   // the text comes only if ours differs
                     _net.Send(new Msg { t = "shot_week" });
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
+                    GhostOnline();
                     _net.Send(new Msg { t = "progress" });
                     _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
                     if (!_pushAsked)
@@ -1918,6 +1922,7 @@ namespace Kiy
             if (_watch != null) { WatchShotDone(); return; }
             if (_coach != Coach.None) { TutorialShotDone(); return; }
             if (_puzzle != null) { PuzzleShotDone(); return; }
+            if (GhostEndShot()) return;
             if (_mode == Mode.Online)
             {
                 _localHash = _sim.Hash().ToString("x16");
