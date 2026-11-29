@@ -84,6 +84,15 @@ The table, rack and rules follow the replay's game: the pyramid table has narrow
 
 `POST /admin/catalog/{itemId}/price` `{chalk, gold}` (one of them 0) → `{ok}`: writes economy.json and reloads.
 
+Catalog editor (`AdminCatalog.cs`; every write saves catalog.json and economy.json together or not at all, keeps both in `.history`, and sends the new catalog to every phone online):
+- `GET /admin/catalog/schema` → `{types:{<type>:{slot, slots, count, fields:{<key>:{kind: color|list|word, values}}, style:{<key>: text|list|bool|number}}}, packs, events}`: the item form's fields, read off the items already in the catalog.
+- `GET /admin/catalog/items/{id}` → `{item, style, chalk, gold}` (the item exactly as catalog.json has it).
+- `PUT /admin/catalog/items/{id}` `{item, style?, chalk, gold}` → `{ok, created}`: makes or replaces an item. `style` absent: the card style stays; `{}`: removed. Item names `nameEn/nameRu/nameTr` are optional.
+- `POST /admin/catalog/items/{id}/hidden` `{hidden}`: off the shop; owners keep and wear it, `buy` answers `not_for_sale`.
+- `DELETE /admin/catalog/items/{id}`: only an item nobody owns, not default, not in a bundle / pack / aura (`owned: hide it instead`, `used by <id>`).
+- `GET|PUT /admin/catalog/bundles/{id}` `{bundle, style?, gold, list, usd}`, `POST …/hidden`, `DELETE` (not when sold or a store product).
+Pictures for an item go through `/admin/content` (`DesignArt/card-<id>`, `DesignArt/<id>`, `CueSkins/<id>`, `Felts/<id>`).
+
 `GET /admin/liveops/events` → `{events:{name:{from,to}}, now}` · `PUT /admin/liveops/events` `{events:{name:{from,to}}}` → `{ok}` (writes economy.json "events", reloads; a bundle's event must keep a window: 400 with the reason)
 
 Raw config files (economy, catalog, progression):

@@ -57,6 +57,23 @@ trait FakesKiyApi
                 ['id' => 7, 'playerId' => 'p2', 'name' => 'Rauf', 'kind' => 'aim', 'detail' => 'pot rate 0.93', 'status' => 'open', 'at' => '2026-11-27T09:00:00Z', 'closedAt' => null, 'note' => null, 'matchIds' => ['m1', 'MATCH000002']],
             ]]),
             'kiy.test/admin/catalog/*/price' => Http::response(['ok' => true]),
+            'kiy.test/admin/catalog/schema' => Http::response($this->catalogSchemaFixture()),
+            'kiy.test/admin/catalog/items/*/hidden' => Http::response(['ok' => true]),
+            'kiy.test/admin/catalog/items/cue_oak' => fn (\Illuminate\Http\Client\Request $r) => $r->method() === 'GET'
+                ? Http::response(['item' => ['id' => 'cue_oak', 'type' => 'cue', 'slot' => 'cue', 'name' => 'Palıd', 'nameEn' => 'Oak', 'rarity' => 'common',
+                    'acquisition' => 'shop', 'isDefault' => false, 'free' => false, 'earnOnly' => false, 'bundleOnly' => false, 'pack' => '', 'limited' => 0,
+                    'numbered' => false, 'tags' => [], 'requires' => [], 'forearm' => '#4A2B17', 'shaft' => 'maple'],
+                    'style' => ['id' => 'cue_oak', 'desc' => 'Köhnə mətn'], 'chalk' => 500, 'gold' => 0])
+                : Http::response(['ok' => true]),
+            'kiy.test/admin/catalog/items/*' => Http::response(['ok' => true, 'created' => true]),
+            'kiy.test/admin/catalog/bundles/*/hidden' => Http::response(['ok' => true]),
+            'kiy.test/admin/catalog/bundles/bundle_xezer' => fn (\Illuminate\Http\Client\Request $r) => $r->method() === 'GET'
+                ? Http::response(['bundle' => ['id' => 'bundle_xezer', 'name' => 'Xəzər Gecəsi', 'rarity' => 'mythic', 'items' => ['cue_dragon', 'table_blue'],
+                    'gold' => 0, 'availability' => 'event', 'event' => 'novruz_week', 'limited' => 0, 'follows' => '', 'product' => ''],
+                    'style' => [], 'gold' => 2990, 'list' => 4120, 'usd' => 0])
+                : Http::response(['ok' => true]),
+            'kiy.test/admin/catalog/bundles/*' => Http::response(['ok' => true, 'created' => true]),
+            'kiy.test/admin/content/*' => Http::response(['ok' => true]),
             'kiy.test/admin/catalog' => Http::response($this->catalogFixture()),
             'kiy.test/admin/ledger*' => Http::response(['page' => 0, 'rows' => [
                 ['playerId' => 'p1', 'name' => 'Aysel', 'currency' => 'gold', 'amount' => -120, 'reason' => 'shop cue_oak', 'createdAt' => '2026-11-28T09:00:00Z'],
@@ -246,6 +263,24 @@ trait FakesKiyApi
             'bundles' => [['id' => 'bundle_xezer', 'name' => 'Xəzər Gecəsi', 'items' => ['cue_dragon', 'table_blue'], 'priceGold' => 2990, 'listGold' => 4120, 'priceUsd' => 0, 'availability' => 'event', 'event' => 'novruz_week', 'product' => '']],
             'goldPacks' => [['product' => 'kiy.gold.80', 'gold' => 80, 'priceUsd' => 0.99]],
             'events' => ['novruz_week' => ['from' => '2027-03-17T00:00:00+00:00', 'to' => '2027-03-24T00:00:00+00:00']],
+        ];
+    }
+
+    protected function catalogSchemaFixture(): array
+    {
+        return [
+            'types' => [
+                'cue' => ['slot' => 'cue', 'slots' => ['cue'], 'count' => 2, 'style' => ['desc' => 'text', 'specs' => 'list'], 'fields' => [
+                    'forearm' => ['kind' => 'color', 'values' => ['#4A2B17']],
+                    'shaft' => ['kind' => 'word', 'values' => ['carbon', 'maple']],
+                ]],
+                'ball_set' => ['slot' => 'balls', 'slots' => ['balls'], 'count' => 1, 'style' => [], 'fields' => [
+                    'palette' => ['kind' => 'list', 'values' => ['#FFFFFF']],
+                ]],
+                'nameplate' => ['slot' => 'nameplate', 'slots' => ['nameplate'], 'count' => 1, 'fields' => [], 'style' => ['color' => 'text', 'italic' => 'bool']],
+            ],
+            'packs' => ['emote_pack_1'],
+            'events' => ['novruz_week'],
         ];
     }
 

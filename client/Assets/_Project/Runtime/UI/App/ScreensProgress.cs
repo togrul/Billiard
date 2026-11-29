@@ -305,43 +305,102 @@ namespace Kiy
         static readonly string[] BoardGameNames = { "8-top", "9-top", "Piramida", "Snuker" };
 
         /// <summary>
-        /// Under the scope chips: which game's table this is. Each game has its own rating, so a snooker player is ranked
-        /// with snooker players; the league card above follows the chosen game's rating too.
+        /// Which game's table this is: a segmented control in the free band between the Liqa / Turnirlər switch and the
+        /// league card (the card follows the chosen game's rating, so the choice sits above it). Each game wears its ball;
+        /// the gold thumb slides to the chosen one. Each game has its own rating: a snooker player is ranked with snooker players.
         /// </summary>
+        static string _tabsShown;
+
         static void GameTabs(DesignView v)
         {
-            VisualElement row = v.Root.Q("game-tabs");
-            if (row == null)
+            const float X = 20, Y = 156, W = 350, H = 36, Pad = 3;
+            float seg = (W - Pad * 2) / BoardGames.Length;
+            VisualElement track = v.Root.Q("game-tabs");
+            if (track == null)
             {
-                // spread to the sides: the middle stays clear for the leader's crown just below
-                row = Kit.Abs(new VisualElement { name = "game-tabs" }, 34, 344, 322, 19);
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.justifyContent = Justify.SpaceBetween;
-                v.Root.Add(row);
+                track = Kit.Abs(new VisualElement { name = "game-tabs" }, X, Y, W, H);
+                track.style.backgroundColor = Tokens.Surface2;
+                Kit.Radius(track, H / 2);
+                Kit.Border(track, 1, Tokens.Hairline2);
+                v.Root.Add(track);
+                // the thumb under the chosen game: the gold of the selected scope chip, with a warm glow under it
+                var glow = Kit.Abs(new VisualElement { name = "thumb-glow" }, Pad - 10, Pad - 8, seg + 20, H - Pad * 2 + 16);
+                glow.style.backgroundImage = new StyleBackground(Kit.Glow(new Color(0.95f, 0.74f, 0.35f, 0.35f)));
+                glow.pickingMode = PickingMode.Ignore;
+                track.Add(glow);
+                var thumb = Kit.Abs(new VisualElement { name = "thumb" }, Pad, Pad, seg, H - Pad * 2 - 2);
+                thumb.style.backgroundImage = new StyleBackground(Kit.Gradient(new Color(0.99f, 0.91f, 0.71f), new Color(0.85f, 0.66f, 0.31f), true));
+                Kit.Radius(thumb, (H - Pad * 2) / 2);
+                thumb.pickingMode = PickingMode.Ignore;
+                track.Add(thumb);
                 for (int i = 0; i < BoardGames.Length; i++)
                 {
                     string game = BoardGames[i];
-                    var tab = new VisualElement { name = "tab-" + game };
-                    tab.style.height = 19;
+                    var tab = Kit.Abs(new VisualElement { name = "tab-" + game }, Pad + seg * i, Pad, seg, H - Pad * 2 - 2);
+                    tab.style.flexDirection = FlexDirection.Row;
+                    tab.style.alignItems = Align.Center;
                     tab.style.justifyContent = Justify.Center;
-                    Label l = Kit.Text(Loc.T(BoardGameNames[i]), 11.5f, Tokens.TextMuted2, Kit.Inter(600), TextAnchor.MiddleCenter);
+                    tab.Add(BallMark(game));
+                    Label l = Kit.Text(Loc.T(BoardGameNames[i]), 12.5f, Tokens.Ivory2, Kit.Inter(700), TextAnchor.MiddleCenter);
                     l.name = "label";
+                    l.style.position = Position.Relative;
+                    l.style.marginLeft = 5;
                     tab.Add(l);
-                    var line = new VisualElement { name = "line" };
-                    line.style.height = 2; line.style.marginTop = 1;
-                    Kit.Radius(line, 1);
-                    tab.Add(line);
-                    row.Add(tab);
+                    track.Add(tab);
                     Kit.Tap(tab, () => PickGame(game));
                 }
             }
+            // the screen may be built again when the table arrives: the thumb slides from the game shown before
+            int on = Mathf.Max(0, System.Array.IndexOf(BoardGames, Prog.BoardGame));
+            int was = _tabsShown == null ? on : Mathf.Max(0, System.Array.IndexOf(BoardGames, _tabsShown));
+            _tabsShown = Prog.BoardGame;
+            VisualElement th = track.Q("thumb"), gl = track.Q("thumb-glow");
+            float to = Pad + seg * on, from = Pad + seg * was;
+            Tween.Cancel(th);
+            if (Mathf.Abs(from - to) < 0.5f) { th.style.left = to; gl.style.left = to - 10; }
+            else Tween.Run(260, t => { float x = Mathf.Lerp(from, to, t); th.style.left = x; gl.style.left = x - 10; }, Tween.EaseOut, owner: th);
             for (int i = 0; i < BoardGames.Length; i++)
             {
-                VisualElement tab = row.Q("tab-" + BoardGames[i]);
-                bool on = BoardGames[i] == Prog.BoardGame;
-                tab.Q<Label>("label").style.color = on ? Tokens.GoldHi : Tokens.TextMuted2;
-                tab.Q("line").style.backgroundColor = on ? Tokens.Gold : Color.clear;
+                VisualElement tab = track.Q("tab-" + BoardGames[i]);
+                bool sel = i == on;
+                tab.Q<Label>("label").style.color = sel ? new Color(0.14f, 0.09f, 0.02f) : Tokens.Ivory2;
+                tab.Q("ball").style.opacity = sel ? 1f : 0.75f;
             }
+        }
+
+        /// <summary>A small ball for each game: the black 8, the striped yellow 9, the ivory pyramid ball, the red snooker ball.</summary>
+        static VisualElement BallMark(string game)
+        {
+            const float D = 13;
+            var ball = new VisualElement { name = "ball" };
+            ball.style.width = D; ball.style.height = D;
+            ball.style.flexShrink = 0;
+            Kit.Radius(ball, D / 2);
+            ball.style.overflow = Overflow.Hidden;
+            Color body = game == "8ball" ? new Color(0.07f, 0.07f, 0.08f) : game == "9ball" ? new Color(0.97f, 0.95f, 0.9f)
+                : game == "pyramid" ? new Color(0.93f, 0.89f, 0.8f) : new Color(0.78f, 0.12f, 0.12f);
+            ball.style.backgroundColor = body;
+            Kit.Border(ball, 1, new Color(0f, 0f, 0f, 0.35f));
+            if (game == "9ball")
+            {
+                var band = Kit.Abs(new VisualElement(), 0, D * 0.25f, D, D * 0.5f);
+                band.style.backgroundColor = new Color(0.98f, 0.76f, 0.16f);
+                ball.Add(band);
+            }
+            if (game == "8ball" || game == "9ball")
+            {
+                float d = D * 0.46f;
+                var dot = Kit.Abs(new VisualElement(), (D - d) / 2 - 1, (D - d) / 2 - 1, d, d);
+                dot.style.backgroundColor = new Color(0.98f, 0.97f, 0.94f);
+                Kit.Radius(dot, d / 2);
+                ball.Add(dot);
+            }
+            // a soft highlight, top left
+            var shine = Kit.Abs(new VisualElement(), D * 0.18f, D * 0.12f, D * 0.32f, D * 0.22f);
+            shine.style.backgroundColor = new Color(1f, 1f, 1f, game == "8ball" ? 0.35f : 0.55f);
+            Kit.Radius(shine, D * 0.12f);
+            ball.Add(shine);
+            return ball;
         }
 
         static void PickGame(string game)

@@ -42,9 +42,9 @@ public static partial class AdminApi
                 items = econ.Items.Values.OrderBy(i => i.type).ThenBy(i => i.id).Select(i => new
                 {
                     i.id, i.name, i.slot, i.type, i.rarity, i.chalk, i.gold, i.limited, sold = sold.GetValueOrDefault(i.id),
-                    owners = owners.GetValueOrDefault(i.id), i.earnOnly, i.free, i.isDefault, i.bundleOnly, i.numbered,
+                    owners = owners.GetValueOrDefault(i.id), i.earnOnly, i.free, i.isDefault, i.bundleOnly, i.numbered, i.hidden,
                 }),
-                bundles = econ.Bundles.Values.Select(b => new { b.id, b.name, b.items, b.priceGold, b.listGold, b.priceUsd, b.availability, @event = b.Event, b.product, b.limited, sold = sold.GetValueOrDefault(b.id) }),
+                bundles = econ.Bundles.Values.Select(b => new { b.id, b.name, b.rarity, b.hidden, b.items, b.priceGold, b.listGold, b.priceUsd, b.availability, @event = b.Event, b.product, b.limited, sold = sold.GetValueOrDefault(b.id) }),
                 goldPacks = econ.GoldPacks,
                 events = econ.Events,
             });
@@ -64,6 +64,8 @@ public static partial class AdminApi
             });
             return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });
         });
+
+        MapCatalogEdit(g);
 
         g.MapGet("/liveops/events", (Economy econ, TimeProvider time) => Results.Ok(new { events = econ.Events, now = time.GetUtcNow() }));
 
@@ -133,10 +135,17 @@ public static partial class AdminApi
     }
 
     /// <summary>Validates, keeps the old file, writes, switches the running server. Returns an error, or null when saved.</summary>
-    internal static async Task<string> SaveConfig(Economy econ, Progression prog, Lobby lobby, string name, string json)
+    internal static Task<string> SaveConfig(Economy econ, Progression prog, Lobby lobby, string name, string json) =>
+        SaveConfigs(econ, prog, lobby, new Dictionary<string, string> { [name] = json });
+
+    /// <summary>Several config files that only make sense together (a new item and its price): all are saved, or none.</summary>
+    internal static async Task<string> SaveConfigs(Economy econ, Progression prog, Lobby lobby, Dictionary<string, string> files)
     {
-        try { using (JsonDocument.Parse(json)) { } }
-        catch (JsonException e) { return "json: " + e.Message; }
+        foreach (string json in files.Values)
+        {
+            try { using (JsonDocument.Parse(json)) { } }
+            catch (JsonException e) { return "json: " + e.Message; }
+        }
         await ConfigGate.WaitAsync();
         string tmp = Path.Combine(Path.GetTempPath(), "kiy-config-" + Guid.NewGuid().ToString("N"));
         try
@@ -144,20 +153,26 @@ public static partial class AdminApi
             // the candidate must load together with the other two files, exactly as at start
             Directory.CreateDirectory(tmp);
             foreach (string n in ConfigNames) File.Copy(ConfigPath(econ, n), Path.Combine(tmp, n + ".json"));
-            await File.WriteAllTextAsync(Path.Combine(tmp, name + ".json"), json);
+            foreach (var (name, json) in files) await File.WriteAllTextAsync(Path.Combine(tmp, name + ".json"), json);
             try { Economy.FromDir(tmp); Progression.FromDir(tmp); }
             catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or NullReferenceException or ArgumentException)
             { return e.Message; }
 
-            string path = ConfigPath(econ, name), hist = Path.Combine(econ.Dir, ".history");
+            string hist = Path.Combine(econ.Dir, ".history"), stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
             Directory.CreateDirectory(hist);
-            File.Copy(path, Path.Combine(hist, name + "-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json"), true);
-            foreach (string stale in Directory.GetFiles(hist, name + "-*.json").OrderByDescending(f => f).Skip(50)) File.Delete(stale);
-            string next = path + ".new";
-            await File.WriteAllTextAsync(next, json);
-            File.Move(next, path, true);
+            foreach (var (name, json) in files)
+            {
+                string path = ConfigPath(econ, name);
+                File.Copy(path, Path.Combine(hist, name + "-" + stamp + ".json"), true);
+                foreach (string stale in Directory.GetFiles(hist, name + "-*.json").OrderByDescending(f => f).Skip(50)) File.Delete(stale);
+                string next = path + ".new";
+                await File.WriteAllTextAsync(next, json);
+                File.Move(next, path, true);
+            }
             econ.Reload();
             prog.Reload();
+            // phones online get a changed catalog (new items, names, looks) at once; then the prices on top of it
+            if (files.ContainsKey("catalog")) lobby.Broadcast(new Kiy.Core.Msg { t = "catalog", code = econ.CatalogHash, data = econ.CatalogJson });
             lobby.Broadcast(new Kiy.Core.Msg { t = "prices", data = econ.PricesJson() });
             return null;
         }

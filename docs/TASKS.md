@@ -160,6 +160,9 @@ GAME_PLAN.md, bölmə 5.
 - [ ] Mağazalarda məhsullar, hesablar, beta və yumşaq buraxılışın özü: sənin addımların (docs/LAUNCH.md)
 
 ## Analizdən sonrakı iş (29.11.2026)
+- [x] Hər şey admindən: əşya redaktoru (Kataloq → "Yeni əşya" / "Redaktə": növə görə rəng və material sahələri, AZ/EN/RU/TR ad, kart mətni və CSS stili, qiymət, şəkillər, gizlət / sil), Paketlər səhifəsi; stillər (`cosmetics-style.json`) indi `catalog.json` "styles"-dadır və serverdən gəlir; dəyişiklik onlayn telefonlara dərhal gedir; importer admin dəyişikliklərini saxlayır; test CatalogEditTests, CatalogEditorTest
+- [x] Matçdan çıxmaq məğlubiyyətdir: reytinqli növbədən başlayan bot matçında da "Təslim ol" və ya geri qayıtmamaq (30 san) uduzma sayılır və reytinq xalı aparır (botun gücünə görə Elo); bota qalib gəlmək isə xal vermir; test MatchTests
+- [x] Liqa ekranında oyun seçimi: Liqa / Turnirlər açarının altında topları ilə seqment idarəsi, seçilən oyunda sürüşən qızılı fon
 - [x] Bazanın ehtiyat nüsxəsi: `infra/backup/backup.sh` (compose `backup` xidməti: 6 saatdan bir `pg_dump`, 14 gün + 12 həftəlik, `pg_restore --list` ilə yoxlanır, istəyə görə rsync ilə kənara), `restore.sh` (RESTORE yazmaqla); atılan bazada sınanıb (dump → cədvəl silindi → bərpa → sətirlər qayıtdı)
 - [x] Çökmə hesabatı (xarici xidmətsiz): telefon istisnaları və ön planda gözlənilmədən bağlanmanı (native çökmə / yaddaş) `crash` ilə göndərir (`CrashReporter.cs`), server qruplaşdırır (`crashes`, miqrasiya 12, gündə oyunçu başına 20), admin "Sistem → Çökmələr" (qruplar + stack); test CrashTests
 - [x] Serverdən şəkillər (CDN əvəzi): `/content/manifest.json` + `/content/<yol>` (`Content.cs`), telefon çatışmayan/dəyişən şəkilləri yükləyir və diskdə saxlayır (`RemoteArt.cs`), kataloq da serverdən gəlir (yalnız fərqlidirsə, `catalog` + hash); admin "LiveOps → Məzmun" (yüklə/sil); test ContentTests. Animasiyalı avatarlar hələ yalnız tətbiqin içindən

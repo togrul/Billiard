@@ -11,8 +11,8 @@ namespace Kiy
     [Serializable]
     public sealed class CatalogEntry
     {
-        public string id, type, slot, name, nameEn, rarity, acquisition, pack;
-        public bool isDefault, free, earnOnly, bundleOnly, numbered;
+        public string id, type, slot, name, nameEn, nameRu, nameTr, rarity, acquisition, pack;
+        public bool isDefault, free, earnOnly, bundleOnly, numbered, hidden;   // hidden: taken off the shop in the admin panel
         public int limited;
         public string[] tags, requires;
         // cue: colours of the zones (the 3D cue wears Resources/CueSkins/<id>), joint metal, soft glow
@@ -27,9 +27,9 @@ namespace Kiy
 
         [NonSerialized] public int chalk, gold;   // from economy.json
 
-        public bool ForSale { get { return !earnOnly && !bundleOnly && !free && string.IsNullOrEmpty(pack) && (chalk > 0 || gold > 0); } }
+        public bool ForSale { get { return !hidden && !earnOnly && !bundleOnly && !free && string.IsNullOrEmpty(pack) && (chalk > 0 || gold > 0); } }
         public int Price { get { return gold > 0 ? gold : chalk; } }
-        public string Name { get { return Loc.Lang == "en" && !string.IsNullOrEmpty(nameEn) ? nameEn : Loc.T(name); } }
+        public string Name { get { return Catalog.LocalName(name, nameEn, nameRu, nameTr); } }
         public Color Primary { get { return Catalog.Hex(primary); } }
         public bool Has(string tag) { if (tags != null) foreach (string t in tags) if (t == tag || t.StartsWith(tag + ":")) return true; return false; }
         public string Tag(string key) { if (tags != null) foreach (string t in tags) if (t.StartsWith(key + ":")) return t.Substring(key.Length + 1); return ""; }
@@ -39,14 +39,15 @@ namespace Kiy
     [Serializable]
     public sealed class BundleEntry
     {
-        public string id, name, nameEn, rarity, availability, @event, follows, product;
+        public string id, name, nameEn, nameRu, nameTr, rarity, availability, @event, follows, product;
+        public bool hidden;
         public string[] items;
         public int gold, limited;
 
         [NonSerialized] public int price, list;   // gold, from economy.json "bundlePrices"
         [NonSerialized] public float usd;           // a real-money bundle (the starter club)
 
-        public string Name { get { return Loc.Lang == "en" && !string.IsNullOrEmpty(nameEn) ? nameEn : Loc.T(name); } }
+        public string Name { get { return Catalog.LocalName(name, nameEn, nameRu, nameTr); } }
     }
 
     /// <summary>What only the designer's CSS knows (tools/design/cosmetics.mjs): nameplate look, emote colours, frame hole, texts.</summary>
@@ -74,7 +75,7 @@ namespace Kiy
         public int from;
     }
 
-    [Serializable] sealed class CatalogFile { public CatalogEntry[] items; public BundleEntry[] bundles; public string[] defaultEmotes; }
+    [Serializable] sealed class CatalogFile { public CatalogEntry[] items; public BundleEntry[] bundles; public string[] defaultEmotes; public CosmeticStyle[] styles; }
     [Serializable] sealed class StyleFile { public CosmeticStyle[] entries; }
     [Serializable] sealed class EconomyFile { public GoldPackEntry[] goldPacks; public LeagueEntry[] leagues; }
 
@@ -203,6 +204,18 @@ namespace Kiy
             _styles = new Dictionary<string, CosmeticStyle>();
             var st = Resources.Load<TextAsset>("cosmetics-style");
             if (st != null) foreach (CosmeticStyle c in JsonUtility.FromJson<StyleFile>(st.text).entries ?? new CosmeticStyle[0]) _styles[c.id] = c;
+            // the catalog's own styles (edited in the admin panel) win over the copy built into the app
+            if (cf.styles != null) foreach (CosmeticStyle c in cf.styles) if (c != null && !string.IsNullOrEmpty(c.id)) _styles[c.id] = c;
+        }
+
+        /// <summary>An item's name in the player's language: the admin panel's EN/RU/TR name, else the locale files, else Azerbaijani.</summary>
+        public static string LocalName(string az, string en, string ru, string tr)
+        {
+            string own = Loc.Lang == "en" ? en : Loc.Lang == "ru" ? ru : Loc.Lang == "tr" ? tr : null;
+            if (!string.IsNullOrEmpty(own)) return own;
+            string t = Loc.T(az);
+            if (Loc.Lang != "az" && t == az && !string.IsNullOrEmpty(en)) return en;   // no translation anywhere: English reads better than Azerbaijani
+            return t;
         }
 
         public static CosmeticStyle Style(string id)

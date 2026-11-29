@@ -2,11 +2,15 @@
 
 namespace App\Filament\Pages;
 
+use App\Services\KiyApiException;
 use App\Filament\Concerns\CallsKiyApi;
+use App\Support\CatalogForms;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
@@ -19,7 +23,8 @@ use UnitEnum;
 
 /**
  * The shop catalog (GET /admin/catalog): items with price, owners and limited stock; price edit (POST /admin/catalog/{id}/price);
- * bundles and gold packs read-only. The API has no paging or search for the catalog, so both happen here.
+ * making and changing items (looks, names in four languages, card text, pictures), hiding and removing them (AdminCatalog.cs);
+ * bundles on the Paketlər page. The API has no paging or search for the catalog, so both happen here.
  */
 class Catalog extends Page implements HasTable
 {
@@ -44,6 +49,51 @@ class Catalog extends Page implements HasTable
     protected string $view = 'filament.pages.catalog';
 
     public const RARITY_COLORS = ['common' => 'gray', 'rare' => 'info', 'epic' => 'primary', 'legendary' => 'warning', 'mythic' => 'danger'];
+
+    /** The item form's per-type fields (from the items already in catalog.json). */
+    public function schemaOf(): array
+    {
+        return $this->tryKiy(fn ($api) => $api->catalogSchema(), [], notify: false) ?? [];
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('create')
+                ->label('Yeni əşya')
+                ->icon('heroicon-o-plus')
+                ->color('primary')
+                ->modalWidth('4xl')
+                ->modalHeading('Yeni əşya')
+                ->modalDescription('catalog.json və economy.json birlikdə yazılır; onlayn telefonlar yeni kataloqu dərhal alır.')
+                ->schema(CatalogForms::item(fn () => $this->schemaOf(), creating: true))
+                ->modalSubmitActionLabel('Yarat')
+                ->action(fn (array $data, Action $action) => $this->saveItem($data, [], $action, created: true)),
+            Action::make('bundles')
+                ->label('Paketlər')
+                ->icon('heroicon-o-gift')
+                ->color('gray')
+                ->url(fn () => Bundles::getUrl()),
+        ];
+    }
+
+    /** Writes the item and its price, then its pictures. */
+    protected function saveItem(array $data, array $before, Action $action, bool $created = false): void
+    {
+        $id = (string) $data['id'];
+        $item = CatalogForms::itemJson($data, $before);
+        $this->runKiy($action, fn ($api) => $api->saveItem($id, $item, CatalogForms::styleJson($data), (int) ($data['chalk'] ?? 0), (int) ($data['gold'] ?? 0)),
+            ($created ? 'Əşya yaradıldı: ' : 'Əşya yeniləndi: ').$data['name']);
+        try {
+            $pics = CatalogForms::uploadPictures($this->kiy(), $id, $data);
+            if ($pics) {
+                Notification::make()->title(count($pics).' şəkil yükləndi')->body(implode(', ', $pics))->success()->send();
+            }
+        } catch (KiyApiException $e) {
+            static::notifyKiyError($e);
+        }
+        $this->flushCachedTableRecords();
+    }
 
     public function catalog(): array
     {
@@ -121,9 +171,25 @@ class Catalog extends Page implements HasTable
                         ($record['earnOnly'] ?? false) ? 'yalnız qazanılır' : null,
                         ($record['bundleOnly'] ?? false) ? 'yalnız paketdə' : null,
                         ($record['numbered'] ?? false) ? 'nömrəli' : null,
-                    ]))),
+                        ($record['hidden'] ?? false) ? 'gizli' : null,
+                    ])))
+                    ->color(fn (string $state) => $state === 'gizli' ? 'danger' : 'gray'),
             ])
             ->recordActions([
+                Action::make('edit')
+                    ->label('Redaktə')
+                    ->icon('heroicon-o-pencil-square')
+                    ->modalWidth('4xl')
+                    ->modalHeading(fn (array $record) => 'Redaktə: '.($record['name'] ?? $record['id']))
+                    ->modalDescription('Dəyişiklik mağazada və oyunda dərhal görünür; sahiblərin əşyası qalır.')
+                    ->fillForm(fn (array $record) => CatalogForms::itemState($this->tryKiy(fn ($api) => $api->catalogItem($record['id']), []) ?? []))
+                    ->schema(CatalogForms::item(fn () => $this->schemaOf(), creating: false))
+                    ->modalSubmitActionLabel('Saxla')
+                    ->action(function (array $record, array $data, Action $action) {
+                        $before = $this->tryKiy(fn ($api) => $api->catalogItem($record['id'])['item'] ?? [], []) ?? [];
+                        $this->saveItem(['id' => $record['id'], 'type' => $before['type'] ?? $record['type']] + $data, $before, $action);
+                    }),
+                ActionGroup::make([
                 Action::make('price')
                     ->label('Qiymət')
                     ->icon('heroicon-o-currency-dollar')
@@ -148,6 +214,31 @@ class Catalog extends Page implements HasTable
                             'Qiymət yeniləndi: '.($record['name'] ?? $record['id']));
                         $this->flushCachedTableRecords();
                     }),
+                Action::make('hide')
+                    ->label(fn (array $record) => ($record['hidden'] ?? false) ? 'Mağazada göstər' : 'Mağazada gizlət')
+                    ->icon(fn (array $record) => ($record['hidden'] ?? false) ? 'heroicon-o-eye' : 'heroicon-o-eye-slash')
+                    ->visible(fn (array $record) => ! ($record['isDefault'] ?? false) && ! ($record['free'] ?? false))
+                    ->requiresConfirmation()
+                    ->modalDescription('Gizli əşya mağazada görünmür və satılmır; sahibləri onu saxlayır və geyinir.')
+                    ->action(function (array $record, Action $action) {
+                        $hide = ! ($record['hidden'] ?? false);
+                        $this->runKiy($action, fn ($api) => $api->hideItem($record['id'], $hide),
+                            ($hide ? 'Gizlədildi: ' : 'Mağazaya qaytarıldı: ').($record['name'] ?? $record['id']));
+                        $this->flushCachedTableRecords();
+                    }),
+                Action::make('delete')
+                    ->label('Sil')
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->visible(fn (array $record) => ! ($record['isDefault'] ?? false) && ($record['owners'] ?? 0) === 0 && ($record['sold'] ?? 0) === 0)
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (array $record) => 'Silinsin? '.($record['name'] ?? $record['id']))
+                    ->modalDescription('Əşya kataloqdan və qiymət siyahısından çıxır. Yalnız heç kimdə olmayan və heç bir paketə düşməyən əşya silinir; konfiqurasiya tarixçəsindən geri qaytarmaq olar.')
+                    ->action(function (array $record, Action $action) {
+                        $this->runKiy($action, fn ($api) => $api->deleteItem($record['id']), 'Silindi: '.($record['name'] ?? $record['id']));
+                        $this->flushCachedTableRecords();
+                    }),
+                ])->label('Daha çox')->icon('heroicon-m-ellipsis-vertical'),
             ])
             ->emptyStateHeading(fn () => $this->apiError ? 'Kataloq yüklənmədi' : 'Əşya tapılmadı')
             ->emptyStateDescription(fn () => $this->apiError)

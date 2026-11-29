@@ -3,7 +3,7 @@
 
     @php($cat = $this->catalog())
     @if (! empty($cat))
-        <x-filament::section heading="Paketlər" :description="count($cat['bundles'] ?? []).' paket (yalnız baxış; dəyişmək üçün LiveOps → Konfiqurasiya)'" collapsible>
+        <x-filament::section heading="Paketlər" :description="count($cat['bundles'] ?? []).' paket; yaratmaq və dəyişmək: Paketlər səhifəsi'" collapsible>
             <div class="kiy-scroll">
                 <table class="kiy-table">
                     <thead><tr><th>Paket</th><th>Əşyalar</th><th>Qiymət</th><th>Siyahı qiyməti</th><th>USD</th><th>Mövcudluq</th><th>Tədbir</th><th>Məhsul</th><th>Satılıb</th></tr></thead>

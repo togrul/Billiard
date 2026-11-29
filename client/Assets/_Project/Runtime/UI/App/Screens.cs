@@ -420,7 +420,7 @@ namespace Kiy
             Offer(v, targets, "Saray daşları", null, "balls", "legendary", day, "1 100");
             // the starter club: a real-money bundle, once per account
             BundleEntry starter = null;
-            foreach (BundleEntry b in Catalog.Bundles) if (b.availability == "once_per_account") starter = b;
+            foreach (BundleEntry b in Catalog.Bundles) if (b.availability == "once_per_account" && !b.hidden) starter = b;
             VisualElement starterCard = v.Around("Başlanğıc paketi", "card");
             bool ownsAll = true;
             if (starter != null) Catalog.BundlePrice(starter, out ownsAll);

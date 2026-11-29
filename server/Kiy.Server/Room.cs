@@ -51,6 +51,11 @@ public sealed class Room
     public readonly Replay Replay;
     /// <summary>What each seat did, for quests, achievements and tournament points.</summary>
     public readonly MatchStats[] Stats = { new(), new() };
+    /// <summary>
+    /// A practice bot stood in for a ranked opponent (nobody suitable in the queue). Winning it is not rated, but leaving it
+    /// (resigning, or not coming back) costs rating like a ranked loss: quitting is never a free way out of a ranked queue.
+    /// </summary>
+    public bool FromRankedQueue;
     /// <summary>Set when the room is a tournament match: the cup is told who won.</summary>
     public QuickCup Cup;
     /// <summary>The round of the cup this match was started in (0 = not a cup match).</summary>
@@ -365,6 +370,14 @@ public sealed class Room
             if (k < 1) k = 1;
             w.Rated(Game, k, true); l.Rated(Game, -k, false);
             delta[winner] = k; delta[1 - winner] = -k;
+        }
+        else if (FromRankedQueue && (reason == "resign" || reason == "left") && Seats[1 - winner].Player is Player quitter && Seats[winner].IsBot)
+        {
+            // the leaver loses what a ranked loss to a player of the bot's strength would cost
+            double expected = 1.0 / (1.0 + Math.Pow(10, (quitter.RatingFor(Game) - Seats[winner].Rating) / 400.0));
+            int k = Math.Max(1, (int)Math.Round(32 * (1 - expected)));
+            quitter.Rated(Game, -k, false);
+            delta[1 - winner] = -k;
         }
         for (int i = 0; i < 2; i++)
         {

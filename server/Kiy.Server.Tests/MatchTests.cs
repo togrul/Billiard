@@ -211,6 +211,50 @@ public class MatchTests
     }
 
     [Fact]
+    public async Task Leaving_a_bot_game_from_the_ranked_queue_is_a_loss_that_costs_rating()
+    {
+        using var host = new TestHost();
+        await using TestClient a = await host.Connect("dev-a", "Ali");
+        Msg hello = await a.Expect("hello");
+        int before = hello.rating;
+        await a.Send(new Msg { t = "queue" });
+        await a.Expect("queued");
+        host.Time.Advance(TimeSpan.FromSeconds(9));
+        Msg start = await a.Expect("match_start");
+        Assert.True(start.bot);
+
+        await a.Send(new Msg { t = "leave" });
+        Msg end = await a.Expect("match_end");
+        Assert.Equal(1 - start.you, end.winner);
+        Assert.Equal("resign", end.reason);
+        Assert.True(end.delta < 0, "leaving must cost rating, got " + end.delta);
+        Assert.Equal(before + end.delta, end.rating);
+        Assert.Equal(1, end.losses);
+        // saved: the next login shows the lower rating
+        await a.Expect("profile");   // sent once the result is saved
+        await using TestClient again = await host.Connect("dev-a", "Ali");
+        Assert.Equal(before + end.delta, (await again.Expect("hello")).rating);
+    }
+
+    [Fact]
+    public async Task Disconnecting_from_a_bot_game_from_the_ranked_queue_costs_rating_too()
+    {
+        using var host = new TestHost();
+        TestClient a = await host.Connect("dev-a", "Ali");
+        int before = (await a.Expect("hello")).rating;
+        await a.Send(new Msg { t = "queue" });
+        await a.Expect("queued");
+        host.Time.Advance(TimeSpan.FromSeconds(9));
+        await a.Expect("match_start");
+        await a.DisposeAsync();   // the app was closed and never came back
+        await Task.Delay(300);
+        host.Time.Advance(TimeSpan.FromSeconds(31));
+        await Task.Delay(500);
+        await using TestClient back = await host.Connect("dev-a", "Ali");
+        Assert.True((await back.Expect("hello")).rating < before);
+    }
+
+    [Fact]
     public async Task A_friend_code_starts_an_unranked_game()
     {
         using var host = new TestHost();

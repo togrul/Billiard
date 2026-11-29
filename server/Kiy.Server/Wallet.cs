@@ -131,7 +131,7 @@ public sealed class Wallet
         if (code != null && _econ.Bundles.TryGetValue(code, out Bundle bundle)) return await BuyBundle(p, bundle, key, ct);
         if (code == null || !_econ.Items.TryGetValue(code, out CatalogItem item)) return Outcome.UnknownItem;
         if (item.free || item.isDefault) return Outcome.Owned;
-        if (item.earnOnly) return Outcome.NotForSale;
+        if (item.earnOnly || item.hidden) return Outcome.NotForSale;
         if (item.bundleOnly) return Outcome.BundleOnly;
         if (!string.IsNullOrEmpty(item.pack)) return Outcome.PackOnly;
         if ((item.chalk > 0) == (item.gold > 0)) return Outcome.NotForSale;
@@ -168,6 +168,7 @@ public sealed class Wallet
 
     private async Task<Outcome> BuyBundle(Player p, Bundle b, string key, CancellationToken ct)
     {
+        if (b.hidden) return Outcome.NotAvailable;
         if (b.availability == "once_per_account") return Outcome.IapOnly;   // real money only: see GrantBundlePurchase
         if (b.priceGold <= 0) return Outcome.NotForSale;
         if (b.availability == "event" && !EventOpen(b.Event)) return Outcome.NotAvailable;

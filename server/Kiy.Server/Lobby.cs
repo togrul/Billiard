@@ -252,7 +252,7 @@ public sealed class Lobby
                 var q = _queue[i];
                 if (now - q.at < TimeSpan.FromSeconds(_o.BotAfterSeconds)) continue;
                 _queue.RemoveAt(i);
-                StartRoom(HumanSeat(q.s), Bot(q.s.Player.RatingFor(q.game)), MatchKind.Practice, game: q.game);
+                StartRoom(HumanSeat(q.s), Bot(q.s.Player.RatingFor(q.game)), MatchKind.Practice, game: q.game, fromRankedQueue: true);
             }
             foreach (Room room in _rooms.ToList()) room.Tick();
         }
@@ -569,7 +569,7 @@ public sealed class Lobby
         return pool[RandomNumberGenerator.GetInt32(pool.Count)];
     }
 
-    private Room StartRoom(Seat a, Seat b, MatchKind kind, QuickCup cup = null, GameMode game = GameMode.EightBall)
+    private Room StartRoom(Seat a, Seat b, MatchKind kind, QuickCup cup = null, GameMode game = GameMode.EightBall, bool fromRankedQueue = false)
     {
         // the seats show the rating of the game being played
         if (a.Player != null) a.Rating = a.Player.RatingFor(game);
@@ -577,7 +577,7 @@ public sealed class Lobby
         // the cue's mastery shows on it, to both players
         foreach (Seat seat in new[] { a, b })
             if (seat.Player != null && seat.Cue != null) seat.CueLevel = _rules.MasteryLevel(seat.Player.Mastery.TryGetValue(seat.Cue, out int w) ? w : 0);
-        var room = new Room(_o, _time, _econ.Rewards, a, b, kind, OnEnd, r => _results.Channel.Writer.TryWrite(r), game) { Cup = cup, CupRound = cup?.Round ?? 0 };
+        var room = new Room(_o, _time, _econ.Rewards, a, b, kind, OnEnd, r => _results.Channel.Writer.TryWrite(r), game) { Cup = cup, CupRound = cup?.Round ?? 0, FromRankedQueue = fromRankedQueue };
         _rooms.Add(room);
         foreach (Seat seat in room.Seats)
         {

@@ -263,6 +263,66 @@ class KiyApi
         return $this->post('/admin/catalog/'.self::seg($itemId).'/price', ['chalk' => $chalk, 'gold' => $gold]);
     }
 
+    /** Per item type: slot, look fields (color | list | word, with values in use) and card style fields. */
+    public function catalogSchema(): array
+    {
+        return $this->get('/admin/catalog/schema');
+    }
+
+    /** @return array{item: array, style: array, chalk: int, gold: int} the item exactly as catalog.json has it */
+    public function catalogItem(string $id): array
+    {
+        return $this->get('/admin/catalog/items/'.self::seg($id));
+    }
+
+    /** Makes or replaces an item (catalog.json) with its price (economy.json); $style null leaves the card style, [] removes it. */
+    public function saveItem(string $id, array $item, ?array $style, int $chalk, int $gold): array
+    {
+        $payload = ['item' => $item, 'chalk' => $chalk, 'gold' => $gold];
+        if ($style !== null) {
+            $payload['style'] = $style === [] ? new \stdClass : $style;
+        }
+
+        return $this->put('/admin/catalog/items/'.self::seg($id), $payload);
+    }
+
+    public function hideItem(string $id, bool $hidden = true): array
+    {
+        return $this->post('/admin/catalog/items/'.self::seg($id).'/hidden', ['hidden' => $hidden]);
+    }
+
+    /** Only an item nobody owns and nothing points at; otherwise the server answers with the reason. */
+    public function deleteItem(string $id): array
+    {
+        return $this->delete('/admin/catalog/items/'.self::seg($id));
+    }
+
+    /** @return array{bundle: array, style: array, gold: int, list: int, usd: float} */
+    public function catalogBundle(string $id): array
+    {
+        return $this->get('/admin/catalog/bundles/'.self::seg($id));
+    }
+
+    public function saveBundle(string $id, array $bundle, ?array $style, int $gold, int $list, float $usd = 0): array
+    {
+        $payload = ['bundle' => $bundle, 'gold' => $gold, 'list' => $list, 'usd' => $usd];
+        if ($style !== null) {
+            $payload['style'] = $style === [] ? new \stdClass : $style;
+        }
+
+        return $this->put('/admin/catalog/bundles/'.self::seg($id), $payload);
+    }
+
+    public function hideBundle(string $id, bool $hidden = true): array
+    {
+        return $this->post('/admin/catalog/bundles/'.self::seg($id).'/hidden', ['hidden' => $hidden]);
+    }
+
+    public function deleteBundle(string $id): array
+    {
+        return $this->delete('/admin/catalog/bundles/'.self::seg($id));
+    }
+
     /** @param  int  $page  zero-based, 100 per page */
     public function ledger(?string $playerId = null, ?string $currency = null, int $page = 0): array
     {

@@ -12,8 +12,11 @@ public sealed class CatalogItem
     public string slot { get; set; }              // "emote" fits emote1..4, "aura" the collection aura, "" for emote_pack
     public string name { get; set; }
     public string nameEn { get; set; }
+    public string nameRu { get; set; }
+    public string nameTr { get; set; }
     public string rarity { get; set; }
     public string acquisition { get; set; }
+    public bool hidden { get; set; }              // taken off the shop by the admin panel; owners keep and wear it
     public bool isDefault { get; set; }
     public bool free { get; set; }                // owned by everyone, never stored
     public bool earnOnly { get; set; }
@@ -35,6 +38,10 @@ public sealed class Bundle
     public string id { get; set; }
     public string name { get; set; }
     public string nameEn { get; set; }
+    public string nameRu { get; set; }
+    public string nameTr { get; set; }
+    public string rarity { get; set; }
+    public bool hidden { get; set; }              // taken off the shop by the admin panel
     public List<string> items { get; set; } = new();
     public int gold { get; set; }                 // extra gold that comes with it
     public string availability { get; set; } = "permanent";   // permanent | limited | event | once_per_account
@@ -140,6 +147,13 @@ public sealed class Economy
             Items = cat.RootElement.GetProperty("items").Deserialize<List<CatalogItem>>(opts).ToDictionary(i => i.id);
             Bundles = cat.RootElement.GetProperty("bundles").Deserialize<List<Bundle>>(opts).ToDictionary(b => b.id);
             DefaultEmotes = cat.RootElement.GetProperty("defaultEmotes").Deserialize<List<string>>(opts);
+            // "styles": what only the designer's CSS knew (nameplate font, emote colours, frame ring, card texts), per item or bundle
+            if (cat.RootElement.TryGetProperty("styles", out JsonElement styles))
+                foreach (JsonElement st in styles.EnumerateArray())
+                {
+                    string sid = st.GetProperty("id").GetString();
+                    if (!Items.ContainsKey(sid) && !Bundles.ContainsKey(sid)) throw new InvalidOperationException("catalog: style for unknown " + sid);
+                }
         }
         using (var econ = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "economy.json"))))
         {
@@ -174,6 +188,9 @@ public sealed class Economy
         Validate();
     }
 
+    /// <summary>Item and bundle ids: lower-case latin letters, digits and "_", 3–60 long (they are file names of the art too).</summary>
+    public static bool GoodId(string id) => id != null && id.Length is >= 3 and <= 60 && id.All(ch => ch is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_');
+
     private static int Int(JsonElement e, string name) => e.TryGetProperty(name, out JsonElement v) ? v.GetInt32() : 0;
 
     /// <summary>A broken config must stop the server at start, not surface as a strange purchase later.</summary>
@@ -183,6 +200,7 @@ public sealed class Economy
             if (Items.Values.Count(i => i.slot == slot && i.isDefault) != 1) throw new InvalidOperationException("catalog: exactly one default per slot (" + slot + ")");
         foreach (CatalogItem i in Items.Values)
         {
+            if (!GoodId(i.id)) throw new InvalidOperationException("catalog: bad item id " + i.id);
             if (!i.IsPack && !Fits(i, i.slot == "emote" ? "emote1" : i.slot)) throw new InvalidOperationException("catalog: unknown slot " + i.slot + " of " + i.id);
             if (i.chalk > 0 && i.gold > 0) throw new InvalidOperationException("catalog: two prices for " + i.id);
             if (!string.IsNullOrEmpty(i.pack) && !(Items.TryGetValue(i.pack, out CatalogItem p) && p.IsPack)) throw new InvalidOperationException("catalog: unknown pack of " + i.id);
@@ -192,6 +210,7 @@ public sealed class Economy
             if (!(Items.TryGetValue(e, out CatalogItem it) && it.slot == "emote" && it.free)) throw new InvalidOperationException("catalog: default emote " + e + " is not a free emote");
         foreach (Bundle b in Bundles.Values)
         {
+            if (!GoodId(b.id)) throw new InvalidOperationException("catalog: bad bundle id " + b.id);
             foreach (string id in b.items)
                 if (!Items.TryGetValue(id, out CatalogItem it) || it.earnOnly) throw new InvalidOperationException("catalog: bundle " + b.id + " holds " + id);
             if (b.availability == "event" && !Events.ContainsKey(b.Event)) throw new InvalidOperationException("catalog: bundle " + b.id + " has no event window");
