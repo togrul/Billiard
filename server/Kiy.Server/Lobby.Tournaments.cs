@@ -155,7 +155,7 @@ public sealed partial class Lobby
             registered = d?.Players.Any(c => c.Id == p.Id) == true, players = d?.Players.Count ?? 0,
             secondsToStart = (int)Math.Max(0, Math.Ceiling((at - Now).TotalSeconds)),
             running = run != null, playing = run?.Entries.Any(e => e.Player?.Id == p.Id && !e.Out) == true, size = _rules.Tournaments.dailyCup.size,
-            code = run?.Id, game = Games.Name(run != null ? (GameMode)run.Game : _rules.DailyCupGame(at)),
+            code = run?.Id, game = Games.Name(run != null ? (GameMode)run.Game : LiveOps.CupGame(_rules, _econ, at)),
         };
     }
 

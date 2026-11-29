@@ -38,8 +38,9 @@ public class CosmeticsTests
     {
         using var host = new TestHost();
         Economy econ = host.Get<Economy>();
-        Assert.Equal(112, econ.Items.Count);   // the handoff's 97, the 14 animated avatars and frames (docs/design/kiy-animated), the "Dost" nameplate (referral)
-        Assert.Equal(6, econ.Bundles.Count);
+        // the handoff's 97, the 14 animated avatars and frames (docs/design/kiy-animated), the "Dost" nameplate (referral); LiveOps calendar items aside (LiveOpsCalendarTests)
+        Assert.Equal(112, econ.Items.Values.Count(i => !i.tags.Any(t => t.StartsWith("liveops:"))));
+        Assert.Equal(6, econ.Bundles.Values.Count(b => b.availability != "event" || b.id == "bundle_novruz"));
         Assert.Equal(4, econ.DefaultEmotes.Count);
         foreach (string slot in Economy.DefaultedSlots) Assert.Single(econ.Items.Values, i => i.slot == slot && i.isDefault);
         Assert.Equal(2400, econ.Items["cue_xezer_gecesi"].gold);
@@ -218,6 +219,9 @@ public class CosmeticsTests
         await using var _d = d;
         await host.Get<Wallet>().Credit("dev-d", "gold", 4000, "test", "g:d");
         host.Time.Advance(new DateTimeOffset(2027, 3, 18, 0, 0, 0, TimeSpan.Zero) - host.Time.GetUtcNow());
+        Assert.Equal("not_available", (await Buy(d, "bundle_novruz", "n0")).r.error);   // Novruz is for Azerbaijan (LiveOps calendar)
+        await d.Send(new Msg { t = "set_place", country = "AZ", city = "" });
+        await d.Expect("profile");
         Assert.Equal("purchased", (await Buy(d, "bundle_novruz", "n1")).r.t);
     }
 

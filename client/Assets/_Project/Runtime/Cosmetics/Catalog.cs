@@ -254,6 +254,8 @@ namespace Kiy
             foreach (string id in shared) values[id] = left / shared.Count;
             long total = 0, missing = 0;
             foreach (var kv in values) { total += kv.Value; if (!Me.Owns(kv.Key)) missing += kv.Value; }
+            if (total <= 0)   // only bundle-only items (a LiveOps event shop): each is an equal share, as on the server
+                foreach (string id in new HashSet<string>(b.items)) { total++; if (!Me.Owns(id)) missing++; }
             if (missing <= 0 || total <= 0) return 0;
             ownsAll = false;
             return Mathf.Max(1, (int)System.Math.Round((double)b.price * missing / total, System.MidpointRounding.AwayFromZero));

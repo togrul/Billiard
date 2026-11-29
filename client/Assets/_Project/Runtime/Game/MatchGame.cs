@@ -1517,6 +1517,7 @@ namespace Kiy
                 case "prices":
                     if (!string.IsNullOrEmpty(m.data)) Catalog.ApplyPrices(m.data, true);   // server prices win over the built-in copy
                     break;
+                case "events": LiveEvents.Set(m.data); break;   // LiveOps events open for me: their shop and quests
                 case "visit":
                     if (!string.IsNullOrEmpty(m.data)) StorePages.ShowVisit(JsonUtility.FromJson<VisitInfo>(m.data));
                     break;

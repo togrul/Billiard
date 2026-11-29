@@ -31,8 +31,8 @@ class LiveOpsTest extends TestCase
         Livewire::test(LiveOpsEvents::class)
             ->assertSet('eventsData.events', fn ($rows) => array_values($rows)[0]['name'] === 'novruz_week' && array_values($rows)[0]['from'] === '2027-03-17 00:00:00')
             ->set('eventsData.events', [
-                ['name' => 'novruz_week', 'from' => '2027-03-17 00:00:00', 'to' => '2027-03-25 12:00:00'],
-                ['name' => 'new_year', 'from' => '2026-12-31 00:00:00', 'to' => '2027-01-02 00:00:00'],
+                ['name' => 'novruz_week', 'from' => '2027-03-17 00:00:00', 'to' => '2027-03-25 12:00:00', 'countries' => 'az'],
+                ['name' => 'new_year', 'from' => '2026-12-31 00:00:00', 'to' => '2027-01-02 00:00:00', 'countries' => ''],
             ])
             ->call('confirmSave')
             ->assertActionMounted('save')
@@ -40,8 +40,8 @@ class LiveOpsTest extends TestCase
             ->assertNotified('Tədbir pəncərələri saxlanıldı');
 
         $this->assertSentToKiy('PUT', '/admin/liveops/events', fn (Request $r) => $r['events'] === [
-            'novruz_week' => ['from' => '2027-03-17T00:00:00Z', 'to' => '2027-03-25T12:00:00Z'],
-            'new_year' => ['from' => '2026-12-31T00:00:00Z', 'to' => '2027-01-02T00:00:00Z'],
+            'novruz_week' => ['from' => '2027-03-17T00:00:00Z', 'to' => '2027-03-25T12:00:00Z', 'countries' => ['AZ']],
+            'new_year' => ['from' => '2026-12-31T00:00:00Z', 'to' => '2027-01-02T00:00:00Z', 'countries' => []],
         ]);
     }
 
@@ -53,6 +53,7 @@ class LiveOpsTest extends TestCase
                 ['name' => 'Bad Name', 'from' => '2027-01-02 00:00:00', 'to' => '2027-01-01 00:00:00'],
                 ['name' => 'dup', 'from' => '2027-01-01 00:00:00', 'to' => '2027-01-02 00:00:00'],
                 ['name' => 'dup', 'from' => '2027-01-01 00:00:00', 'to' => '2027-01-02 00:00:00'],
+                ['name' => 'land', 'from' => '2027-01-01 00:00:00', 'to' => '2027-01-02 00:00:00', 'countries' => 'Azerbaijan'],
             ])
             ->call('confirmSave')
             ->assertHasErrors()

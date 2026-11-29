@@ -9,7 +9,7 @@ namespace Kiy.Server;
 // ---------------------------------------------------------------- what the phone receives ("progress" message, data = JSON)
 // Field names are lower case so Unity's JsonUtility can read them as they are.
 
-public sealed class QuestDto { public int idx; public string kind, text; public int target, progress, chalk, xp; public bool claimed; }
+public sealed class QuestDto { public int idx; public string kind, text, ev; public int target, progress, chalk, xp; public bool claimed; }   // ev: the LiveOps event that added it
 public sealed class AchDto { public string id, name, text; public int tier, tiers, value, next; }
 public sealed class PassDto
 {
@@ -188,7 +188,7 @@ public sealed partial class Progress
         // quests
         var done = new List<string>();
         string day = _rules.Day(Now);
-        List<QuestDef> quests = _rules.QuestsFor(p.Id, day);
+        List<QuestDef> quests = LiveOps.QuestsFor(_rules, _econ, p, day);
         for (int i = 0; i < quests.Count; i++)
         {
             QuestDef q = quests[i];
@@ -297,7 +297,7 @@ public sealed partial class Progress
     public async Task<(ClaimOutcome, ReportDto)> ClaimQuest(Player p, int idx, CancellationToken ct = default)
     {
         string day = _rules.Day(Now);
-        List<QuestDef> quests = _rules.QuestsFor(p.Id, day);
+        List<QuestDef> quests = LiveOps.QuestsFor(_rules, _econ, p, day);
         if (idx < 0 || idx >= quests.Count) return (ClaimOutcome.Unknown, null);
         QuestDef q = quests[idx];
         await using var c = await _db.Open(ct);
@@ -402,14 +402,14 @@ public sealed partial class Progress
         dto.items = await ItemCount(c, tx, p.Id, ct);
 
         string day = _rules.Day(Now);
-        List<QuestDef> quests = _rules.QuestsFor(p.Id, day);
+        List<QuestDef> quests = LiveOps.QuestsFor(_rules, _econ, p, day);
         var qs = new List<QuestDto>();
         for (int i = 0; i < quests.Count; i++)
         {
             QuestDef q = quests[i];
             int value = await QuestValue(c, tx, p.Id, day, i, q, ct);
             bool claimed = (bool)(await Scalar(c, tx, "SELECT claimed FROM quests WHERE player_id = $1 AND day = $2 AND idx = $3", ct, p.Id, day, i) ?? false);
-            qs.Add(new QuestDto { idx = i, kind = q.kind, text = q.text, target = q.target, progress = value, chalk = q.chalk, xp = q.xp, claimed = claimed });
+            qs.Add(new QuestDto { idx = i, kind = q.kind, text = q.text, ev = q.ev, target = q.target, progress = value, chalk = q.chalk, xp = q.xp, claimed = claimed });
         }
         dto.quests = qs.ToArray();
 

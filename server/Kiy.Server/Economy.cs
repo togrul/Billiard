@@ -54,10 +54,33 @@ public sealed class Bundle
     [JsonIgnore] public decimal priceUsd { get; set; }
 }
 
+/// <summary>
+/// One entry of the LiveOps calendar (economy.json "events"): when it runs and, optionally, for whom (countries) and
+/// what it switches on (event quests, the daily cup's game and hour). Its shop is the bundles whose "event" is its id.
+/// See <see cref="LiveOps"/> and docs/LIVEOPS_CALENDAR.md.
+/// </summary>
 public sealed class EventWindow
 {
     public DateTimeOffset from { get; set; }
     public DateTimeOffset to { get; set; }
+    public string name { get; set; }
+    public string nameEn { get; set; }
+    public string nameRu { get; set; }
+    public string nameTr { get; set; }
+    /// <summary>ISO 3166 alpha-2 codes ("AZ", "TR"); null or empty = everyone.</summary>
+    public List<string> countries { get; set; }
+    public string theme { get; set; }
+    /// <summary>"festive", "calm" or "quiet" (Ramadan, days of mourning: nothing festive may run beside it for its countries).</summary>
+    public string tone { get; set; }
+    /// <summary>Daily quests added on each day of the event (rewards: chalk and XP, like the quest pool).</summary>
+    public List<QuestDef> quests { get; set; }
+    /// <summary>The daily cup's game on the event's days ("8ball", "9ball", "pyramid", "snooker"); global events only.</summary>
+    public string cupGame { get; set; }
+    /// <summary>The daily cup's start (Baku time) on the event's days, e.g. after iftar; global events only.</summary>
+    public int? cupHour { get; set; }
+    public int? cupMinute { get; set; }
+
+    [JsonIgnore] public bool Global => countries == null || countries.Count == 0;
 }
 
 public sealed class GoldPack
@@ -178,11 +201,12 @@ public sealed class Economy
             var events = new Dictionary<string, EventWindow>();
             if (root.TryGetProperty("events", out JsonElement ev))
                 foreach (JsonProperty e in ev.EnumerateObject())
-                    events[e.Name] = new EventWindow
-                    {
-                        from = DateTimeOffset.Parse(e.Value.GetProperty("from").GetString(), CultureInfo.InvariantCulture),
-                        to = DateTimeOffset.Parse(e.Value.GetProperty("to").GetString(), CultureInfo.InvariantCulture),
-                    };
+                {
+                    EventWindow w = e.Value.Deserialize<EventWindow>(opts);
+                    w.from = DateTimeOffset.Parse(e.Value.GetProperty("from").GetString(), CultureInfo.InvariantCulture);
+                    w.to = DateTimeOffset.Parse(e.Value.GetProperty("to").GetString(), CultureInfo.InvariantCulture);
+                    events[e.Name] = w;
+                }
             Events = events;
         }
         Validate();
@@ -216,6 +240,7 @@ public sealed class Economy
             if (b.availability == "event" && !Events.ContainsKey(b.Event)) throw new InvalidOperationException("catalog: bundle " + b.id + " has no event window");
             if (!string.IsNullOrEmpty(b.follows) && !(Items.TryGetValue(b.follows, out CatalogItem f) && f.limited > 0)) throw new InvalidOperationException("catalog: bundle " + b.id + " follows an unlimited item");
         }
+        LiveOps.Validate(this);
     }
 
     /// <summary>
@@ -236,6 +261,8 @@ public sealed class Economy
         if (Leagues.Count == 0 || Leagues[0].from != 0) Fail("the lowest league must start at rating 0");
         if (Leagues.Select(l => l.from).Distinct().Count() != Leagues.Count) Fail("two leagues start at one rating");
         if (Leagues.Any(l => string.IsNullOrWhiteSpace(l.id)) || Leagues.Select(l => l.id).Distinct().Count() != Leagues.Count) Fail("league ids must be set and different");
+        string calendar = LiveOps.CheckCalendar(this).FirstOrDefault();
+        if (calendar != null) Fail(calendar);
     }
 
     /// <summary>
@@ -306,6 +333,8 @@ public sealed class Economy
     public int BundlePrice(Bundle b, Func<string, bool> owned)
     {
         var values = BundleValues(b);
+        // a bundle of bundle-only items (a LiveOps event shop): each item is an equal share of the price
+        if (values.Values.Sum() <= 0) values = b.items.Distinct().ToDictionary(i => i, _ => 1);
         long total = values.Values.Sum(), missing = values.Where(v => !owned(v.Key)).Sum(v => (long)v.Value);
         if (missing <= 0 || total <= 0) return 0;
         return (int)Math.Max(1, Math.Round((double)b.priceGold * missing / total, MidpointRounding.AwayFromZero));

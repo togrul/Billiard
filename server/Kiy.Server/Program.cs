@@ -114,6 +114,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
         string first = await Session.ReceiveAsync(ws, loginWait.Token);
         Msg login = first == null ? null : Wire.Read(first);
         if (login?.t == "login") player = await accounts.Login(login.id, login.secret, login.name, ct);
+        if (player != null) player.DeviceCountry = LiveOps.CleanCountry(login.country);
     }
     catch (Exception e) when (e is OperationCanceledException or WebSocketException) { }
     if (player is { Banned: true })

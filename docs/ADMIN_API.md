@@ -93,7 +93,7 @@ Catalog editor (`AdminCatalog.cs`; every write saves catalog.json and economy.js
 - `GET|PUT /admin/catalog/bundles/{id}` `{bundle, style?, gold, list, usd}`, `POST …/hidden`, `DELETE` (not when sold or a store product).
 Pictures for an item go through `/admin/content` (`DesignArt/card-<id>`, `DesignArt/<id>`, `CueSkins/<id>`, `Felts/<id>`).
 
-`GET /admin/liveops/events` → `{events:{name:{from,to}}, now}` · `PUT /admin/liveops/events` `{events:{name:{from,to}}}` → `{ok}` (writes economy.json "events", reloads; a bundle's event must keep a window: 400 with the reason)
+`GET /admin/liveops/events` → `{events:{name:{from,to,name,nameEn,nameRu,nameTr,countries,theme,tone,quests,cupGame,cupHour,cupMinute}}, now}` · `PUT /admin/liveops/events` `{events:{name:{from,to,countries?}}}` → `{ok}` (writes economy.json "events", keeping each event's other fields; `countries` given replaces them, `[]` = everyone; reloads; a bundle's event must keep a window and the calendar rules of docs/LIVEOPS_CALENDAR.md must hold: 400 with the reason)
 
 Raw config files (economy, catalog, progression):
 - `GET /admin/config` → `{files:[{name, modifiedAt, size}]}`

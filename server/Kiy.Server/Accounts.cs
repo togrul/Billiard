@@ -18,6 +18,8 @@ public sealed class Player
     public volatile string[] Loadout = Array.Empty<string>();
     // where the player says they are (country and city leaderboards); empty = not set
     public volatile string Country = "", City = "";
+    // the phone's guess at login (its region or language), used for LiveOps events when Country is not set; never stored
+    public volatile string DeviceCountry = "";
     public volatile bool Banned;   // set from the admin panel: the account cannot log in
 
     /// <summary>Ratings of the other games (9ball, pyramid, snooker); 8-ball is <see cref="Rating"/>. 1000 until played.</summary>

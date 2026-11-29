@@ -209,3 +209,8 @@ GAME_PLAN.md, bölmə 5.
 - [ ] Klubun həftəlik liqa nəticəsi lentə yazılmır: belə liqa hələ yoxdur (növ `club_week` və şablon hazırdır, `ClubFeed.AddTo(..., "club_week", yer)`)
 - [ ] Ayarlar ekranında "Rəqib mesajlarını gizlət" sətri yoxdur (dizaynda yer yoxdur; açar matçdakı ifadə pəncərəsindədir)
 - [ ] Gözlə yoxlanmayıb: ifadə düyməsi və pəncərəsi, balonlar, klub lenti, dəvət paylaşımı; mağaza yükləmədən sonra link (deferred deep link) yoxdur: tətbiq quraşdırılmayıbsa dəvət yalnız səhifə ilə yönləndirir, referral yazılmır
+## LiveOps təqvimi və bayramlar (29.11.2026)
+- [x] Tədbirlər ölkəyə bağlanır (`countries`; oyunçunun ölkəsi profildən, yoxdursa telefonun regionu/dili girişdə), tədbir tapşırıqları (`quests`), Günün kubokunun oyunu/saatı (`cupGame`, `cupHour`), ton (`quiet` yanında `festive` olmaz); `LiveOps.cs`, telefon yalnız açıq tədbirin paketini göstərir (`events` mesajı), admin pəncərə səhifəsində "Ölkələr"; Novruz düzəldildi (AZ, 16–29 mart); 01.12.2026–12.07.2027 təqvimi (20 tədbir, 42 prosedur əşya, 21 paket) `economy.json`/`catalog.json`-da; `docs/LIVEOPS_CALENDAR.md` (cədvəl, mənbələr, admin); test LiveOpsCalendarTests
+- [ ] 2027 Nazirlər Kabineti qərarı (Novruz, Ramazan, Qurban günləri) və QMİ Ramazan təqvimi dekabrın sonunda yoxlanmalı, lazım olsa pəncərələr sürüşdürülməli
+- [ ] Tədbir əşyalarının kart şəkilləri: hər birini Əşya studiyasında bir dəfə açıb saxlamaq lazımdır; mağazada, tapşırıq kartında görünüş gözlə yoxlanmayıb
+- [ ] "Günün zərbəsi" mövzusu tədbirə bağlanmayıb (tapmaca generatoru mövzu bilmir)

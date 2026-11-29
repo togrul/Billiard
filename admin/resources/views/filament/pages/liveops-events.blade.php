@@ -24,12 +24,13 @@
                     @forelse ($eventsData['events'] ?? [] as $row)
                         @php([$label, $color] = $this->statusOf($row['from'] ?? null, $row['to'] ?? null))
                         <div class="kiy-seat">
-                            <span><strong>{{ $row['name'] ?: '—' }}</strong><br><span class="kiy-muted">{{ \App\Support\Fmt::dt($row['from'] ?? null) }} → {{ \App\Support\Fmt::dt($row['to'] ?? null) }}</span></span>
+                            <span><strong>{{ ($row['title'] ?? null) ?: ($row['name'] ?: '—') }}</strong> <span class="kiy-muted">{{ filled($row['countries'] ?? null) ? $row['countries'] : 'Hamı' }}{{ ($row['tone'] ?? null) === 'quiet' ? ' · sakit' : '' }}</span><br><span class="kiy-muted">{{ \App\Support\Fmt::dt($row['from'] ?? null) }} → {{ \App\Support\Fmt::dt($row['to'] ?? null) }}</span></span>
                             <x-filament::badge :color="$color">{{ $label }}</x-filament::badge>
                         </div>
                     @empty
                         <p class="kiy-muted">Tədbir yoxdur.</p>
                     @endforelse
+                    <p class="kiy-muted">Tədbirin adı, tapşırıqları və kuboku economy.json-dadır; burada yalnız vaxt və ölkələr dəyişir, qalanı saxlanır. Təqvim: docs/LIVEOPS_CALENDAR.md.</p>
                     <p class="kiy-muted">Paketin “event” sahəsində adı çəkilən tədbiri silmək olmaz: server 400 qaytarır və səbəb burada görünür.</p>
                 </div>
             </x-filament::section>

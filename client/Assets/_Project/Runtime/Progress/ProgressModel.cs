@@ -6,7 +6,7 @@ namespace Kiy
 {
     // ---------------------------------------------------------------- what the server sends (Kiy.Server.Progress DTOs)
 
-    [Serializable] public sealed class QuestInfo { public int idx; public string kind, text; public int target, progress, chalk, xp; public bool claimed; public bool Done { get { return progress >= target; } } }
+    [Serializable] public sealed class QuestInfo { public int idx; public string kind, text, ev; public int target, progress, chalk, xp; public bool claimed; public bool Done { get { return progress >= target; } } }
     [Serializable] public sealed class AchInfo { public string id, name, text; public int tier, tiers, value, next; }
     [Serializable]
     public sealed class PassInfo

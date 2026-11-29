@@ -100,11 +100,11 @@ public sealed class TestHost : IDisposable
         return http;
     }
 
-    public async Task<TestClient> Connect(string id, string name = null, string secret = "s3cret")
+    public async Task<TestClient> Connect(string id, string name = null, string secret = "s3cret", string country = null)
     {
         WebSocket ws = await _factory.Server.CreateWebSocketClient().ConnectAsync(new Uri(_factory.Server.BaseAddress, "ws"), CancellationToken.None);
         var c = new TestClient(ws);
-        await c.Send(new Msg { t = "login", id = id, secret = secret, name = name ?? id });
+        await c.Send(new Msg { t = "login", id = id, secret = secret, name = name ?? id, country = country });
         return c;
     }
 

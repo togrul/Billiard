@@ -76,9 +76,22 @@ public static partial class AdminApi
                 if (string.IsNullOrWhiteSpace(name) || name.Length > 40 || w == null || w.to <= w.from) return Results.BadRequest(new { error = "bad window: " + name });
             string error = await EditConfig(econ, prog, lobby, "economy", root =>
             {
+                // the panel edits the window and the countries; everything else an event has (names, quests, cup) stays
+                JsonObject old = root["events"] as JsonObject ?? new JsonObject();
                 var ev = new JsonObject();
                 foreach (var (name, w) in body.events.OrderBy(e => e.Value.from))
-                    ev[name.Trim()] = new JsonObject { ["from"] = w.from.ToString("yyyy-MM-ddTHH:mm:sszzz"), ["to"] = w.to.ToString("yyyy-MM-ddTHH:mm:sszzz") };
+                {
+                    JsonObject e = old[name.Trim()]?.DeepClone() as JsonObject ?? new JsonObject();
+                    e["from"] = w.from.ToString("yyyy-MM-ddTHH:mm:sszzz");
+                    e["to"] = w.to.ToString("yyyy-MM-ddTHH:mm:sszzz");
+                    if (w.countries != null)
+                    {
+                        var countries = w.countries.Select(c => LiveOps.CleanCountry(c)).Where(c => c != "").Distinct().ToList();
+                        if (countries.Count == 0) e.Remove("countries");
+                        else e["countries"] = new JsonArray(countries.Select(c => (JsonNode)c).ToArray());
+                    }
+                    ev[name.Trim()] = e;
+                }
                 root["events"] = ev;
             });
             return error == null ? Results.Ok(new { ok = true }) : Results.BadRequest(new { error });

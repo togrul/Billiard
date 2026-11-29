@@ -112,6 +112,7 @@ public sealed partial class Lobby
             _online[s.Player.Id] = s;
             s.Send(new Msg { t = "hello", id = s.Player.Id, name = s.Player.Name, rating = s.Player.Rating, wins = s.Player.Wins, losses = s.Player.Losses, ratings = s.Player.AllRatings() });
             s.Send(new Msg { t = "prices", data = _econ.PricesJson() });
+            s.Send(LiveOps.OpenMsg(_econ, _o, s.Player, Now));   // LiveOps events open for this player (their shop)
             if (_roomOf.TryGetValue(s.Player, out Room room)) room.Reattach(s);
             else if (_bp.Shared && AttachRemote(s)) { }
             else if (_cupOf.TryGetValue(s.Player, out QuickCup cup)) s.Send(cup.Describe("cup"));
@@ -380,7 +381,7 @@ public sealed partial class Lobby
     // ---------------------------------------------------------------- daily cup
 
     private DateTimeOffset NextDailyStart() =>
-        _o.DailyCupDelaySeconds > 0 ? Now + TimeSpan.FromSeconds(_o.DailyCupDelaySeconds) : _rules.DailyCupStart(Now);
+        _o.DailyCupDelaySeconds > 0 ? Now + TimeSpan.FromSeconds(_o.DailyCupDelaySeconds) : LiveOps.CupStart(_rules, _econ, Now);
 
     /// <summary>The running daily cup this player is still in (not knocked out), or null.</summary>
     private QuickCup RunningDailyOf(Player p) => _runningCups.FirstOrDefault(c => c.Daily && c.Of(p) is { Out: false });
@@ -401,7 +402,7 @@ public sealed partial class Lobby
             registered = _dailyRegistered.Contains(p), players = _dailyRegistered.Count,
             secondsToStart = (int)Math.Max(0, Math.Ceiling((at - Now).TotalSeconds)),
             running = running != null, playing = RunningDailyOf(p) != null, size = _rules.Tournaments.dailyCup.size,
-            code = running?.Id, game = Games.Name(running?.Game ?? _rules.DailyCupGame(at)),
+            code = running?.Id, game = Games.Name(running?.Game ?? LiveOps.CupGame(_rules, _econ, at)),
         };
     }
 
@@ -419,7 +420,7 @@ public sealed partial class Lobby
         var registered = _dailyRegistered.ToList();
         _dailyRegistered.Clear();
         _dailyAt = null;
-        var cup = new QuickCup(_rules.Tournaments.dailyCup.size, Now, daily: true) { Game = _rules.DailyCupGame(Now) };
+        var cup = new QuickCup(_rules.Tournaments.dailyCup.size, Now, daily: true) { Game = LiveOps.CupGame(_rules, _econ, Now) };
         foreach (Player p in registered)
         {
             Session s = Reach(p);
