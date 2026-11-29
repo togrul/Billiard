@@ -116,7 +116,7 @@ class Bundles extends Page implements HasTable
             unset($bundle['hidden']);
         }
         $usd = $availability === 'once_per_account' ? (float) ($data['usd'] ?? 0) : 0.0;
-        $this->runKiy($action, fn ($api) => $api->saveBundle($id, $bundle, CatalogForms::styleJson($data), (int) ($data['price'] ?? 0), (int) ($data['list'] ?? 0), $usd),
+        $this->runKiy($action, fn ($api) => $api->saveBundle($id, $bundle, (filled($data['style']['desc'] ?? null) ? ['desc' => trim((string) $data['style']['desc'])] : []), (int) ($data['price'] ?? 0), (int) ($data['list'] ?? 0), $usd),
             ($created ? 'Paket yaradıldı: ' : 'Paket yeniləndi: ').$data['name']);
         try {
             if (CatalogForms::uploadPictures($this->kiy(), $id, array_intersect_key($data, ['pic_card' => 1]))) {

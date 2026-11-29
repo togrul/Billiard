@@ -2,17 +2,15 @@
 
 namespace App\Filament\Pages;
 
-use App\Services\KiyApiException;
 use App\Filament\Concerns\CallsKiyApi;
-use App\Support\CatalogForms;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -63,36 +61,13 @@ class Catalog extends Page implements HasTable
                 ->label('Yeni əşya')
                 ->icon('heroicon-o-plus')
                 ->color('primary')
-                ->modalWidth('4xl')
-                ->modalHeading('Yeni əşya')
-                ->modalDescription('catalog.json və economy.json birlikdə yazılır; onlayn telefonlar yeni kataloqu dərhal alır.')
-                ->schema(CatalogForms::item(fn () => $this->schemaOf(), creating: true))
-                ->modalSubmitActionLabel('Yarat')
-                ->action(fn (array $data, Action $action) => $this->saveItem($data, [], $action, created: true)),
+                ->url(fn () => ItemStudio::getUrl()),
             Action::make('bundles')
                 ->label('Paketlər')
                 ->icon('heroicon-o-gift')
                 ->color('gray')
                 ->url(fn () => Bundles::getUrl()),
         ];
-    }
-
-    /** Writes the item and its price, then its pictures. */
-    protected function saveItem(array $data, array $before, Action $action, bool $created = false): void
-    {
-        $id = (string) $data['id'];
-        $item = CatalogForms::itemJson($data, $before);
-        $this->runKiy($action, fn ($api) => $api->saveItem($id, $item, CatalogForms::styleJson($data), (int) ($data['chalk'] ?? 0), (int) ($data['gold'] ?? 0)),
-            ($created ? 'Əşya yaradıldı: ' : 'Əşya yeniləndi: ').$data['name']);
-        try {
-            $pics = CatalogForms::uploadPictures($this->kiy(), $id, $data);
-            if ($pics) {
-                Notification::make()->title(count($pics).' şəkil yükləndi')->body(implode(', ', $pics))->success()->send();
-            }
-        } catch (KiyApiException $e) {
-            static::notifyKiyError($e);
-        }
-        $this->flushCachedTableRecords();
     }
 
     public function catalog(): array
@@ -152,6 +127,8 @@ class Catalog extends Page implements HasTable
                 SelectFilter::make('rarity')->label('Nadirlik')->options(fn () => $this->distinct('rarity')),
             ])
             ->columns([
+                ImageColumn::make('thumb')->label('')->state(fn (array $record) => route('kiy.art', ['name' => 'card-'.$record['id']]))
+                    ->extraImgAttributes(['class' => 'kiy-thumb', 'loading' => 'lazy'])->width(92)->height(44),
                 TextColumn::make('name')->label('Əşya')->weight('bold')->description(fn (array $record) => $record['id'])->sortable(),
                 TextColumn::make('slot')->label('Slot')->badge()->color('gray')->sortable(),
                 TextColumn::make('type')->label('Növ')->color('gray')->toggleable(isToggledHiddenByDefault: true),
@@ -178,17 +155,8 @@ class Catalog extends Page implements HasTable
             ->recordActions([
                 Action::make('edit')
                     ->label('Redaktə')
-                    ->icon('heroicon-o-pencil-square')
-                    ->modalWidth('4xl')
-                    ->modalHeading(fn (array $record) => 'Redaktə: '.($record['name'] ?? $record['id']))
-                    ->modalDescription('Dəyişiklik mağazada və oyunda dərhal görünür; sahiblərin əşyası qalır.')
-                    ->fillForm(fn (array $record) => CatalogForms::itemState($this->tryKiy(fn ($api) => $api->catalogItem($record['id']), []) ?? []))
-                    ->schema(CatalogForms::item(fn () => $this->schemaOf(), creating: false))
-                    ->modalSubmitActionLabel('Saxla')
-                    ->action(function (array $record, array $data, Action $action) {
-                        $before = $this->tryKiy(fn ($api) => $api->catalogItem($record['id'])['item'] ?? [], []) ?? [];
-                        $this->saveItem(['id' => $record['id'], 'type' => $before['type'] ?? $record['type']] + $data, $before, $action);
-                    }),
+                    ->icon('heroicon-o-paint-brush')
+                    ->url(fn (array $record) => ItemStudio::getUrl(['item' => $record['id']])),
                 ActionGroup::make([
                 Action::make('price')
                     ->label('Qiymət')

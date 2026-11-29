@@ -101,8 +101,23 @@ class KiyApi
     public function putContent(string $path, string $bytes): array
     {
         $this->memo = [];
+        \Illuminate\Support\Facades\Cache::forget('kiy-content:'.$path);
 
         return $this->send(fn (PendingRequest $http) => $http->withBody($bytes, 'application/octet-stream')->put('/admin/content/'.self::contentPath($path)));
+    }
+
+    /** A picture the server hands to phones (/content/<path>), or null when it has none. Cached for a minute. */
+    public function contentFile(string $path): ?string
+    {
+        return \Illuminate\Support\Facades\Cache::remember('kiy-content:'.$path, 60, function () use ($path) {
+            try {
+                $r = Http::baseUrl($this->url)->timeout(min(4, $this->timeout))->connectTimeout(2)->get('/content/'.self::contentPath($path));
+            } catch (ConnectionException) {
+                return null;
+            }
+
+            return $r->successful() ? $r->body() : null;
+        }) ?: null;
     }
 
     public function deleteContent(string $path): array

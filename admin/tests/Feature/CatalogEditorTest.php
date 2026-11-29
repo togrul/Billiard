@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Bundles;
 use App\Filament\Pages\Catalog;
+use App\Filament\Pages\ItemStudio;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\Concerns\FakesKiyApi;
 use Tests\TestCase;
@@ -23,48 +24,109 @@ class CatalogEditorTest extends TestCase
         $this->signIn();
     }
 
-    public function test_a_new_item_is_sent_with_looks_names_card_text_price_and_picture(): void
+    public function test_the_studio_makes_a_cue_from_plain_choices(): void
     {
         $this->fakeKiy();
-        Livewire::test(Catalog::class)
-            ->callAction('create', data: [
-                'id' => 'cue_novruz_2027', 'type' => 'cue', 'slot' => 'cue', 'name' => 'Novruz kiyi', 'nameEn' => 'Novruz Cue',
-                'nameRu' => 'Кий Новруз', 'nameTr' => '', 'rarity' => 'legendary', 'acquisition' => 'shop', 'limited' => 0,
-                'tags' => ['glow:gold'], 'chalk' => 0, 'gold' => 450,
-                'look' => ['forearm' => '#aa3300', 'shaft' => 'carbon'],
-                'style' => ['desc' => 'Bayram kiyi', 'specs' => ['Naxış|Səməni']],
-                'pic_card' => UploadedFile::fake()->image('card.png', 200, 280),
-            ])
-            ->assertHasNoActionErrors()
-            ->assertNotified('Əşya yaradıldı: Novruz kiyi');
-        $this->assertSentToKiy('PUT', '/admin/catalog/items/cue_novruz_2027', fn (Request $r) => $r['gold'] === 450 && $r['chalk'] === 0
-            && $r['item']['type'] === 'cue' && $r['item']['nameRu'] === 'Кий Новруз' && ! isset($r['item']['nameTr'])
-            && $r['item']['forearm'] === '#aa3300' && $r['item']['shaft'] === 'carbon' && $r['item']['tags'] === ['glow:gold']
-            && $r['style']['desc'] === 'Bayram kiyi' && $r['style']['specs'] === ['Naxış|Səməni']);
-        $this->assertSentToKiy('PUT', '/admin/content/DesignArt/card-cue_novruz_2027.png');
+        $page = Livewire::test(ItemStudio::class)
+            ->set('data.type', 'cue')
+            ->set('data.name', 'Novruz kiyi')
+            ->set('data.nameRu', 'Кий Новруз')
+            ->set('data.rarity', 'legendary')
+            ->set('data.desc', 'Bayram kiyi')
+            ->set('data.look', ['forearm' => '#6A0F1E', 'wrap' => '#1A0A0E', 'butt' => '#4A0A14', 'accent' => '#E3BC6A', 'shaft' => 'maple', 'joint' => 'silver', 'pattern' => 'points', 'glow' => '#FF0000'])
+            ->set('data.glowOn', false)
+            ->set('data.sale', 'shop_gold')
+            ->set('data.price', 450);
+        $page->call('saveItem')->assertHasNoErrors()->assertReturned('cue_novruz_kiyi');
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/cue_novruz_kiyi', fn (Request $r) => $r['gold'] === 450 && $r['chalk'] === 0
+            && $r['item']['type'] === 'cue' && $r['item']['slot'] === 'cue' && $r['item']['nameRu'] === 'Кий Новруз' && $r['item']['rarity'] === 'legendary'
+            && $r['item']['forearm'] === '#6A0F1E' && $r['item']['joint'] === 'silver' && $r['item']['glow'] === '' && $r['item']['acquisition'] === 'shop'
+            && $r['style']['desc'] === 'Bayram kiyi' && $r['style']['specs'] === ['Naxış|Klassik uclar', 'Birləşmə|Gümüş']);
+
+        // the pictures the browser drew go to the game server's content folder, only under the item's own names
+        $png = 'data:image/png;base64,'.base64_encode("\x89PNG\r\n\x1a\nfake");
+        $page->call('putArt', 'cue_novruz_kiyi', 'CueSkins/cue_novruz_kiyi.png', $png)->assertReturned(true);
+        $this->assertSentToKiy('PUT', '/admin/content/CueSkins/cue_novruz_kiyi.png');
+        $page->call('putArt', 'cue_novruz_kiyi', 'DesignArt/card-cue_oak.png', $png)->assertReturned(false);
+        $page->call('putArt', 'cue_novruz_kiyi', '../secrets.png', $png)->assertReturned(false);
+        $this->assertNotSentToKiy('PUT', '/admin/content/DesignArt/card-cue_oak.png');
+
+        $page->call('finish', 'cue_novruz_kiyi', 3)->assertNotified('Yaradıldı: Novruz kiyi')->assertRedirect(Catalog::getUrl());
     }
 
-    public function test_bad_id_and_two_prices_are_refused_in_the_panel(): void
+    public function test_the_studio_turns_frames_nameplates_and_ball_sets_into_catalog_styles(): void
     {
         $this->fakeKiy();
-        Livewire::test(Catalog::class)
-            ->callAction('create', data: ['id' => 'Bad Id', 'type' => 'cue', 'slot' => 'cue', 'name' => 'x', 'rarity' => 'rare', 'chalk' => 5, 'gold' => 5])
-            ->assertHasActionErrors(['id', 'gold']);
-        $this->assertNotSentToKiy('PUT', '/admin/catalog/items/Bad%20Id');
+        Livewire::test(ItemStudio::class)
+            ->set('data.type', 'avatar_frame')->set('data.name', 'Zümrüd halqa')->set('data.rarity', 'epic')
+            ->set('data.ring0', '#C2F5DE')->set('data.ring1', '#0F6A46')->set('data.ring2', '#3EC48A')->set('data.ring3', '#063A26')->set('data.ringWidth', 'thick')
+            ->set('data.sale', 'earn')
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/frame_zumrud_halqa', fn (Request $r) => $r['gold'] === 0 && $r['item']['earnOnly'] === true
+            && $r['item']['acquisition'] === 'earned' && $r['style']['ring'] === 'conic-gradient(from 210deg,#C2F5DE,#0F6A46,#3EC48A,#063A26,#C2F5DE)' && $r['style']['hole'] === 0.46);
+
+        Livewire::test(ItemStudio::class)
+            ->set('data.type', 'nameplate')->set('data.name', 'Mavi ad')->set('data.rarity', 'rare')
+            ->set('data.npColor', '#8DB3FA')->set('data.npFont', 'serif')->set('data.npWeight', '800')->set('data.npItalic', true)
+            ->set('data.npGlow', true)->set('data.npGlowColor', '#3EE6FF')->set('data.npTitle', 'Bort ustası')->set('data.npTitleColor', '#E3BC6A')
+            ->set('data.sale', 'shop_chalk')->set('data.price', 2500)
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/name_mavi_ad', fn (Request $r) => $r['chalk'] === 2500
+            && $r['style']['font'] === '"Playfair Display", Georgia, serif' && $r['style']['shadow'] === 'rgb(62, 230, 255) 0px 0px 12px'
+            && $r['style']['italic'] === true && $r['style']['title'] === 'Bort ustası' && $r['style']['color'] === '#8DB3FA');
+
+        Livewire::test(ItemStudio::class)
+            ->set('data.type', 'ball_set')->set('data.name', 'Neon dəst')->set('data.rarity', 'epic')
+            ->set('data.look', ['palette' => ['#FFE84A', '#3EE6FF', '#FF4A7A', '#B26BFF', '#FF9A3E', '#4AFF9A', '#FF5FE0', '#F2F6FF'], 'eight' => '#0B0B12', 'finish' => 'galaxy'])
+            ->set('data.sale', 'bundle')
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/balls_neon_dest', fn (Request $r) => count($r['item']['palette']) === 8
+            && $r['item']['bundleOnly'] === true && $r['item']['finish'] === 'galaxy' && $r['style']['specs'] === ['Səth|Qalaktika']);
     }
 
-    public function test_editing_keeps_what_the_form_does_not_show_and_the_old_values_fill_it(): void
+    public function test_the_studio_needs_a_type_a_name_and_a_price(): void
     {
         $this->fakeKiy();
-        Livewire::test(Catalog::class)
-            ->mountAction(TestAction::make('edit')->table('cue_oak'))
-            ->assertSchemaStateSet(['name' => 'Palıd', 'nameEn' => 'Oak', 'look' => ['forearm' => '#4A2B17', 'shaft' => 'maple'], 'style' => ['desc' => 'Köhnə mətn', 'specs' => []], 'chalk' => 500], 'mountedActionSchema0')
-            ->setActionData(['name' => 'Palıd Pro', 'style' => ['desc' => 'Yeni mətn']])
-            ->callMountedAction()
-            ->assertHasNoActionErrors()
-            ->assertNotified('Əşya yeniləndi: Palıd Pro');
+        Livewire::test(ItemStudio::class)
+            ->set('data.type', 'cue')->set('data.name', '')->set('data.sale', 'shop_gold')->set('data.price', null)
+            ->call('saveItem')->assertHasErrors(['data.name', 'data.price']);
+        $this->assertNotSentToKiy('PUT', '/admin/catalog/items/cue_yeni');
+    }
+
+    public function test_editing_in_the_studio_starts_from_the_item_and_keeps_its_id(): void
+    {
+        $this->fakeKiy();
+        Livewire::withQueryParams(['item' => 'cue_oak'])->test(ItemStudio::class)
+            ->assertSet('data.name', 'Palıd')->assertSet('data.nameEn', 'Oak')->assertSet('data.look.forearm', '#4A2B17')
+            ->assertSet('data.sale', 'shop_chalk')->assertSet('data.price', 500)->assertSet('data.desc', 'Köhnə mətn')
+            ->set('data.name', 'Palıd Pro')
+            ->call('saveItem')->assertReturned('cue_oak');
         $this->assertSentToKiy('PUT', '/admin/catalog/items/cue_oak', fn (Request $r) => $r['item']['name'] === 'Palıd Pro'
-            && $r['item']['forearm'] === '#4A2B17' && $r['item']['isDefault'] === false && $r['chalk'] === 500 && $r['style']['desc'] === 'Yeni mətn');
+            && $r['item']['forearm'] === '#4A2B17' && $r['chalk'] === 500 && $r['item']['isDefault'] === false);
+    }
+
+    public function test_the_catalog_opens_the_studio_and_shows_pictures(): void
+    {
+        $this->fakeKiy();
+        $this->get('/admin/catalog')->assertOk()->assertSee('/admin/catalog/studio', false)->assertSee('/admin/kiy-art/card-cue_oak', false);
+        $this->get('/admin/catalog/studio')->assertOk()->assertSee('Mağazada belə görünəcək')->assertSee('kiy-art.js', false);
+    }
+
+    public function test_item_pictures_come_from_the_server_or_the_game_and_need_a_sign_in(): void
+    {
+        $dir = sys_get_temp_dir().'/kiy-art-test-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/card-cue_oak.png', "\x89PNGbuilt-in");
+        config(['services.kiy.art_dir' => $dir]);
+        $this->fakeKiy(['kiy.test/content/DesignArt/card-cue_new.png' => Http::response("\x89PNGserver", 200), 'kiy.test/content/*' => Http::response('', 404)]);
+        $this->get('/admin/kiy-art/card-cue_new')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertSame("\x89PNGbuilt-in", $this->get('/admin/kiy-art/card-cue_oak')->streamedContent());
+        $this->get('/admin/kiy-art/card-nothing_here')->assertNotFound();
+        $this->get('/admin/kiy-art/..%2F.env')->assertNotFound();
+        auth()->logout();
+        $this->get('/admin/kiy-art/card-cue_oak')->assertForbidden();
+        @unlink($dir.'/card-cue_oak.png');
+        @rmdir($dir);
     }
 
     public function test_hide_and_delete(): void

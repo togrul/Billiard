@@ -40,6 +40,8 @@ return [
         'url' => rtrim(env('KIY_API_URL', 'http://localhost:8787'), '/'),
         'token' => env('KIY_API_TOKEN', ''),
         'timeout' => (int) env('KIY_API_TIMEOUT', 8),
+        // the game's built-in item pictures (catalog thumbnails); pictures uploaded to the server win over them
+        'art_dir' => env('KIY_ART_DIR', base_path('../client/Assets/_Project/Resources/DesignArt')),
     ],
 
 ];
