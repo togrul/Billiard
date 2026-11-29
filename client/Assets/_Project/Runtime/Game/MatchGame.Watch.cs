@@ -139,10 +139,30 @@ namespace Kiy
         void OnShared(Msg m)
         {
             string url = (RemoteArt.HttpBase(_net.Url) ?? "") + m.data;
-            if (!NativeShare.Share(Loc.T("Kiy-də bu zərbəyə bax"), url))
-                _ui.Toast(Loc.T("Link kopyalandı: göndər, dostun oyunda baxsın"), Notice.Kind.Info, 3f);
             Track("share", "game=" + Games.Name(_game));
+            // on a phone a picture of the match goes with the link (ShareCard); without one, text and link as before
+            if (NativeShare.SupportsImage && _resultCard != null)
+            {
+                if (_cardBusy) return;
+                _cardBusy = true;
+                StartCoroutine(ShareCard.Render(_resultCard, _tableRt, path =>
+                {
+                    _cardBusy = false;
+                    SendShare(url, path);
+                }));
+                return;
+            }
+            SendShare(url, null);
         }
+
+        void SendShare(string url, string image)
+        {
+            if (!NativeShare.Share(Loc.T("Kiy-də bu zərbəyə bax"), url, null, image))
+                _ui.Toast(Loc.T("Link kopyalandı: göndər, dostun oyunda baxsın"), Notice.Kind.Info, 3f);
+        }
+
+        ShareCard.Info _resultCard;   // the last result, for the share picture
+        bool _cardBusy;
 
         /// <summary>The server had not written the match yet when "Paylaş" came: once more a moment later.</summary>
         bool RetryShare(string error)
