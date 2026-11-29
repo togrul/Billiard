@@ -65,6 +65,7 @@ public static partial class AdminApi
         MapMatches(g);
         MapEconomy(g);
         MapCommunity(g);
+        MapWeeklyShot(g);
 
         g.MapGet("/kpis", async (Db db, Lobby lobby, Economy econ, int? days) =>
         {

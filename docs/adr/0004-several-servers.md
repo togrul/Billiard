@@ -41,6 +41,10 @@ fərqli serverlərə qoşulmuş iki oyunçu bir-birini tapmır, dost kodu o biri
    - Qran-pri: hər server `GrandPrixPayer` işlədir, həftəsonunu yalnız biri ödəyir (`gp_paid`) və finalın sahibi olur; finalçıların
      kartları (`Accounts.Cards`) planla saxlanır, ona görə başqa serverdə onlayn olan finalçı "gəlmədi" sayılmır. Başqa server
      `GrandPrixFinalIn` və gündəlik kubok vəziyyətini (`Daily`) saxlanmış vəziyyətdən oxuyur.
+   - Həftənin zərbəsi (`WeeklyShots.cs`): canlı oyun yoxdur, ona görə icarə də yoxdur. Hər server `WeeklyShotCloser` işlədir,
+     bitmiş həftəni `weekly_shot_paid` sətrini ilk yazan server eyni tranzaksiyada ödəyir (Qran-prinin `gp_paid`-i kimi);
+     ödənişlərin açarları `wshot:<həftə>:<oyunçu>:chalk|gold|prize`, kubok və əşyadan əvvəl sıfır məbləğli `:prize` işarəsi.
+     Həftənin tapmacası `weekly_shots`-da yazılır, ona görə bütün serverlər eyni tapmacanı verir.
    - Sahib hər dəyişiklikdən sonra (yeri ödəməzdən **əvvəl**) vəziyyəti saxlayır. Ürək döyüntüsü bitəndə başqa server açarı götürür
      (`Orphans` → `Claim`, saniyədə bir), vəziyyəti yükləyir və davam edir: oynanan matçlar yenidən başlayır, sahibi ilə birlikdə gedən
      oyunçu (soketi ölən serverdə idi) cütünü uduzur, artıq qərarlaşmış yerlər yenidən ödənir. Kubok id-si dəyişmir, ödəniş açarları

@@ -27,6 +27,9 @@ namespace Kiy
             public string Me = "", Opponent = "", Game = "8ball";
             public int Shots, Potted, BestRun;
             public float Seconds;
+            // another kind of result (Həftənin zərbəsi): its own title, and three (value, label) pairs for the stats row
+            public string Title;
+            public string[] Stats;
         }
 
         /// <summary>Accuracy as the result screen shows it ("82%").</summary>
@@ -80,7 +83,7 @@ namespace Kiy
 
             // the result, bottom
             float top = FrameH - 196;
-            Label title = Kit.Text(Loc.T(info.Won ? "Qələbə" : "Məğlubiyyət"), 40, info.Won ? Tokens.GoldHi : Tokens.Ivory, Kit.Serif());
+            Label title = Kit.Text(info.Title ?? Loc.T(info.Won ? "Qələbə" : "Məğlubiyyət"), info.Title != null && info.Title.Length > 12 ? 32 : 40, info.Won ? Tokens.GoldHi : Tokens.Ivory, Kit.Serif());
             title.name = "title";
             root.Add(Kit.Abs(title, Pad, top, FrameW - 2 * Pad, 50));
             string names = string.IsNullOrEmpty(info.Opponent) ? info.Me : (string.IsNullOrEmpty(info.Me) ? "" : info.Me + "  ·  ") + "vs " + info.Opponent;
@@ -94,9 +97,14 @@ namespace Kiy
             stats.name = "stats";
             Kit.Abs(stats, Pad, top + 86, FrameW - 2 * Pad, 50);
             stats.style.justifyContent = Justify.SpaceBetween;
-            stats.Add(Stat(Accuracy(info), Loc.T("DƏQİQLİK")));
-            stats.Add(Stat(info.BestRun.ToString(), Loc.T("SERİYA")));
-            stats.Add(Stat(Duration(info), Loc.T("MÜDDƏT")));
+            if (info.Stats != null && info.Stats.Length >= 6)
+                for (int i = 0; i < 3; i++) stats.Add(Stat(info.Stats[2 * i], info.Stats[2 * i + 1]));
+            else
+            {
+                stats.Add(Stat(Accuracy(info), Loc.T("DƏQİQLİK")));
+                stats.Add(Stat(info.BestRun.ToString(), Loc.T("SERİYA")));
+                stats.Add(Stat(Duration(info), Loc.T("MÜDDƏT")));
+            }
             root.Add(stats);
 
             var line = new VisualElement { pickingMode = PickingMode.Ignore };

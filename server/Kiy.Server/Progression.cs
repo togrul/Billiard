@@ -241,6 +241,7 @@ public sealed class Progression
     public DailyShotRules DailyShot { get; private set; }
     public SeasonEndRules SeasonEnd { get; private set; }
     public CueMasteryRules CueMastery { get; private set; }
+    public WeeklyShotRules WeeklyShot { get; private set; } = new();
     public string Json { get; private set; }
     public string Dir { get; private set; }
 
@@ -257,7 +258,7 @@ public sealed class Progression
         Progression f = FromDir(Dir);
         UtcOffsetHours = f.UtcOffsetHours; Xp = f.Xp; Streak = f.Streak; Login = f.Login; Road = f.Road; Quests = f.Quests;
         Achievements = f.Achievements; Pass = f.Pass; Tournaments = f.Tournaments; Clubs = f.Clubs; DailyShot = f.DailyShot; Json = f.Json;
-        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery;
+        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery; WeeklyShot = f.WeeklyShot;
     }
 
     private void Load(string dir)
@@ -279,6 +280,7 @@ public sealed class Progression
         DailyShot = r.TryGetProperty("dailyShot", out JsonElement ds) ? ds.Deserialize<DailyShotRules>() : new DailyShotRules();
         SeasonEnd = r.TryGetProperty("seasonEnd", out JsonElement se) ? se.Deserialize<SeasonEndRules>() : new SeasonEndRules();
         CueMastery = r.TryGetProperty("cueMastery", out JsonElement cm) ? cm.Deserialize<CueMasteryRules>() : new CueMasteryRules();
+        WeeklyShot = r.TryGetProperty("weeklyShot", out JsonElement ws) ? ws.Deserialize<WeeklyShotRules>() : new WeeklyShotRules();
         Streak.tiers.Sort((a, b) => a.at.CompareTo(b.at));
         Road.stages.Sort((a, b) => a.from.CompareTo(b.from));
     }
@@ -597,5 +599,8 @@ public sealed class Progression
         if (DailyShot.difficultyMult == null || DailyShot.difficultyMult.Count != 3 || DailyShot.difficultyMult.Any(m => m <= 0))
             Fail("dailyShot difficultyMult needs three multipliers above 0 (easy, medium, hard)");
         if (DailyShot.sweepChalk < 0) Fail("dailyShot sweepChalk below 0");
+        foreach (string g in WeeklyShot.games ?? new()) if (!GameNames.Contains(g)) Fail("weeklyShot unknown game " + g);
+        if (WeeklyShot.solverChalk < 0 || WeeklyShot.boardSize is < 1 or > 200) Fail("weeklyShot needs solverChalk >= 0 and boardSize 1-200");
+        Prizes("weeklyShot", WeeklyShot.prizes ?? new());
     }
 }

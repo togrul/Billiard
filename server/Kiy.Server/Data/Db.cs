@@ -384,6 +384,30 @@ public sealed class Db
         ALTER TABLE daily_shots ADD PRIMARY KEY (player_id, day, game);
         CREATE INDEX daily_shots_day ON daily_shots (day, game);
         """,
+        // 17: "Həftənin zərbəsi" contest: the week's puzzle (DailyPuzzle game + seed), every player's tries, weeks paid
+        """
+        CREATE TABLE weekly_shots (
+            week       text PRIMARY KEY,
+            game       text NOT NULL,
+            seed       int NOT NULL,
+            source     text NOT NULL DEFAULT 'auto',
+            created_at timestamptz NOT NULL DEFAULT now()
+        );
+        CREATE TABLE weekly_shot_tries (
+            week           text NOT NULL,
+            player_id      text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            attempts       int NOT NULL DEFAULT 0,
+            solve_attempts int,
+            solved_at      timestamptz,
+            PRIMARY KEY (week, player_id)
+        );
+        CREATE INDEX weekly_shot_rank ON weekly_shot_tries (week, solve_attempts, solved_at) WHERE solved_at IS NOT NULL;
+        CREATE TABLE weekly_shot_paid (
+            week      text PRIMARY KEY,
+            solvers   int NOT NULL DEFAULT 0,
+            paid_at   timestamptz NOT NULL DEFAULT now()
+        );
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

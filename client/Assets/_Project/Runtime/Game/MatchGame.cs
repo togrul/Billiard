@@ -232,7 +232,8 @@ namespace Kiy
                 case "Turnirler|Canlı · Bakı kuboku finalı":
                     if (!Online()) return true;
                     LiveRoom live = Prog.Live != null && Prog.Live.rooms != null && Prog.Live.rooms.Length > 0 ? Prog.Live.rooms[0] : null;
-                    // nothing live: the card is the shot of the week
+                    // nothing live: the card is the weekly contest, else the most watched shared stroke
+                    if (live == null && Weekly.Info != null) { OpenWeekly(); return true; }
                     if (live == null && Prog.ShotWeek != null) { _net.Send(new Msg { t = "watch", code = Prog.ShotWeek.id }); return true; }
                     _net.Send(new Msg { t = "spectate", code = live != null ? live.id : "" });
                     return true;
@@ -244,7 +245,7 @@ namespace Kiy
                 case "Dostlar|Duel":
                 case "Dostlar|İzlə":
                 case "GununZerbesi|Zərbəni qur":
-                    StartPuzzle();
+                    if (Weekly.Mode) WeeklyButton(); else StartPuzzle();
                     return true;
             }
             if (target == "#") { _ui.Toast("Tezliklə"); return true; }
@@ -273,6 +274,7 @@ namespace Kiy
         void FillScreen(DesignView v)
         {
             if (v.Screen != _trackedScreen) { _trackedScreen = v.Screen; Track("screen", "name=" + v.Screen); }
+            if (v.Screen != "GununZerbesi") Weekly.Mode = false;   // the daily screen shows the week's puzzle only when opened for it
             WireGold(v);
             switch (v.Screen)
             {
@@ -283,12 +285,15 @@ namespace Kiy
                         : ds.solvedToday > 0 ? Loc.F("{0}/4 həll · {1} gün", ds.solvedToday, ds.streak) : ds.streak > 0 ? Loc.F("Yeni · {0} gün", ds.streak) : Loc.T("Yeni"));
                     break;
                 case "GununZerbesi":
+                    if (FillWeekly(v)) break;
                     Screens.DailyShot(v, PickPuzzleTable);
+                    Screens.WeeklyEntry(v, OpenWeekly);
                     AskPuzzle(false);
+                    AskWeekly(false);
                     break;
                 case "Turnirler":
                     FillProgress(v);
-                    if (_net.Status == GameClient.Link.Online) { _net.Send(new Msg { t = "progress" }); _net.Send(new Msg { t = "live" }); _net.Send(new Msg { t = "shot_week" }); }
+                    if (_net.Status == GameClient.Link.Online) { _net.Send(new Msg { t = "progress" }); _net.Send(new Msg { t = "live" }); _net.Send(new Msg { t = "shot_week" }); AskWeekly(false); }
                     break;
                 case "KlubPass": FillProgress(v); break;
                 case "Rejimler":
@@ -1029,6 +1034,12 @@ namespace Kiy
             if (d.solved) { _ui.Toast(Loc.T("Bugünkü tapmaca həll olunub · sabah yenisi")); return; }
             if (d.attempts >= d.maxAttempts) { _ui.Toast(Loc.T("Cəhdlər bitdi · sabah yenisi")); return; }
             if (!Online()) return;   // the server counts and checks every try
+            PlayPuzzle(d);
+        }
+
+        /// <summary>A puzzle's layout on the 3D table, one shot (the daily one, or the week's: Weekly.AsPuzzle).</summary>
+        void PlayPuzzle(DailyShotInfo d)
+        {
             _mode = Mode.Practice;
             _lastWasPractice = false;
             _you = 0;
@@ -1058,7 +1069,7 @@ namespace Kiy
                 Vector3 toTarget = BallWorld(look) - BallWorld(_striker);
                 _aim = Mathf.Atan2(toTarget.z, toTarget.x);
             }
-            _hud.SetStatus(Loc.F("Cəhd {0}/{1}", d.attempts + 1, d.maxAttempts));
+            _hud.SetStatus(d.weekly ? Loc.F("Cəhd {0}", d.attempts + 1) : Loc.F("Cəhd {0}/{1}", d.attempts + 1, d.maxAttempts));
             _hud.Toast(Screens.DailyGoal(d, false));
         }
 
@@ -1082,12 +1093,13 @@ namespace Kiy
             _hud.SetControlsVisible(false);
             _hud.SetStatus(Loc.T(ok ? "Yoxlanılır…" : "Alınmadı"));
             if (_net.Status == GameClient.Link.Online)
-                _net.Send(new Msg { t = "dshot_try", game = d.game, angle = _shot.Angle, power = _shot.Power, spinX = _shot.SpinX, spinY = _shot.SpinY, ball = _shot.Ball });
+                _net.Send(new Msg { t = d.weekly ? "wshot_try" : "dshot_try", game = d.game, angle = _shot.Angle, power = _shot.Power, spinX = _shot.SpinX, spinY = _shot.SpinY, ball = _shot.Ball });
             else LeavePuzzle(1.5f);
         }
 
         void PuzzleResult(DailyShotInfo d)
         {
+            if (_puzzle != null && _puzzle.weekly) { WeeklyResult(); return; }
             switch (d.result)
             {
                 case "solved":
@@ -1117,6 +1129,7 @@ namespace Kiy
             {
                 if (_puzzle != was) return;
                 GoHome();
+                if (was != null && was.weekly) { OpenWeekly(); return; }
                 _ui.Show("GununZerbesi");
             }).StartingIn((long)(seconds * 1000));
         }
@@ -1508,6 +1521,10 @@ namespace Kiy
                     break;
                 case "visit":
                     if (!string.IsNullOrEmpty(m.data)) StorePages.ShowVisit(JsonUtility.FromJson<VisitInfo>(m.data));
+                    break;
+                case "wshot":
+                case "wshot_lb":
+                    OnWeekly(m);
                     break;
                 case "dshot":
                     if (string.IsNullOrEmpty(m.data)) break;

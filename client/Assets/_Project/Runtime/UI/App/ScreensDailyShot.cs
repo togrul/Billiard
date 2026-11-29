@@ -61,12 +61,16 @@ namespace Kiy
             return Loc.F("Bir zərbə ilə {0} nömrəni {1} luzaya sal, ağ daş masada qalsın.", n, pocket);
         }
 
-        /// <summary>The screen. <paramref name="pick"/> switches to another table's puzzle ("9ball", …).</summary>
-        public static void DailyShot(DesignView v, Action<string> pick = null)
+        /// <summary>The screen. <paramref name="pick"/> switches to another table's puzzle ("9ball", …).
+        /// <paramref name="info"/>: another puzzle on the same screen (Həftənin zərbəsi; ScreensWeeklyShot), no picker.</summary>
+        public static void DailyShot(DesignView v, Action<string> pick = null, DailyShotInfo info = null)
         {
-            DailyShotInfo d = Prog.DShot;
+            DailyShotInfo d = info ?? Prog.DShot;
             foreach (int id in DsHide) v.Show(id, false);
+            v.SetText("Günün zərbəsi", Loc.T(info != null && info.weekly ? "Həftənin zərbəsi" : "Günün zərbəsi"));
             DsPicker(v, d, pick);
+            VisualElement picker = v.Node(0) != null ? v.Node(0).Q("dshot-tables") : null;
+            if (picker != null) picker.style.display = info != null && info.weekly ? DisplayStyle.None : DisplayStyle.Flex;
             if (d == null || d.px.Length == 0 || d.px.Length != d.py.Length || d.on.Length != d.px.Length)
             {
                 v.SetText("Bir zərbə ilə", Loc.T("Tapmaca yüklənir…"));

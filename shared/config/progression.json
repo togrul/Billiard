@@ -844,6 +844,32 @@
     "difficultyMult": [1.0, 1.25, 1.5],
     "sweepChalk": 250
   },
+  "weeklyShot": {
+    "_comment": "Həftənin zərbəsi: hər həftə (B.e. 00:00 – B. 23:59 Bakı vaxtı) bir çətin tapmaca, oyun games siyahısından ISO həftə nömrəsinə görə növbə ilə (admin başqasını seçə bilər). Cəhd limitsizdir, hər cəhdi server özü oynayır. Sıra: ilk həllə qədər ən az cəhd, sonra ən tez həll. Həftə bağlananda hər həll edənə solverChalk, ilk yerlərə prizes (place: o yerdən növbəti girişin yerinə qədər; trophy, item, gold, chalk). boardSize: liderlər cədvəlində neçə sətir.",
+    "games": [
+      "9ball",
+      "snooker",
+      "pyramid",
+      "8ball"
+    ],
+    "solverChalk": 300,
+    "prizes": [
+      {
+        "place": 1,
+        "trophy": true,
+        "item": "frame_tacli"
+      },
+      {
+        "place": 2,
+        "trophy": true
+      },
+      {
+        "place": 11,
+        "chalk": 0
+      }
+    ],
+    "boardSize": 50
+  },
   "seasonEnd": {
     "_comment": "Season end (monthly, Baku time): who played at least minMatches ranked 8-ball matches in the season gets the reward of the league their 8-ball rating is in, and a trophy. Then every rating (all games) moves softReset of the way back to 1000. The Grandmaster nameplate is never sold.",
     "minMatches": 5,

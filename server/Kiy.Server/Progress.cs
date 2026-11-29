@@ -461,24 +461,9 @@ public sealed class Progress
             ? "(SELECT pl.id, pl.name, pl.country, pl.city, pl.created_at, gr.rating FROM players pl JOIN game_ratings gr ON gr.player_id = pl.id AND gr.game = '" + Games.Name(game) + "') o"
             : "players o";
         // players in the scope, as a condition on "o" ($1 = me)
-        string where;
-        switch (scope)
-        {
-            case "global": where = "true"; break;
-            case "country":
-                if (string.IsNullOrEmpty(p.Country)) return (null, "no_place");
-                where = "o.country = (SELECT country FROM players WHERE id = $1)"; dto.label = p.Country; break;
-            case "city":
-                if (string.IsNullOrEmpty(p.City)) return (null, "no_place");
-                where = "(o.country, lower(o.city)) = (SELECT country, lower(city) FROM players WHERE id = $1)"; dto.label = p.City; break;
-            case "friends":
-                where = "(o.id = $1 OR o.id IN (SELECT b FROM friendships WHERE a = $1 UNION SELECT a FROM friendships WHERE b = $1))"; break;
-            case "club":
-                dto.label = (string)await Scalar(c, null, "SELECT cl.name FROM club_members m JOIN clubs cl ON cl.id = m.club_id WHERE m.player_id = $1", ct, p.Id);
-                if (dto.label == null) return (null, "no_club");
-                where = "o.id IN (SELECT player_id FROM club_members WHERE club_id = (SELECT club_id FROM club_members WHERE player_id = $1))"; break;
-            default: return (null, "bad_scope");
-        }
+        var (where, label, error) = await LeaderScope.Where(c, p, scope, ct);
+        if (error != null) return (null, error);
+        dto.label = label;
         var rows = new List<LeaderRow>();
         var ids = new List<string>();
         await using (var cmd = new NpgsqlCommand($"SELECT o.id, o.name, o.rating FROM {from} WHERE {where} ORDER BY o.rating DESC, o.created_at LIMIT $2", c))

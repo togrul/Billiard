@@ -549,11 +549,11 @@ namespace Kiy
             LiveRoom live = Prog.Live != null && Prog.Live.rooms != null && Prog.Live.rooms.Length > 0 ? Prog.Live.rooms[0] : null;
             VisualElement liveCard = v.Node(90);
             WatchInfo week = Prog.ShotWeek;
-            if (liveCard != null) liveCard.style.display = live != null || week != null ? DisplayStyle.Flex : DisplayStyle.None;
-            // nothing live: the card is the shot of the week (the most watched stroke shared these 7 days)
-            if (live == null && week != null)
+            if (liveCard != null) liveCard.style.display = live != null || Weekly.Info != null || week != null ? DisplayStyle.Flex : DisplayStyle.None;
+            // nothing live: the card is the weekly contest (Həftənin zərbəsi), else the most watched stroke shared these 7 days
+            if (live == null && !WeeklyCard(v) && week != null)
             {
-                v.SetText("Canlı · Bakı kuboku finalı", Loc.T("Həftənin zərbəsi") + " · " + Prog.GameName(week.game));
+                v.SetText("Canlı · Bakı kuboku finalı", Loc.T("Ən çox baxılan zərbə") + " · " + Prog.GameName(week.game));
                 v.SetText("Rauf_8ball – Elvin.cue · 1 240 izləyici", week.name + " · " + Loc.F("{0} top bir zərbədə", week.potted) + " · " + Loc.F("{0} baxış", week.views));
             }
             if (live != null)

@@ -99,6 +99,20 @@ trait FakesKiyApi
                 ['playerId' => 'p1', 'name' => 'Aysel', 'kind' => 'daily_cup', 'place' => 1, 'label' => 'Günün kuboku', 'createdAt' => '2026-11-27T20:00:00Z'],
             ]]),
             'kiy.test/admin/season' => Http::response(['season' => 3, 'name' => 'Xəzər gecəsi', 'secondsLeft' => 173499, 'levels' => 20, 'passPlayers' => 40, 'premium' => 10, 'premiumPlus' => 2]),
+            'kiy.test/admin/weeklyshot/preview' => Http::response(self::weeklyPuzzle(['seed' => 150_004, 'game' => 'snooker', 'kind' => 'escape', 'via' => 18])),
+            'kiy.test/admin/weeklyshot*' => Http::response([
+                'week' => '2026-11-23', 'current' => '2026-11-23', 'next' => '2026-11-30', 'source' => 'auto',
+                'puzzle' => self::weeklyPuzzle(), 'players' => 80, 'solvers' => 12, 'attempts' => 410, 'solveRate' => 0.15,
+                'top' => [
+                    ['rank' => 1, 'playerId' => 'p1', 'name' => 'Aysel', 'attempts' => 2, 'solvedAt' => '2026-11-24T08:00:00Z', 'trophy' => true, 'item' => 'frame_tacli'],
+                    ['rank' => 2, 'playerId' => 'p2', 'name' => 'Rauf', 'attempts' => 3, 'solvedAt' => '2026-11-24T09:30:00Z', 'trophy' => true, 'item' => null],
+                ],
+                'spread' => [['attempts' => 2, 'players' => 1], ['attempts' => 3, 'players' => 11]], 'paid' => null,
+                'weeks' => [
+                    ['week' => '2026-11-23', 'game' => '9ball', 'source' => 'auto', 'players' => 80, 'solvers' => 12, 'attempts' => 410, 'paid' => false],
+                    ['week' => '2026-11-16', 'game' => 'snooker', 'source' => 'admin_new', 'players' => 64, 'solvers' => 16, 'attempts' => 300, 'paid' => true],
+                ],
+            ]),
             'kiy.test/admin/dailyshot*' => Http::response(['days' => [
                 ['day' => '2026-11-27', 'players' => 40, 'attempts' => 95, 'solved' => 12],
                 ['day' => '2026-11-28', 'players' => 50, 'attempts' => 120, 'solved' => 20, 'games' => [
@@ -301,6 +315,16 @@ trait FakesKiyApi
     {
         return ['name' => 'economy', 'json' => "{\n  \"startChalk\": 400\n}\n", 'modifiedAt' => '2026-11-28T15:14:42Z',
             'history' => [['stamp' => '20261128T140000Z', 'size' => 6700]]];
+    }
+
+    /** A weekly-shot puzzle as the server's PuzzleInfo gives it (metres; $over replaces fields). */
+    protected static function weeklyPuzzle(array $over = []): array
+    {
+        return $over + [
+            'game' => '9ball', 'seed' => 120_334, 'kind' => 'combination', 'target' => 9, 'pocket' => 0, 'via' => 2,
+            'difficulty' => 3, 'solutions' => 7, 'grid' => 39, 'halfWidth' => 0.635, 'halfLength' => 1.27, 'radius' => 0.028575,
+            'balls' => [['i' => 0, 'x' => 0.1, 'y' => -0.5, 'on' => true], ['i' => 2, 'x' => 0.0, 'y' => 0.1, 'on' => true], ['i' => 9, 'x' => -0.5, 'y' => -1.1, 'on' => true]],
+        ];
     }
 
     protected function grandPrixFixture(): array

@@ -4207,6 +4207,138 @@
   {
    "k": "Dörd stolda yeni tapmacalar hazırdır",
    "v": "New puzzles are ready on all four tables"
+  },
+  {
+   "k": "{0} gün {1} saat qalıb",
+   "v": "{0} d {1} h left"
+  },
+  {
+   "k": "{0} saat qalıb",
+   "v": "{0} h left"
+  },
+  {
+   "k": "{0} dəq qalıb",
+   "v": "{0} min left"
+  },
+  {
+   "k": "{0} cəhddə həll etdin",
+   "v": "Solved in {0} tries"
+  },
+  {
+   "k": "Cəhd: {0} · limitsiz",
+   "v": "Tries: {0} · unlimited"
+  },
+  {
+   "k": "Həll olundu · Liderlər",
+   "v": "Solved · Leaderboard"
+  },
+  {
+   "k": "Liderlər",
+   "v": "Leaderboard"
+  },
+  {
+   "k": "{0}% həll edib",
+   "v": "{0}% solved it"
+  },
+  {
+   "k": "{0} oyunçu",
+   "v": "{0} players"
+  },
+  {
+   "k": "Cəhd: {0}",
+   "v": "Tries: {0}"
+  },
+  {
+   "k": "Ən çox baxılan zərbə",
+   "v": "Most watched shot"
+  },
+  {
+   "k": "Hər həftə yeni",
+   "v": "New every week"
+  },
+  {
+   "k": "Həftənin",
+   "v": "Shot of"
+  },
+  {
+   "k": "Hamı",
+   "v": "Everyone"
+  },
+  {
+   "k": "Yüklənir…",
+   "v": "Loading…"
+  },
+  {
+   "k": "Hələ heç kim həll etməyib. İlk sən ol!",
+   "v": "Nobody has solved it yet. Be the first!"
+  },
+  {
+   "k": "{0} oyunçudan {1} həll edib",
+   "v": "{1} of {0} players solved it"
+  },
+  {
+   "k": "Sənin yerin: {0}",
+   "v": "Your place: {0}"
+  },
+  {
+   "k": "Cəhd: {0} · hələ həll olunmayıb",
+   "v": "Tries: {0} · not solved yet"
+  },
+  {
+   "k": "Hələ cəhd etməmisən",
+   "v": "You haven't tried yet"
+  },
+  {
+   "k": "Hər həll edənə +{0} Təbaşir · ilk {1} yerə kubok",
+   "v": "+{0} Chalk for every solver · a trophy for the top {1}"
+  },
+  {
+   "k": "Hər həll edənə +{0} Təbaşir",
+   "v": "+{0} Chalk for every solver"
+  },
+  {
+   "k": "{0} cəhd",
+   "v": "{0} tries"
+  },
+  {
+   "k": "Cəhd {0}",
+   "v": "Try {0}"
+  },
+  {
+   "k": "Həftənin zərbəsi həll olundu!",
+   "v": "Shot of the Week solved!"
+  },
+  {
+   "k": "Cəhd: {0} · yenə cəhd et",
+   "v": "Tries: {0} · try again"
+  },
+  {
+   "k": "Bu həftənin zərbəsini artıq həll etmisən",
+   "v": "You already solved this week's shot"
+  },
+  {
+   "k": "Həll etdin! Paylaş, dostların da sınasın",
+   "v": "Solved! Share it and let your friends try"
+  },
+  {
+   "k": "Həftənin zərbəsini {0} cəhddə həll etdim ({1}). Sən neçəyə vurarsan? Kiy",
+   "v": "I solved the Shot of the Week in {0} tries ({1}). How many will you need? Kiy"
+  },
+  {
+   "k": "CƏHD",
+   "v": "TRIES"
+  },
+  {
+   "k": "YER",
+   "v": "PLACE"
+  },
+  {
+   "k": "HƏLL EDİB",
+   "v": "SOLVED IT"
+  },
+  {
+   "k": "Mətn kopyalandı: dostuna göndər",
+   "v": "Text copied: send it to a friend"
   }
  ]
 }
