@@ -148,7 +148,8 @@ namespace Kiy
                 _iap = new IapStore(Catalog.GoldPacks, (store, product, receipt) => _net.Send(new Msg { t = "iap", store = store, product = product, receipt = receipt }));
             _net = GameClient.ForThisDevice();
             _net.Start();
-            RemoteArt.Start(this, _net.Url);   // new and changed cosmetic pictures from the server
+            RemoteArt.Start(this, _net.Url);   // store art, new and changed cosmetic pictures from the server (ArtLoader)
+            ArtLoader.Hook();                  // pictures that arrive fade in on the screens showing their placeholder
             // progression: pages drawn in code, the designed screens' live numbers, celebrations, languages
             Pages.Init(_ui, m => { if (Online()) _net.Send(m); }, () => GameClient.Now);
             Screens.InitProgress(_ui, m => { if (Online()) _net.Send(m); }, () => GameClient.Now);
@@ -1405,6 +1406,7 @@ namespace Kiy
                     _myName = m.name;
                     _myRating = m.rating;
                     Me.From(m);
+                    ArtLoader.PrefetchOwned();   // what the player owns and wears: on the phone before a match needs it
                     if (_phase == Phase.Home) ApplyMyLooks();
                     // refresh whatever menu is up with the new numbers
                     if (_ui.Current != null && _ui.Current.Screen != MatchHud.Screen && _ui.Current.Screen != "VS" && _ui.Current.Screen != "Netice")

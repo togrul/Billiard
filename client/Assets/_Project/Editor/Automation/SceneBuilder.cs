@@ -172,10 +172,21 @@ namespace Kiy.EditorTools
             EditorUtility.SetDirty(panel);
         }
 
-        /// <summary>Ball sets in Resources get the same import settings as the classic set.</summary>
+        /// <summary>Ball sets in the app (Resources) and the downloaded ones the Editor shows (RemoteArt, tools/content.py).</summary>
+        static string[] BallSetFolders()
+        {
+            var folders = new System.Collections.Generic.List<string>();
+            foreach (string f in new[] { "Assets/_Project/Resources/BallSets", "Assets/_Project/RemoteArt/BallSets" })
+                if (AssetDatabase.IsValidFolder(f)) folders.Add(f);
+            return folders.ToArray();
+        }
+
+        /// <summary>Ball sets get the same import settings as the classic set.</summary>
         static void ImportBallSets()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Resources/BallSets" }))
+            string[] folders = BallSetFolders();
+            if (folders.Length == 0) return;   // FindAssets with no folder would search the whole project
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", folders))
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
                 if (importer.anisoLevel == 8 && importer.wrapModeU == TextureWrapMode.Repeat) continue;

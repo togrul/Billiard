@@ -127,7 +127,9 @@ namespace Kiy.Design
 
         VisualElement MakeImage(DNode n)
         {
-            var tex = Resources.Load<Texture2D>("Design/" + Screen + "/" + System.IO.Path.GetFileNameWithoutExtension(n.img));
+            // a picture several screens use is kept once, in Design/_shared (tools/content.py)
+            string file = System.IO.Path.GetFileNameWithoutExtension(n.img);
+            var tex = Resources.Load<Texture2D>("Design/" + Screen + "/" + file) ?? Resources.Load<Texture2D>("Design/_shared/" + file);
             var img = new VisualElement { name = "img", pickingMode = PickingMode.Ignore };
             DRect r = n.imgRect;
             Place(img, r.x - n.x, r.y - n.y, r.w, r.h);
