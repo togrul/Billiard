@@ -4147,6 +4147,14 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} kişi · eleme"
+  },
+  {
+   "k": "Kiy-də bu zərbəyə bax",
+   "v": "Kiy'de bu vuruşa bak"
+  },
+  {
+   "k": "Kiy-də mənimlə oyna: dost kodu {0}",
+   "v": "Kiy'de benimle oyna: arkadaş kodu {0}"
   }
  ]
 }

@@ -508,19 +508,28 @@ namespace Kiy
                 string code = ev.newValue.Trim().ToUpperInvariant();
                 if (code.Length == 5) JoinFriend(code);
             });
-            // copy and share both put the code on the clipboard (a native share sheet comes with the store builds)
+            // copy puts the code on the clipboard; share (the right one of the pair) opens the phone's share sheet
+            var ibs = new List<KeyValuePair<VisualElement, DNode>>();
             foreach (VisualElement ib in v.ByClass("ib"))
             {
                 // the back button is a design link; copy and share are the two icon buttons without one
                 int id;
                 DNode d = ib.name.Length > 1 && int.TryParse(ib.name.Substring(1), out id) ? v.Data(id) : null;
                 if (ib.ClassListContains("wired") || d == null || !string.IsNullOrEmpty(d.href)) continue;
+                ibs.Add(new KeyValuePair<VisualElement, DNode>(ib, d));
+            }
+            foreach (var p in ibs)
+            {
+                VisualElement ib = p.Key;
+                bool share = ibs.Exists(o => o.Value.parent == p.Value.parent && o.Value.x < p.Value.x);
                 ib.AddToClassList("wired");
                 ib.pickingMode = PickingMode.Position;
                 ib.RegisterCallback<ClickEvent>(ev =>
                 {
                     if (_friendCode == null || _friendCode.text.Contains("·  ·")) return;
-                    GUIUtility.systemCopyBuffer = _friendCode.text.Replace(" ", "").Replace("KIY·", "");
+                    string code = _friendCode.text.Replace(" ", "").Replace("KIY·", "");
+                    if (share && NativeShare.Share(Loc.F("Kiy-də mənimlə oyna: dost kodu {0}", code), null, code)) return;
+                    if (!share) GUIUtility.systemCopyBuffer = code;
                     _ui.Toast("Kod köçürüldü: dostuna göndər");
                 });
             }

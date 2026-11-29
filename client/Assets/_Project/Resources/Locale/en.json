@@ -4147,6 +4147,14 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} players · knockout"
+  },
+  {
+   "k": "Kiy-də bu zərbəyə bax",
+   "v": "Check out this shot in Kiy"
+  },
+  {
+   "k": "Kiy-də mənimlə oyna: dost kodu {0}",
+   "v": "Play me in Kiy: friend code {0}"
   }
  ]
 }
