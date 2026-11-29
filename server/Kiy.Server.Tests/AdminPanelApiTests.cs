@@ -346,8 +346,15 @@ public class AdminPanelApiTests
 
         // clubs
         await a.Send(new Msg { t = "club_create", name = "Gəncə Kiyləri" });
-        await Task.Delay(300);
-        using (JsonDocument cl = await Json(admin, "/admin/clubs?q=Gəncə"))
+        // the club is made over the socket: wait until the admin list sees it instead of a fixed delay
+        JsonDocument cl = await Json(admin, "/admin/clubs?q=Gəncə");
+        for (int i = 0; i < 50 && cl.RootElement.GetProperty("clubs").GetArrayLength() == 0; i++)
+        {
+            cl.Dispose();
+            await Task.Delay(100);
+            cl = await Json(admin, "/admin/clubs?q=Gəncə");
+        }
+        using (cl)
         {
             JsonElement club = cl.RootElement.GetProperty("clubs")[0];
             long id = club.GetProperty("id").GetInt64();
