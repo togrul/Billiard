@@ -66,7 +66,7 @@ public class AdminPanelApiTests
         Assert.Equal(replay.Split('\n').Count(l => l.StartsWith("s ")), row.GetProperty("shots").GetInt32());
 
         using JsonDocument detail = await Json(admin, "/admin/matches/m1");
-        Assert.StartsWith(Replay.Header5, detail.RootElement.GetProperty("replayText").GetString());
+        Assert.StartsWith(Replay.Header6, detail.RootElement.GetProperty("replayText").GetString());
 
         using JsonDocument rp = await Json(admin, "/admin/matches/m1/replay");
         JsonElement root = rp.RootElement;

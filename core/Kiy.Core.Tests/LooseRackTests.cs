@@ -39,7 +39,7 @@ public class LooseRackTests
     [Theory]
     [InlineData(GameMode.EightBall)]
     [InlineData(GameMode.NineBall)]
-    public void A_version_5_replay_plays_back_from_its_loose_rack_and_not_from_another(GameMode mode)
+    public void A_version_6_replay_plays_back_from_its_loose_rack_and_not_from_another(GameMode mode)
     {
         TableSpec t = Games.Table(mode);
         PhysicsParams p = Games.Physics(mode);
@@ -61,9 +61,9 @@ public class LooseRackTests
         }
 
         string text = replay.Write();
-        Assert.StartsWith(Replay.Header5 + " " + Games.Name(mode) + " 9e3779b97f4a7c15\n", text);
+        Assert.StartsWith(Replay.Header6 + " " + Games.Name(mode) + " 9e3779b97f4a7c15\n", text);
         Replay back = Replay.Read(text);
-        Assert.Equal(5, back.Version);
+        Assert.Equal(6, back.Version);
         Assert.Equal(seed, back.RackSeed);
         Assert.Equal(text, back.Write());
         Assert.Equal(-1, back.Play().mismatch);
@@ -75,6 +75,32 @@ public class LooseRackTests
         Assert.Equal(4, old.Version);
         Assert.Equal(0UL, old.RackSeed);
         Assert.Equal(0, old.Play().mismatch);
+
+        // version 5: the same seed; 8-ball racks the same, the 9-ball diamond as it was (8-ball spacing)
+        Replay v5 = Replay.Read(Replay.Header5 + text.Substring(Replay.Header6.Length));
+        Assert.Equal(5, v5.Version);
+        Assert.Equal(seed, v5.RackSeed);
+        Assert.Equal(mode == GameMode.NineBall ? 0 : -1, v5.Play().mismatch);
+    }
+
+    [Fact]
+    public void A_version_5_nine_ball_replay_rebuilds_the_diamond_it_was_played_on()
+    {
+        TableSpec t = Games.Table(GameMode.NineBall);
+        PhysicsParams p = Games.Physics(GameMode.NineBall);
+        const ulong seed = 0x1234UL;
+        Ball[] old = Games.Rack(GameMode.NineBall, t, p, 0);
+        var rng = new Rng(seed);
+        Rack.Loosen(old, t, p, ref rng);
+        Ball[] fromV5 = Replay.Read(Replay.Header5 + " 9ball 0000000000001234\n").NewRack(t, p);
+        Ball[] fromV6 = Replay.Read(Replay.Header6 + " 9ball 0000000000001234\n").NewRack(t, p);
+        bool differs = false;
+        for (int i = 0; i < old.Length; i++)
+        {
+            Assert.True(old[i].Pos.X == fromV5[i].Pos.X && old[i].Pos.Y == fromV5[i].Pos.Y, $"ball {i}");
+            if (fromV6[i].Pos.X != old[i].Pos.X || fromV6[i].Pos.Y != old[i].Pos.Y) differs = true;
+        }
+        Assert.True(differs);
     }
 
     [Fact]

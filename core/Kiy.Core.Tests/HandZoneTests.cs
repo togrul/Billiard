@@ -199,9 +199,9 @@ public class HandZoneTests
         Assert.Equal(1, Replay.Read(Replay.Header + "\n").Version);
         var fresh = new Replay(GameMode.NineBall);
         string text = fresh.Write();
-        Assert.StartsWith(Replay.Header5 + " 9ball", text);
+        Assert.StartsWith(Replay.Header6 + " 9ball", text);
         Replay back = Replay.Read(text);
-        Assert.Equal(5, back.Version);
+        Assert.Equal(6, back.Version);
         Assert.Equal(GameMode.NineBall, back.Mode);
         Assert.False(back.NewRules().LegacyHand);
     }
@@ -220,7 +220,7 @@ public class HandZoneTests
         FxVec2 mid = new FxVec2(Fx.FromMicro(-200000), Fx.FromMicro(100000));
         Record(rep, rules, balls, mid, balls[2].Pos - mid, 300);
 
-        string v3 = rep.Write().Replace(Replay.Header5, Replay.Header3);
+        string v3 = rep.Write().Replace(Replay.Header6, Replay.Header3);
         Assert.Equal(-1, Replay.Read(v3).Play().mismatch);
         // the same match written as a new replay breaks the head string rule
         Assert.Equal(1, Replay.Read(rep.Write()).Play().mismatch);

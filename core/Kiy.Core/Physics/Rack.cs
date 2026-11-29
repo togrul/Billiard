@@ -70,26 +70,50 @@ namespace Kiy.Core
         /// the same way every time, so a square hit always gives the same spread; measured with
         /// tools/Kiy.Sim --loose, this rack with a square break pots as many balls as the perfect rack does with
         /// a sloppy one, and the cue ball scratches about 5-7% of the time instead of 15%.
-        /// Pool racks only (triangle and diamond with the apex on the foot spot), not snooker.
+        /// Pool racks only (triangle and diamond with the apex on the foot spot), not snooker; the 9-ball diamond uses
+        /// <see cref="LoosenNineBall"/>.
         /// Deterministic: the same seed gives the same rack on the phone and the server.
         /// </summary>
         public static void Loosen(Ball[] balls, TableSpec table, PhysicsParams p, ref Rng rng)
         {
+            Loosen(balls, table, p, ref rng, LooseGapMicro, LooseJitterMicro);
+        }
+
+        /// <summary><see cref="Loosen(Ball[], TableSpec, PhysicsParams, ref Rng)"/> with its own spacing: neighbours
+        /// <paramref name="gapMicro"/> micrometres apart, each ball moved by up to <paramref name="jitterMicro"/> per axis
+        /// (keep gapMicro above 2 x jitterMicro x sqrt 2 so no two balls touch).</summary>
+        public static void Loosen(Ball[] balls, TableSpec table, PhysicsParams p, ref Rng rng, int gapMicro, int jitterMicro)
+        {
             var foot = new FxVec2(Fx.Zero, new Fx(table.HalfLength.Raw / 2));
             Fx tight = p.BallRadius + p.BallRadius + Gap;
-            Fx scale = (p.BallRadius + p.BallRadius + LooseGap) / tight;
+            Fx scale = (p.BallRadius + p.BallRadius + Fx.FromMicro(gapMicro)) / tight;
             for (int i = 1; i < balls.Length; i++)
             {
                 if (!balls[i].OnTable) continue;
                 FxVec2 d = balls[i].Pos - foot;
-                Fx jx = Fx.FromMicro(rng.Range(-LooseJitterMicro, LooseJitterMicro));
-                Fx jy = Fx.FromMicro(rng.Range(-LooseJitterMicro, LooseJitterMicro));
+                Fx jx = Fx.FromMicro(rng.Range(-jitterMicro, jitterMicro));
+                Fx jy = Fx.FromMicro(rng.Range(-jitterMicro, jitterMicro));
                 balls[i].Pos = new FxVec2(foot.X + d.X * scale + jx, foot.Y + d.Y * scale + jy);
             }
         }
 
-        private static readonly Fx LooseGap = Fx.FromMicro(100);
+        /// <summary>
+        /// The 9-ball diamond loosened less: neighbours 65 micrometres apart, each ball moved by up to 20. Nine balls
+        /// in a diamond take the break more cleanly than fifteen in a triangle (the wing balls run free to the corners),
+        /// so the 8-ball spacing potted 1.8 balls per break with a dry break only 14% of the time. Measured with
+        /// tools/Kiy.Sim --tune 9 and --game: ~1.1 balls from the head spot (dry ~34%), ~1.4-1.5 from the side
+        /// (dry ~20%), cue ball ~3% / ~6%, the 9 on the break ~3-6%; pro events with template racks average 1.0-1.2.
+        /// Below ~60 micrometres the break falls off a cliff (0.6-0.8 balls, half the breaks dry).
+        /// </summary>
+        public static void LoosenNineBall(Ball[] balls, TableSpec table, PhysicsParams p, ref Rng rng)
+        {
+            Loosen(balls, table, p, ref rng, NineBallLooseGapMicro, NineBallLooseJitterMicro);
+        }
+
+        private const int LooseGapMicro = 100;
         private const int LooseJitterMicro = 30;
+        private const int NineBallLooseGapMicro = 65;   // 65 > 2 x 20 x sqrt 2 = 57: no two balls touch
+        private const int NineBallLooseJitterMicro = 20;
 
         private static Ball[] Triangle(TableSpec table, PhysicsParams p, int[] order)
         {
