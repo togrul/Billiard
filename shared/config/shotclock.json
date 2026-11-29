@@ -1,0 +1,24 @@
+{
+  "_comment": "Shot clock per match kind (server-authoritative, server/Kiy.Server/ShotClock.cs). Each shot gets shotSeconds (+ breakExtraSeconds on the break, + handExtraSeconds with ball in hand, to place the cue ball); when that runs out the player draws on a time bank of bankSeconds for the whole match; when the bank is empty too, the turn passes with ball in hand (a time foul). Network delay is not charged: each shot also gets the shooter's measured round trip (ping/pong, smoothed), at most lagGraceMaxMs. practice (a bot) uses ranked; cups, the daily cup and the Grand Prix final use tournament. The reconnect window stays GameOptions.ReconnectSeconds (30 s).",
+  "ranked": {
+    "shotSeconds": 15,
+    "bankSeconds": 60,
+    "breakExtraSeconds": 5,
+    "handExtraSeconds": 3,
+    "lagGraceMaxMs": 1000
+  },
+  "friend": {
+    "shotSeconds": 20,
+    "bankSeconds": 120,
+    "breakExtraSeconds": 5,
+    "handExtraSeconds": 3,
+    "lagGraceMaxMs": 1000
+  },
+  "tournament": {
+    "shotSeconds": 12,
+    "bankSeconds": 45,
+    "breakExtraSeconds": 5,
+    "handExtraSeconds": 3,
+    "lagGraceMaxMs": 1000
+  }
+}

@@ -72,7 +72,10 @@ namespace Kiy.Core
         public bool breakShot, ballInHand, keptTurn;
         public bool handKitchen;    // 8-ball: ball in hand behind the head string only (after a foul on the break)
         public int kitchenBalls;    // with handKitchen: object balls behind the line then (bit per ball), not to be hit first
-        public int deadlineMs;      // time the player to shoot has left
+        public int deadlineMs;      // time the player to shoot has left (the shot's own clock plus their time bank)
+        public int shotMs;          // of that, what is left of the shot's own clock (0 = the time bank is running)
+        public int[] banks;         // each seat's time bank left, ms, in seat order (seat 0, seat 1)
+        public int seq;             // ping / pong: the probe's number (the client answers a ping with a pong of the same seq at once)
         public int rollMs;          // how long the stroke takes to play out
 
         public Shot ToShot() { return new Shot(angle, power, spinX, spinY, ball, call); }
