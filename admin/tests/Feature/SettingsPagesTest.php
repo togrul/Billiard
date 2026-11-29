@@ -178,6 +178,38 @@ class SettingsPagesTest extends TestCase
         $this->assertEquals($before['seasonEnd']['rewards'], $after['seasonEnd']['rewards']);
     }
 
+    public function test_the_daily_shot_is_edited_per_table_with_difficulty_and_sweep(): void
+    {
+        $this->fakeConfigs();
+        $this->get('/admin/liveops/progression?tab=gunun-zerbesi::data::tab')->assertOk()
+            ->assertSee('Hər stolun tapmacası')->assertSee('Önizləmə: bir həll nə verir')->assertSee('Rus bilyardı');
+
+        $page = Livewire::test(ProgressionSettings::class);
+        $rows = $page->get('data.dailyShot.games');
+        $this->assertSame(['8ball', '9ball', 'pyramid', 'snooker'], array_column(array_values($rows), 'game'));
+        $keys = array_keys($rows);
+        $page->set('data.dailyShot.games.'.$keys[0].'.chalk', 180)
+            ->set('data.dailyShot.games.'.$keys[3].'.attempts', 5)
+            ->set('data.dailyShot.diff2', 2.0)
+            ->set('data.dailyShot.sweepChalk', 400)
+            ->call('confirmSave')->assertSet('problems', [])->assertActionMounted('save')->callMountedAction();
+
+        $before = json_decode(self::real('progression'), true)['dailyShot'];
+        $d = $this->sent('progression')['dailyShot'];
+        $this->assertSame(['attempts' => 3, 'chalk' => 180], $d['games']['8ball']);
+        $this->assertSame(180, $d['chalk']);   // the old single value follows the 8-ball table for older apps
+        $this->assertSame(5, $d['games']['snooker']['attempts']);
+        $this->assertEquals([1.0, 1.25, 2.0], $d['difficultyMult']);
+        $this->assertSame(400, $d['sweepChalk']);
+        $this->assertSame($before['firstDay'], $d['firstDay']);
+        $this->assertSame($before['_comment'], $d['_comment']);
+        $this->assertSame($before['games']['pyramid'], $d['games']['pyramid']);
+
+        // a hard day paying less than an easy one is caught before sending
+        Livewire::test(ProgressionSettings::class)->set('data.dailyShot.diff0', 3)->call('confirmSave')
+            ->assertActionNotMounted('save')->assertSee('Asan ≤ Orta ≤ Çətin');
+    }
+
     public function test_progression_wants_a_quest_of_every_tier(): void
     {
         $this->fakeConfigs();

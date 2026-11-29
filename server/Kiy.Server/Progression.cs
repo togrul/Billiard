@@ -588,5 +588,14 @@ public sealed class Progression
         for (int i = 1; i < CueMastery.levels.Count; i++)
             if (CueMastery.levels[i] <= CueMastery.levels[i - 1]) Fail("cueMastery levels must grow");
         if (DailyShot.maxMult < 1 || DailyShot.streakStep < 0) Fail("dailyShot needs maxMult >= 1, streakStep >= 0");
+        // a table name the server does not play is never asked for (its puzzle would silently use the fallback)
+        foreach (var (game, g) in DailyShot.games ?? new())
+        {
+            if (!GameNames.Contains(game)) Fail("dailyShot unknown game " + game);
+            if (g == null || g.attempts is < 1 or > 10 || g.chalk < 0) Fail("dailyShot " + game + " needs attempts 1-10 and chalk >= 0");
+        }
+        if (DailyShot.difficultyMult == null || DailyShot.difficultyMult.Count != 3 || DailyShot.difficultyMult.Any(m => m <= 0))
+            Fail("dailyShot difficultyMult needs three multipliers above 0 (easy, medium, hard)");
+        if (DailyShot.sweepChalk < 0) Fail("dailyShot sweepChalk below 0");
     }
 }
