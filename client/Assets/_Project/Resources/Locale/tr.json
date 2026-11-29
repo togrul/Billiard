@@ -4207,6 +4207,70 @@
   {
    "k": "Dörd stolda yeni tapmacalar hazırdır",
    "v": "Dört masada yeni bulmacalar hazır"
+  },
+  {
+   "k": "Matçın qazancı",
+   "v": "Maç kazancı"
+  },
+  {
+   "k": "Keçmək üçün toxun",
+   "v": "Geçmek için dokun"
+  },
+  {
+   "k": "Yeni səviyyə {0}!",
+   "v": "Yeni seviye {0}!"
+  },
+  {
+   "k": "Klub Pass · pillə {0}",
+   "v": "Kulüp Pass · kademe {0}"
+  },
+  {
+   "k": "Klub Pass · yeni pillə {0}!",
+   "v": "Kulüp Pass · yeni kademe {0}!"
+  },
+  {
+   "k": "Hazırdır",
+   "v": "Tamam"
+  },
+  {
+   "k": "Maks.",
+   "v": "Maks."
+  },
+  {
+   "k": "Yeni liqa: {0}!",
+   "v": "Yeni lig: {0}!"
+  },
+  {
+   "k": "Seriya qırıldı ({0} dalbadal idi)",
+   "v": "Seri bozuldu ({0} üst üste idi)"
+  },
+  {
+   "k": "Qazanc",
+   "v": "Kazanç"
+  },
+  {
+   "k": "Yenə oyna",
+   "v": "Tekrar oyna"
+  },
+  {
+   "k": "Əlçatanlıq",
+   "v": "Erişilebilirlik"
+  },
+  {
+   "k": "Rəng korluğu üçün işarələr",
+   "v": "Renk körlüğü işaretleri"
+  },
+  {
+   "k": "Hər topda iri nömrə; zolaqlılar qoşa halqalı, 8 qara. Snukerdə rəngli toplarda hərf: Y, G, Br, Bl, P, Bk.",
+   "v": "Her topta büyük numara; çizgililerde çift halka, 8 siyah. Snookerda renkli toplarda harf: Y, G, Br, Bl, P, Bk."
+  },
+  {
+   "k": "Sol əl rejimi",
+   "v": "Solak modu"
+  },
+  {
+   "k": "Güc zolağı, fırlanma topu və emosiya düyməsi sola keçir, stol sağa sürüşür.",
+   "v": "Güç çubuğu, falso topu ve emoji düğmesi sola geçer, masa sağa kayar."
   }
  ]
 }

@@ -149,7 +149,7 @@ namespace Kiy
                     float pitch = TopPitch * Mathf.Deg2Rad;
                     pos = focus + new Vector3(0f, Mathf.Sin(pitch) * d, -Mathf.Cos(pitch) * d);
                     rot = Quaternion.LookRotation(focus - pos, Vector3.up);
-                    pos += Vector3.right * (_shift / zoom);
+                    pos += Vector3.right * (A11y.HandSign * _shift / zoom);   // left-hand mode: the table moves right, the bar left
                     fov = TopFov;
                     break;
                 }

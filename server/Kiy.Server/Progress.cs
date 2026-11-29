@@ -41,6 +41,7 @@ public sealed class ReportDto
     public string[] questsDone = Array.Empty<string>();
     public string masteryItem;          // match: the cue that reached a new mastery level (null: none)
     public int masteryLevel;
+    public MomentDto moment;            // match: every bar and number before and after, for the result screen (MatchMoment.cs)
 }
 public sealed class ProgressDto
 {
@@ -92,7 +93,7 @@ public sealed class LiveDto { public LiveRoomDto[] rooms = Array.Empty<LiveRoomD
 /// multiplier, XP and the career road, quests, Club Pass, Grand Prix points, achievements) is applied in one
 /// transaction keyed by the match, so a retry changes nothing. Rewards go through <see cref="Wallet.Post"/>.
 /// </summary>
-public sealed class Progress
+public sealed partial class Progress
 {
     private readonly Db _db;
     private readonly Progression _rules;
@@ -118,6 +119,7 @@ public sealed class Progress
         await using var c = await _db.Open(ct);
         await using var tx = await c.BeginTransactionAsync(ct);
         Row row = await Lock(c, tx, p.Id, ct);
+        MomentDto moment = await MomentBefore(c, tx, p, row, r, ratingDelta, ct);
 
         bool counts = Progression.CountsForStreak(r.Kind);
         int streak = row.Streak;
@@ -215,6 +217,7 @@ public sealed class Progress
 
         await Save(c, tx, p.Id, row, ct);
         report.unlocked = (await Achievements(c, tx, p, row, report, ct)).ToArray();
+        report.moment = await MomentAfter(c, tx, p, row, r, moment, report, ct);
         await tx.CommitAsync(ct);
         return report;
     }

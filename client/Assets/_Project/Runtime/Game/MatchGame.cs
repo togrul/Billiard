@@ -306,6 +306,7 @@ namespace Kiy
                 case "Ayarlar":
                     Screens.Settings(v, Me.Id, PlayerPrefs.GetInt("kiy.zoom", 1) == 1, PlayerPrefs.GetInt("kiy.vibrate", 1) == 1);
                     WireToggles(v);
+                    A11y.SettingsButton(v, _ui);
                     break;
                 case "Dostlar":
                     _friendCode = Screens.Friends(v);
@@ -334,6 +335,7 @@ namespace Kiy
         void OnReport(ReportInfo r)
         {
             if (r.kind == "match" && !_ui.IsOn("Netice")) { _pendingReport = r; return; }
+            if (r.kind == "match" && PlayMoment(_ui.Current, r)) return;
             Celebrate.Result(r.kind == "match" ? _ui.Current : null, r);
         }
 
@@ -713,6 +715,7 @@ namespace Kiy
                 _shadowT[i] = MeshKit.Object("BallShadow" + i, _world, blobMesh, Art.BlobShadow, false).transform;
             }
             if (_game == GameMode.Snooker) SnookerMarkings();
+            _markers = BallMarkers.Build(_world, _game, n, _radius, Art.Overlay);
             _cue = new CueView(Art, _world);
             _guide = new AimGuide(Art, _world);
             _fx = new CosmeticFx(Art, _world, _radius);
@@ -1163,6 +1166,7 @@ namespace Kiy
 
         void StartOnline(Msg m)
         {
+            _vsBot = m.bot;
             _spectating = false;
             _mode = Mode.Online;
             if (!m.resume || string.IsNullOrEmpty(_lastRoomId)) _lastRoomId = m.code;   // the match "Paylaş" shares
@@ -1766,18 +1770,19 @@ namespace Kiy
                 Shots = _myShots, Potted = _myPots, BestRun = _bestRun, Seconds = (float)(GameClient.Now - _matchStarted),
             };
             DesignView v = _ui.Show("Netice");
+            PrepareResult(v);
             ShareButton(v);
             Screens.Result(v, won, why, delta, rating, reward, new Screens.Stats
             {
                 Shots = _myShots, Potted = _myPots, BestRun = _bestRun, Seconds = (float)(GameClient.Now - _matchStarted),
             });
             // a cup match leads back to the bracket instead of a rematch
-            v.SetText("Revanş", _lastWasCup && _mode == Mode.Online ? Loc.T("Kubok cədvəli") : Loc.T("Revanş"));
+            v.SetText("Revanş", AgainLabel());
             if (won) Celebrate.Win(v);
             // the winner's victory effect: yours in full, the rival's briefly when you lost (never in practice)
             int winnerSeat = _spectating ? -1 : (won ? (_mode == Mode.Online ? _you : 0) : (_mode == Mode.Online ? 1 - _you : -1));
             if (winnerSeat >= 0) Celebrate.Victory(v, won ? (_tryOn != null ? Look(_you, "victory") : Me.Equipped("victory")) : Look(winnerSeat, "victory"), !won);
-            if (_pendingReport != null) { ReportInfo r = _pendingReport; _pendingReport = null; Celebrate.Result(v, r); }
+            if (_pendingReport != null) { ReportInfo r = _pendingReport; _pendingReport = null; if (!PlayMoment(v, r)) Celebrate.Result(v, r); }
         }
 
         // ---------------------------------------------------------------- strokes
@@ -2107,7 +2112,7 @@ namespace Kiy
                         }
                         break;
                     case Drag.Wheel:
-                        float dy = (pos.y - _lastPos.y - (pos.x - _lastPos.x)) / Screen.height;
+                        float dy = (pos.y - _lastPos.y - A11y.HandSign * (pos.x - _lastPos.x)) / Screen.height;   // mirrored for the left hand
                         _aim += dy * 0.22f;      // a full-screen swipe turns the cue about 12 degrees
                         _wheelTurns += dy * 22f;
                         _hud.ScrollWheel(_wheelTurns);
@@ -2267,6 +2272,7 @@ namespace Kiy
                 _ballT[i].SetPositionAndRotation(pos, _spinRot[i]);
                 _shadowT[i].position = new Vector3(pos.x + 0.011f, 0.0012f, pos.z - 0.012f);   // the club lamp is up and to the left (design 05b)
             }
+            if (_markers != null) _markers.Sync(_ballT, Cam);
         }
 
         void RefreshAim()

@@ -4207,6 +4207,70 @@
   {
    "k": "Dörd stolda yeni tapmacalar hazırdır",
    "v": "New puzzles are ready on all four tables"
+  },
+  {
+   "k": "Matçın qazancı",
+   "v": "Match rewards"
+  },
+  {
+   "k": "Keçmək üçün toxun",
+   "v": "Tap to skip"
+  },
+  {
+   "k": "Yeni səviyyə {0}!",
+   "v": "New level {0}!"
+  },
+  {
+   "k": "Klub Pass · pillə {0}",
+   "v": "Club Pass · tier {0}"
+  },
+  {
+   "k": "Klub Pass · yeni pillə {0}!",
+   "v": "Club Pass · new tier {0}!"
+  },
+  {
+   "k": "Hazırdır",
+   "v": "Done"
+  },
+  {
+   "k": "Maks.",
+   "v": "Max"
+  },
+  {
+   "k": "Yeni liqa: {0}!",
+   "v": "New league: {0}!"
+  },
+  {
+   "k": "Seriya qırıldı ({0} dalbadal idi)",
+   "v": "Streak broken (it was {0} in a row)"
+  },
+  {
+   "k": "Qazanc",
+   "v": "Earned"
+  },
+  {
+   "k": "Yenə oyna",
+   "v": "Play again"
+  },
+  {
+   "k": "Əlçatanlıq",
+   "v": "Accessibility"
+  },
+  {
+   "k": "Rəng korluğu üçün işarələr",
+   "v": "Colour-blind ball markers"
+  },
+  {
+   "k": "Hər topda iri nömrə; zolaqlılar qoşa halqalı, 8 qara. Snukerdə rəngli toplarda hərf: Y, G, Br, Bl, P, Bk.",
+   "v": "A large number on every ball; stripes have a double ring, the 8 is black. In snooker the colours carry a letter: Y, G, Br, Bl, P, Bk."
+  },
+  {
+   "k": "Sol əl rejimi",
+   "v": "Left-hand mode"
+  },
+  {
+   "k": "Güc zolağı, fırlanma topu və emosiya düyməsi sola keçir, stol sağa sürüşür.",
+   "v": "The power bar, spin ball and emote button move to the left; the table shifts right."
   }
  ]
 }
