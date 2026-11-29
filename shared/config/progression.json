@@ -862,5 +862,10 @@
     "_comment": "Wins (not friend games) with a cue equipped raise that cue's mastery: levels[i] wins reach level i+1, which pays chalk[i] once. The level shows as gold engraving rings on the cue's butt (glowing from level 4), to both players.",
     "levels": [10, 30, 75, 150, 300],
     "chalk": [100, 200, 400, 700, 1200]
+  },
+  "newPlayers": {
+    "_comment": "A player's first online matches: fewer than 'matches' played (any kind) means the ranked queue pairs them only with other new players, and when none is waiting, after the usual wait, with the weakest practice bot (level botLevel, 0 = weakest), still labelled as a practice opponent. Beating a bot never moves rating.",
+    "matches": 3,
+    "botLevel": 0
   }
 }

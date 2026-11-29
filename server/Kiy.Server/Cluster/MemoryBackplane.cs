@@ -80,7 +80,7 @@ public sealed class MemoryBackplane : IBackplane
                 for (int j = i + 1; j < q.Count; j++)
                 {
                     QueueEntry a = q[i], b = q[j];
-                    if (a.Game != b.Game) continue;
+                    if (a.Game != b.Game || a.Newbie != b.Newbie) continue;
                     int gap = Math.Abs(rating(a) - rating(b));
                     if (gap > Math.Min(Window(now - a.At), Window(now - b.At))) continue;
                     q.RemoveAt(j); q.RemoveAt(i);

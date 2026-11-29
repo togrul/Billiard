@@ -241,6 +241,7 @@ public sealed class Progression
     public DailyShotRules DailyShot { get; private set; }
     public SeasonEndRules SeasonEnd { get; private set; }
     public CueMasteryRules CueMastery { get; private set; }
+    public NewPlayerRules NewPlayers { get; private set; }
     public string Json { get; private set; }
     public string Dir { get; private set; }
 
@@ -257,7 +258,7 @@ public sealed class Progression
         Progression f = FromDir(Dir);
         UtcOffsetHours = f.UtcOffsetHours; Xp = f.Xp; Streak = f.Streak; Login = f.Login; Road = f.Road; Quests = f.Quests;
         Achievements = f.Achievements; Pass = f.Pass; Tournaments = f.Tournaments; Clubs = f.Clubs; DailyShot = f.DailyShot; Json = f.Json;
-        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery;
+        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery; NewPlayers = f.NewPlayers;
     }
 
     private void Load(string dir)
@@ -279,6 +280,7 @@ public sealed class Progression
         DailyShot = r.TryGetProperty("dailyShot", out JsonElement ds) ? ds.Deserialize<DailyShotRules>() : new DailyShotRules();
         SeasonEnd = r.TryGetProperty("seasonEnd", out JsonElement se) ? se.Deserialize<SeasonEndRules>() : new SeasonEndRules();
         CueMastery = r.TryGetProperty("cueMastery", out JsonElement cm) ? cm.Deserialize<CueMasteryRules>() : new CueMasteryRules();
+        NewPlayers = r.TryGetProperty("newPlayers", out JsonElement np) ? np.Deserialize<NewPlayerRules>() : new NewPlayerRules();
         Streak.tiers.Sort((a, b) => a.at.CompareTo(b.at));
         Road.stages.Sort((a, b) => a.from.CompareTo(b.from));
     }

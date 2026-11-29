@@ -26,7 +26,7 @@ public interface IBackplane : IDisposable
     void Dequeue(string sessionKey);
 
     /// <summary>
-    /// Takes out every pair whose rating gap fits the window of both (window + perSecond × seconds waited), scanning in queue order.
+    /// Takes out every pair of the same game and the same kind (new players only meet new players) whose rating gap fits the window of both (window + perSecond × seconds waited), scanning in queue order.
     /// Atomic: two servers pairing at once never hand out the same entry. Entries of dead servers are dropped.
     /// <paramref name="rating"/> (in-process only) gives a session's current rating; Redis uses the one stored at queue time.
     /// </summary>
@@ -164,6 +164,7 @@ public sealed class QueueEntry
     public string Key, Instance;     // the session and the server holding its socket
     public int Game;                 // GameMode
     public int Rating;               // the game's rating when queued
+    public bool Newbie;              // fewer than progression.json newPlayers.matches online matches: paired only with other new players
     public DateTimeOffset At;
     public long AtMs;                // At in Unix milliseconds (read by the Redis scripts)
     public PlayerCard Player;

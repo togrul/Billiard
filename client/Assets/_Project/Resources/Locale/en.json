@@ -4207,6 +4207,14 @@
   {
    "k": "Dörd stolda yeni tapmacalar hazırdır",
    "v": "New puzzles are ready on all four tables"
+  },
+  {
+   "k": "Uzun xətt: açıq",
+   "v": "Long line: on"
+  },
+  {
+   "k": "Uzun xətt: bağlı",
+   "v": "Long line: off"
   }
  ]
 }

@@ -214,6 +214,7 @@ public class MatchTests
     public async Task Leaving_a_bot_game_from_the_ranked_queue_is_a_loss_that_costs_rating()
     {
         using var host = new TestHost();
+        host.Options.BotThinkSeconds = 60;   // the bot must not end the game on its break before the player leaves (a new player's bot is the weakest)
         await using TestClient a = await host.Connect("dev-a", "Ali");
         Msg hello = await a.Expect("hello");
         int before = hello.rating;

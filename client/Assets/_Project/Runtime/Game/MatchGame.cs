@@ -1400,6 +1400,7 @@ namespace Kiy
             }
 
             SyncViews(Time.deltaTime);
+            ApplyLongAim();
             if (_phase != Phase.Rolling && _phase != Phase.Home) RefreshAim();
         }
 
@@ -1760,6 +1761,7 @@ namespace Kiy
         void ShowResult(bool won, string why, int delta, int rating, int reward)
         {
             Cam.enabled = false;   // _tableRt keeps the last table view: the share picture's background (ShareCard)
+            RemoteArt.MatchPlayed();   // from now on store art may come down in the background (on Wi-Fi)
             _resultCard = new ShareCard.Info
             {
                 Won = won, Me = Me.Name, Opponent = _opponentName, Game = Games.Name(_game),
@@ -2290,6 +2292,7 @@ namespace Kiy
                 _guide.CallMode = MyTurn && _rules.NeedsCall(_balls);
                 _guide.Called = _calledByHand ? _called : -1;
                 _guide.KitchenLine = KitchenHand ? Rules.HeadString(_spec).ToFloat() : float.NaN;
+                _guide.Long = LongAimHere && LongAim.Enabled;   // offline practice only: checked on every rebuild (LongAim)
                 _guide.Rebuild(_balls, _spec, _radius, _aim, _striker);
                 if (_guide.CallMode && !_calledByHand) _called = _guide.Predicted;
             }

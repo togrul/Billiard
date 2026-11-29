@@ -6,6 +6,8 @@ namespace Kiy
     /// <summary>
     /// The aiming line: cue ball path up to the first contact, a ghost ball there, and short stubs
     /// showing where both balls leave. Its length is the same for every player and is never sold.
+    /// <see cref="Long"/> (offline practice against the bot only, see <see cref="LongAim"/>) draws both ways much
+    /// further, off the cushions too.
     /// Display only: it is computed in floats and has no say in the real result.
     /// </summary>
     public sealed class AimGuide
@@ -35,6 +37,15 @@ namespace Kiy
         public int Predicted { get; private set; } = -1;
         /// <summary>Ball in hand behind the head string (the break, 8-ball after a break foul): where the line is (NaN: no line).</summary>
         public float KitchenLine = float.NaN;
+        /// <summary>
+        /// The long practice line: the object ball's and the cue ball's ways after contact drawn far, cushions included.
+        /// MatchGame sets it on every rebuild from <see cref="LongAim.Allowed"/> (never online, daily shot, tutorial, replay).
+        /// </summary>
+        public bool Long;
+
+        // the long line: how far each way is drawn and how many cushions it follows
+        const float LongObject = 0.95f, LongCue = 0.85f, LongAfterWall = 0.6f;
+        const int LongBounces = 2;
 
         // the line's style (kiy-cosmetics-handoff §3.6): colour, pattern and glow only; length, width and the ghost ball never change
         Color32 _colour = new Color32(255, 255, 255, 255);
@@ -106,6 +117,8 @@ namespace Kiy
                 // the object ball's way: white dashes, 17 mm on, 16 off
                 _kit.Tint = Shade(120);
                 float reach = ObjectStub * Mathf.Lerp(0.35f, 1f, fullness);
+                if (Long) Dashes(obj + n * (radius * 1.4f), n, LongObject * Mathf.Lerp(0.5f, 1f, fullness), 1, hx, hy, radius);
+                else
                 for (float t = radius * 1.4f; t < radius + reach; t += 0.033f)
                     Bar(obj + n * t, obj + n * Mathf.Min(t + 0.017f, radius + reach), radius, LineWidth * 0.85f);
                 // the cue ball's way: gold dots
@@ -115,12 +128,22 @@ namespace Kiy
                     Vector2 tu = tangent.normalized;
                     _kit.Tint = DotGold;
                     float len = radius + CueStub * (1f - fullness * 0.6f);
+                    // the long line: the cue ball's way after contact (the tangent line of a stun hit), off the cushions
+                    if (Long) Dots(ghost + tu * (radius * 1.2f), tu, LongCue * (1f - fullness * 0.75f), LongBounces, hx, hy, radius);
+                    else
                     for (float t = radius * 1.2f; t < len; t += 0.016f)
                     {
                         Vector2 p = ghost + tu * t;
                         _kit.Ring(new Vector3(p.x, radius, p.y), 0f, 0.002f, 10);
                     }
                 }
+            }
+            else if (Long && best > 1e-4f)
+            {
+                // nothing hit: the cue ball comes off the cushion, gold dots onward
+                Vector2 back = Reflect(dir, ghost, hx, hy);
+                _kit.Tint = DotGold;
+                Dots(ghost + back * (radius * 1.2f), back, LongAfterWall, LongBounces - 1, hx, hy, radius);
             }
             if (CallMode)
             {
@@ -154,6 +177,65 @@ namespace Kiy
                     Bar(new Vector2(x, KitchenLine), new Vector2(Mathf.Min(x + 0.016f, half), KitchenLine), radius * 0.05f, LineWidth * 0.8f);
             }
             _kit.BakeInto(_mesh);
+        }
+
+        // ---------------------------------------------------------------- the long practice line
+
+        /// <summary>The way off a cushion: the direction mirrored on the rail the point is touching.</summary>
+        static Vector2 Reflect(Vector2 dir, Vector2 at, float hx, float hy)
+        {
+            const float eps = 1e-3f;
+            if (Mathf.Abs(Mathf.Abs(at.x) - hx) < eps) dir.x = -dir.x;
+            if (Mathf.Abs(Mathf.Abs(at.y) - hy) < eps) dir.y = -dir.y;
+            return dir;
+        }
+
+        /// <summary>Distance from p along d to the cushion line (balls' centres stay within ±hx, ±hy).</summary>
+        static float ToWall(Vector2 p, Vector2 d, float hx, float hy)
+        {
+            float w = float.MaxValue;
+            if (d.x > 1e-5f) w = Mathf.Min(w, (hx - p.x) / d.x);
+            if (d.x < -1e-5f) w = Mathf.Min(w, (-hx - p.x) / d.x);
+            if (d.y > 1e-5f) w = Mathf.Min(w, (hy - p.y) / d.y);
+            if (d.y < -1e-5f) w = Mathf.Min(w, (-hy - p.y) / d.y);
+            return Mathf.Max(0f, w);
+        }
+
+        /// <summary>Walks a way of <paramref name="length"/> from p along d, mirrored off up to <paramref name="bounces"/> cushions.</summary>
+        static void Walk(Vector2 p, Vector2 d, float length, int bounces, float hx, float hy, System.Action<Vector2, Vector2, float> segment)
+        {
+            p = new Vector2(Mathf.Clamp(p.x, -hx, hx), Mathf.Clamp(p.y, -hy, hy));
+            for (int b = 0; b <= bounces && length > 1e-3f; b++)
+            {
+                float run = Mathf.Min(length, ToWall(p, d, hx, hy));
+                if (run > 1e-4f) segment(p, d, run);
+                length -= run;
+                p += d * run;
+                d = Reflect(d, p, hx, hy);
+            }
+        }
+
+        /// <summary>The cue ball's way in the long line: gold dots (the tint set by the caller).</summary>
+        void Dots(Vector2 from, Vector2 d, float length, int bounces, float hx, float hy, float radius)
+        {
+            Walk(from, d, length, bounces, hx, hy, (p, u, run) =>
+            {
+                for (float t = 0f; t < run; t += 0.016f)
+                {
+                    Vector2 q = p + u * t;
+                    _kit.Ring(new Vector3(q.x, radius, q.y), 0f, 0.002f, 8);
+                }
+            });
+        }
+
+        /// <summary>The object ball's way in the long line: white dashes (the tint set by the caller).</summary>
+        void Dashes(Vector2 from, Vector2 d, float length, int bounces, float hx, float hy, float radius)
+        {
+            Walk(from, d, length, bounces, hx, hy, (p, u, run) =>
+            {
+                for (float t = 0f; t < run; t += 0.033f)
+                    Bar(p + u * t, p + u * Mathf.Min(t + 0.017f, run), radius, LineWidth * 0.85f);
+            });
         }
 
         /// <summary>The main line in the worn pattern (dots, rope, segments) with its glow; the stubs stay plain.</summary>

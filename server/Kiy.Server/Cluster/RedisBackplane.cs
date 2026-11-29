@@ -125,7 +125,7 @@ for g = 1, #KEYS - 1, 2 do
     else
       local e = cjson.decode(j)
       if isAlive(e.Instance) then
-        table.insert(list, { k = k, j = j, r = tonumber(e.Rating), at = tonumber(e.AtMs) })
+        table.insert(list, { k = k, j = j, r = tonumber(e.Rating), at = tonumber(e.AtMs), nb = e.Newbie == true })
       else
         redis.call('HDEL', h, k); redis.call('ZREM', z, k); redis.call('HDEL', where, k)
       end
@@ -136,7 +136,7 @@ for g = 1, #KEYS - 1, 2 do
     local paired = false
     for j = i + 1, #list do
       local a, b = list[i], list[j]
-      if math.abs(a.r - b.r) <= math.min(win(a.at), win(b.at)) then
+      if a.nb == b.nb and math.abs(a.r - b.r) <= math.min(win(a.at), win(b.at)) then
         table.remove(list, j); table.remove(list, i)
         redis.call('HDEL', h, a.k, b.k); redis.call('ZREM', z, a.k, b.k); redis.call('HDEL', where, a.k, b.k)
         table.insert(out, a.j); table.insert(out, b.j)

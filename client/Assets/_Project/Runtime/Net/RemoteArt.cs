@@ -16,6 +16,11 @@ namespace Kiy
     /// a picture comes down the first time something asks for it (<see cref="Request"/>, newest first, three at a time)
     /// and stays on disk (persistentDataPath/content) until the server's hash changes. Offline, the last manifest (or the
     /// built-in list) and the files on disk are used; what is not there yet stays a placeholder (ArtLoader).
+    ///
+    /// First-launch budget: only what a screen shows is fetched (<see cref="Request"/>). Background fetches
+    /// (<see cref="Prefetch"/>: the server's new items, what the player owns) wait until the player has finished a match
+    /// and the phone is on Wi-Fi / an unmetered network; until then they are only remembered. Every download is logged
+    /// with the session's running total ("[KIY] content +…").
     /// Use <see cref="ArtLoader"/> to load pictures; this class only knows the server and the disk.
     /// </summary>
     public static class RemoteArt
@@ -43,6 +48,28 @@ namespace Kiy
 
         /// <summary>How many files came down this session (for the log and tests).</summary>
         public static int Downloaded { get; private set; }
+
+        /// <summary>Bytes those files took (the first-launch budget is measured with it).</summary>
+        public static long DownloadedBytes { get; private set; }
+
+        const string PlayedKey = "kiy.art.played";
+        static readonly HashSet<string> Deferred = new HashSet<string>();   // background fetches waiting for Wi-Fi after a first match
+
+        /// <summary>A match has been played on this phone (ever): background fetches may now start, on an unmetered network.</summary>
+        public static void MatchPlayed()
+        {
+            if (PlayerPrefs.GetInt(PlayedKey, 0) != 1) { PlayerPrefs.SetInt(PlayedKey, 1); PlayerPrefs.Save(); }
+            Pump();
+        }
+
+        /// <summary>
+        /// May pictures nobody is looking at come down now? Only after a first match and on Wi-Fi / Ethernet
+        /// (Unity's "local area network": not metered mobile data).
+        /// </summary>
+        public static bool BackgroundAllowed
+        {
+            get { return PlayerPrefs.GetInt(PlayedKey, 0) == 1 && Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork; }
+        }
 
         /// <summary>Raised on the main thread when new pictures arrived (screens built after this show them).</summary>
         public static event Action Arrived;
@@ -328,6 +355,8 @@ namespace Kiy
             string file;
             if (key == null || !Files.TryGetValue(key, out file)) return;
             if (Fresh(file) || Busy.Contains(file) || Gone.Contains(file)) return;
+            if (!urgent && !BackgroundAllowed) { if (!Wanted.ContainsKey(file)) Deferred.Add(file); return; }
+            Deferred.Remove(file);
             float at;
             if (Failed.TryGetValue(file, out at) && Time.realtimeSinceStartup - at < RetryAfter) return;
             // what the newest screen asked for goes first, in the order it asked (top of the page first); prefetches last
@@ -360,6 +389,13 @@ namespace Kiy
 
         static void Pump()
         {
+            // the background ones held back so far, once allowed (after a first match, on Wi-Fi)
+            if (Deferred.Count > 0 && _synced && BackgroundAllowed)
+            {
+                var later = new List<string>(Deferred);
+                Deferred.Clear();
+                foreach (string file in later) Enqueue(Key(file), false);
+            }
             // nothing goes out before the manifest was asked for (its hashes may be newer than the ones known now)
             while (_synced && _base != null && _runner != null && _running < Parallel && Pending.Count > 0)
             {
@@ -403,6 +439,9 @@ namespace Kiy
                 if (saved)
                 {
                     Downloaded++;
+                    long bytes = req.downloadHandler.data != null ? req.downloadHandler.data.LongLength : 0;
+                    DownloadedBytes += bytes;
+                    Debug.Log("[KIY] content +" + file + " " + bytes + " B (session: " + Downloaded + " files, " + DownloadedBytes + " B)");
                     // a texture already handed out (placeholder or older copy) is filled now; others load when asked
                     if (Loaded.ContainsKey(file)) LoadFile(file, true);
                     else if (Updated != null) Updated(Key(file), null, null, false);
@@ -451,10 +490,14 @@ namespace Kiy
             }
             catch (Exception) { }
 
-            // fetched now: the server's own additions and fixes (new items, the animated layout; few and small), and
-            // every picture already on screen that changed. The store's bulk art waits until a screen asks for it.
+            // fetched now: only every picture already on screen that changed, and the small layout files (animated.json).
+            // The server's other additions (new store items) come down in the background later (Wi-Fi, after a first
+            // match) or when a screen asks; the store's bulk art waits until a screen asks for it.
             foreach (var kv in fresh)
-                if (!BuiltInList.Contains(kv.Key) || Loaded.ContainsKey(kv.Key)) Prefetch(Key(kv.Key));
+            {
+                if (Loaded.ContainsKey(kv.Key) || kv.Key.EndsWith(".json")) Request(Key(kv.Key));
+                else if (!BuiltInList.Contains(kv.Key)) Prefetch(Key(kv.Key));
+            }
             Debug.Log("[KIY] content manifest " + version + ": " + fresh.Count + " files");
             Synced();
         }

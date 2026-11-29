@@ -166,7 +166,7 @@ public sealed partial class Lobby
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
                     // queueing again for another game moves the player to that queue (the wait starts over)
                     GameMode game = m.Game;
-                    _bp.Enqueue(new QueueEntry(s, game, Now, _bp.Instance));
+                    _bp.Enqueue(Queued(s, game));
                     s.Send(new Msg { t = "queued", game = Games.Name(game) });
                     break;
                 }
@@ -273,7 +273,7 @@ public sealed partial class Lobby
             {
                 if (!_byKey.TryGetValue(q.Key, out Session s)) continue;
                 GameMode game = (GameMode)q.Game;
-                StartRoom(HumanSeat(s), Bot(s.Player.RatingFor(game)), MatchKind.Practice, game: game, fromRankedQueue: true);
+                StartRoom(HumanSeat(s), QueueBot(s.Player, game), MatchKind.Practice, game: game, fromRankedQueue: true);
             }
             if (_bp.Shared) TickShared();
             foreach (Room room in _rooms.ToList()) room.Tick();
