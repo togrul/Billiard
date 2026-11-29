@@ -474,6 +474,7 @@ public sealed class Db
             week      text PRIMARY KEY,
             solvers   int NOT NULL DEFAULT 0,
             paid_at   timestamptz NOT NULL DEFAULT now()
+        );
         """,
         // 20: Bakı turu (offline career): every claimed match once (master and seed), and each master's best stars (Tour.cs)
         """
