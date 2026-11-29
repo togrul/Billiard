@@ -4155,6 +4155,18 @@
   {
    "k": "Kiy-də mənimlə oyna: dost kodu {0}",
    "v": "Play me in Kiy: friend code {0}"
+   },
+   {
+   "k": "Top əldə: ağ topu baş xəttin arxasına qoy",
+   "v": "Ball in hand: behind the head string"
+  },
+  {
+   "k": "Qırış · rəngli daşı xəttin arxasında sürüşdür",
+   "v": "Break · slide the cue ball behind the line"
+  },
+  {
+   "k": "Faul: xəttin arxasındakı topa birbaşa vurdu",
+   "v": "Foul: hit a ball behind the line directly"
   }
  ]
 }

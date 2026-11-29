@@ -4155,6 +4155,18 @@
   {
    "k": "Kiy-də mənimlə oyna: dost kodu {0}",
    "v": "Сыграй со мной в Kiy: код друга {0}"
+   },
+   {
+   "k": "Top əldə: ağ topu baş xəttin arxasına qoy",
+   "v": "Шар с руки: за линией разбоя"
+  },
+  {
+   "k": "Qırış · rəngli daşı xəttin arxasında sürüşdür",
+   "v": "Разбой · биток с руки из дома"
+  },
+  {
+   "k": "Faul: xəttin arxasındakı topa birbaşa vurdu",
+   "v": "Фол: прямой удар по шару за линией"
   }
  ]
 }

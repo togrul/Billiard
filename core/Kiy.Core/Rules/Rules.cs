@@ -4,6 +4,15 @@ namespace Kiy.Core
 {
     public enum GameMode { EightBall = 0, NineBall = 1, Pyramid = 2, Snooker = 3 }
 
+    /// <summary>Where the cue ball may be put with ball in hand.</summary>
+    public enum HandZone
+    {
+        None,       // no ball in hand: play the balls where they lie
+        Anywhere,   // anywhere on the bed (WPA 1.6)
+        Kitchen,    // behind the head string; free pyramid: in the house, behind the line through the front spot
+        D,          // snooker: on or within the D
+    }
+
     /// <summary>What a game type is played with: its table, physics, rack and rules.</summary>
     public static class Games
     {
@@ -82,6 +91,23 @@ namespace Kiy.Core
         public int Winner = -1;
         public Foul LastFoul;
         public bool LastShotKeptTurn;
+        /// <summary>
+        /// 8-ball: ball in hand after a foul on the break, which is behind the head string only (WPA 8-ball 4.3 f-h);
+        /// it lasts for the next stroke. See <see cref="KitchenBalls"/>.
+        /// </summary>
+        public bool HandInKitchen;
+        /// <summary>
+        /// With <see cref="HandInKitchen"/>: the object balls (bit per ball number) that lay behind the head string when
+        /// the ball in hand was given. Hitting one of them first is a foul unless the cue ball crossed the head string
+        /// before (WPA 3.11); the table here counts a cushion touched by the cue ball before the contact as crossing.
+        /// </summary>
+        public int KitchenBalls;
+        /// <summary>
+        /// Replays written before the placement zones (kiy-replay 1-3): after a foul on the 8-ball break the cue ball
+        /// went anywhere, as it did then, so those matches still play back as they were played.
+        /// </summary>
+        public bool LegacyHand;
+
         /// <summary>The pocket called for this stroke (8-ball, on the 8), -1 none. Set by <see cref="Resolve(TableSpec, PhysicsParams, Ball[], IList{SimEvent}, Shot)"/>.</summary>
         public int Called = -1;
 
@@ -102,14 +128,25 @@ namespace Kiy.Core
         /// <summary>May the cue strike this ball? Only the cue ball, except in free pyramid (any ball after the break).</summary>
         public virtual bool CanStrike(Ball[] balls, int ball) { return ball == Rack.CueBall && balls[ball].OnTable; }
 
-        /// <summary>With ball in hand: may the cue ball be put here?</summary>
-        public virtual bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos) { return CanPlaceCue(table, p, balls, pos); }
+        /// <summary>Where the cue ball may go now (<see cref="HandZone.None"/> without ball in hand). Default: anywhere after a foul.</summary>
+        public virtual HandZone Zone { get { return BallInHand ? HandZone.Anywhere : HandZone.None; } }
+
+        /// <summary>With ball in hand: may the cue ball be put here? Checks <see cref="Zone"/>, the bed and the other balls.</summary>
+        public virtual bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
+        {
+            switch (Zone)
+            {
+                case HandZone.Anywhere: return CanPlaceCue(table, p, balls, pos);
+                case HandZone.Kitchen: return InKitchen(table, p, balls, pos);
+                default: return false;
+            }
+        }
 
         /// <summary>Applies a finished stroke. <paramref name="events"/> are that stroke's only; <paramref name="striker"/> the ball the cue hit.</summary>
         public abstract void Resolve(TableSpec table, PhysicsParams p, Ball[] balls, IList<SimEvent> events, int striker = 0);
 
-        /// <summary>Where the bot may try putting the cue ball with ball in hand, besides behind each ball (snooker: the D).</summary>
-        public virtual FxVec2[] HandSpots(TableSpec table, PhysicsParams p) { return null; }
+        /// <summary>Where the bot may try putting the cue ball with ball in hand, besides behind each ball (the kitchen, snooker: the D).</summary>
+        public virtual FxVec2[] HandSpots(TableSpec table, PhysicsParams p) { return Zone == HandZone.Kitchen ? KitchenSpots(table, p) : null; }
 
         /// <summary>The player to shoot ran out of time: the turn passes with ball in hand.</summary>
         public virtual void Timeout()
@@ -161,17 +198,36 @@ namespace Kiy.Core
         /// <summary>The head string: the break is played with the cue ball anywhere behind it (towards the head rail).</summary>
         public static Fx HeadString(TableSpec table) { return -new Fx(table.HalfLength.Raw / 2); }
 
-        /// <summary>Behind the head string ("the kitchen"), on the bed, not touching a ball.</summary>
+        /// <summary>
+        /// Behind the head string ("the kitchen"; in free pyramid "the house", behind the line through the front spot),
+        /// on the bed, not touching a ball. The centre may sit on the line itself: the cue ball is re-spotted on the
+        /// head spot, and replays already hold breaks from there.
+        /// </summary>
         public static bool InKitchen(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
         {
             return pos.Y <= HeadString(table) && CanPlaceCue(table, p, balls, pos);
         }
 
-        /// <summary>Where the bot may break from: the head spot and two spots towards the side rails.</summary>
-        protected static FxVec2[] KitchenSpots(TableSpec table)
+        /// <summary>The object balls lying behind the head string now (bit per ball number); one on the line is playable (WPA 1.6).</summary>
+        public static int BallsInKitchen(TableSpec table, Ball[] balls)
+        {
+            int mask = 0;
+            Fx line = HeadString(table);
+            for (int i = 1; i < balls.Length && i < 31; i++)
+                if (balls[i].OnTable && balls[i].Pos.Y < line) mask |= 1 << i;
+            return mask;
+        }
+
+        /// <summary>Where the bot may put the cue ball behind the head string: a grid over the kitchen, the head spot first.</summary>
+        protected static FxVec2[] KitchenSpots(TableSpec table, PhysicsParams p)
         {
             Fx y = HeadString(table), x = new Fx(table.HalfWidth.Raw / 2);
-            return new[] { new FxVec2(Fx.Zero, y), new FxVec2(x, y), new FxVec2(-x, y) };
+            Fx depth = y + table.HalfLength - p.BallRadius;   // from the head rail to the line, less a ball
+            var spots = new List<FxVec2> { new FxVec2(Fx.Zero, y), new FxVec2(x, y), new FxVec2(-x, y) };
+            for (int j = 1; j <= 2; j++)
+                for (int i = -2; i <= 2; i++)
+                    spots.Add(new FxVec2(new Fx(x.Raw * i / 2), y - new Fx(depth.Raw * j / 3)));
+            return spots.ToArray();
         }
 
         /// <summary>How many different object balls touched a cushion during the stroke.</summary>
@@ -195,8 +251,8 @@ namespace Kiy.Core
 
     /// <summary>
     /// 9-ball: the break is played from behind the head string; the cue ball must first touch the lowest-numbered ball on the table; any ball potted after a legal hit
-    /// keeps the turn; the 9 potted on a legal shot (the break and combinations too) wins. A foul gives the
-    /// opponent ball in hand anywhere; a 9 potted on a foul comes back to the foot spot.
+    /// keeps the turn; the 9 potted on a legal shot (the break and combinations too) wins. A foul, a scratch on the
+    /// break too, gives the opponent ball in hand anywhere (WPA 9-ball 5.7); a 9 potted on a foul comes back to the foot spot.
     /// </summary>
     public sealed class NineBallRules : Rules
     {
@@ -204,14 +260,10 @@ namespace Kiy.Core
 
         public override GameMode Mode { get { return GameMode.NineBall; } }
 
-        public NineBallRules() { BallInHand = true; }   // the break: the cue ball anywhere behind the head string
+        public NineBallRules() { BallInHand = true; }   // the break: the cue ball anywhere behind the head string (WPA 9-ball 5.3 a)
 
-        public override bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
-        {
-            return BreakShot ? InKitchen(table, p, balls, pos) : CanPlaceCue(table, p, balls, pos);
-        }
-
-        public override FxVec2[] HandSpots(TableSpec table, PhysicsParams p) { return BreakShot ? KitchenSpots(table) : null; }
+        /// <summary>The break from the kitchen; after any foul, the break's scratch too, anywhere (WPA 9-ball 5.7).</summary>
+        public override HandZone Zone { get { return !BallInHand ? HandZone.None : BreakShot ? HandZone.Kitchen : HandZone.Anywhere; } }
 
         /// <summary>The lowest-numbered object ball still on the table (-1 when none).</summary>
         public static int Lowest(Ball[] balls)
@@ -286,13 +338,19 @@ namespace Kiy.Core
     /// point for the shooter (the struck ball too, after it touched another) and keeps the turn; 8 points win.
     /// A foul (no contact, or nothing potted and no ball reaching a cushion after the contact) puts that shot's
     /// balls back, costs the shooter one point (a ball comes back to the foot spot) and passes the turn.
-    /// There is no ball in hand: the next player plays the balls where they lie.
+    /// The break is played with the striker from hand in the house, behind the line through the front spot (Russian
+    /// pyramid rules 1.6 and 13). After it there is no ball in hand, not after a foul either (free pyramid 2.5.1, 2.7):
+    /// the next player picks any ball as the cue ball and plays the balls where they lie.
     /// </summary>
     public sealed class PyramidRules : Rules
     {
         public const int ToWin = 8;
 
         public override GameMode Mode { get { return GameMode.Pyramid; } }
+
+        public PyramidRules() { BallInHand = true; }   // the break: the striker from hand, in the house
+
+        public override HandZone Zone { get { return BallInHand && BreakShot ? HandZone.Kitchen : HandZone.None; } }
 
         public override bool CanStrike(Ball[] balls, int ball)
         {
@@ -301,8 +359,6 @@ namespace Kiy.Core
         }
 
         public override bool IsLegalTarget(Ball[] balls, int ball) { return ball >= 0 && ball < balls.Length && balls[ball].OnTable; }
-
-        public override bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos) { return false; }
 
         public override void Resolve(TableSpec table, PhysicsParams p, Ball[] balls, IList<SimEvent> events, int striker = 0)
         {

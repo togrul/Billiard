@@ -70,6 +70,8 @@ namespace Kiy.Core
         public int[] pk;
         public int turn, g0, g1, winner, foul, s0, s1, phase;   // s0/s1: pyramid and snooker points; phase: snooker on a colour
         public bool breakShot, ballInHand, keptTurn;
+        public bool handKitchen;    // 8-ball: ball in hand behind the head string only (after a foul on the break)
+        public int kitchenBalls;    // with handKitchen: object balls behind the line then (bit per ball), not to be hit first
         public int deadlineMs;      // time the player to shoot has left
         public int rollMs;          // how long the stroke takes to play out
 
@@ -93,6 +95,7 @@ namespace Kiy.Core
             turn = rules.Turn; g0 = (int)rules.Groups[0]; g1 = (int)rules.Groups[1];
             winner = rules.Winner; foul = (int)rules.LastFoul; s0 = rules.Score[0]; s1 = rules.Score[1]; phase = rules.Phase;
             breakShot = rules.BreakShot; ballInHand = rules.BallInHand; keptTurn = rules.LastShotKeptTurn;
+            handKitchen = rules.HandInKitchen; kitchenBalls = rules.KitchenBalls;
         }
 
         /// <summary>Overwrites the table and the rules with what this message carries.</summary>
@@ -109,6 +112,7 @@ namespace Kiy.Core
             rules.Turn = turn; rules.Groups[0] = (BallGroup)g0; rules.Groups[1] = (BallGroup)g1;
             rules.Winner = winner; rules.LastFoul = (Foul)foul; rules.Score[0] = s0; rules.Score[1] = s1; rules.Phase = phase;
             rules.BreakShot = breakShot; rules.BallInHand = ballInHand; rules.LastShotKeptTurn = keptTurn;
+            rules.HandInKitchen = handKitchen; rules.KitchenBalls = kitchenBalls;
         }
     }
 }

@@ -1222,8 +1222,11 @@ namespace Kiy
         bool _calledByHand;
         readonly int[] _seatCueLevel = new int[2];   // cue mastery level of each seat's cue (seat order)
 
-        /// <summary>8- and 9-ball break: the cue ball goes anywhere behind the head string.</summary>
-        bool KitchenBreak { get { return _rules.BreakShot && _rules.BallInHand && (_game == GameMode.EightBall || _game == GameMode.NineBall); } }
+        /// <summary>
+        /// Ball in hand behind the head string: the 8- and 9-ball break, the free pyramid break (from the house), and 8-ball
+        /// after a foul on the break. The cue ball stops at the line, which is drawn with the kitchen shaded.
+        /// </summary>
+        bool KitchenHand { get { return _rules.Zone == HandZone.Kitchen; } }
 
         void BeginTurn()
         {
@@ -1259,7 +1262,9 @@ namespace Kiy
                 else if (!_rules.BallInHand && !_rules.BreakShot && _game == GameMode.NineBall) status = Loc.F("Hədəf: {0}", NineBallRules.Lowest(_balls));
                 else if (_game == GameMode.Snooker)
                     status = _rules.BallInHand ? Loc.T("Top əldə: D-də sürüşdür") : Loc.F("Hədəf: {0}", Loc.T(SnookerOn()));
-                if (KitchenBreak) status = Loc.T("Qırış · ağ topu sürüşdür");
+                if (KitchenHand)
+                    status = !_rules.BreakShot ? Loc.T("Top əldə: ağ topu baş xəttin arxasına qoy")
+                        : _game == GameMode.Pyramid ? Loc.T("Qırış · rəngli daşı xəttin arxasında sürüşdür") : Loc.T("Qırış · ağ topu sürüşdür");
                 else if (_rules.NeedsCall(_balls)) status = Loc.T("8 · luzaya toxun, seç");
                 _hud.SetStatus(status);
             }
@@ -1955,6 +1960,7 @@ namespace Kiy
                 case Foul.WrongBall: _hud.Toast(_game == GameMode.NineBall ? "Faul: əvvəl ən kiçik nömrəyə dəymədi" : "Faul: yanlış topa dəydi"); break;
                 case Foul.NoRail: _hud.Toast(_game == GameMode.Pyramid ? "Faul: daş borta çatmadı · 1 xal cəza" : "Faul: top borta çatmadı"); break;
                 case Foul.BadBreak: _hud.Toast("Faul: zəif qırış · 4 top borta çatmadı"); break;
+                case Foul.Kitchen: _hud.Toast("Faul: xəttin arxasındakı topa birbaşa vurdu"); break;
                 default:
                     if (_spectating)
                     {
@@ -2050,7 +2056,7 @@ namespace Kiy
                         {
                             var spot = new FxVec2(Fx.FromMicro((long)(table.x * 1e6f)), Fx.FromMicro((long)(table.z * 1e6f)));
                             if (_game == GameMode.Snooker) spot = IntoD(spot);   // the cue ball slides along the D's edge
-                            else if (KitchenBreak)
+                            else if (KitchenHand)
                             {
                                 // the cue ball stops at the head string
                                 Fx line = Rules.HeadString(_spec);
@@ -2242,7 +2248,7 @@ namespace Kiy
             {
                 _guide.CallMode = MyTurn && _rules.NeedsCall(_balls);
                 _guide.Called = _calledByHand ? _called : -1;
-                _guide.KitchenLine = KitchenBreak ? Rules.HeadString(_spec).ToFloat() : float.NaN;
+                _guide.KitchenLine = KitchenHand ? Rules.HeadString(_spec).ToFloat() : float.NaN;
                 _guide.Rebuild(_balls, _spec, _radius, _aim, _striker);
                 if (_guide.CallMode && !_calledByHand) _called = _guide.Predicted;
             }
