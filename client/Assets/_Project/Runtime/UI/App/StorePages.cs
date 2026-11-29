@@ -496,6 +496,7 @@ namespace Kiy
             foreach (BundleEntry b in Catalog.Bundles)
             {
                 if (b.hidden) continue;
+                if (b.availability == "event" && !LiveEvents.IsOpen(b.@event)) continue;   // only events open for me now
                 VisualElement card = BundleCard(b);
                 Tween.FadeIn(card, 240, i++ * 40f, 10);
                 body.Add(card);
@@ -538,7 +539,7 @@ namespace Kiy
             switch (b.availability)
             {
                 case "limited": return Loc.F("tiraj {0}", b.limited);
-                case "event": return "yalnız Novruz həftəsi";
+                case "event": return LiveEvents.Label(b.@event);   // already in the interface language
                 case "once_per_account": return "hesaba bir dəfə";
                 default: return string.IsNullOrEmpty(b.follows) ? "daimi" : "kiyin tirajı ilə";
             }

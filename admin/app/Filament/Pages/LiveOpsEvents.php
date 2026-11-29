@@ -64,7 +64,10 @@ class LiveOpsEvents extends Page
         $this->now = $r['now'] ?? null;
         $rows = [];
         foreach ($r['events'] ?? [] as $name => $w) {
-            $rows[] = ['name' => $name, 'from' => self::toLocal($w['from'] ?? null), 'to' => self::toLocal($w['to'] ?? null)];
+            $rows[] = [
+                'name' => $name, 'from' => self::toLocal($w['from'] ?? null), 'to' => self::toLocal($w['to'] ?? null),
+                'countries' => implode(', ', $w['countries'] ?? []), 'title' => $w['name'] ?? null, 'tone' => $w['tone'] ?? null,
+            ];
         }
         $this->eventsForm->fill(['events' => $rows]);
     }
@@ -79,6 +82,14 @@ class LiveOpsEvents extends Page
         return Carbon::parse($local, 'UTC')->utc()->format('Y-m-d\TH:i:s\Z');
     }
 
+    /** "az, TR" → ["AZ", "TR"]; empty → [] (everyone). */
+    public static function countries(?string $text): array
+    {
+        $codes = array_filter(array_map(fn ($c) => strtoupper(trim($c)), explode(',', (string) $text)), fn ($c) => preg_match('/^[A-Z]{2}$/', $c) === 1);
+
+        return array_values(array_unique($codes));
+    }
+
     public function eventsForm(Schema $schema): Schema
     {
         return $schema
@@ -89,9 +100,9 @@ class LiveOpsEvents extends Page
                     ->hiddenLabel()
                     ->addActionLabel('Tədbir əlavə et')
                     ->reorderable(false)
-                    ->columns(3)
+                    ->columns(4)
                     ->defaultItems(0)
-                    ->itemLabel(fn (array $state) => $state['name'] ?? null)
+                    ->itemLabel(fn (array $state) => trim(($state['title'] ?? '').' · '.($state['name'] ?? ''), ' ·') ?: null)
                     ->schema([
                         TextInput::make('name')->label('Ad')->required()->maxLength(64)->distinct()
                             ->regex('/^[a-z0-9_]+$/')
@@ -104,6 +115,10 @@ class LiveOpsEvents extends Page
                                     $fail('Bitmə vaxtı başlamadan sonra olmalıdır.');
                                 }
                             }]),
+                        TextInput::make('countries')->label('Ölkələr')->placeholder('Hamı')->maxLength(64)
+                            ->regex('/^\s*([A-Za-z]{2}\s*(,\s*[A-Za-z]{2}\s*)*)?$/')
+                            ->validationMessages(['regex' => 'İki hərfli ölkə kodları, vergüllə: AZ, TR. Boş: hamı.'])
+                            ->helperText('AZ, TR… Boş: bütün oyunçular. Oyunçunun ölkəsi profilindən, yoxdursa telefonun regionundan.'),
                     ]),
             ]);
     }
@@ -114,7 +129,7 @@ class LiveOpsEvents extends Page
         $state = $this->eventsForm->getState();
         $events = [];
         foreach ($state['events'] ?? [] as $row) {
-            $events[trim($row['name'])] = ['from' => self::toIso($row['from']), 'to' => self::toIso($row['to'])];
+            $events[trim($row['name'])] = ['from' => self::toIso($row['from']), 'to' => self::toIso($row['to']), 'countries' => self::countries($row['countries'] ?? null)];
         }
         $this->pending = $events;
         $this->mountAction('save');

@@ -3197,6 +3197,94 @@
    "v": "Novruz week only"
   },
   {
+   "k": "tədbir bitib",
+   "v": "event over"
+  },
+  {
+   "k": "{0} · son gün",
+   "v": "{0} · last day"
+  },
+  {
+   "k": "{0} · {1} gün qalıb",
+   "v": "{0} · {1} days left"
+  },
+  {
+   "k": "Qar dənəli mavi mahud, kamin qozu, gümüş şaxta · yalnız qış axşamlarında",
+   "v": "Snowflake-blue cloth, fireside walnut, silver frost · winter evenings only"
+  },
+  {
+   "k": "Şam yaşılı kiy, qızılı fişəng və 2027 lövhəsi · yalnız bayram günlərində",
+   "v": "Pine-green cue, golden fireworks and a 2027 plate · holidays only"
+  },
+  {
+   "k": "Mavi, qırmızı, yaşıl: bütün azərbaycanlılara · 31 Dekabr",
+   "v": "Blue, red, green: for all Azerbaijanis · 31 December"
+  },
+  {
+   "k": "Buz mavisi mahud və şüşə daşlar · 9-top həftəsi",
+   "v": "Ice-blue cloth and glass balls · 9-ball week"
+  },
+  {
+   "k": "Açıq palıd kiy və pirinc haşiyəli klub stolu",
+   "v": "Light oak cue and a brass-trimmed club table"
+  },
+  {
+   "k": "Fənər kəhrəbası, gecə göyü və sakit hilal · Ramazan axşamları",
+   "v": "Lantern amber, night sky and a quiet crescent · Ramadan evenings"
+  },
+  {
+   "k": "Zümrüd və qızılı: bayramınız mübarək",
+   "v": "Emerald and gold: blessed Eid"
+  },
+  {
+   "k": "İlk bahar bənövşəsi · piramida həftəsi",
+   "v": "The first spring violet · pyramid week"
+  },
+  {
+   "k": "Tonqal alovu və xonça lövhəsi · Novruz",
+   "v": "Bonfire flame and a khoncha plate · Novruz"
+  },
+  {
+   "k": "Təzə ot yaşılı və pastel daşlar",
+   "v": "Fresh grass green and pastel balls"
+  },
+  {
+   "k": "Qırmızı lalə kiyi və ləçək çərçivəsi",
+   "v": "A red tulip cue and a petal frame"
+  },
+  {
+   "k": "Uçurtma rəngli daşlar · 23 Nisan",
+   "v": "Kite-coloured balls · 23 April"
+  },
+  {
+   "k": "Turnir yaşılı stol və abanoz kiy · snuker həftəsi",
+   "v": "Tournament-green table and an ebony cue · snooker week"
+  },
+  {
+   "k": "Sarmaşıq kiyi və gecə bağı stolu",
+   "v": "An ivy cue and a night-garden table"
+  },
+  {
+   "k": "Ağ və qızılı: bayramınız mübarək",
+   "v": "White and gold: blessed Eid"
+  },
+  {
+   "k": "Qırmızı-ağ idman çərçivəsi · 19 Mayıs",
+   "v": "A red-and-white sport frame · 19 May"
+  },
+  {
+   "k": "Üçrəngli çərçivə və 1918 lövhəsi · 28 May",
+   "v": "A tricolour frame and a 1918 plate · 28 May"
+  },
+  {
+   "k": "Neon terras stolu, işıqlı kiy və ulduz izi",
+   "v": "A neon terrace table, a glowing cue and a star trail"
+  },
+  {
+   "k": "Qum rəngli stol, dəniz daşları və dalğa çərçivəsi",
+   "v": "A sand-coloured table, sea balls and a wave frame"
+  },
+  {
    "k": "daimi",
    "v": "permanent"
   },

@@ -38,6 +38,7 @@ public sealed class Social
             case "set_place":
                 if (!await _accounts.SetPlace(p, m.country, m.city, ct)) s.Error("bad_place");
                 await shop.SendProfile(s, ct);
+                _lobby.SendEvents(s);   // a country's events open or close with it
                 break;
             case "friends":
                 s.Send(new Msg { t = "friends", data = JsonSerializer.Serialize(await Friends(p, ct), Progress.Json) });

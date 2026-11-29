@@ -157,21 +157,15 @@ public sealed class Wallet
         return Outcome.Ok;
     }
 
-    /// <summary>Whether an event (economy.json "events") is running now, or forced open by Game:OpenEvents.</summary>
-    public bool EventOpen(string id)
-    {
-        if (_o.EventForcedOpen(id)) return true;
-        if (id == null || !_econ.Events.TryGetValue(id, out EventWindow w)) return false;
-        DateTimeOffset now = _time.GetUtcNow();
-        return now >= w.from && now < w.to;
-    }
+    /// <summary>Whether an event (economy.json "events") is running now for this player's country, or forced open by Game:OpenEvents.</summary>
+    public bool EventOpen(string id, Player p) => LiveOps.IsOpen(_econ, _o, id, LiveOps.CountryOf(p), _time.GetUtcNow());
 
     private async Task<Outcome> BuyBundle(Player p, Bundle b, string key, CancellationToken ct)
     {
         if (b.hidden) return Outcome.NotAvailable;
         if (b.availability == "once_per_account") return Outcome.IapOnly;   // real money only: see GrantBundlePurchase
         if (b.priceGold <= 0) return Outcome.NotForSale;
-        if (b.availability == "event" && !EventOpen(b.Event)) return Outcome.NotAvailable;
+        if (b.availability == "event" && !EventOpen(b.Event, p)) return Outcome.NotAvailable;
         if (!GoodKey(key)) return Outcome.NotForSale;
 
         await using var c = await _db.Open(ct);

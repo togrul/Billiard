@@ -379,12 +379,481 @@
     },
     "bundle_baslangic_klubu": {
       "usd": 1.99
+    },
+    "bundle_qa26": {
+      "gold": 690,
+      "list": 990
+    },
+    "bundle_yi27": {
+      "gold": 1190,
+      "list": 1690
+    },
+    "bundle_hm26": {
+      "gold": 290,
+      "list": 420
+    },
+    "bundle_qd27": {
+      "gold": 790,
+      "list": 1120
+    },
+    "bundle_ka27": {
+      "gold": 590,
+      "list": 840
+    },
+    "bundle_rm27": {
+      "gold": 990,
+      "list": 1390
+    },
+    "bundle_rb27": {
+      "gold": 490,
+      "list": 700
+    },
+    "bundle_bg27": {
+      "gold": 590,
+      "list": 840
+    },
+    "bundle_nv27": {
+      "gold": 690,
+      "list": 990
+    },
+    "bundle_bk27": {
+      "gold": 790,
+      "list": 1120
+    },
+    "bundle_ll27": {
+      "gold": 690,
+      "list": 990
+    },
+    "bundle_cb27": {
+      "gold": 390,
+      "list": 560
+    },
+    "bundle_sh27": {
+      "gold": 890,
+      "list": 1260
+    },
+    "bundle_zb27": {
+      "gold": 790,
+      "list": 1120
+    },
+    "bundle_qb27": {
+      "gold": 490,
+      "list": 700
+    },
+    "bundle_gs27": {
+      "gold": 290,
+      "list": 420
+    },
+    "bundle_mg27": {
+      "gold": 290,
+      "list": 420
+    },
+    "bundle_yg27": {
+      "gold": 1190,
+      "list": 1690
+    },
+    "bundle_xs27": {
+      "gold": 790,
+      "list": 1120
     }
   },
   "events": {
+    "qis_axsami": {
+      "from": "2026-12-01T00:00:00+04:00",
+      "to": "2026-12-22T00:00:00+04:00",
+      "name": "Qış axşamı",
+      "nameEn": "Winter Evening",
+      "nameRu": "Зимний вечер",
+      "nameTr": "Kış Akşamı",
+      "theme": "İlk qar, isti lampa işığı, qoz və gümüş",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "play",
+          "tier": 0,
+          "target": 3,
+          "chalk": 120,
+          "xp": 80,
+          "text": "{0} matç oyna"
+        }
+      ]
+    },
+    "yeni_il": {
+      "from": "2026-12-22T00:00:00+04:00",
+      "to": "2027-01-10T00:00:00+04:00",
+      "name": "Yeni il",
+      "nameEn": "New Year",
+      "nameRu": "Новый год",
+      "nameTr": "Yılbaşı",
+      "theme": "Şam ağacı yaşılı, qızılı fişəng, gecə yarısı",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "win",
+          "tier": 1,
+          "target": 2,
+          "chalk": 200,
+          "xp": 120,
+          "text": "{0} matç qazan"
+        },
+        {
+          "kind": "pots",
+          "tier": 0,
+          "target": 20,
+          "chalk": 150,
+          "xp": 100,
+          "text": "{0} daş sal"
+        }
+      ]
+    },
+    "hemreylik": {
+      "from": "2026-12-30T00:00:00+04:00",
+      "to": "2027-01-02T00:00:00+04:00",
+      "name": "Həmrəylik günü",
+      "nameEn": "Solidarity Day",
+      "nameRu": "День солидарности",
+      "nameTr": "Dayanışma Günü",
+      "countries": [
+        "AZ"
+      ],
+      "theme": "31 Dekabr: Dünya Azərbaycanlılarının Həmrəyliyi Günü, üçrəngli bayraq",
+      "tone": "festive"
+    },
+    "qis_duelleri": {
+      "from": "2027-01-10T00:00:00+04:00",
+      "to": "2027-01-19T00:00:00+04:00",
+      "name": "Qış duelləri",
+      "nameEn": "Winter Duels",
+      "nameRu": "Зимние дуэли",
+      "nameTr": "Kış Düelloları",
+      "theme": "9-top həftəsi: buz mavisi, şüşə daşlar",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "ranked_win",
+          "tier": 1,
+          "target": 1,
+          "chalk": 200,
+          "xp": 150,
+          "text": "Reytinqli duel qazan"
+        }
+      ],
+      "cupGame": "9ball"
+    },
+    "klassik_agac": {
+      "from": "2027-01-19T00:00:00+04:00",
+      "to": "2027-02-08T00:00:00+04:00",
+      "name": "Klassik ağac",
+      "nameEn": "Classic Wood",
+      "nameRu": "Классическое дерево",
+      "nameTr": "Klasik Ahşap",
+      "theme": "Qoz, palıd, sakit klub zalı",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "clean_win",
+          "tier": 2,
+          "target": 1,
+          "chalk": 300,
+          "xp": 200,
+          "text": "Faulsuz qələbə qazan"
+        }
+      ]
+    },
+    "huzn_20yanvar": {
+      "from": "2027-01-20T00:00:00+04:00",
+      "to": "2027-01-21T00:00:00+04:00",
+      "name": "20 Yanvar",
+      "nameEn": "20 January",
+      "nameRu": "20 января",
+      "nameTr": "20 Ocak",
+      "countries": [
+        "AZ"
+      ],
+      "theme": "Ümumxalq Hüzn Günü: bayram məzmunu, push və endirim yoxdur",
+      "tone": "quiet"
+    },
+    "ramazan": {
+      "from": "2027-02-08T00:00:00+04:00",
+      "to": "2027-03-09T00:00:00+04:00",
+      "name": "Ramazan axşamları",
+      "nameEn": "Ramadan Evenings",
+      "nameRu": "Вечера Рамадана",
+      "nameTr": "Ramazan Akşamları",
+      "theme": "İftar süfrəsi, fənər işığı, sakit tünd göy və qızılı hilal; axşam kuboku iftardan sonra (21:30)",
+      "tone": "quiet",
+      "quests": [
+        {
+          "kind": "play",
+          "tier": 0,
+          "target": 2,
+          "chalk": 150,
+          "xp": 100,
+          "text": "{0} matç oyna"
+        }
+      ],
+      "cupHour": 21,
+      "cupMinute": 30
+    },
+    "bahar_gelir": {
+      "from": "2027-03-09T00:00:00+04:00",
+      "to": "2027-03-16T00:00:00+04:00",
+      "name": "Bahar gəlir",
+      "nameEn": "Spring Is Coming",
+      "nameRu": "Весна идёт",
+      "nameTr": "Bahar Geliyor",
+      "theme": "İlk çiçəklər, bənövşə; piramida həftəsi",
+      "tone": "calm",
+      "cupGame": "pyramid"
+    },
+    "ramazan_bayrami": {
+      "from": "2027-03-09T00:00:00+04:00",
+      "to": "2027-03-12T00:00:00+03:00",
+      "name": "Ramazan bayramı",
+      "nameEn": "Eid al-Fitr",
+      "nameRu": "Ураза-байрам",
+      "nameTr": "Ramazan Bayramı",
+      "countries": [
+        "AZ",
+        "TR"
+      ],
+      "theme": "Bayram süfrəsi, şirniyyat, ailə; zümrüd və qızılı",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "win",
+          "tier": 0,
+          "target": 1,
+          "chalk": 150,
+          "xp": 100,
+          "text": "{0} matç qazan"
+        }
+      ]
+    },
+    "bahar_kuboku": {
+      "from": "2027-03-16T00:00:00+04:00",
+      "to": "2027-04-12T00:00:00+04:00",
+      "name": "Bahar kuboku",
+      "nameEn": "Spring Cup",
+      "nameRu": "Весенний кубок",
+      "nameTr": "Bahar Kupası",
+      "theme": "Təzə yaşıl mahud, pastel daşlar",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "win",
+          "tier": 1,
+          "target": 2,
+          "chalk": 200,
+          "xp": 120,
+          "text": "{0} matç qazan"
+        }
+      ]
+    },
     "novruz_week": {
-      "from": "2027-03-17T00:00:00Z",
-      "to": "2027-03-24T00:00:00Z"
+      "from": "2027-03-16T00:00:00+04:00",
+      "to": "2027-03-29T00:00:00+04:00",
+      "name": "Novruz",
+      "nameEn": "Novruz",
+      "nameRu": "Новруз",
+      "nameTr": "Nevruz",
+      "countries": [
+        "AZ"
+      ],
+      "theme": "Səməni, tonqal, xonça, nar; Axır çərşənbədən (16 mart) bayram günlərinin sonuna qədər",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "break_pot",
+          "tier": 1,
+          "target": 1,
+          "chalk": 200,
+          "xp": 150,
+          "text": "Qırışda daş sal"
+        },
+        {
+          "kind": "pots",
+          "tier": 1,
+          "target": 25,
+          "chalk": 200,
+          "xp": 150,
+          "text": "{0} daş sal"
+        }
+      ]
+    },
+    "lale": {
+      "from": "2027-04-12T00:00:00+04:00",
+      "to": "2027-05-03T00:00:00+04:00",
+      "name": "Lalə bağı",
+      "nameEn": "Tulip Garden",
+      "nameRu": "Сад тюльпанов",
+      "nameTr": "Lale Bahçesi",
+      "theme": "Aprel lalələri: qırmızı ləçək, yaşıl gövdə",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "two_in_one",
+          "tier": 2,
+          "target": 1,
+          "chalk": 250,
+          "xp": 200,
+          "text": "Bir zərbədə 2 daş sal"
+        }
+      ]
+    },
+    "cocuk_bayrami": {
+      "from": "2027-04-20T00:00:00+03:00",
+      "to": "2027-04-26T00:00:00+03:00",
+      "name": "23 Nisan",
+      "nameEn": "23 April",
+      "nameRu": "23 апреля",
+      "nameTr": "23 Nisan",
+      "countries": [
+        "TR"
+      ],
+      "theme": "Ulusal Egemenlik ve Çocuk Bayramı: uçurtma rəngləri",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "play",
+          "tier": 0,
+          "target": 3,
+          "chalk": 100,
+          "xp": 80,
+          "text": "{0} matç oyna"
+        }
+      ]
+    },
+    "snuker_heftesi": {
+      "from": "2027-05-03T00:00:00+04:00",
+      "to": "2027-05-10T00:00:00+04:00",
+      "name": "Snuker həftəsi",
+      "nameEn": "Snooker Week",
+      "nameRu": "Неделя снукера",
+      "nameTr": "Snooker Haftası",
+      "theme": "Klassik snuker zalı: tünd yaşıl, qırmızı ağac",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "run",
+          "tier": 2,
+          "target": 4,
+          "chalk": 300,
+          "xp": 250,
+          "text": "Bir növbədə {0} daş sal"
+        }
+      ],
+      "cupGame": "snooker"
+    },
+    "zumrud_bag": {
+      "from": "2027-05-10T00:00:00+04:00",
+      "to": "2027-06-01T00:00:00+04:00",
+      "name": "Zümrüd bağ",
+      "nameEn": "Emerald Garden",
+      "nameRu": "Изумрудный сад",
+      "nameTr": "Zümrüt Bahçe",
+      "theme": "May yaşıllığı, gecə bağı, sarmaşıq",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "win",
+          "tier": 1,
+          "target": 2,
+          "chalk": 200,
+          "xp": 120,
+          "text": "{0} matç qazan"
+        }
+      ]
+    },
+    "qurban_bayrami": {
+      "from": "2027-05-15T00:00:00+03:00",
+      "to": "2027-05-20T00:00:00+03:00",
+      "name": "Qurban bayramı",
+      "nameEn": "Eid al-Adha",
+      "nameRu": "Курбан-байрам",
+      "nameTr": "Kurban Bayramı",
+      "countries": [
+        "AZ",
+        "TR"
+      ],
+      "theme": "Paylaşmaq, ailə, bərəkət; ağ və qızılı",
+      "tone": "festive",
+      "quests": [
+        {
+          "kind": "play",
+          "tier": 0,
+          "target": 2,
+          "chalk": 150,
+          "xp": 100,
+          "text": "{0} matç oyna"
+        }
+      ]
+    },
+    "genclik_19mayis": {
+      "from": "2027-05-19T00:00:00+03:00",
+      "to": "2027-05-20T00:00:00+03:00",
+      "name": "19 Mayıs",
+      "nameEn": "19 May",
+      "nameRu": "19 мая",
+      "nameTr": "19 Mayıs",
+      "countries": [
+        "TR"
+      ],
+      "theme": "Atatürk'ü Anma, Gençlik ve Spor Bayramı: qırmızı-ağ idman",
+      "tone": "festive"
+    },
+    "musteqillik_gunu": {
+      "from": "2027-05-27T00:00:00+04:00",
+      "to": "2027-05-30T00:00:00+04:00",
+      "name": "Müstəqillik Günü",
+      "nameEn": "Independence Day",
+      "nameRu": "День независимости",
+      "nameTr": "Bağımsızlık Günü",
+      "countries": [
+        "AZ"
+      ],
+      "theme": "28 May: üçrəngli bayraq, 1918",
+      "tone": "festive"
+    },
+    "yay_gecesi": {
+      "from": "2027-06-01T00:00:00+04:00",
+      "to": "2027-06-21T00:00:00+04:00",
+      "name": "Yay gecəsi",
+      "nameEn": "Summer Night",
+      "nameRu": "Летняя ночь",
+      "nameTr": "Yaz Gecesi",
+      "theme": "Terras, şəhər işıqları, neon",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "streak",
+          "tier": 2,
+          "target": 3,
+          "chalk": 350,
+          "xp": 300,
+          "text": "{0} qələbə dalbadal"
+        }
+      ]
+    },
+    "xezer_sahili": {
+      "from": "2027-06-21T00:00:00+04:00",
+      "to": "2027-07-12T00:00:00+04:00",
+      "name": "Xəzər sahili",
+      "nameEn": "Caspian Shore",
+      "nameRu": "Каспийский берег",
+      "nameTr": "Hazar Kıyısı",
+      "theme": "Qum, dəniz mavisi, gün batımı",
+      "tone": "calm",
+      "quests": [
+        {
+          "kind": "pots",
+          "tier": 1,
+          "target": 25,
+          "chalk": 200,
+          "xp": 150,
+          "text": "{0} daş sal"
+        }
+      ]
     }
   }
 }

@@ -76,6 +76,8 @@ public sealed class QuestDef
     public int chalk { get; set; }
     public int xp { get; set; }
     public string text { get; set; }
+    /// <summary>The LiveOps event that added this quest for the day (null for the pool's own).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string ev { get; set; }
 }
 
 public sealed class QuestRules { public List<QuestDef> pool { get; set; } = new(); }

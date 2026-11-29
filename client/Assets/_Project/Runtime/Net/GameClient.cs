@@ -31,6 +31,7 @@ namespace Kiy
         public readonly string Url;
 
         readonly string _id, _secret, _name;
+        readonly string _country = LiveEvents.CountryGuess();   // on the main thread (PlayerPrefs); for country events
         readonly ConcurrentQueue<Incoming> _in = new ConcurrentQueue<Incoming>();
         readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
         readonly CancellationTokenSource _stop = new CancellationTokenSource();
@@ -61,7 +62,7 @@ namespace Kiy
                         await ws.ConnectAsync(new Uri(Url), connect.Token);
                     }
                     _ws = ws;
-                    await SendRaw(ws, JsonUtility.ToJson(new Msg { t = "login", id = _id, secret = _secret, name = _name }));
+                    await SendRaw(ws, JsonUtility.ToJson(new Msg { t = "login", id = _id, secret = _secret, name = _name, country = _country }));
                     backoff = 1;
                     await ReceiveLoop(ws);
                 }
