@@ -34,6 +34,8 @@ namespace Kiy
 
         static string Colour(int ball) { return Loc.T(SnookerColourNames[Mathf.Clamp(ball - SnookerRules.Yellow, 0, 5)]); }
 
+        static readonly System.Collections.Generic.Dictionary<Label, float> GoalSize = new System.Collections.Generic.Dictionary<Label, float>();
+
         /// <summary>The goal in words, as the kind of puzzle asks it: "Bir zərbə ilə 3-ü sol yan luzaya sal, ağ daş masada qalsın."</summary>
         public static string DailyGoal(DailyShotInfo d, bool rich)
         {
@@ -96,6 +98,12 @@ namespace Kiy
                 goal.text = DailyGoal(d, true);
                 goal.style.whiteSpace = WhiteSpace.Normal;
                 goal.style.width = 266;
+                // the card holds two lines: a longer goal (the weekly trick shots run to three) gets a smaller size
+                string plain = System.Text.RegularExpressions.Regex.Replace(goal.text, "<[^>]+>", "");
+                // (userData belongs to DesignView: the design size is kept aside here)
+                if (!GoalSize.TryGetValue(goal, out float baseSize))
+                    GoalSize.Add(goal, baseSize = goal.style.fontSize.value.value);
+                if (baseSize > 0) goal.style.fontSize = plain.Length > 68 ? baseSize * 0.84f : baseSize;
             }
 
             // the layout on the drawn cloth: the table's metres onto its rectangle (the far end at the top)

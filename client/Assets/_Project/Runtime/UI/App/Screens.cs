@@ -826,9 +826,15 @@ namespace Kiy
             VisualElement pic = card.Q("img");
             if (pic != null)
             {
+                float w = pic.style.width.value.value;
                 pic.style.height = pic.style.height.value.value + Row;
+                // the slice is counted in texture pixels; the picture is drawn at 2-3x, so scale it back to points
+                // (without this the 40px corners come out as 40pt and the frame shrinks inside the card)
+                Texture2D tex = pic.style.backgroundImage.value.texture;
+                float scale = tex != null && w > 0 ? w / tex.width : 1f;
                 pic.style.unitySliceTop = 40; pic.style.unitySliceBottom = 40;
                 pic.style.unitySliceLeft = 40; pic.style.unitySliceRight = 40;
+                pic.style.unitySliceScale = scale;
             }
             // SƏS +46, HESAB +40, the legal card +34, the version line +30: each gap between groups gives up 6px
             int[] ids = { 28, 30, 45, 47, 80, 89 };
