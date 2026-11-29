@@ -64,10 +64,17 @@ namespace Kiy
             _map = new Dictionary<string, string>();
             if (Lang == "az") return;
             var text = Resources.Load<TextAsset>("Locale/" + Lang);
-            if (text == null) return;
+            if (text != null) Add(text, true);
+            // a feature's own words in Locale/<lang>/*.json (the main file wins where both have a word)
+            foreach (TextAsset extra in Resources.LoadAll<TextAsset>("Locale/" + Lang)) if (extra != text) Add(extra, false);
+        }
+
+        static void Add(TextAsset text, bool replace)
+        {
             Table t = JsonUtility.FromJson<Table>(text.text);
             if (t != null && t.entries != null)
-                foreach (Entry e in t.entries) if (!string.IsNullOrEmpty(e.k) && e.v != null) _map[e.k] = e.v;
+                foreach (Entry e in t.entries)
+                    if (!string.IsNullOrEmpty(e.k) && e.v != null && (replace || !_map.ContainsKey(e.k))) _map[e.k] = e.v;
         }
 
         /// <summary>The text in the player's language.</summary>

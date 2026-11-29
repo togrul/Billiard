@@ -25,9 +25,21 @@ namespace Kiy.Core
 
         public static BotDecision Choose(TableSpec table, PhysicsParams p, Ball[] balls, Rules rules, int level, ref Rng rng)
         {
+            return Choose(table, p, balls, rules, BotStyle.ForLevel(level), ref rng);
+        }
+
+        /// <summary>The aiming error, simulated tries, break and safety of one of the three levels (see <see cref="BotStyle"/>).</summary>
+        internal static BotStyle LevelStyle(int level)
+        {
             level = level < 0 ? 0 : (level > 2 ? 2 : level);
+            return new BotStyle { AimError = AimError[level], Verified = Verified[level], BreakPower = 900, BreakSpread = 100, Safety = 0, SafetyPower = 420 };
+        }
+
+        /// <summary>A move by a bot of this style. The level styles play exactly as the levels always did.</summary>
+        public static BotDecision Choose(TableSpec table, PhysicsParams p, Ball[] balls, Rules rules, BotStyle style, ref Rng rng)
+        {
             var decision = new BotDecision();
-            int noise = rng.Range(-AimError[level], AimError[level]);
+            int noise = rng.Range(-style.AimError, style.AimError);
 
             if (rules.BreakShot && rules.Mode == GameMode.Snooker)
             {
@@ -40,7 +52,7 @@ namespace Kiy.Core
             if (rules.BreakShot)
             {
                 FxVec2 toRack = balls[1].Pos - balls[Rack.CueBall].Pos;
-                decision.Shot = new Shot(FxTrig.Atan2(toRack.Y, toRack.X) + noise / 4, 900 + rng.Range(0, 100), 0, 0);
+                decision.Shot = new Shot(FxTrig.Atan2(toRack.Y, toRack.X) + noise / 4, Clamp(style.BreakPower + rng.Range(0, style.BreakSpread)), 0, 0);
                 return decision;
             }
 
@@ -71,10 +83,13 @@ namespace Kiy.Core
 
             Candidate pick = default(Candidate);
             bool found = false;
-            int tries = Verified[level] < list.Count ? Verified[level] : list.Count;
+            int tries = style.Verified < list.Count ? style.Verified : list.Count;
             for (int i = 0; i < tries && !found; i++)
                 if (Pots(table, p, balls, list[i])) { pick = list[i]; found = true; }
-            if (!found && list.Count > 0) { pick = list[0]; found = true; }
+            // no tried idea works: a careful player plays safe instead of hoping (only styles with a safety
+            // habit draw a number here, so the levels use the generator as they always did)
+            bool safe = !found && list.Count > 0 && style.Safety > 0 && rng.Range(0, 99) < style.Safety;
+            if (!found && list.Count > 0 && !safe) { pick = list[0]; found = true; }
 
             if (!found)
             {
@@ -104,7 +119,7 @@ namespace Kiy.Core
                         if (dk < bestP) { bestP = dk; safetyCall = k + 1; }
                     }
                 }
-                decision.Shot = new Shot(FxTrig.Atan2(to.Y, to.X) + noise, 420, 0, 0, from, safetyCall);
+                decision.Shot = new Shot(FxTrig.Atan2(to.Y, to.X) + noise, safe ? Clamp(style.SafetyPower) : 420, 0, 0, from, safetyCall);
                 return decision;
             }
 
@@ -115,6 +130,8 @@ namespace Kiy.Core
             decision.Shot = new Shot(pick.Angle + noise, pick.Power, 0, 0, pick.Striker, call);
             return decision;
         }
+
+        private static int Clamp(int power) { return power < 1 ? 1 : (power > 1000 ? 1000 : power); }
 
         private static void Collect(TableSpec table, PhysicsParams p, Ball[] balls, Rules rules, int striker, FxVec2 cue, bool place, List<Candidate> list)
         {

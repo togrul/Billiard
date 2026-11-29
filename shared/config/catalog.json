@@ -3637,6 +3637,178 @@
         "liveops:xezer_sahili"
       ],
       "requires": []
+    },
+    {
+      "id": "table_icerisheher",
+      "type": "table",
+      "slot": "table",
+      "name": "İçərişəhər",
+      "nameEn": "Old City",
+      "rarity": "rare",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_baku",
+        "not_for_sale"
+      ],
+      "requires": [],
+      "felt": "#2F4A33",
+      "rail": "walnut_brass",
+      "pocketRing": "brass",
+      "diamonds": "gold",
+      "feltPattern": "",
+      "emblem": "K_monogram_faint",
+      "glow": ""
+    },
+    {
+      "id": "cue_gence_xalisi",
+      "type": "cue",
+      "slot": "cue",
+      "name": "Gəncə Xalısı",
+      "nameEn": "Ganja Carpet",
+      "rarity": "epic",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_gence",
+        "not_for_sale"
+      ],
+      "requires": [],
+      "forearm": "#7A1E26",
+      "wrap": "#1B1B1D",
+      "butt": "#3A1A10",
+      "accent": "#E3BC6A",
+      "shaft": "maple",
+      "joint": "gold",
+      "pattern": "carpet_border_stripes",
+      "glow": ""
+    },
+    {
+      "id": "table_seki_sebekesi",
+      "type": "table",
+      "slot": "table",
+      "name": "Şəki Şəbəkəsi",
+      "nameEn": "Shaki Lattice",
+      "rarity": "epic",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_seki",
+        "not_for_sale"
+      ],
+      "requires": [],
+      "felt": "#1E3F73",
+      "rail": "mahogany",
+      "pocketRing": "rose_gold",
+      "diamonds": "pearl",
+      "feltPattern": "soft_waves",
+      "emblem": "",
+      "glow": ""
+    },
+    {
+      "id": "cue_lenkeran_cayi",
+      "type": "cue",
+      "slot": "cue",
+      "name": "Lənkəran Çayı",
+      "nameEn": "Lankaran Tea",
+      "rarity": "epic",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_lenkeran",
+        "not_for_sale"
+      ],
+      "requires": [],
+      "forearm": "#2E5A2A",
+      "wrap": "#0F1E12",
+      "butt": "#1A2E16",
+      "accent": "#8ED9CF",
+      "shaft": "maple",
+      "joint": "emerald_ring",
+      "pattern": "diagonal_waves",
+      "glow": ""
+    },
+    {
+      "id": "table_duzdag",
+      "type": "table",
+      "slot": "table",
+      "name": "Duzdağ",
+      "nameEn": "Salt Mountain",
+      "rarity": "legendary",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_naxcivan",
+        "not_for_sale"
+      ],
+      "requires": [],
+      "felt": "#6B4E3A",
+      "rail": "white_oak",
+      "pocketRing": "chrome",
+      "diamonds": "pearl",
+      "feltPattern": "",
+      "emblem": "gold_K_emblem",
+      "glow": ""
+    },
+    {
+      "id": "cue_bogazici",
+      "type": "cue",
+      "slot": "cue",
+      "name": "Boğaziçi",
+      "nameEn": "Bosphorus",
+      "rarity": "mythic",
+      "acquisition": "earned",
+      "isDefault": false,
+      "free": false,
+      "earnOnly": true,
+      "bundleOnly": false,
+      "pack": "",
+      "limited": 0,
+      "numbered": false,
+      "tags": [
+        "source:tour_istanbul",
+        "not_for_sale",
+        "glow:#E3BC6A"
+      ],
+      "requires": [],
+      "forearm": "#0E2A40",
+      "wrap": "#141416",
+      "butt": "#2A0E10",
+      "accent": "#E3BC6A",
+      "shaft": "maple",
+      "joint": "gold",
+      "pattern": "engraved_gold",
+      "glow": "#E3BC6A"
     }
   ],
   "bundles": [
@@ -4747,6 +4919,52 @@
     {
       "id": "bundle_baslangic_klubu",
       "desc": "İlk alış üçün · ilk gündən fərqli görün"
+    },
+    {
+      "id": "table_icerisheher",
+      "specs": [
+        "Mahud|Zeytun yaşılı",
+        "Bort|Qoz, pirinc haşiyə",
+        "Yalnız|Bakı turu · İçərişəhər"
+      ]
+    },
+    {
+      "id": "cue_gence_xalisi",
+      "specs": [
+        "Naxış|Gəncə xalçasının haşiyəsi",
+        "Yalnız|Bakı turu · Gəncə"
+      ]
+    },
+    {
+      "id": "table_seki_sebekesi",
+      "specs": [
+        "Mahud|Şəbəkə mavisi, yumşaq dalğalar",
+        "Luza|Qızılgül",
+        "Yalnız|Bakı turu · Şəki"
+      ]
+    },
+    {
+      "id": "cue_lenkeran_cayi",
+      "specs": [
+        "Naxış|Çay plantasiyası dalğaları",
+        "Birləşmə|Zümrüd halqa",
+        "Yalnız|Bakı turu · Lənkəran"
+      ]
+    },
+    {
+      "id": "table_duzdag",
+      "specs": [
+        "Mahud|Duz dağı qəhvəyisi",
+        "Bort|Ağ palıd",
+        "Yalnız|Bakı turu · Naxçıvan"
+      ]
+    },
+    {
+      "id": "cue_bogazici",
+      "specs": [
+        "Naxış|Həkk olunmuş qızıl, Boğaz gecəsi",
+        "Yalnız|Bakı turu · İstanbul finalı"
+      ]
     }
   ]
 }

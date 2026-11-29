@@ -38,8 +38,8 @@ public class CosmeticsTests
     {
         using var host = new TestHost();
         Economy econ = host.Get<Economy>();
-        // the handoff's 97, the 14 animated avatars and frames (docs/design/kiy-animated), the "Dost" nameplate (referral); LiveOps calendar items aside (LiveOpsCalendarTests)
-        Assert.Equal(112, econ.Items.Values.Count(i => !i.tags.Any(t => t.StartsWith("liveops:"))));
+        // the handoff's 97, the 14 animated avatars and frames (docs/design/kiy-animated), the "Dost" nameplate (referral), 6 Bakı turu venue prizes; LiveOps calendar items aside (LiveOpsCalendarTests)
+        Assert.Equal(118, econ.Items.Values.Count(i => !i.tags.Any(t => t.StartsWith("liveops:"))));
         Assert.Equal(6, econ.Bundles.Values.Count(b => b.availability != "event" || b.id == "bundle_novruz"));
         Assert.Equal(4, econ.DefaultEmotes.Count);
         foreach (string slot in Economy.DefaultedSlots) Assert.Single(econ.Items.Values, i => i.slot == slot && i.isDefault);

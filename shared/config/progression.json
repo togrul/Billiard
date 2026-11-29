@@ -902,5 +902,16 @@
     "_comment": "A player's first online matches: fewer than 'matches' played (any kind) means the ranked queue pairs them only with other new players, and when none is waiting, after the usual wait, with the weakest practice bot (level botLevel, 0 = weakest), still labelled as a practice opponent. Beating a bot never moves rating.",
     "matches": 3,
     "botLevel": 0
+  },
+  "tour": {
+    "_comment": "Bakı turu: a single-player career against named bots (venues and masters in Kiy.Core TourCatalog), played offline. A venue opens once the player's stars in the whole tour reach unlockStars. Each master pays chalk the first time it is beaten and threeStarChalk the first time it is beaten with three stars; beating every master of a venue gives its item once. Paid when the phone is online and the server has replayed the match from its seed (docs/TOUR.md).",
+    "venues": [
+      { "id": "baku", "unlockStars": 0, "chalk": 60, "threeStarChalk": 30, "item": "table_icerisheher" },
+      { "id": "gence", "unlockStars": 6, "chalk": 80, "threeStarChalk": 40, "item": "cue_gence_xalisi" },
+      { "id": "seki", "unlockStars": 13, "chalk": 100, "threeStarChalk": 50, "item": "table_seki_sebekesi" },
+      { "id": "lenkeran", "unlockStars": 20, "chalk": 120, "threeStarChalk": 60, "item": "cue_lenkeran_cayi" },
+      { "id": "naxcivan", "unlockStars": 28, "chalk": 150, "threeStarChalk": 75, "item": "table_duzdag" },
+      { "id": "istanbul", "unlockStars": 36, "chalk": 200, "threeStarChalk": 100, "item": "cue_bogazici" }
+    ]
   }
 }

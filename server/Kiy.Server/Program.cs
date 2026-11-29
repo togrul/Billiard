@@ -27,6 +27,7 @@ builder.Services.AddSingleton<Shop>();
 builder.Services.AddSingleton<Social>();
 builder.Services.AddSingleton<DailyShots>();
 builder.Services.AddSingleton<WeeklyShots>();
+builder.Services.AddSingleton<Tour>();
 builder.Services.AddSingleton<Analytics>();
 builder.Services.AddSingleton<Crashes>();
 builder.Services.AddSingleton<Content>();
@@ -102,7 +103,7 @@ app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier 
 }).RequireRateLimiting(Limits.Store);
 
 // One WebSocket per device. The first message must be login (id + secret the device made up).
-app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, WeeklyShots weeklyShots, Analytics analytics, Crashes crashes, Shares shares, GhostDuels ghosts, Community community, Push push, Progress progress, GameOptions options, LimitOptions limits, TimeProvider time, ILogger<Program> log) =>
+app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, WeeklyShots weeklyShots, Tour tour, Analytics analytics, Crashes crashes, Shares shares, GhostDuels ghosts, Community community, Push push, Progress progress, GameOptions options, LimitOptions limits, TimeProvider time, ILogger<Program> log) =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
     using WebSocket ws = await ctx.WebSockets.AcceptWebSocketAsync();
@@ -166,6 +167,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
                 else if (Social.Messages.Contains(m.t)) await social.Handle(session, m, ct, shop);
                 else if (DailyShots.Messages.Contains(m.t)) await dailyShots.Handle(session, m, ct, shop);
                 else if (WeeklyShots.Messages.Contains(m.t)) await weeklyShots.Handle(session, m, ct);
+                else if (Tour.Messages.Contains(m.t)) await tour.Handle(session, m, ct, shop);
                 else if (Analytics.Messages.Contains(m.t)) await analytics.Handle(session, m, ct);
                 else if (Crashes.Messages.Contains(m.t)) await crashes.Handle(session, m, ct);
                 else if (Shares.Messages.Contains(m.t)) await shares.Handle(session, m, ct);
