@@ -50,6 +50,7 @@ builder.Services.AddHostedService<CupWriter>();
 builder.Services.AddHostedService<FriendWriter>();
 builder.Services.AddHostedService<GrandPrixPayer>();
 builder.Services.AddHostedService<WeeklyShotCloser>();
+builder.Services.AddHostedService<ClubWeekCloser>();
 builder.Services.AddSingleton<SeasonCloser>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<SeasonCloser>());
 builder.Services.AddHostedService<GoogleRefundPoller>();

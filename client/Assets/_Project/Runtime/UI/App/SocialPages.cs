@@ -128,6 +128,7 @@ namespace Kiy
                 var sorted = new List<MemberInfo>(c.members);
                 sorted.Sort((a, b) => b.rating.CompareTo(a.rating));
                 foreach (MemberInfo m in sorted) body.Add(MemberRow(++rank, m));
+                if (c.week != null) WeekLeague(body, c.week);   // the club weekly league
                 body.Add(ClubFeedView.Section(_send));   // what the members did, newest first
 
                 VisualElement leave = Kit.Button(Loc.T("Klubdan çıx"), "dark", () =>
@@ -185,6 +186,30 @@ namespace Kiy
             Kit.Abs(j, 18, 100, 314);
             join.Add(j);
             body.Add(join);
+        }
+
+        /// <summary>The club weekly league: this club's points and place, then the top clubs (members' wins score; the result goes to the feed).</summary>
+        static void WeekLeague(VisualElement body, ClubWeekInfo w)
+        {
+            body.Add(Section(Loc.T("Həftəlik liqa")));
+            string line = w.place > 0 ? Loc.F("{0} xal · {1}. yer", w.points, w.place) : Loc.T("Bu həftə hələ xal yoxdur: üzvlərin qələbələri klubuna xal gətirir");
+            Label mine = Kit.Text(line, 13, Tokens.TextMuted, Kit.Inter(600));
+            mine.style.marginBottom = 6; mine.style.whiteSpace = WhiteSpace.Normal;
+            body.Add(mine);
+            foreach (ClubWeekRow r in w.top)
+            {
+                var row = Kit.Row();
+                row.style.height = 40;
+                row.style.borderBottomWidth = 1; row.style.borderBottomColor = Tokens.Hairline;
+                Label place = Kit.Text(r.place.ToString(), 14, r.place <= 3 ? Tokens.GoldText : Tokens.TextMuted, Kit.Inter(800));
+                place.style.width = 30;
+                row.Add(place);
+                Label n = Kit.Text(r.name, 15, r.mine ? Tokens.GoldText : Tokens.Ivory, Kit.Inter(700));
+                n.style.flexGrow = 1;
+                row.Add(n);
+                row.Add(Kit.Text(Screens.Num(r.points), 15, Tokens.Ivory, Kit.Inter(700)));
+                body.Add(row);
+            }
         }
 
         static VisualElement MemberRow(int rank, MemberInfo m)

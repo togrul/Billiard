@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Kiy.Core;
 using Kiy.Server;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Xunit;
 
@@ -203,6 +204,60 @@ public class CommunityTests
         Assert.Equal("Ali", cup.name);
         // the one who left sees no club feed
         Assert.Empty(Feed(await Ask(b, new Msg { t = "club_feed" }, "club_feed")).items);
+    }
+
+    [Fact]
+    public async Task The_club_week_ranks_clubs_by_members_wins_writes_the_feed_and_pays_only_by_config_once()
+    {
+        using var host = new TestHost();
+        var rules = host.Get<Progression>();
+        Assert.Empty(rules.ClubWeek.prizes);   // shipped config: no rewards
+        rules.ClubWeek.winPoints = new() { ["ranked"] = 3, ["cup"] = 2 };
+        rules.ClubWeek.prizes = new() { new PlacePrize { place = 1, chalk = 40 }, new PlacePrize { place = 2 } };
+        foreach (var (id, name) in new[] { ("cw-a", "Ali"), ("cw-b", "Banu"), ("cw-c", "Cavid"), ("cw-d", "Dilan") })
+            await (await host.Ready(id, name)).c.DisposeAsync();
+        var social = host.Get<Social>();
+        Player pa = await Player(host, "cw-a"), pb = await Player(host, "cw-b"), pc = await Player(host, "cw-c"), pd = await Player(host, "cw-d");
+        Assert.Null(await social.CreateClub(pa, "Qızıl Kiy"));
+        Assert.Null(await social.JoinClub(pb, (await social.Club(pa)).code));
+        Assert.Null(await social.CreateClub(pc, "Mavi Top"));
+
+        await Played(host, pa, "cw1", "x", MatchKind.Ranked, won: true);    // +3
+        await Played(host, pb, "cw2", "x", MatchKind.Ranked, won: true);    // +3
+        await Played(host, pb, "cw2", "x", MatchKind.Ranked, won: true);    // the same match again: nothing
+        await Played(host, pb, "cw3", "x", MatchKind.Friend, won: true);    // friend games bring nothing
+        await Played(host, pa, "cw4", "x", MatchKind.Ranked, won: false);   // a loss brings nothing
+        await Played(host, pc, "cw5", "x", MatchKind.Cup, won: true);       // +2
+        await Played(host, pd, "cw6", "x", MatchKind.Ranked, won: true);    // no club
+
+        ClubWeekDto w = (await social.Club(pa)).week;
+        Assert.Equal((6, 2, 1, 2), (w.points, w.wins, w.place, w.clubs));
+        Assert.Equal(new[] { "Qızıl Kiy", "Mavi Top" }, w.top.Select(r => r.name));
+        Assert.True(w.top[0].mine);
+        Assert.Equal(2, (await social.Club(pc)).week.place);
+        long before = await Scalar(host, "SELECT coalesce(sum(balance), 0) FROM wallets WHERE currency = 'chalk' AND player_id = 'cw-b'");
+
+        var closer = host.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<ClubWeekCloser>().Single();
+        await closer.Run();
+        Assert.Equal(0, await Scalar(host, "SELECT count(*) FROM club_week_paid"));   // still running
+        host.Time.Advance(TimeSpan.FromHours(32));   // Monday, Baku time
+        await Task.WhenAll(closer.Run(), closer.Run());
+        await closer.Run();
+
+        Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM club_week_paid WHERE clubs = 2"));
+        var a = await host.Ready("cw-a", "Ali");
+        await using var _a = a.c;
+        ClubFeedDto feed = Feed(await Ask(a.c, new Msg { t = "club_feed" }, "club_feed"));
+        FeedItemDto week = feed.items.First();
+        Assert.Equal("club_week", week.kind);
+        Assert.Equal(new[] { "1" }, week.args);
+        Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM club_feed WHERE kind = 'club_week' AND args = ARRAY['2']"));
+        // place 1: each member's chalk once; place 2: an empty prize, nothing
+        Assert.Equal(before + 40, await Scalar(host, "SELECT coalesce(sum(balance), 0) FROM wallets WHERE currency = 'chalk' AND player_id = 'cw-b'"));
+        Assert.Equal(2, await Scalar(host, "SELECT count(*) FROM ledger WHERE idem_key LIKE 'clubweek:%:chalk'"));
+        Assert.Equal(0, await Scalar(host, "SELECT count(*) FROM ledger WHERE idem_key LIKE 'clubweek:%:cw-c:%'"));
+        // the new week starts empty
+        Assert.Equal((0, 0), ((await social.Club(pa)).week.points, (await social.Club(pa)).week.place));
     }
 
     [Fact]

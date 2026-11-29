@@ -515,6 +515,32 @@ public sealed class Db
         CREATE INDEX vip_subscriptions_player ON vip_subscriptions (player_id, expires_at DESC);
         CREATE INDEX vip_subscriptions_expiry ON vip_subscriptions (expires_at) WHERE state <> 'refunded';
         """,
+        // 22: server-issued tour seeds (Tour.cs: one open seed per player and master, used up by a verified win) and the
+        // club weekly league (ClubWeek.cs: points per club and week from members' wins, a paid mark per closed week)
+        """
+        CREATE TABLE tour_seeds (
+            player_id  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            master     text NOT NULL,
+            seed       bigint NOT NULL,
+            issued_at  timestamptz NOT NULL DEFAULT now(),
+            used_at    timestamptz,
+            PRIMARY KEY (player_id, master, seed)
+        );
+        CREATE UNIQUE INDEX tour_seeds_open ON tour_seeds (player_id, master) WHERE used_at IS NULL;
+        CREATE TABLE club_week_points (
+            week       text NOT NULL,
+            club_id    bigint NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+            points     int NOT NULL DEFAULT 0,
+            wins       int NOT NULL DEFAULT 0,
+            PRIMARY KEY (week, club_id)
+        );
+        CREATE INDEX club_week_points_rank ON club_week_points (week, points DESC);
+        CREATE TABLE club_week_paid (
+            week       text PRIMARY KEY,
+            clubs      int NOT NULL DEFAULT 0,
+            at         timestamptz NOT NULL DEFAULT now()
+        );
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

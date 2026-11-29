@@ -27,6 +27,9 @@ namespace Kiy
 
     [Serializable] public sealed class TourMasterInfo { public string id; public int stars; }
 
+    /// <summary>The rack seed the server issued for the next match against a master (hex).</summary>
+    [Serializable] public sealed class TourSeedInfo { public string master, key; }
+
     /// <summary>The server's "tour" message (TourDto): its stars per master and, after a claim, what it came to.</summary>
     [Serializable]
     public sealed class TourInfo
@@ -34,6 +37,7 @@ namespace Kiy
         public TourMasterInfo[] masters = new TourMasterInfo[0];
         public int stars;
         public string[] open = new string[0];
+        public TourSeedInfo[] seeds = new TourSeedInfo[0];
         public string result, key, master, item;
         public int claimStars, reward;
     }
@@ -44,6 +48,8 @@ namespace Kiy
         public string[] ids = new string[0];
         public int[] stars = new int[0];
         public TourClaim[] pending = new TourClaim[0];
+        public TourSeedInfo[] seeds = new TourSeedInfo[0];   // the server's seeds not played to a win yet
+        public string[] spent = new string[0];               // seeds a win here used up (the server may still list them until the claim)
     }
 
     /// <summary>
@@ -90,6 +96,8 @@ namespace Kiy
             catch (ArgumentException) { _local = null; }
             if (_local == null) _local = new TourLocal();
             if (_local.pending == null) _local.pending = new TourClaim[0];
+            if (_local.seeds == null) _local.seeds = new TourSeedInfo[0];
+            if (_local.spent == null) _local.spent = new string[0];
             _best.Clear();
             for (int i = 0; _local.ids != null && i < _local.ids.Length && i < _local.stars.Length; i++) _best[_local.ids[i]] = _local.stars[i];
         }
@@ -134,6 +142,24 @@ namespace Kiy
 
         public static TourClaim[] Pending { get { Load(); return _local.pending; } }
 
+        /// <summary>The server's seed for the next match against this master (null: none here yet, the match cannot be claimed).</summary>
+        public static string SeedFor(string master)
+        {
+            Load();
+            foreach (TourSeedInfo s in _local.seeds) if (s != null && s.master == master && Array.IndexOf(_local.spent, s.key) < 0) return s.key;
+            return null;
+        }
+
+        static void Spend(string key)
+        {
+            var spent = new List<string>(_local.spent) { key };
+            if (spent.Count > 64) spent.RemoveRange(0, spent.Count - 64);
+            _local.spent = spent.ToArray();
+            var seeds = new List<TourSeedInfo>();
+            foreach (TourSeedInfo s in _local.seeds) if (s != null && s.key != key) seeds.Add(s);
+            _local.seeds = seeds.ToArray();
+        }
+
         /// <summary>A finished match: its stars count at once; a win is kept to be claimed.</summary>
         public static void Record(TourMaster master, int stars, TourClaim claim)
         {
@@ -143,6 +169,7 @@ namespace Kiy
             {
                 var list = new List<TourClaim>(_local.pending) { claim };
                 _local.pending = list.ToArray();
+                Spend(claim.key);   // the next match against this master waits for the server's next seed
             }
             Save();
         }
@@ -154,6 +181,13 @@ namespace Kiy
             if (info.masters != null)
                 foreach (TourMasterInfo m in info.masters)
                     if (m != null && !string.IsNullOrEmpty(m.id) && m.stars > Best(m.id)) _best[m.id] = m.stars;
+            // the server's seeds (a seed a win here already used is not played again)
+            if (info.seeds != null && info.seeds.Length > 0)
+            {
+                var seeds = new List<TourSeedInfo>();
+                foreach (TourSeedInfo s in info.seeds) if (s != null && !string.IsNullOrEmpty(s.key) && Array.IndexOf(_local.spent, s.key) < 0) seeds.Add(s);
+                _local.seeds = seeds.ToArray();
+            }
             // every answer is final (paid, already paid, refused or not open on the server): it is not sent again
             if (!string.IsNullOrEmpty(info.result) && info.result != "" && !string.IsNullOrEmpty(info.key))
             {

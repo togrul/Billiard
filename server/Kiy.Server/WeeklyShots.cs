@@ -19,6 +19,9 @@ public sealed class WeeklyShotRules
     public List<PlacePrize> prizes { get; set; } = new();
     /// <summary>Rows a leaderboard sends.</summary>
     public int boardSize { get; set; } = 50;
+    /// <summary>The push sent to the prize winners when the week closes ({0} = the place).</summary>
+    public string pushTitle { get; set; } = "Həftənin zərbəsi";
+    public string pushBody { get; set; } = "Həftənin zərbəsində {0}. yeri tutdun! Mükafatın hesabındadır.";
 }
 
 /// <summary>"Həftənin zərbəsi" as the phone shows it (data of a "wshot" message). The layout fields are DailyShotDto's.</summary>
@@ -319,7 +322,10 @@ public sealed class WeeklyShots
     /// The weekly_shot_paid row, inserted first in the same transaction, makes a second server (or a second pass) wait
     /// and then do nothing; each payment also carries its own ledger key ("wshot:week:player:..."), as Wallet requires.
     /// </summary>
-    public async Task<int?> PayWeek(string week, CancellationToken ct = default)
+    public async Task<int?> PayWeek(string week, CancellationToken ct = default) => await PayWeek(week, null, ct);
+
+    /// <param name="winners">filled with the players who won a place prize and their place (only when this call paid the week)</param>
+    public async Task<int?> PayWeek(string week, List<(string player, int place)> winners, CancellationToken ct = default)
     {
         if (string.CompareOrdinal(week, CurrentWeek) >= 0) return null;
         await using var c = await _db.Open(ct);
@@ -347,6 +353,7 @@ public sealed class WeeklyShots
             bool first = await Wallet.Post(c, tx, player, "chalk", 0, "weekly_shot", key + ":prize", false, ct) != null;
             if (prize != null && first)
             {
+                if (prize.trophy || prize.item != null || prize.gold > 0 || prize.chalk > 0) winners?.Add((player, place));
                 chalk += prize.chalk;
                 if (prize.item != null && _econ.Items.TryGetValue(prize.item, out CatalogItem it))
                 {
@@ -396,17 +403,28 @@ public sealed class WeeklyShots
 public sealed class WeeklyShotCloser : BackgroundService
 {
     private readonly WeeklyShots _shots;
+    private readonly Push _push;
+    private readonly Progression _rules;
     private readonly ILogger<WeeklyShotCloser> _log;
 
-    public WeeklyShotCloser(WeeklyShots shots, ILogger<WeeklyShotCloser> log) { _shots = shots; _log = log; }
+    public WeeklyShotCloser(WeeklyShots shots, Push push, Progression rules, ILogger<WeeklyShotCloser> log) { _shots = shots; _push = push; _rules = rules; _log = log; }
 
     /// <summary>One pass (also for tests): pays every finished, unpaid week.</summary>
     public async Task Run(CancellationToken ct = default)
     {
         foreach (string week in await _shots.UnpaidWeeks(ct))
         {
-            int? paid = await _shots.PayWeek(week, ct);
-            if (paid >= 0) _log.LogInformation("weekly shot {Week}: paid {Count} solvers", week, paid);
+            var winners = new List<(string player, int place)>();
+            int? paid = await _shots.PayWeek(week, winners, ct);
+            if (paid < 0) continue;
+            _log.LogInformation("weekly shot {Week}: paid {Count} solvers", week, paid);
+            // the prize winners hear of it (only the server that paid the week sends: a second pass gets -1 above)
+            WeeklyShotRules rules = _rules.WeeklyShot;
+            foreach (var w in winners)
+            {
+                try { await _push.Send(new[] { w.player }, rules.pushTitle, string.Format(CultureInfo.InvariantCulture, rules.pushBody, w.place), ct); }
+                catch (Exception e) when (e is not OperationCanceledException) { _log.LogWarning(e, "weekly shot push to {Player} failed", w.player); }
+            }
         }
     }
 

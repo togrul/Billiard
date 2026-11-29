@@ -19,7 +19,10 @@ namespace Kiy
     [Serializable] public sealed class LiveRoom { public string id, name0, name1, kind, face0, face1; public int rating0, rating1, round, spectators; }
     [Serializable] public sealed class LiveList { public LiveRoom[] rooms = new LiveRoom[0]; }
     [Serializable] public sealed class MemberInfo { public string name, avatar, frame, handle; public int rating; public bool online; }
-    [Serializable] public sealed class ClubInfo { public string name, code; public bool owner; public MemberInfo[] members = new MemberInfo[0]; }
+    [Serializable] public sealed class ClubInfo { public string name, code; public bool owner; public MemberInfo[] members = new MemberInfo[0]; public ClubWeekInfo week; }
+    /// <summary>The club weekly league (ClubWeekDto): this club's points and place now, and the top of the table.</summary>
+    [Serializable] public sealed class ClubWeekInfo { public string week; public int secondsLeft, points, wins, place, clubs; public ClubWeekRow[] top = new ClubWeekRow[0]; }
+    [Serializable] public sealed class ClubWeekRow { public int place, points; public string name; public bool mine; }
     [Serializable] public sealed class GpInfo { public bool open; public int secondsLeft, points, played, rank, players, countBest, finalIn = -1, finalSize; public string game = "8ball"; }
     [Serializable] public sealed class RewardInfo { public int level, chalk, gold; public string item; }
     [Serializable] public sealed class UnlockInfo { public string id, name, text; public int tier, at, chalk, gold; }

@@ -84,7 +84,7 @@ public sealed class VisitDto
     public string[] loadout = Array.Empty<string>();
 }
 public sealed class FriendsDto { public PersonDto[] friends = Array.Empty<PersonDto>(); }
-public sealed class ClubDto { public string name, code; public bool owner; public int maxMembers; public PersonDto[] members = Array.Empty<PersonDto>(); }
+public sealed class ClubDto { public string name, code; public bool owner; public int maxMembers; public PersonDto[] members = Array.Empty<PersonDto>(); public ClubWeekDto week; }
 public sealed class LiveRoomDto { public string id, name0, name1, kind, face0, face1, game; public int rating0, rating1, round, spectators; }   // face: "avatar|frame"
 public sealed class LiveDto { public LiveRoomDto[] rooms = Array.Empty<LiveRoomDto>(); }
 
@@ -224,6 +224,7 @@ public sealed partial class Progress
             && _econ.LeagueOf(p.Rating) is League promoted && promoted != _econ.LeagueOf(p.Rating - ratingDelta))
             await ClubFeed.Add(c, tx, _rules, p.Id, "promo", ct, promoted.id, promoted.name);
         if (r.Opponent != null && r.Kind != MatchKind.Practice) await Community.OnMatch(c, tx, _econ, _rules, p.Id, ct);
+        if (r.Won) await ClubWeek.AddWin(c, tx, _rules, p.Id, r.Kind, Now, ct);   // the club weekly league
         await tx.CommitAsync(ct);
         return report;
     }

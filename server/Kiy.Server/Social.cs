@@ -167,13 +167,16 @@ public sealed class Social
     {
         await using var c = await _db.Open(ct);
         var dto = new ClubDto { maxMembers = _rules.Clubs.maxMembers };
-        await using (var cmd = new NpgsqlCommand("SELECT cl.name, cl.code, cl.owner FROM club_members m JOIN clubs cl ON cl.id = m.club_id WHERE m.player_id = $1", c))
+        long clubId;
+        await using (var cmd = new NpgsqlCommand("SELECT cl.name, cl.code, cl.owner, cl.id FROM club_members m JOIN clubs cl ON cl.id = m.club_id WHERE m.player_id = $1", c))
         {
             cmd.Parameters.AddWithValue(p.Id);
             await using var rd = await cmd.ExecuteReaderAsync(ct);
             if (!await rd.ReadAsync(ct)) return null;
             dto.name = rd.GetString(0); dto.code = rd.GetString(1); dto.owner = !rd.IsDBNull(2) && rd.GetString(2) == p.Id;
+            clubId = rd.GetInt64(3);
         }
+        dto.week = await ClubWeek.Standing(c, _rules, clubId, _time.GetUtcNow(), ct);   // the club weekly league
         var members = await People(c, """
             SELECT o.id, o.name, o.rating FROM club_members m JOIN players o ON o.id = m.player_id
             WHERE m.club_id = (SELECT club_id FROM club_members WHERE player_id = $1)

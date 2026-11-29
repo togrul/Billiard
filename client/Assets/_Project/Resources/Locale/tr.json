@@ -5055,6 +5055,18 @@
   {
    "k": "Aprel VIP lövhəsi. Səndə həmişəlik qalır.",
    "v": "Nisan VIP levhası. Sonsuza dek senin."
+  },
+  {
+   "k": "Həftəlik liqa",
+   "v": "Haftalık lig"
+  },
+  {
+   "k": "{0} xal · {1}. yer",
+   "v": "{0} puan · {1}. sıra"
+  },
+  {
+   "k": "Bu həftə hələ xal yoxdur: üzvlərin qələbələri klubuna xal gətirir",
+   "v": "Bu hafta henüz puan yok: üyelerin galibiyetleri kulübe puan kazandırır"
   }
  ]
 }

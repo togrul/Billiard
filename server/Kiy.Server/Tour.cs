@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Kiy.Core;
 using Kiy.Server.Data;
@@ -30,14 +31,22 @@ public sealed class TourMasterDto
     public int stars;
 }
 
+/// <summary>The rack seed the server issued for a master: the next match against them is played from it.</summary>
+public sealed class TourSeedDto
+{
+    public string master;
+    public string key;     // the seed in hex (16 digits), as a claim sends it back
+}
+
 /// <summary>The tour for one player (data of a "tour" message), and after a claim what it came to.</summary>
 public sealed class TourDto
 {
     public TourMasterDto[] masters = Array.Empty<TourMasterDto>();
     public int stars;                       // all masters' best stars together
     public string[] open = Array.Empty<string>();   // venues open to this player
+    public TourSeedDto[] seeds = Array.Empty<TourSeedDto>();   // the seed of the next match against each master of an open venue
     // after a tour_claim (empty otherwise)
-    public string result = "";              // "ok", "dup" (this match was claimed before), "invalid", "locked", "bad"
+    public string result = "";              // "ok", "dup" (this match was claimed before), "unknown" (a seed the server did not issue), "invalid", "locked", "bad"
     public string key = "";                 // the claim's seed, as sent
     public string master = "";
     public int claimStars;                  // what the server's replay gave
@@ -46,6 +55,11 @@ public sealed class TourDto
 }
 
 /// <summary>
+/// Seeds: the server chooses every rack (tour_seeds). Each player has one open seed per master, issued with the tour state
+/// ("tour", or "tour_seed" before a match) and the same until a verified win against that master uses it up; then the
+/// next one is issued. Asking again, losing, or sending a claim the replay does not bear out leaves the seed as it is, so
+/// rerolling for an easy rack is impossible. A claim with a seed the server did not issue gets "unknown", one with a used
+/// seed "dup".
 /// "Bakı turu": a single-player career against bots that works offline (Kiy.Core <see cref="TourCatalog"/>). The phone plays
 /// the whole match itself and keeps the player's strokes; once online it claims each match (tour_claim: code = master,
 /// key = seed in hex, data = the strokes, winner and s0 = the result and stars the phone saw). The bot's strokes follow from
@@ -57,7 +71,7 @@ public sealed class TourDto
 /// </summary>
 public sealed class Tour
 {
-    public static readonly HashSet<string> Messages = new() { "tour", "tour_claim" };
+    public static readonly HashSet<string> Messages = new() { "tour", "tour_seed", "tour_claim" };
 
     private readonly Db _db;
     private readonly Progression _progression;
@@ -65,6 +79,14 @@ public sealed class Tour
     private readonly ILogger<Tour> _log;
     private string _rulesFrom;
     private TourRules _rules;
+
+    /// <summary>Where new rack seeds come from (tests set seeds they know the outcome of).</summary>
+    public Func<ulong> NewSeed { get; set; } = () =>
+    {
+        ulong s;
+        do s = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)); while (s == 0);
+        return s;
+    };
 
     public Tour(Db db, Progression progression, Economy econ, ILogger<Tour> log) { _db = db; _progression = progression; _econ = econ; _log = log; }
 
@@ -89,6 +111,7 @@ public sealed class Tour
         switch (m.t)
         {
             case "tour":
+            case "tour_seed":   // before a match: the state, with a seed for every master of an open venue
                 s.Send(Message(await State(s.Player.Id, ct)));
                 break;
             case "tour_claim":
@@ -104,7 +127,11 @@ public sealed class Tour
     public async Task<TourDto> State(string playerId, CancellationToken ct)
     {
         await using var c = await _db.Open(ct);
-        return Dto(await Stars(c, null, playerId, ct));
+        await using var tx = await c.BeginTransactionAsync(ct);
+        TourDto d = Dto(await Stars(c, tx, playerId, ct));
+        d.seeds = await Seeds(c, tx, playerId, d.open, ct);
+        await tx.CommitAsync(ct);
+        return d;
     }
 
     private TourDto Dto(Dictionary<string, int> best)
@@ -116,6 +143,48 @@ public sealed class Tour
             stars = total,
             open = TourCatalog.Venues.Where(v => total >= Rules.Venue(v.Id).unlockStars).Select(v => v.Id).ToArray(),
         };
+    }
+
+    /// <summary>The open seed of every master in these venues; a master without one gets one now (idempotent: the open seed stays).</summary>
+    private async Task<TourSeedDto[]> Seeds(NpgsqlConnection c, NpgsqlTransaction tx, string playerId, string[] venues, CancellationToken ct)
+    {
+        var have = new Dictionary<string, long>();
+        await using (var sel = new NpgsqlCommand("SELECT master, seed FROM tour_seeds WHERE player_id = $1 AND used_at IS NULL", c, tx))
+        {
+            sel.Parameters.AddWithValue(playerId);
+            await using var r = await sel.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) have[r.GetString(0)] = r.GetInt64(1);
+        }
+        var list = new List<TourSeedDto>();
+        foreach (string venue in venues)
+            foreach (TourMaster m in TourCatalog.Venue(venue).Masters)
+            {
+                for (int tries = 0; !have.ContainsKey(m.Id); tries++)
+                {
+                    if (tries == 8) throw new InvalidOperationException("no new tour seed for " + m.Id);
+                    // a second request at the same moment loses the race on the open-seed index and reads the winner's
+                    await using (var ins = new NpgsqlCommand("INSERT INTO tour_seeds (player_id, master, seed) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", c, tx))
+                    {
+                        ins.Parameters.AddWithValue(playerId); ins.Parameters.AddWithValue(m.Id); ins.Parameters.AddWithValue(unchecked((long)NewSeed()));
+                        await ins.ExecuteNonQueryAsync(ct);
+                    }
+                    await using var again = new NpgsqlCommand("SELECT seed FROM tour_seeds WHERE player_id = $1 AND master = $2 AND used_at IS NULL", c, tx);
+                    again.Parameters.AddWithValue(playerId); again.Parameters.AddWithValue(m.Id);
+                    // null: the new seed clashed with a used one of this master; another is drawn
+                    if (await again.ExecuteScalarAsync(ct) is long got) have[m.Id] = got;
+                }
+                long seed = have[m.Id];
+                list.Add(new TourSeedDto { master = m.Id, key = unchecked((ulong)seed).ToString("x16") });
+            }
+        return list.ToArray();
+    }
+
+    /// <summary>null: the server never issued this seed to the player for this master; else whether a win has used it.</summary>
+    private static async Task<bool?> SeedUsed(NpgsqlConnection c, NpgsqlTransaction tx, string playerId, string masterId, ulong seed, CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("SELECT used_at IS NOT NULL FROM tour_seeds WHERE player_id = $1 AND master = $2 AND seed = $3", c, tx);
+        cmd.Parameters.AddWithValue(playerId); cmd.Parameters.AddWithValue(masterId); cmd.Parameters.AddWithValue(unchecked((long)seed));
+        return await cmd.ExecuteScalarAsync(ct) as bool?;
     }
 
     private static async Task<Dictionary<string, int>> Stars(NpgsqlConnection c, NpgsqlTransaction tx, string playerId, CancellationToken ct)
@@ -136,6 +205,13 @@ public sealed class Tour
             || !ulong.TryParse(seedHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong seed))
             return Result(await State(playerId, ct), "bad", seedHex, masterId);
 
+        // only seeds the server issued, and each once (checked again under the lock below)
+        await using (var pre = await _db.Open(ct))
+        {
+            bool? used = await SeedUsed(pre, null, playerId, masterId, seed, ct);
+            if (used != false) return Result(await State(playerId, ct), used == null ? "unknown" : "dup", seedHex, masterId);
+        }
+
         // the replay is the expensive part (a whole match with the bot's own look-ahead): before any lock
         TourVerdict v = await Task.Run(() => TourMatch.Verify(master, seed, shots), ct);
         bool agrees = v.Valid && v.Winner == reportedWinner && v.Stars == reportedStars;
@@ -145,24 +221,32 @@ public sealed class Tour
         await using var c = await _db.Open(ct);
         await using var tx = await c.BeginTransactionAsync(ct);
         await Inventory.LockPlayer(c, tx, playerId, ct);
-        await using (var seen = new NpgsqlCommand("SELECT 1 FROM tour_runs WHERE player_id = $1 AND master = $2 AND seed = $3", c, tx))
+        bool? usedNow = await SeedUsed(c, tx, playerId, masterId, seed, ct);
+        if (usedNow != false)
         {
-            seen.Parameters.AddWithValue(playerId); seen.Parameters.AddWithValue(masterId); seen.Parameters.AddWithValue(unchecked((long)seed));
-            if (await seen.ExecuteScalarAsync(ct) != null)
-            {
-                await tx.RollbackAsync(ct);
-                return Result(await State(playerId, ct), "dup", seedHex, masterId);
-            }
+            await tx.RollbackAsync(ct);
+            return Result(await State(playerId, ct), usedNow == null ? "unknown" : "dup", seedHex, masterId);
         }
         Dictionary<string, int> best = await Stars(c, tx, playerId, ct);
         TourVenueRules venue = Rules.Venue(master.Venue);
         bool open = best.Values.Sum() >= venue.unlockStars;
         string result = !open ? "locked" : agrees ? "ok" : "invalid";
-        int stars = result == "ok" ? v.Stars : 0;
-        await using (var ins = new NpgsqlCommand("INSERT INTO tour_runs (player_id, seed, master, valid, stars, problem) VALUES ($1, $2, $3, $4, $5, $6)", c, tx))
+        if (result != "ok")
+        {
+            // nothing is used up: the seed stays the master's open one (a bad claim must not buy a new rack)
+            await tx.RollbackAsync(ct);
+            return Result(await State(playerId, ct), result, seedHex, masterId);
+        }
+        int stars = v.Stars;
+        await using (var use = new NpgsqlCommand("UPDATE tour_seeds SET used_at = now() WHERE player_id = $1 AND master = $2 AND seed = $3", c, tx))
+        {
+            use.Parameters.AddWithValue(playerId); use.Parameters.AddWithValue(masterId); use.Parameters.AddWithValue(unchecked((long)seed));
+            await use.ExecuteNonQueryAsync(ct);
+        }
+        await using (var ins = new NpgsqlCommand("INSERT INTO tour_runs (player_id, seed, master, valid, stars, problem) VALUES ($1, $2, $3, true, $4, '')", c, tx))
         {
             ins.Parameters.AddWithValue(playerId); ins.Parameters.AddWithValue(unchecked((long)seed)); ins.Parameters.AddWithValue(masterId);
-            ins.Parameters.AddWithValue(result == "ok"); ins.Parameters.AddWithValue(stars); ins.Parameters.AddWithValue(open ? problem : "locked");
+            ins.Parameters.AddWithValue(stars);
             await ins.ExecuteNonQueryAsync(ct);
         }
 
@@ -196,8 +280,9 @@ public sealed class Tour
                 }
             }
         }
-        await tx.CommitAsync(ct);
         TourDto dto = Result(Dto(best), result, seedHex, masterId);
+        dto.seeds = await Seeds(c, tx, playerId, dto.open, ct);   // the next match against this master: a new seed
+        await tx.CommitAsync(ct);
         dto.claimStars = stars;
         dto.reward = paid;
         dto.item = item;

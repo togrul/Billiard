@@ -251,6 +251,7 @@ public sealed class Progression
     public NewPlayerRules NewPlayers { get; private set; }
     public ReferralRules Referral { get; private set; }
     public WeeklyShotRules WeeklyShot { get; private set; } = new();
+    public ClubWeekRules ClubWeek { get; private set; } = new();
     public string Json { get; private set; }
     public string Dir { get; private set; }
 
@@ -267,7 +268,7 @@ public sealed class Progression
         Progression f = FromDir(Dir);
         UtcOffsetHours = f.UtcOffsetHours; Xp = f.Xp; Streak = f.Streak; Login = f.Login; Road = f.Road; Quests = f.Quests;
         Achievements = f.Achievements; Pass = f.Pass; Tournaments = f.Tournaments; Clubs = f.Clubs; DailyShot = f.DailyShot; Json = f.Json;
-        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery; NewPlayers = f.NewPlayers; Referral = f.Referral; WeeklyShot = f.WeeklyShot;
+        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery; NewPlayers = f.NewPlayers; Referral = f.Referral; WeeklyShot = f.WeeklyShot; ClubWeek = f.ClubWeek;
     }
 
     private void Load(string dir)
@@ -292,6 +293,7 @@ public sealed class Progression
         NewPlayers = r.TryGetProperty("newPlayers", out JsonElement np) ? np.Deserialize<NewPlayerRules>() : new NewPlayerRules();
         Referral = r.TryGetProperty("referral", out JsonElement rf) ? rf.Deserialize<ReferralRules>() : new ReferralRules();
         WeeklyShot = r.TryGetProperty("weeklyShot", out JsonElement ws) ? ws.Deserialize<WeeklyShotRules>() : new WeeklyShotRules();
+        ClubWeek = r.TryGetProperty("clubWeek", out JsonElement cw) ? cw.Deserialize<ClubWeekRules>() : new ClubWeekRules();
         Streak.tiers.Sort((a, b) => a.at.CompareTo(b.at));
         Road.stages.Sort((a, b) => a.from.CompareTo(b.from));
     }
@@ -613,5 +615,11 @@ public sealed class Progression
         foreach (string g in WeeklyShot.games ?? new()) if (!GameNames.Contains(g)) Fail("weeklyShot unknown game " + g);
         if (WeeklyShot.solverChalk < 0 || WeeklyShot.boardSize is < 1 or > 200) Fail("weeklyShot needs solverChalk >= 0 and boardSize 1-200");
         Prizes("weeklyShot", WeeklyShot.prizes ?? new());
+        if (string.IsNullOrWhiteSpace(WeeklyShot.pushTitle) || string.IsNullOrWhiteSpace(WeeklyShot.pushBody)) Fail("weeklyShot needs pushTitle and pushBody");
+        // the club week pays cosmetics and chalk only: no gold, no trophies
+        if ((ClubWeek.winPoints ?? new()).Any(kv => !Enum.TryParse<MatchKind>(kv.Key, true, out _) || kv.Value < 0)) Fail("clubWeek winPoints needs match kinds (ranked, cup, friend, practice) and points >= 0");
+        if (ClubWeek.minPoints < 1 || ClubWeek.boardSize is < 1 or > 100) Fail("clubWeek needs minPoints >= 1 and boardSize 1-100");
+        Prizes("clubWeek", ClubWeek.prizes ?? new());
+        if ((ClubWeek.prizes ?? new()).Any(p => p.gold != 0 || p.trophy)) Fail("clubWeek prizes are chalk and cosmetic items only");
     }
 }

@@ -170,6 +170,9 @@ public sealed class Push
         _o = config.GetSection("Push").Get<PushOptions>() ?? new PushOptions();
     }
 
+    /// <summary>Tests: called with every Send (players, title, body) before anything goes out.</summary>
+    public Action<IReadOnlyCollection<string>, string, string> Sending { get; set; }
+
     public bool AppleReady => File.Exists(_o.AppleKeyPath) && _o.AppleKeyId != "" && _o.AppleTeamId != "";
     public bool GoogleReady => File.Exists(_o.GoogleServiceAccountPath) && _o.GoogleProjectId != "";
 
@@ -187,6 +190,7 @@ public sealed class Push
     /// <summary>Sends to these players (null = everyone with a token). Returns how many phones accepted it.</summary>
     public async Task<int> Send(IReadOnlyCollection<string> players, string title, string body, CancellationToken ct = default)
     {
+        Sending?.Invoke(players, title, body);
         var targets = new List<(string player, string platform, string token)>();
         await using (var c = await _db.Open(ct))
         await using (var cmd = new NpgsqlCommand(players == null

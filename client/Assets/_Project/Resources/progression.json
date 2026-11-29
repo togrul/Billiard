@@ -877,7 +877,19 @@
         "chalk": 0
       }
     ],
-    "boardSize": 50
+    "boardSize": 50,
+    "pushTitle": "Həftənin zərbəsi",
+    "pushBody": "Həftənin zərbəsində {0}. yeri tutdun! Mükafatın hesabındadır."
+  },
+  "clubWeek": {
+    "_comment": "Klubların həftəlik liqası (B.e. 00:00 – B. 23:59 Bakı vaxtı): üzvün hər qələbəsi klubuna winPoints[matç növü] xal gətirir (ranked, cup; friend və practice saymır). Həftə bağlananda klublar xala görə sıralanır (bərabər xal: eyni yer), hər klubun lentinə club_week [yer] yazılır. prizes boşdursa mükafat yoxdur; varsa yer üzrə (place: o yerdən növbəti girişin yerinə qədər) klubun hər üzvünə chalk (Təbaşir) və/və ya item (yalnız kosmetika), idempotent açarla. boardSize: klub səhifəsində neçə klub göstərilir.",
+    "winPoints": {
+      "ranked": 3,
+      "cup": 2
+    },
+    "minPoints": 1,
+    "prizes": [],
+    "boardSize": 10
   },
   "seasonEnd": {
     "_comment": "Season end (monthly, Baku time): who played at least minMatches ranked 8-ball matches in the season gets the reward of the league their 8-ball rating is in, and a trophy. Then every rating (all games) moves softReset of the way back to 1000. The Grandmaster nameplate is never sold.",

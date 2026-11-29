@@ -39,6 +39,18 @@ public class TourServerTests
         winner = winner ?? m.Rules.Winner, s0 = stars ?? m.Stars,
     };
 
+    /// <summary>Makes this the player's open seed for the master (as if the server had issued it).</summary>
+    private static async Task SetSeed(TestHost host, string player, string master, ulong seed)
+    {
+        await using var c = await host.Get<Kiy.Server.Data.Db>().Open(default);
+        await using var del = new Npgsql.NpgsqlCommand("DELETE FROM tour_seeds WHERE player_id = $1 AND master = $2 AND used_at IS NULL", c);
+        del.Parameters.AddWithValue(player); del.Parameters.AddWithValue(master);
+        await del.ExecuteNonQueryAsync();
+        await using var ins = new Npgsql.NpgsqlCommand("INSERT INTO tour_seeds (player_id, master, seed) VALUES ($1, $2, $3)", c);
+        ins.Parameters.AddWithValue(player); ins.Parameters.AddWithValue(master); ins.Parameters.AddWithValue(unchecked((long)seed));
+        await ins.ExecuteNonQueryAsync();
+    }
+
     [Fact]
     public void Every_venue_has_rules_and_an_earned_only_prize_in_the_catalog()
     {
@@ -66,12 +78,19 @@ public class TourServerTests
         using var host = new TestHost();
         var (c, p0) = await host.Ready("dev-tour");
         await using var _c = c;
-        await c.Send(new Msg { t = "tour" });
+        var (m, seed) = Win("baku-1");
+        var (m2, seed2) = Win("baku-1", seed + 1);
+        Tour tourSvc = host.Get<Tour>();
+        tourSvc.NewSeed = () => seed;
+        await c.Send(new Msg { t = "tour_seed", code = "baku-1" });
         TourDto start = Read(await c.Expect("tour"));
         Assert.Equal(0, start.stars);
         Assert.Equal(new[] { "baku" }, start.open);
+        Assert.Equal(seed.ToString("x16"), start.seeds.Single(x => x.master == "baku-1").key);
+        // asking again (a reroll) gives the same seed
+        tourSvc.NewSeed = () => seed2;
+        Assert.Equal(seed.ToString("x16"), (await tourSvc.State("dev-tour", default)).seeds.Single(x => x.master == "baku-1").key);
 
-        var (m, seed) = Win("baku-1");
         await c.Send(Claim("baku-1", seed, m));
         TourDto ok = Read(await c.Expect("tour"));
         Assert.Equal("ok", ok.result);
@@ -81,6 +100,8 @@ public class TourServerTests
         Assert.Equal(pay, ok.reward);
         Assert.Equal(m.Stars, ok.stars);
         Assert.Equal(m.Stars, ok.masters.Single(x => x.id == "baku-1").stars);
+        Assert.Equal(seed2.ToString("x16"), ok.seeds.Single(x => x.master == "baku-1").key);   // the win used it up: a new one
+        tourSvc.NewSeed = () => seed2 + 0x9e3779b9;   // the seed after the next win
         Assert.Equal(p0.chalk + pay, (await c.Expect("profile")).chalk);
 
         // the same match again (a resend after a lost answer): answered, nothing paid
@@ -92,10 +113,12 @@ public class TourServerTests
         Assert.True(await c.Quiet(TimeSpan.FromMilliseconds(300), "profile"));
 
         // another win against the same master: no first-clear chalk again
-        var (m2, seed2) = Win("baku-1", seed + 1);
         TourDto again = await host.Get<Tour>().Claim("dev-tour", "baku-1", seed2.ToString("x"), TourMatch.WriteShots(m2.PlayerShots), m2.Rules.Winner, m2.Stars, default);
         Assert.Equal("ok", again.result);
         Assert.Equal(m.Stars < 3 && m2.Stars == 3 ? venue.threeStarChalk : 0, again.reward);
+        // a seed the server never issued pays nothing
+        var (m3, seed3) = Win("baku-1", seed2 + 1);
+        Assert.Equal("unknown", (await tourSvc.Claim("dev-tour", "baku-1", seed3.ToString("x"), TourMatch.WriteShots(m3.PlayerShots), m3.Rules.Winner, m3.Stars, default)).result);
     }
 
     [Fact]
@@ -106,14 +129,16 @@ public class TourServerTests
         await using var _c = c;
         var (m, seed) = Win("baku-2");
         Tour tour = host.Get<Tour>();
+        tour.NewSeed = () => seed;
+        await tour.State("dev-tour-cheat", default);
         string shots = TourMatch.WriteShots(m.PlayerShots);
 
         // more stars than the match earned
         if (m.Stars < 3)
-            Assert.Equal("invalid", (await tour.Claim("dev-tour-cheat", "baku-2", "a1", shots, 0, 3, default)).result);
-        // a loss reported as a win: strokes of another seed's match
+            Assert.Equal("invalid", (await tour.Claim("dev-tour-cheat", "baku-2", seed.ToString("x"), shots, 0, 3, default)).result);
+        // a seed of the phone's own choosing
         TourDto wrongSeed = await tour.Claim("dev-tour-cheat", "baku-2", (seed + 1000).ToString("x"), shots, 0, m.Stars, default);
-        Assert.Equal("invalid", wrongSeed.result);
+        Assert.Equal("unknown", wrongSeed.result);
         // a stroke changed
         var nudged = m.PlayerShots.ToList();
         TourShot s0 = nudged[0];
@@ -121,12 +146,13 @@ public class TourServerTests
         nudged[0] = s0;
         TourDto changed = await tour.Claim("dev-tour-cheat", "baku-2", seed.ToString("x"), TourMatch.WriteShots(nudged), 0, m.Stars, default);
         Assert.Equal("invalid", changed.result);
-        // a seed is answered once: the honest list for it is now a duplicate too
-        Assert.Equal("dup", (await tour.Claim("dev-tour-cheat", "baku-2", seed.ToString("x"), shots, 0, m.Stars, default)).result);
+        // a refused claim does not use the seed up (no new rack for a bad claim): it stays the open one
+        tour.NewSeed = () => seed + 77;
+        Assert.Equal(seed.ToString("x16"), (await tour.State("dev-tour-cheat", default)).seeds.Single(x => x.master == "baku-2").key);
         // garbage
         Assert.Equal("bad", (await tour.Claim("dev-tour-cheat", "nowhere-1", "1", shots, 0, 1, default)).result);
         Assert.Equal("bad", (await tour.Claim("dev-tour-cheat", "baku-2", "not-hex", shots, 0, 1, default)).result);
-        Assert.Equal("invalid", (await tour.Claim("dev-tour-cheat", "baku-2", "b2", "x,y", 0, 1, default)).result);
+        Assert.Equal("invalid", (await tour.Claim("dev-tour-cheat", "baku-2", seed.ToString("x"), "x,y", 0, 1, default)).result);
 
         TourDto state = await tour.State("dev-tour-cheat", default);
         Assert.Equal(0, state.stars);
@@ -142,8 +168,9 @@ public class TourServerTests
         await using var _c = c;
         Tour tour = host.Get<Tour>();
 
-        // Ganja needs stars first
+        // Ganja needs stars first (a seed of a closed venue is not issued: one is put in by hand)
         var (g, gs) = Win("gence-2");
+        await SetSeed(host, "dev-tour-venue", "gence-2", gs);
         TourDto locked = await tour.Claim("dev-tour-venue", "gence-2", gs.ToString("x"), TourMatch.WriteShots(g.PlayerShots), 0, g.Stars, default);
         Assert.Equal("locked", locked.result);
         Assert.Equal(0, locked.reward);
@@ -153,6 +180,7 @@ public class TourServerTests
         foreach (TourMaster master in TourCatalog.Venue("baku").Masters)
         {
             var (m, seed) = Win(master.Id, 50);
+            await SetSeed(host, "dev-tour-venue", master.Id, seed);
             TourDto r = await tour.Claim("dev-tour-venue", master.Id, seed.ToString("x"), TourMatch.WriteShots(m.PlayerShots), 0, m.Stars, default);
             Assert.Equal("ok", r.result);
             if (r.item != null) { Assert.Null(got); got = r.item; }
@@ -164,6 +192,7 @@ public class TourServerTests
 
         // a later win in the venue does not give it again
         var (m4, s4) = Win("baku-1", 90);
+        await SetSeed(host, "dev-tour-venue", "baku-1", s4);
         Assert.Null((await tour.Claim("dev-tour-venue", "baku-1", s4.ToString("x"), TourMatch.WriteShots(m4.PlayerShots), 0, m4.Stars, default)).item);
     }
 }
