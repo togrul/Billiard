@@ -90,6 +90,26 @@
     }
   ],
   "firstPurchaseMultiplier": 2,
+  "vip": {
+    "_comment": "VIP subscription (auto-renewable, ~$4.99/month): looks and convenience only, no gameplay, matchmaking or rating advantage. dailyGold is claimed in the lobby once per UTC day while active; badge = the catalog item shown by the name (badge + name colour); extraShowcase = one more profile-room shelf (room_shelf2); monthly = the VIP-only frame or nameplate of each month, kept forever. periodDays/graceDays drive the dev fake store only.",
+    "product": "kiy.vip.monthly",
+    "priceUsd": 4.99,
+    "periodDays": 30,
+    "graceDays": 16,
+    "dailyGold": 20,
+    "badge": "badge_vip",
+    "extraShowcase": 1,
+    "termsUrl": "",
+    "privacyUrl": "",
+    "monthly": {
+      "2026-11": "name_vip_payiz",
+      "2026-12": "name_vip_qis_ulduzu",
+      "2027-01": "name_vip_yeni_il",
+      "2027-02": "name_vip_lacivert",
+      "2027-03": "name_vip_novruz",
+      "2027-04": "name_vip_lale"
+    }
+  },
   "prices": {
     "cue_gece_abanozu": {
       "gold": 180

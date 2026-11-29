@@ -172,7 +172,7 @@ namespace Kiy
             {
                 var items = new List<CatalogEntry>();
                 foreach (CatalogEntry e in Catalog.Items)
-                    if (e.type == type && !((e.bundleOnly || e.hidden) && !Me.Owns(e.id)) && (!mineOnly || Me.Owns(e.id))) items.Add(e);
+                    if (e.type == type && !((e.bundleOnly || e.hidden || e.acquisition == "vip") && !Me.Owns(e.id)) && (!mineOnly || Me.Owns(e.id))) items.Add(e);
                 if (type == "emote_pack") { foreach (CatalogEntry e in items) body.Add(PackCard(e)); continue; }
                 if (items.Count == 0) continue;
                 string title;

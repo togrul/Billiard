@@ -17,10 +17,11 @@ public sealed class Shop
     private readonly ILogger<Shop> _log;
     private readonly Progress _progress;
     private readonly Social _social;
+    private readonly Vip _vip;
 
-    public Shop(Wallet wallet, Economy econ, Accounts accounts, Lobby lobby, Progress progress, Social social, IEnumerable<IStoreVerifier> verifiers, IConfiguration config, ILogger<Shop> log)
+    public Shop(Wallet wallet, Economy econ, Accounts accounts, Lobby lobby, Progress progress, Social social, Vip vip, IEnumerable<IStoreVerifier> verifiers, IConfiguration config, ILogger<Shop> log)
     {
-        _progress = progress; _social = social;
+        _progress = progress; _social = social; _vip = vip;
         _wallet = wallet; _econ = econ; _accounts = accounts; _lobby = lobby; _log = log;
         bool allowFake = config.GetValue<bool>("Store:AllowFake");
         _verifiers = verifiers.Where(v => v.Store != "fake" || allowFake).ToDictionary(v => v.Store);
@@ -121,6 +122,7 @@ public sealed class Shop
 
     private async Task Purchase(Session s, Msg m, CancellationToken ct)
     {
+        if (_vip.IsProduct(m.product)) { await _vip.Purchase(s, m, ct); return; }   // the VIP subscription (Vip.cs)
         GoldPack pack = _econ.Pack(m.product);
         Bundle bundle = pack == null ? _econ.BundleForProduct(m.product) : null;   // the starter bundle is sold for real money too
         if (pack == null && bundle == null) { s.Error("unknown_product"); return; }
@@ -185,6 +187,7 @@ public sealed class Shop
         Wallet.Outcome.IapOnly => "iap_only",
         Wallet.Outcome.Once => "once",
         Wallet.Outcome.BadSlot => "bad_slot",
+        Wallet.Outcome.VipOnly => "vip_only",
         _ => "failed",
     };
 }

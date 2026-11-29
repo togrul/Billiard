@@ -36,12 +36,14 @@ namespace Kiy
             // real-money bundles (the starter club): once per account, so non-consumable at the store too
             foreach (BundleEntry b in Catalog.Bundles)
                 if (!string.IsNullOrEmpty(b.product)) _definitions.Add(new ProductDefinition(b.product, ProductType.NonConsumable));
+            // VIP: an auto-renewable subscription (Google Play Billing subscription / StoreKit 2); the server owns the entitlement
+            if (Catalog.Vip != null) _definitions.Add(new ProductDefinition(Catalog.Vip.product, ProductType.Subscription));
             _controller = UnityIAPServices.StoreController();
             _controller.OnStoreConnected += () => _controller.FetchProducts(_definitions);
             _controller.OnStoreDisconnected += d => { _ready = false; Debug.LogWarning("[KIY] IAP store disconnected: " + d.message); };
             _controller.OnProductsFetched += OnProductsFetched;
             _controller.OnProductsFetchFailed += f => Debug.LogWarning("[KIY] IAP products fetch failed: " + f.FailureReason);
-            _controller.OnPurchasesFetched += o => { };
+            _controller.OnPurchasesFetched += OnPurchasesFetched;
             _controller.OnPurchasesFetchFailed += f => Debug.LogWarning("[KIY] IAP purchases fetch failed: " + f.message);
             _controller.OnPurchasePending += OnPurchasePending;
             _controller.OnPurchaseConfirmed += OnPurchaseConfirmed;
@@ -102,10 +104,40 @@ namespace Kiy
             _controller.FetchPurchases();
         }
 
+        /// <summary>
+        /// A subscription the store already finished (bought on another device, restored, or renewed while the app was closed)
+        /// goes to the server again: the server owns the VIP entitlement and its expiry. Nothing is left to finish.
+        /// </summary>
+        void OnPurchasesFetched(Orders orders)
+        {
+            if (orders == null || orders.ConfirmedOrders == null || Catalog.Vip == null) return;
+            foreach (ConfirmedOrder order in orders.ConfirmedOrders)
+            {
+                string product = ProductId(order);
+                if (product != Catalog.Vip.product) continue;
+                string store, receipt;
+                Receipt(order, product, out store, out receipt);
+                if (!string.IsNullOrEmpty(receipt)) _verify(store, product, receipt);
+            }
+        }
+
         void OnPurchasePending(PendingOrder order)
         {
             string product = ProductId(order);
             string store, receipt;
+            Receipt(order, product, out store, out receipt);
+            if (string.IsNullOrEmpty(product) || string.IsNullOrEmpty(receipt))
+            {
+                Debug.LogWarning("[KIY] IAP pending order without product or receipt; left pending");
+                return;
+            }
+            _pending[receipt] = order;
+            _verify(store, product, receipt);
+        }
+
+        /// <summary>The store's name for the server and the receipt it checks (see the class summary).</summary>
+        static void Receipt(Order order, string product, out string store, out string receipt)
+        {
             if (order.StoreName == GooglePlay.Name || (order.StoreName == null && Application.platform == RuntimePlatform.Android))
             {
                 store = "google";
@@ -122,13 +154,6 @@ namespace Kiy
                 string jws = order.Info.Apple != null ? order.Info.Apple.jwsRepresentation : null;
                 receipt = !string.IsNullOrEmpty(jws) ? jws : order.Info.TransactionID;
             }
-            if (string.IsNullOrEmpty(product) || string.IsNullOrEmpty(receipt))
-            {
-                Debug.LogWarning("[KIY] IAP pending order without product or receipt; left pending");
-                return;
-            }
-            _pending[receipt] = order;
-            _verify(store, product, receipt);
         }
 
         static void OnPurchaseConfirmed(Order order)
@@ -138,7 +163,7 @@ namespace Kiy
         }
 
         /// <summary>{packageName, productId, purchaseToken} from the Play purchase JSON inside Unity's unified receipt.</summary>
-        static string GoogleReceipt(PendingOrder order, string product)
+        static string GoogleReceipt(Order order, string product)
         {
             GooglePurchase data = null;
             try

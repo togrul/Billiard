@@ -36,6 +36,8 @@ services:
       APPLE_ISSUER_ID: ${KIY_APPLE_ISSUER_ID:-}
       APPLE_KEY_ID: ${KIY_APPLE_STORE_KEY_ID:-}
       APPLE_PRIVATE_KEY: /secrets/appstore.p8
+      # Google Play real-time developer notifications (VIP renewals/refunds): the Pub/Sub push URL carries ?token=<this>
+      Store__Google__PushToken: ${KIY_GOOGLE_PUSH_TOKEN:-}
       Push__AppleKeyPath: /secrets/apns.p8
       Push__AppleKeyId: ${KIY_APNS_KEY_ID:-}
       Push__AppleTeamId: ${KIY_APPLE_TEAM:-}

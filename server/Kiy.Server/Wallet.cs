@@ -19,7 +19,7 @@ public sealed class Profile
 /// </summary>
 public sealed class Wallet
 {
-    public enum Outcome { Ok, AlreadyDone, NotEnough, Owned, SoldOut, NotForSale, UnknownItem, NotOwned, ReceiptUsed, BundleOnly, PackOnly, NotAvailable, IapOnly, Once, BadSlot }
+    public enum Outcome { Ok, AlreadyDone, NotEnough, Owned, SoldOut, NotForSale, UnknownItem, NotOwned, ReceiptUsed, BundleOnly, PackOnly, NotAvailable, IapOnly, Once, BadSlot, VipOnly }
 
     private readonly Db _db;
     private readonly Economy _econ;
@@ -104,6 +104,7 @@ public sealed class Wallet
         foreach (CatalogItem pack in _econ.Items.Values.Where(i => i.IsPack))
             if (_econ.PackItems(pack.id).All(i => have.Contains(i.id))) profile.Owned.Add((pack.id, 0));
         // the profile is sent after every change (purchase, reward, aura): refresh the cached loadout from the rows here
+        p.IsVip = await Vip.ActiveUntil(c, null, p.Id, _time.GetUtcNow(), ct) != null;   // the badge and the extra shelf follow the subscription
         Accounts.SetLoadout(p, await Inventory.Rows(c, null, p.Id, ct), _econ);
         profile.Loadout = p.Loadout;
         if (_econ.FirstPurchaseMultiplier > 1 && await FirstGoldPack(c, null, p.Id, ct)) profile.FirstBonus = _econ.FirstPurchaseMultiplier;
@@ -228,6 +229,7 @@ public sealed class Wallet
         {
             if (!_econ.Items.TryGetValue(itemId, out CatalogItem item)) return Outcome.UnknownItem;
             if (item.IsPack || (slot != null && !Economy.Fits(item, slot))) return Outcome.BadSlot;
+            if (slot == "room_shelf2" && await Vip.ActiveUntil(c, tx, p.Id, _time.GetUtcNow(), ct) == null) return Outcome.VipOnly;
             if (!item.free)
             {
                 await using var owned = new NpgsqlCommand("SELECT 1 FROM inventory WHERE player_id = $1 AND item_id = $2", c, tx);

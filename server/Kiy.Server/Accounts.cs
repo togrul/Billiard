@@ -19,6 +19,8 @@ public sealed class Player
     // where the player says they are (country and city leaderboards); empty = not set
     public volatile string Country = "", City = "";
     public volatile bool Banned;   // set from the admin panel: the account cannot log in
+    /// <summary>A VIP subscription runs (Vip.cs): set whenever the profile is built; the loadout then carries the badge.</summary>
+    public volatile bool IsVip;
 
     /// <summary>Ratings of the other games (9ball, pyramid, snooker); 8-ball is <see cref="Rating"/>. 1000 until played.</summary>
     public readonly ConcurrentDictionary<GameMode, (int rating, int wins, int losses)> Games = new();
@@ -114,7 +116,7 @@ public sealed class Accounts
         Player fresh = await Load(p.Id, ct);
         if (fresh == null) return;
         p.SecretHash = fresh.SecretHash; p.Name = fresh.Name; p.Country = fresh.Country; p.City = fresh.City; p.Banned = fresh.Banned;
-        p.Loadout = fresh.Loadout; p.Cue = fresh.Cue; p.Table = fresh.Table; p.Balls = fresh.Balls;
+        p.Loadout = Vip.Decorate(fresh.Loadout, p.IsVip, _econ); p.Cue = fresh.Cue; p.Table = fresh.Table; p.Balls = fresh.Balls;
         foreach (var (cue, wins) in fresh.Mastery) p.Mastery[cue] = Math.Max(wins, p.Mastery.TryGetValue(cue, out int w) ? w : 0);
         if (fresh.Wins + fresh.Losses >= p.Wins + p.Losses)
         {
@@ -181,7 +183,7 @@ public sealed class Accounts
     /// <summary>Caches what the player wears from their equipped rows (null = none: all defaults).</summary>
     public static void SetLoadout(Player p, IReadOnlyDictionary<string, string> rows, Economy econ)
     {
-        string[] loadout = econ.Loadout(rows);
+        string[] loadout = Vip.Decorate(econ.Loadout(rows), p.IsVip, econ);
         p.Loadout = loadout;
         p.Cue = Economy.InSlot(loadout, "cue"); p.Table = Economy.InSlot(loadout, "table"); p.Balls = Economy.InSlot(loadout, "balls");
     }

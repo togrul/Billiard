@@ -66,7 +66,7 @@ public static partial class AdminApi
         MapEconomy(g);
         MapCommunity(g);
 
-        g.MapGet("/kpis", async (Db db, Lobby lobby, Economy econ, int? days) =>
+        g.MapGet("/kpis", async (Db db, Lobby lobby, Economy econ, TimeProvider time, int? days) =>
         {
             int n = Math.Clamp(days ?? 14, 1, 90);
             await using var c = await db.Open();
@@ -122,10 +122,11 @@ public static partial class AdminApi
             }
             long players = (long)(await new NpgsqlCommand("SELECT count(*) FROM players", c).ExecuteScalarAsync())!;
             long flags = (long)(await new NpgsqlCommand("SELECT count(*) FROM flags WHERE status = 'open'", c).ExecuteScalarAsync())!;
-            return Results.Ok(new { days = rows, games, retention = new { d1 = Math.Round(d1, 3), d7 = Math.Round(d7, 3) }, online = lobby.OnlineCount, rooms = lobby.RoomCount, players, openFlags = flags });
+            long activeVip = await Vip.ActiveCount(c, time.GetUtcNow());   // VIP subscriptions running now
+            return Results.Ok(new { days = rows, games, retention = new { d1 = Math.Round(d1, 3), d7 = Math.Round(d7, 3) }, online = lobby.OnlineCount, rooms = lobby.RoomCount, players, openFlags = flags, activeVip });
         });
 
-        g.MapGet("/players", async (Db db, Lobby lobby, string q, int? page, string sort, int? banned) =>
+        g.MapGet("/players", async (Db db, Lobby lobby, TimeProvider time, string q, int? page, string sort, int? banned) =>
         {
             int p = Math.Max(0, page ?? 0);
             string order = sort == "rating" ? "p.rating DESC, p.created_at DESC" : "p.created_at DESC";
@@ -134,12 +135,13 @@ public static partial class AdminApi
             await using var cmd = new NpgsqlCommand("""
                 SELECT p.id, substr(md5(p.id), 1, 12), p.name, p.rating, p.wins, p.losses, p.created_at, p.banned_at,
                   coalesce((SELECT balance FROM wallets w WHERE w.player_id = p.id AND w.currency = 'chalk'), 0),
-                  coalesce((SELECT balance FROM wallets w WHERE w.player_id = p.id AND w.currency = 'gold'), 0)
+                  coalesce((SELECT balance FROM wallets w WHERE w.player_id = p.id AND w.currency = 'gold'), 0),
+                  (SELECT max(v.expires_at) FROM vip_subscriptions v WHERE v.player_id = p.id AND v.state <> 'refunded' AND v.expires_at > $3)
                 FROM players p
                 WHERE ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.id = $1 OR substr(md5(p.id), 1, 12) = lower($1)) {ban}
                 ORDER BY {order} LIMIT 50 OFFSET $2
                 """.Replace("{ban}", ban).Replace("{order}", order), c);
-            cmd.Parameters.AddWithValue((q ?? "").Trim()); cmd.Parameters.AddWithValue(p * 50);
+            cmd.Parameters.AddWithValue((q ?? "").Trim()); cmd.Parameters.AddWithValue(p * 50); cmd.Parameters.AddWithValue(time.GetUtcNow());
             var list = new List<object>();
             await using var r = await cmd.ExecuteReaderAsync();
             while (await r.ReadAsync())
@@ -147,7 +149,7 @@ public static partial class AdminApi
                 {
                     id = r.GetString(0), handle = r.GetString(1), name = r.GetString(2), rating = r.GetInt32(3), wins = r.GetInt32(4), losses = r.GetInt32(5),
                     createdAt = r.GetDateTime(6), bannedAt = r.IsDBNull(7) ? (DateTime?)null : r.GetDateTime(7), chalk = r.GetInt64(8), gold = r.GetInt64(9),
-                    online = lobby.IsOnline(r.GetString(0)),
+                    online = lobby.IsOnline(r.GetString(0)), vipUntil = r.IsDBNull(10) ? (DateTime?)null : r.GetDateTime(10),
                 });
             return Results.Ok(new { page = p, players = list });
         });
@@ -209,6 +211,7 @@ public static partial class AdminApi
             {
                 player = head, balances, items, equipped, matches, purchases, flags, ledger, likes, games,
                 progress = prog.FirstOrDefault(), club = club.FirstOrDefault(), pass = pass.FirstOrDefault(), trophies, online = lobby.IsOnline(id),
+                vip = await Vip.AdminStatus(c, id, time.GetUtcNow()),
             });
         });
 

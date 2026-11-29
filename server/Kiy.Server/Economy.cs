@@ -92,6 +92,7 @@ public sealed class Economy
     {
         "cue", "table", "balls", "pocket", "trail", "aim", "victory", "frame", "nameplate",
         "room_wall", "room_light", "room_floor", "room_shelf", "emote1", "emote2", "emote3", "emote4", "aura", "avatar",
+        "room_shelf2", "vip",   // VIP only (Vip.cs): the extra showcase shelf, and the badge the server adds while the subscription runs
     };
     /// <summary>Slots that always show something: each has exactly one default item.</summary>
     public static readonly string[] DefaultedSlots = { "cue", "table", "balls", "aim", "frame", "nameplate", "room_wall", "avatar" };
@@ -107,6 +108,8 @@ public sealed class Economy
     public IReadOnlyDictionary<string, EventWindow> Events { get; private set; }
     public IReadOnlyList<string> DefaultEmotes { get; private set; }
     public string CatalogJson { get; private set; }
+    /// <summary>economy.json "vip": the subscription's product, daily gold, badge and monthly items (null = no VIP).</summary>
+    public VipConfig Vip { get; private set; }
 
     /// <summary>The leagues by rating (economy.json "leagues"), lowest first: id, name, from.</summary>
     public IReadOnlyList<League> Leagues { get; private set; } = Array.Empty<League>();
@@ -135,6 +138,7 @@ public sealed class Economy
         FirstPurchaseMultiplier = fresh.FirstPurchaseMultiplier; Items = fresh.Items; Bundles = fresh.Bundles;
         Events = fresh.Events; DefaultEmotes = fresh.DefaultEmotes; CatalogJson = fresh.CatalogJson; _catalogHash = null;
         Leagues = fresh.Leagues;
+        Vip = fresh.Vip;
     }
 
     private void Load(string dir)
@@ -184,8 +188,10 @@ public sealed class Economy
                         to = DateTimeOffset.Parse(e.Value.GetProperty("to").GetString(), CultureInfo.InvariantCulture),
                     };
             Events = events;
+            if (root.TryGetProperty("vip", out JsonElement vip)) Vip = vip.Deserialize<VipConfig>(opts);
         }
         Validate();
+        Vip?.Validate(this);
     }
 
     /// <summary>Item and bundle ids: lower-case latin letters, digits and "_", 3–60 long (they are file names of the art too).</summary>
@@ -264,7 +270,7 @@ public sealed class Economy
 
     /// <summary>Whether the item can be worn in this slot.</summary>
     public static bool Fits(CatalogItem item, string slot) =>
-        item.slot == "emote" ? EmoteSlots.Contains(slot) : item.slot == slot && Slots.Contains(slot);
+        item.slot == "emote" ? EmoteSlots.Contains(slot) : (item.slot == slot && Slots.Contains(slot)) || (slot == "room_shelf2" && item.slot == "room_shelf");
 
     /// <summary>Slots that may be left empty (everything that has no default item).</summary>
     public static bool Clearable(string slot) => Slots.Contains(slot) && !DefaultedSlots.Contains(slot);

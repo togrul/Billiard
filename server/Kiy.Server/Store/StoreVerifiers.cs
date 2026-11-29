@@ -95,7 +95,7 @@ public sealed class AppleVerifier : IStoreVerifier
     }
 
     /// <summary>StoreKit 1 transaction id → the signed transaction, via the App Store Server API (production, then sandbox).</summary>
-    private async Task<string> LookupAsync(string transactionId, CancellationToken ct)
+    internal async Task<string> LookupAsync(string transactionId, CancellationToken ct)
     {
         string issuer = _config["APPLE_ISSUER_ID"], keyId = _config["APPLE_KEY_ID"], pem = Secrets.Read(_config["APPLE_PRIVATE_KEY"]);
         if (_http == null || string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(keyId) || pem == null) return null;
@@ -208,8 +208,11 @@ public sealed class GooglePlayVerifier : IStoreVerifier
         return new StoreVerification(true, body.GetProperty("orderId").GetString(), null);
     }
 
-    /// <summary>Order ids Google refunded or charged back since <paramref name="since"/> (Voided Purchases API).</summary>
-    public async Task<List<string>> VoidedSince(DateTimeOffset since, CancellationToken ct)
+    /// <summary>
+    /// Order ids Google refunded or charged back since <paramref name="since"/> (Voided Purchases API, subscriptions included);
+    /// the purchase tokens go to <paramref name="subscriptionTokens"/> (a voided VIP subscription is revoked by its token).
+    /// </summary>
+    public async Task<List<string>> VoidedSince(DateTimeOffset since, CancellationToken ct, List<string> subscriptionTokens = null)
     {
         var ids = new List<string>();
         if (!Configured) return ids;
@@ -217,7 +220,7 @@ public sealed class GooglePlayVerifier : IStoreVerifier
         string page = null;
         do
         {
-            string url = $"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{Package}/purchases/voidedpurchases?startTime={since.ToUnixTimeMilliseconds()}"
+            string url = $"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{Package}/purchases/voidedpurchases?type=1&startTime={since.ToUnixTimeMilliseconds()}"
                 + (page != null ? "&token=" + Uri.EscapeDataString(page) : "");
             var req = new HttpRequestMessage(HttpMethod.Get, url);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await AccessToken(ct));
@@ -225,14 +228,19 @@ public sealed class GooglePlayVerifier : IStoreVerifier
             if (!res.IsSuccessStatusCode) break;
             JsonElement body = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct)).RootElement;
             if (body.TryGetProperty("voidedPurchases", out JsonElement list))
-                foreach (JsonElement v in list.EnumerateArray()) if (v.TryGetProperty("orderId", out JsonElement id)) ids.Add(id.GetString());
+                foreach (JsonElement v in list.EnumerateArray())
+                {
+                    if (v.TryGetProperty("orderId", out JsonElement id)) ids.Add(id.GetString());
+                    // the entry does not say whether it was a subscription: every token goes, a token that is no VIP changes nothing
+                    if (subscriptionTokens != null && v.TryGetProperty("purchaseToken", out JsonElement tok)) subscriptionTokens.Add(tok.GetString());
+                }
             page = body.TryGetProperty("tokenPagination", out JsonElement tp) && tp.TryGetProperty("nextPageToken", out JsonElement nt) ? nt.GetString() : null;
         } while (page != null);
         return ids;
     }
 
     /// <summary>OAuth2 service-account flow: RS256 JWT assertion → access token, cached until it expires.</summary>
-    private async Task<string> AccessToken(CancellationToken ct)
+    internal async Task<string> AccessToken(CancellationToken ct)
     {
         if (_token != null && _time.GetUtcNow() < _tokenExpires) return _token;
         JsonElement sa = JsonDocument.Parse(ServiceAccount).RootElement;
@@ -263,12 +271,13 @@ public sealed class GoogleRefundPoller : BackgroundService
 {
     private readonly GooglePlayVerifier _google;
     private readonly Wallet _wallet;
+    private readonly Vip _vip;
     private readonly TimeProvider _time;
     private readonly ILogger<GoogleRefundPoller> _log;
 
-    public GoogleRefundPoller(GooglePlayVerifier google, Wallet wallet, TimeProvider time, ILogger<GoogleRefundPoller> log)
+    public GoogleRefundPoller(GooglePlayVerifier google, Wallet wallet, Vip vip, TimeProvider time, ILogger<GoogleRefundPoller> log)
     {
-        _google = google; _wallet = wallet; _time = time; _log = log;
+        _google = google; _wallet = wallet; _vip = vip; _time = time; _log = log;
     }
 
     protected override async Task ExecuteAsync(CancellationToken ct)
@@ -279,10 +288,16 @@ public sealed class GoogleRefundPoller : BackgroundService
         {
             try
             {
-                foreach (string orderId in await _google.VoidedSince(_time.GetUtcNow().AddDays(-30), ct))
+                var subscriptions = new List<string>();
+                foreach (string orderId in await _google.VoidedSince(_time.GetUtcNow().AddDays(-30), ct, subscriptions))
                 {
                     string player = await _wallet.Refund("google", orderId, ct);
                     if (player != null) _log.LogInformation("google refund {Order} taken back from {Player}", orderId, player);
+                }
+                foreach (string token in subscriptions)
+                {
+                    string player = await _vip.Revoke("google", token, ct);
+                    if (player != null) _log.LogInformation("google VIP refund: ended for {Player}", player);
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException) { _log.LogWarning(e, "google refund poll failed"); }

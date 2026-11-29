@@ -68,6 +68,15 @@ namespace Kiy
         public float priceUsd;
     }
 
+    /// <summary>economy.json "vip": the monthly subscription (looks and convenience only).</summary>
+    [Serializable]
+    public sealed class VipEntry
+    {
+        public string product, badge, termsUrl, privacyUrl;   // the two links the stores want next to a subscription
+        public float priceUsd;
+        public int dailyGold, periodDays, extraShowcase;
+    }
+
     [Serializable]
     public sealed class LeagueEntry
     {
@@ -77,7 +86,7 @@ namespace Kiy
 
     [Serializable] sealed class CatalogFile { public CatalogEntry[] items; public BundleEntry[] bundles; public string[] defaultEmotes; public CosmeticStyle[] styles; }
     [Serializable] sealed class StyleFile { public CosmeticStyle[] entries; }
-    [Serializable] sealed class EconomyFile { public GoldPackEntry[] goldPacks; public LeagueEntry[] leagues; }
+    [Serializable] sealed class EconomyFile { public GoldPackEntry[] goldPacks; public LeagueEntry[] leagues; public VipEntry vip; }
 
     /// <summary>
     /// shared/config/catalog.json and economy.json, copied into Resources when the scene is built.
@@ -96,6 +105,9 @@ namespace Kiy
         public static IReadOnlyList<CatalogEntry> Items { get { Load(); return _items; } }
         public static IReadOnlyList<BundleEntry> Bundles { get { Load(); return _bundles; } }
         public static GoldPackEntry[] GoldPacks { get { Load(); return _packs; } }
+        /// <summary>The VIP subscription (null when economy.json has none).</summary>
+        public static VipEntry Vip { get { Load(); return _vip; } }
+        static VipEntry _vip;
         public static string[] DefaultEmotes { get { Load(); return _defaultEmotes; } }
 
         /// <summary>
@@ -196,6 +208,7 @@ namespace Kiy
             EconomyFile file = econ != null ? JsonUtility.FromJson<EconomyFile>(econ.text) : new EconomyFile();
             _packs = file.goldPacks ?? new GoldPackEntry[0];
             _leagues = file.leagues ?? new LeagueEntry[0];
+            _vip = file.vip != null && !string.IsNullOrEmpty(file.vip.product) ? file.vip : null;
             _byId = new Dictionary<string, CatalogEntry>();
             foreach (CatalogEntry e in _items) _byId[e.id] = e;
             // prices are keyed by id in economy.json, which JsonUtility cannot read
@@ -405,6 +418,8 @@ namespace Kiy
         public static string Cue { get { return Equipped("cue"); } }
         public static string Table { get { return Equipped("table"); } }
         public static string Balls { get { return Equipped("balls"); } }
+        /// <summary>The VIP subscription runs: the server puts the badge ("vip") in the loadout only then.</summary>
+        public static bool IsVip { get { string v; return Loadout.TryGetValue("vip", out v) && !string.IsNullOrEmpty(v); } }
         public static event Action Changed;
 
         public static void From(Kiy.Core.Msg m)

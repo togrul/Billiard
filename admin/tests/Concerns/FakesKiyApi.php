@@ -154,7 +154,7 @@ trait FakesKiyApi
         return [
             'days' => [['day' => '2026-11-28', 'dau' => 4321, 'newPlayers' => 77, 'sessions' => 9000, 'matches' => 812, 'purchases' => 9, 'revenueUsd' => 123.45, 'arpdau' => 0.0286]],
             'retention' => ['d1' => 0.412, 'd7' => 0.15],
-            'online' => 37, 'rooms' => 12, 'players' => 98765, 'openFlags' => 4,
+            'online' => 37, 'rooms' => 12, 'players' => 98765, 'openFlags' => 4, 'activeVip' => 321,
         ];
     }
 
@@ -170,8 +170,8 @@ trait FakesKiyApi
     protected function playersFixture(): array
     {
         return [
-            ['id' => 'p1', 'handle' => 'a1b2c3d4e5f6', 'name' => 'Aysel', 'rating' => 1450, 'wins' => 20, 'losses' => 9, 'createdAt' => '2026-11-01T10:00:00Z', 'bannedAt' => null, 'chalk' => 900, 'gold' => 35, 'online' => true],
-            ['id' => 'p2', 'handle' => 'ffeeddccbbaa', 'name' => 'Rauf', 'rating' => 1210, 'wins' => 3, 'losses' => 8, 'createdAt' => '2026-11-02T10:00:00Z', 'bannedAt' => '2026-11-20T10:00:00Z', 'chalk' => 0, 'gold' => 0, 'online' => false],
+            ['id' => 'p1', 'handle' => 'a1b2c3d4e5f6', 'name' => 'Aysel', 'rating' => 1450, 'wins' => 20, 'losses' => 9, 'createdAt' => '2026-11-01T10:00:00Z', 'bannedAt' => null, 'chalk' => 900, 'gold' => 35, 'online' => true, 'vipUntil' => '2099-01-01T00:00:00Z'],
+            ['id' => 'p2', 'handle' => 'ffeeddccbbaa', 'name' => 'Rauf', 'rating' => 1210, 'wins' => 3, 'losses' => 8, 'createdAt' => '2026-11-02T10:00:00Z', 'bannedAt' => '2026-11-20T10:00:00Z', 'chalk' => 0, 'gold' => 0, 'online' => false, 'vipUntil' => null],
         ];
     }
 
@@ -195,6 +195,7 @@ trait FakesKiyApi
             'pass' => ['season' => 3, 'xp' => 880, 'premium' => 1],
             'trophies' => [['kind' => 'daily_cup', 'place' => 1, 'label' => 'Günün kuboku', 'createdAt' => '2026-11-27T20:00:00Z']],
             'online' => true,
+            'vip' => ['active' => true, 'store' => 'apple', 'originalId' => '2000001', 'product' => 'kiy.vip.monthly', 'expiresAt' => '2099-01-01T00:00:00Z', 'autoRenew' => false, 'state' => 'canceled', 'since' => '2026-11-01T10:00:00Z'],
         ];
     }
 

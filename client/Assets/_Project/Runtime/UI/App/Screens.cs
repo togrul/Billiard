@@ -117,7 +117,7 @@ namespace Kiy
             v.SetText("Toğrul", Me.Name);
             v.SetText("T", Initial(Me.Name));
             FrameAvatar(v, "T", Me.Equipped("frame"), Me.Equipped("avatar"));
-            PlateName(v, "Toğrul", Me.Equipped("nameplate"));
+            PlateName(v, "Toğrul", Me.Equipped("nameplate"), null, Me.IsVip);
             v.SetText("Qızıl III ·", l.name + " " + l.roman + " ·");
             v.SetText("1 842", Num(Me.Rating));
             FollowLeft(v, v.Text("Qızıl III ·"), v.Text("1 842"));   // the rating follows the league name's real width
@@ -945,7 +945,7 @@ namespace Kiy
 
         /// <summary>The name in the nameplate's colour and glow, and its title in a small line.</summary>
         /// <param name="nameSample">the design's sample name ("Toğrul"), whatever the label says now</param>
-        public static void PlateName(DesignView v, string nameSample, string plateId, string titleUnder = null)
+        public static void PlateName(DesignView v, string nameSample, string plateId, string titleUnder = null, bool vip = false)
         {
             Label name = v.Text(nameSample);
             if (name == null) return;
@@ -965,13 +965,14 @@ namespace Kiy
                 title.text = "";
             }
             StorePages.Nameplate(name, title, plateId);
+            StorePages.VipMark(name, vip, plateId);   // the VIP badge (and colour, over the plain plate) after the name
         }
 
         /// <summary>The profile room: the worn wall, light, floor and shelf (decor slots), the frame and the nameplate.</summary>
         static void ProfileLooks(DesignView v)
         {
             FrameAvatar(v, "T", Me.Equipped("frame"), Me.Equipped("avatar"));
-            PlateName(v, "Toğrul", Me.Equipped("nameplate"), "title");
+            PlateName(v, "Toğrul", Me.Equipped("nameplate"), "title", Me.IsVip);
             VisualElement room = v.Root.Q("room-decor");
             if (room == null)
             {
@@ -1044,6 +1045,17 @@ namespace Kiy
                 Kit.Border(edge, 2, shelf == "decor_ref_pirinc" ? new Color(0.89f, 0.74f, 0.42f, 0.9f) : new Color(0.85f, 0.95f, 1f, 0.35f));
                 if (shelf != "decor_ref_pirinc") edge.style.backgroundColor = new Color(0.8f, 0.9f, 1f, 0.05f);
                 room.Add(edge);
+            }
+            // VIP: the extra showcase shelf, on the right of the room (the server sends it only while VIP)
+            string vipShelf = Me.Loadout.ContainsKey("room_shelf2") ? Me.Loadout["room_shelf2"] : null;
+            if (!string.IsNullOrEmpty(vipShelf))
+            {
+                var edge2 = new VisualElement { name = "shelf2", pickingMode = PickingMode.Ignore };
+                Kit.Abs(edge2, 214, 96, 132, 226);
+                Kit.Radius(edge2, 6);
+                Kit.Border(edge2, 2, vipShelf == "decor_ref_pirinc" ? new Color(0.89f, 0.74f, 0.42f, 0.9f) : new Color(0.85f, 0.95f, 1f, 0.35f));
+                if (vipShelf != "decor_ref_pirinc") edge2.style.backgroundColor = new Color(0.8f, 0.9f, 1f, 0.05f);
+                room.Add(edge2);
             }
             // the collection's aura: a faint carpet-coloured glow behind the avatar
             if (Me.Owns("aura_xalca_collection"))

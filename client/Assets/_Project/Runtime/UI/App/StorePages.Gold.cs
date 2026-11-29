@@ -27,6 +27,8 @@ namespace Kiy
                 if (page.panel == null && body.childCount > 0) return;
                 body.Clear();
                 body.Add(Wallet(false));
+                VisualElement vip = VipBanner();   // Kiy VIP: the monthly subscription (StorePages.Vip.cs)
+                if (vip != null) body.Add(vip);
                 if (Me.FirstBonus > 1) body.Add(FirstBanner(Me.FirstBonus));
                 GoldPackEntry[] packs = Catalog.GoldPacks;
                 VisualElement grid = Grid();

@@ -157,6 +157,9 @@ namespace Kiy
             MapPage.Init(_ui);
             SocialPages.Init(_ui, m => { if (Online()) _net.Send(m); });
             StorePages.Init(_ui, m => { if (Online()) _net.Send(m); }, product => { if (Online()) BuyGold(product); }, OpenItem);
+            StorePages.RestorePurchases = () => { if (_iap != null) _iap.Restore(); else _ui.Toast(Loc.T("Bu cihazda mağaza alışı yoxdur")); };
+            StorePages.StorePrice = product => _iap != null ? _iap.Price(product) : null;
+            _ui.Shown += v => { if (v != null && v.Screen == "Lobbi") StorePages.VipLobby(); };   // VIP: today's gold
             Prog.Reported += OnReport;
             Prog.Changed += () =>
             {
@@ -1202,8 +1205,8 @@ namespace Kiy
                 // both players' frames and nameplates, as the other one sees them
                 Screens.FrameAvatar(vs, "T", Look(_you, "frame"), Look(_you, "avatar"));
                 Screens.FrameAvatar(vs, "N", Look(1 - _you, "frame"), Look(1 - _you, "avatar"));
-                Screens.PlateName(vs, "Toğrul", Look(_you, "nameplate"));
-                Screens.PlateName(vs, "Nigar.k", Look(1 - _you, "nameplate"));
+                Screens.PlateName(vs, "Toğrul", Look(_you, "nameplate"), null, Look(_you, "vip") != null);
+                Screens.PlateName(vs, "Nigar.k", Look(1 - _you, "nameplate"), null, Look(1 - _you, "vip") != null);
                 _versusEnds = GameClient.Now + VersusSeconds;
                 _opponentName = m.opponentName;
                 _phase = Phase.Home;   // no input until the table is up
@@ -1439,6 +1442,7 @@ namespace Kiy
                     _net.Send(new Msg { t = "shot_week" });
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
                     _net.Send(new Msg { t = "progress" });
+                    _net.Send(new Msg { t = "vip" });
                     _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
                     if (!_pushAsked)
                     {
@@ -1488,6 +1492,11 @@ namespace Kiy
                         }
                         else _ui.Toast(Loc.F("{0} sənindir", item != null ? item.Name : Loc.T("Əşya")));
                     }
+                    break;
+                case "vip":
+                case "vip_claimed":
+                    StorePages.VipReceived(m);
+                    if (_iap != null && !string.IsNullOrEmpty(m.receipt)) _iap.Finish(m.receipt);   // the server granted the subscription
                     break;
                 case "tutorial_reward":
                     _ui.Toast(Loc.F("+{0} Təbaşir · təlim mükafatı", m.reward), 3f);
@@ -1691,6 +1700,9 @@ namespace Kiy
                 case "no_match": text = "Emosiya yalnız matçda göndərilir"; break;
                 case "emote_wait": text = "Bir az gözlə"; break;
                 case "store_unreachable": text = "Mağaza cavab vermir, sonra yenə yoxlanacaq"; break;
+                case "vip_inactive": text = "VIP abunəsi aktiv deyil"; break;
+                case "vip_claimed": text = "Bu günün VIP qızılı artıq götürülüb"; break;
+                case "vip_only": text = "Əlavə vitrin yalnız VIP üçündür"; break;
                 default:
                     if (error == null || !error.StartsWith("iap_")) return false;
                     text = "Ödəniş təsdiqlənmədi";
