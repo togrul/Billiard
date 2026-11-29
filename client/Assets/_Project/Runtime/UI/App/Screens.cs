@@ -996,7 +996,19 @@ namespace Kiy
             room.Clear();
             // the wall: anything but the default walnut (the design's own wall) covers the room
             string wall = Me.Equipped("room_wall");
-            if (wall != null && wall != Catalog.DefaultFor("room_wall"))
+            bool ownWall = wall != null && wall != Catalog.DefaultFor("room_wall");
+            // the likes pill and the settings button are clear glass over the design's two brass lamps: on the dark
+            // walnut that reads, on a light wall the lamp shows through the words, so they get a dark backing there
+            foreach (VisualElement glass in new[] { v.Around("bəyənmə", "glass"), v.Node(29) })
+                if (glass != null)
+                {
+                    if (ownWall) glass.style.backgroundColor = new Color(0.055f, 0.045f, 0.035f, 0.86f);
+                    else glass.style.backgroundColor = StyleKeyword.Null;
+                }
+            // the two brass lamps (nodes 3, 4) belong to the walnut wall: on an own wall their ends would still stick out past the pill
+            foreach (int lamp in new[] { 3, 4 })
+                if (v.Node(lamp) is VisualElement l) l.style.display = ownWall ? DisplayStyle.None : DisplayStyle.Flex;
+            if (ownWall)
             {
                 VisualElement w = Kit.Picture(Catalog.Art(wall), 390, 330);
                 StorePages.Cover(w);
