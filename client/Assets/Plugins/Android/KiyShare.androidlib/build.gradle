@@ -1,0 +1,17 @@
+// Kiy's share sheet (Runtime/Platform/NativeShare.cs): only a manifest and a resource, no code.
+// The FileProvider class comes from androidx.core, which Unity's unityLibrary already depends on.
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace "com.kiy.share"
+
+    def unityLib = project(':unityLibrary').extensions.getByName('android')
+    compileSdkVersion unityLib.compileSdkVersion
+    buildToolsVersion unityLib.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion 26
+    }
+}

@@ -1,4 +1,5 @@
-// The iOS share sheet for Kiy (see Runtime/Platform/NativeShare.cs): text and an optional link.
+// The iOS share sheet for Kiy (see Runtime/Platform/NativeShare.cs): text, an optional link and an optional picture
+// (the PNG ShareCard writes to the cache).
 #import <UIKit/UIKit.h>
 
 extern "C" UIViewController* UnityGetGLViewController(void);
@@ -8,13 +9,14 @@ static NSString* KiyShareString(const char* s)
     return s != NULL ? [NSString stringWithUTF8String:s] : nil;
 }
 
-extern "C" void KiyShare_Text(const char* text, const char* url)
+// on the main queue: the picture first (apps that take one picture use it), then the text and the link
+static void KiyShareShow(NSString* body, NSString* link, NSString* imagePath)
 {
-    // copy the strings now: the marshalled buffers are freed when this call returns
-    NSString* body = KiyShareString(text);
-    NSString* link = KiyShareString(url);
     dispatch_async(dispatch_get_main_queue(), ^{
         NSMutableArray* items = [NSMutableArray array];
+        // a picture that cannot be read is left out: the share is then text and link, as before
+        UIImage* image = imagePath.length > 0 ? [UIImage imageWithContentsOfFile:imagePath] : nil;
+        if (image != nil) [items addObject:image];
         if (body.length > 0) [items addObject:body];
         NSURL* u = link.length > 0 ? [NSURL URLWithString:link] : nil;
         if (u != nil) [items addObject:u];
@@ -44,4 +46,15 @@ extern "C" void KiyShare_Text(const char* text, const char* url)
         }
         [top presentViewController:sheet animated:YES completion:nil];
     });
+}
+
+extern "C" void KiyShare_Text(const char* text, const char* url)
+{
+    // copy the strings now: the marshalled buffers are freed when this call returns
+    KiyShareShow(KiyShareString(text), KiyShareString(url), nil);
+}
+
+extern "C" void KiyShare_Image(const char* text, const char* url, const char* imagePath)
+{
+    KiyShareShow(KiyShareString(text), KiyShareString(url), KiyShareString(imagePath));
 }
