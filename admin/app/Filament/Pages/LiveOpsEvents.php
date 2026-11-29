@@ -131,7 +131,7 @@ class LiveOpsEvents extends Page
                 try {
                     $this->kiy()->saveLiveopsEvents($this->pending ?? []);
                 } catch (KiyApiException $e) {
-                    $this->saveError = $e->serverError ?? $e->getMessage();
+                    $this->saveError = $e->detail();
                     static::notifyKiyError($e);
 
                     return;

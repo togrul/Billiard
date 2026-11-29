@@ -1,0 +1,185 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Yoxlama mesajları (Azərbaycan dili)
+|--------------------------------------------------------------------------
+|
+| :attribute — sahənin adı (paneldə sahənin etiketi, məs. «Qiymət (qızıl)»).
+| Filament etiketin ilk hərfini kiçildir, ona görə cümlənin əvvəlində :Attribute
+| (ilk hərf böyük) yazılır. Etiketlər çox vaxt sual olduğu üçün («Neçə ədəd?»)
+| ad dırnaq içində verilir və cümlə ona şəkilçi qoşmadan qurulur.
+|
+*/
+
+return [
+
+    'accepted' => '«:Attribute» qəbul edilməlidir.',
+    'accepted_if' => '«:other» :value olduqda «:Attribute» qəbul edilməlidir.',
+    'active_url' => '«:Attribute» sahəsində düzgün URL olmalıdır.',
+    'after' => '«:Attribute» sahəsindəki tarix :date tarixindən sonra olmalıdır.',
+    'after_or_equal' => '«:Attribute» sahəsindəki tarix :date tarixi və ya ondan sonra olmalıdır.',
+    'alpha' => '«:Attribute» sahəsində yalnız hərflər ola bilər.',
+    'alpha_dash' => '«:Attribute» sahəsində yalnız hərflər, rəqəmlər, defis və alt xətt ola bilər.',
+    'alpha_num' => '«:Attribute» sahəsində yalnız hərflər və rəqəmlər ola bilər.',
+    'any_of' => '«:Attribute» sahəsinin dəyəri yanlışdır.',
+    'array' => '«:Attribute» sahəsi siyahı (massiv) olmalıdır.',
+    'ascii' => '«:Attribute» sahəsində yalnız latın hərfləri, rəqəmlər və adi simvollar ola bilər.',
+    'before' => '«:Attribute» sahəsindəki tarix :date tarixindən əvvəl olmalıdır.',
+    'before_or_equal' => '«:Attribute» sahəsindəki tarix :date tarixi və ya ondan əvvəl olmalıdır.',
+    'between' => [
+        'array' => '«:Attribute» sahəsində :min ilə :max arasında element olmalıdır.',
+        'file' => '«:Attribute» faylının ölçüsü :min ilə :max kilobayt arasında olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri :min ilə :max arasında olmalıdır.',
+        'string' => '«:Attribute» sahəsində :min ilə :max arasında simvol olmalıdır.',
+    ],
+    'boolean' => '«:Attribute» sahəsi yalnız «bəli» və ya «xeyr» ola bilər.',
+    'can' => '«:Attribute» sahəsində icazə verilməyən dəyər var.',
+    'confirmed' => '«:Attribute» təsdiqi uyğun gəlmir.',
+    'contains' => '«:Attribute» sahəsində tələb olunan dəyər çatışmır.',
+    'current_password' => 'Şifrə yanlışdır.',
+    'date' => '«:Attribute» sahəsində düzgün tarix olmalıdır.',
+    'date_equals' => '«:Attribute» sahəsindəki tarix :date olmalıdır.',
+    'date_format' => '«:Attribute» sahəsi :format formatında olmalıdır.',
+    'decimal' => '«:Attribute» sahəsində vergüldən sonra :decimal rəqəm olmalıdır.',
+    'declined' => '«:Attribute» rədd edilməlidir.',
+    'declined_if' => '«:other» :value olduqda «:Attribute» rədd edilməlidir.',
+    'different' => '«:Attribute» və «:other» fərqli olmalıdır.',
+    'digits' => '«:Attribute» sahəsi :digits rəqəmdən ibarət olmalıdır.',
+    'digits_between' => '«:Attribute» sahəsində :min ilə :max arasında rəqəm olmalıdır.',
+    'dimensions' => '«:Attribute» şəklinin ölçüləri uyğun deyil.',
+    'distinct' => '«:Attribute» sahəsinin dəyəri təkrarlanır.',
+    'doesnt_contain' => '«:Attribute» sahəsində bunlardan heç biri olmamalıdır: :values.',
+    'doesnt_end_with' => '«:Attribute» sahəsi bunlardan biri ilə bitməməlidir: :values.',
+    'doesnt_start_with' => '«:Attribute» sahəsi bunlardan biri ilə başlamamalıdır: :values.',
+    'email' => '«:Attribute» sahəsində düzgün e-poçt ünvanı olmalıdır.',
+    'encoding' => '«:Attribute» sahəsi :encoding kodlaşdırmasında olmalıdır.',
+    'ends_with' => '«:Attribute» sahəsi bunlardan biri ilə bitməlidir: :values.',
+    'enum' => '«:Attribute» üçün seçilən dəyər yanlışdır.',
+    'exists' => '«:Attribute» üçün seçilən dəyər yanlışdır.',
+    'extensions' => '«:Attribute» faylının uzantısı bunlardan biri olmalıdır: :values.',
+    'file' => '«:Attribute» fayl olmalıdır.',
+    'filled' => '«:Attribute» sahəsi boş olmamalıdır.',
+    'gt' => [
+        'array' => '«:Attribute» sahəsində :value elementdən çox olmalıdır.',
+        'file' => '«:Attribute» faylı :value kilobaytdan böyük olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri :value-dan böyük olmalıdır.',
+        'string' => '«:Attribute» sahəsində :value simvoldan çox olmalıdır.',
+    ],
+    'gte' => [
+        'array' => '«:Attribute» sahəsində ən azı :value element olmalıdır.',
+        'file' => '«:Attribute» faylı ən azı :value kilobayt olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri ən azı :value olmalıdır.',
+        'string' => '«:Attribute» sahəsində ən azı :value simvol olmalıdır.',
+    ],
+    'hex_color' => '«:Attribute» sahəsində düzgün HEX rəng kodu olmalıdır (məs. #3EE6FF).',
+    'image' => '«:Attribute» şəkil olmalıdır.',
+    'in' => '«:Attribute» üçün seçilən dəyər yanlışdır.',
+    'in_array' => '«:Attribute» sahəsinin dəyəri «:other» içində olmalıdır.',
+    'in_array_keys' => '«:Attribute» sahəsində bu açarlardan ən azı biri olmalıdır: :values.',
+    'integer' => '«:Attribute» sahəsi tam ədəd olmalıdır.',
+    'ip' => '«:Attribute» sahəsində düzgün IP ünvanı olmalıdır.',
+    'ipv4' => '«:Attribute» sahəsində düzgün IPv4 ünvanı olmalıdır.',
+    'ipv6' => '«:Attribute» sahəsində düzgün IPv6 ünvanı olmalıdır.',
+    'json' => '«:Attribute» sahəsində düzgün JSON olmalıdır.',
+    'list' => '«:Attribute» sahəsi siyahı olmalıdır.',
+    'lowercase' => '«:Attribute» sahəsi kiçik hərflərlə yazılmalıdır.',
+    'lt' => [
+        'array' => '«:Attribute» sahəsində :value elementdən az olmalıdır.',
+        'file' => '«:Attribute» faylı :value kilobaytdan kiçik olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri :value-dan kiçik olmalıdır.',
+        'string' => '«:Attribute» sahəsində :value simvoldan az olmalıdır.',
+    ],
+    'lte' => [
+        'array' => '«:Attribute» sahəsində ən çoxu :value element ola bilər.',
+        'file' => '«:Attribute» faylı ən çoxu :value kilobayt ola bilər.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri ən çoxu :value ola bilər.',
+        'string' => '«:Attribute» sahəsində ən çoxu :value simvol ola bilər.',
+    ],
+    'mac_address' => '«:Attribute» sahəsində düzgün MAC ünvanı olmalıdır.',
+    'max' => [
+        'array' => '«:Attribute» sahəsində ən çoxu :max element ola bilər.',
+        'file' => '«:Attribute» faylı ən çoxu :max kilobayt ola bilər.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri ən çoxu :max ola bilər.',
+        'string' => '«:Attribute» sahəsində ən çoxu :max simvol ola bilər.',
+    ],
+    'max_digits' => '«:Attribute» sahəsində ən çoxu :max rəqəm ola bilər.',
+    'mimes' => '«:Attribute» faylının növü bunlardan biri olmalıdır: :values.',
+    'mimetypes' => '«:Attribute» faylının növü bunlardan biri olmalıdır: :values.',
+    'min' => [
+        'array' => '«:Attribute» sahəsində ən azı :min element olmalıdır.',
+        'file' => '«:Attribute» faylı ən azı :min kilobayt olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri ən azı :min olmalıdır.',
+        'string' => '«:Attribute» sahəsində ən azı :min simvol olmalıdır.',
+    ],
+    'min_digits' => '«:Attribute» sahəsində ən azı :min rəqəm olmalıdır.',
+    'missing' => '«:Attribute» sahəsi olmamalıdır.',
+    'missing_if' => '«:other» :value olduqda «:Attribute» sahəsi olmamalıdır.',
+    'missing_unless' => '«:other» :value olmadıqda «:Attribute» sahəsi olmamalıdır.',
+    'missing_with' => ':values olduqda «:Attribute» sahəsi olmamalıdır.',
+    'missing_with_all' => ':values olduqda «:Attribute» sahəsi olmamalıdır.',
+    'multiple_of' => '«:Attribute» sahəsinin dəyəri :value ədədinə bölünməlidir.',
+    'not_in' => '«:Attribute» üçün seçilən dəyər yanlışdır.',
+    'not_regex' => '«:Attribute» sahəsinin formatı yanlışdır.',
+    'numeric' => '«:Attribute» sahəsi ədəd olmalıdır.',
+    'password' => [
+        'letters' => '«:Attribute» sahəsində ən azı bir hərf olmalıdır.',
+        'mixed' => '«:Attribute» sahəsində ən azı bir böyük və bir kiçik hərf olmalıdır.',
+        'numbers' => '«:Attribute» sahəsində ən azı bir rəqəm olmalıdır.',
+        'symbols' => '«:Attribute» sahəsində ən azı bir simvol olmalıdır.',
+        'uncompromised' => 'Bu «:attribute» məlumat sızmasında görünüb. Başqasını seçin.',
+    ],
+    'present' => '«:Attribute» sahəsi olmalıdır.',
+    'present_if' => '«:other» :value olduqda «:Attribute» sahəsi olmalıdır.',
+    'present_unless' => '«:other» :value olmadıqda «:Attribute» sahəsi olmalıdır.',
+    'present_with' => ':values olduqda «:Attribute» sahəsi də olmalıdır.',
+    'present_with_all' => ':values olduqda «:Attribute» sahəsi də olmalıdır.',
+    'prohibited' => '«:Attribute» sahəsinə icazə verilmir.',
+    'prohibited_if' => '«:other» :value olduqda «:Attribute» sahəsinə icazə verilmir.',
+    'prohibited_if_accepted' => '«:other» qəbul edildikdə «:Attribute» sahəsinə icazə verilmir.',
+    'prohibited_if_declined' => '«:other» rədd edildikdə «:Attribute» sahəsinə icazə verilmir.',
+    'prohibited_unless' => '«:other» bunlardan biri olmadıqda «:Attribute» sahəsinə icazə verilmir: :values.',
+    'prohibits' => '«:Attribute» doldurulduqda «:other» boş qalmalıdır.',
+    'regex' => '«:Attribute» sahəsinin formatı yanlışdır.',
+    'required' => '«:Attribute» sahəsi doldurulmalıdır.',
+    'required_array_keys' => '«:Attribute» sahəsində bunlar olmalıdır: :values.',
+    'required_if' => '«:other» :value olduqda «:Attribute» sahəsi doldurulmalıdır.',
+    'required_if_accepted' => '«:other» qəbul edildikdə «:Attribute» sahəsi doldurulmalıdır.',
+    'required_if_declined' => '«:other» rədd edildikdə «:Attribute» sahəsi doldurulmalıdır.',
+    'required_unless' => '«:other» bunlardan biri olmadıqda «:Attribute» sahəsi doldurulmalıdır: :values.',
+    'required_with' => ':values doldurulduqda «:Attribute» sahəsi də doldurulmalıdır.',
+    'required_with_all' => ':values doldurulduqda «:Attribute» sahəsi də doldurulmalıdır.',
+    'required_without' => ':values boş olduqda «:Attribute» sahəsi doldurulmalıdır.',
+    'required_without_all' => ':values sahələrinin heç biri doldurulmadıqda «:Attribute» sahəsi doldurulmalıdır.',
+    'same' => '«:Attribute» və «:other» eyni olmalıdır.',
+    'size' => [
+        'array' => '«:Attribute» sahəsində :size element olmalıdır.',
+        'file' => '«:Attribute» faylı :size kilobayt olmalıdır.',
+        'numeric' => '«:Attribute» sahəsinin dəyəri :size olmalıdır.',
+        'string' => '«:Attribute» sahəsində :size simvol olmalıdır.',
+    ],
+    'starts_with' => '«:Attribute» sahəsi bunlardan biri ilə başlamalıdır: :values.',
+    'string' => '«:Attribute» sahəsi mətn olmalıdır.',
+    'timezone' => '«:Attribute» sahəsində düzgün saat qurşağı olmalıdır.',
+    'unique' => 'Bu «:attribute» artıq istifadə olunur.',
+    'uploaded' => '«:Attribute» yüklənmədi.',
+    'uppercase' => '«:Attribute» sahəsi böyük hərflərlə yazılmalıdır.',
+    'url' => '«:Attribute» sahəsində düzgün URL olmalıdır.',
+    'ulid' => '«:Attribute» sahəsində düzgün ULID olmalıdır.',
+    'uuid' => '«:Attribute» sahəsində düzgün UUID olmalıdır.',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Xüsusi mesajlar və sahə adları
+    |--------------------------------------------------------------------------
+    */
+
+    'custom' => [],
+
+    'attributes' => [
+        'email' => 'e-poçt',
+        'password' => 'şifrə',
+        'name' => 'ad',
+    ],
+
+];
