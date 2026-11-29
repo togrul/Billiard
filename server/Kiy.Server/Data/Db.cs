@@ -384,6 +384,26 @@ public sealed class Db
         ALTER TABLE daily_shots ADD PRIMARY KEY (player_id, day, game);
         CREATE INDEX daily_shots_day ON daily_shots (day, game);
         """,
+        // 17: Bakı turu (offline career): every claimed match once (master and seed), and each master's best stars (Tour.cs)
+        """
+        CREATE TABLE tour_runs (
+            player_id  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            seed       bigint NOT NULL,
+            master     text NOT NULL,
+            valid      boolean NOT NULL,
+            stars      int NOT NULL,
+            problem    text NOT NULL DEFAULT '',
+            created_at timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (player_id, master, seed)
+        );
+        CREATE TABLE tour_stars (
+            player_id  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            master     text NOT NULL,
+            stars      int NOT NULL,
+            updated_at timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (player_id, master)
+        );
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

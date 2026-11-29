@@ -1,0 +1,296 @@
+{
+ "entries": [
+  {
+   "k": "Tək oyunçu karyerası",
+   "v": "Tek oyunculu kariyer"
+  },
+  {
+   "k": "turu",
+   "v": "turu"
+  },
+  {
+   "k": "Bakı turu",
+   "v": "Bakü Turu"
+  },
+  {
+   "k": "{0} qələbə internet olanda hesablanacaq",
+   "v": "{0} galibiyet internete bağlanınca sayılacak"
+  },
+  {
+   "k": "İnternetsiz də oynanılır",
+   "v": "İnternetsiz de oynanır"
+  },
+  {
+   "k": "Açmaq üçün {0} ulduz lazımdır",
+   "v": "Açmak için {0} yıldız gerekli"
+  },
+  {
+   "k": "Mükafat",
+   "v": "Ödül"
+  },
+  {
+   "k": "kiy",
+   "v": "isteka"
+  },
+  {
+   "k": "stol",
+   "v": "masa"
+  },
+  {
+   "k": "Yenə",
+   "v": "Tekrar"
+  },
+  {
+   "k": "Oyna",
+   "v": "Oyna"
+  },
+  {
+   "k": "Qələbə",
+   "v": "Galibiyet"
+  },
+  {
+   "k": "Faulsuz",
+   "v": "Faulsüz"
+  },
+  {
+   "k": "{0} gedişə qədər",
+   "v": "{0} ziyarette veya daha az"
+  },
+  {
+   "k": "Yenidən cəhd et: ulduz yalnız qələbə ilə gəlir",
+   "v": "Tekrar dene: yıldız yalnızca galibiyetle gelir"
+  },
+  {
+   "k": "Mükafat internet olanda hesablanacaq",
+   "v": "Ödül internete bağlanınca sayılacak"
+  },
+  {
+   "k": "Mükafat yoxlanılır…",
+   "v": "Ödül kontrol ediliyor…"
+  },
+  {
+   "k": "Yenidən",
+   "v": "Tekrar"
+  },
+  {
+   "k": "{0} açıldı!",
+   "v": "{0} açıldı!"
+  },
+  {
+   "k": "Bakı turu: {0} sənindir!",
+   "v": "Bakü Turu: {0} artık senin!"
+  },
+  {
+   "k": "Bakı turu · {0}: +{1} Təbaşir",
+   "v": "Bakü Turu · {0}: +{1} Tebeşir"
+  },
+  {
+   "k": "Bakı turu · {0}: matç təsdiqlənmədi",
+   "v": "Bakü Turu · {0}: maç doğrulanamadı"
+  },
+  {
+   "k": "Final",
+   "v": "Final"
+  },
+  {
+   "k": "Bakı",
+   "v": "Bakü"
+  },
+  {
+   "k": "Gəncə",
+   "v": "Gence"
+  },
+  {
+   "k": "Şəki",
+   "v": "Şeki"
+  },
+  {
+   "k": "Lənkəran",
+   "v": "Lenkeran"
+  },
+  {
+   "k": "Naxçıvan",
+   "v": "Nahçıvan"
+  },
+  {
+   "k": "İstanbul",
+   "v": "İstanbul"
+  },
+  {
+   "k": "İçərişəhər klubu",
+   "v": "İçerişehir kulübü"
+  },
+  {
+   "k": "Cavad xan klubu",
+   "v": "Cevad Han kulübü"
+  },
+  {
+   "k": "Karvansaray zalı",
+   "v": "Kervansaray salonu"
+  },
+  {
+   "k": "Çay evi klubu",
+   "v": "Çay evi kulübü"
+  },
+  {
+   "k": "Duzdağ salonu",
+   "v": "Duzdağ salonu"
+  },
+  {
+   "k": "Boğaziçi finalı",
+   "v": "Boğaziçi finali"
+  },
+  {
+   "k": "Əli dayı",
+   "v": "Ali Dayı"
+  },
+  {
+   "k": "Leyla",
+   "v": "Leyla"
+  },
+  {
+   "k": "Rəşid müəllim",
+   "v": "Reşit Hoca"
+  },
+  {
+   "k": "Nizami",
+   "v": "Nizami"
+  },
+  {
+   "k": "Tural",
+   "v": "Tural"
+  },
+  {
+   "k": "Mehriban xanım",
+   "v": "Mehriban Hanım"
+  },
+  {
+   "k": "Fərid",
+   "v": "Ferit"
+  },
+  {
+   "k": "Aygün",
+   "v": "Aygün"
+  },
+  {
+   "k": "Xan Səlim",
+   "v": "Han Selim"
+  },
+  {
+   "k": "Kamran",
+   "v": "Kamran"
+  },
+  {
+   "k": "Səbinə",
+   "v": "Sabine"
+  },
+  {
+   "k": "Balıqçı Vaqif",
+   "v": "Balıkçı Vakıf"
+  },
+  {
+   "k": "Elçin",
+   "v": "Elçin"
+  },
+  {
+   "k": "Gülnar",
+   "v": "Gülnar"
+  },
+  {
+   "k": "Ağsaqqal Həsən",
+   "v": "Aksakal Hasan"
+  },
+  {
+   "k": "Emre",
+   "v": "Emre"
+  },
+  {
+   "k": "Selin",
+   "v": "Selin"
+  },
+  {
+   "k": "Murat usta",
+   "v": "Murat Usta"
+  },
+  {
+   "k": "Kənan",
+   "v": "Kenan"
+  },
+  {
+   "k": "Köhnə məktəb: yavaş, səbirli, tez-tez müdafiə oynayır",
+   "v": "Eski okul: yavaş, sabırlı, sık sık savunma oynar"
+  },
+  {
+   "k": "Cəsarətli: hər topa vurur, qırışı güclüdür",
+   "v": "Cesur: her topa vurur, açılışı güçlü"
+  },
+  {
+   "k": "Klubun sahibi, piramidanı əzbər bilir",
+   "v": "Kulübün sahibi, piramidi ezbere bilir"
+  },
+  {
+   "k": "Sakit və hesablı, sənin səhvini gözləyir",
+   "v": "Sakin ve hesaplı, hatanı bekler"
+  },
+  {
+   "k": "Sürətli oyunçu, riskdən qorxmur",
+   "v": "Hızlı oyuncu, riskten korkmaz"
+  },
+  {
+   "k": "Dəqiq nişan, müdafiədə ustadır",
+   "v": "İsabetli nişan, savunmada usta"
+  },
+  {
+   "k": "Zarafatcıl, amma topu salmağı bilir",
+   "v": "Şakacı ama topu sokmayı bilir"
+  },
+  {
+   "k": "9-top həvəskarı, sürətli və cəsur",
+   "v": "9 top meraklısı, hızlı ve cesur"
+  },
+  {
+   "k": "Şəkinin ustası: hər zərbəni əvvəlcədən görür",
+   "v": "Şeki'nin ustası: her vuruşu önceden görür"
+  },
+  {
+   "k": "Güclü qırış, sonra tələsir",
+   "v": "Güçlü açılış, sonra acele eder"
+  },
+  {
+   "k": "Soyuqqanlı, nadir hallarda səhv edir",
+   "v": "Soğukkanlı, nadiren hata yapar"
+  },
+  {
+   "k": "Səbirli ovçu: müdafiə qurub fürsət gözləyir",
+   "v": "Sabırlı avcı: savunma kurup fırsat bekler"
+  },
+  {
+   "k": "Piramidada nadir istedad",
+   "v": "Piramitte nadir yetenek"
+  },
+  {
+   "k": "Dəqiq və amansız, 9-top çempionu",
+   "v": "İsabetli ve acımasız, 9 top şampiyonu"
+  },
+  {
+   "k": "Əfsanəvi usta: az danışır, çox salır",
+   "v": "Efsanevi usta: az konuşur, çok sokar"
+  },
+  {
+   "k": "Türkiyə çempionu, sürətli ritm",
+   "v": "Türkiye şampiyonu, hızlı ritim"
+  },
+  {
+   "k": "Soyuq məntiq, müdafiə ustası",
+   "v": "Soğuk mantık, savunma ustası"
+  },
+  {
+   "k": "Qəhvəxananın köhnə kralı: hər luzanı tanıyır",
+   "v": "Kahvehanenin eski kralı: her cebi tanır"
+  },
+  {
+   "k": "Final: turun son sınağı, səhv bağışlamır",
+   "v": "Final: turun son sınavı, hata affetmez"
+  }
+ ]
+}

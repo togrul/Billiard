@@ -155,6 +155,7 @@ namespace Kiy
             Screens.InitProgress(_ui, m => { if (Online()) _net.Send(m); }, () => GameClient.Now);
             Celebrate.Init(_ui);
             MapPage.Init(_ui);
+            TourPage.Init(_ui, StartTour);
             SocialPages.Init(_ui, m => { if (Online()) _net.Send(m); });
             StorePages.Init(_ui, m => { if (Online()) _net.Send(m); }, product => { if (Online()) BuyGold(product); }, OpenItem);
             Prog.Reported += OnReport;
@@ -208,11 +209,13 @@ namespace Kiy
                     if (!TutorialDone && Pick == GameMode.EightBall) StartTutorial(); else WithRules(Pick, () => StartPractice(Pick));
                     return true;
                 case "Netice|Revanş":
+                    if (TourRematch()) return true;
                     if (_lastWasCup && _mode == Mode.Online) { _ui.Show("Turnirler"); Pages.Cup(); return true; }
                     if (_lastWasPractice) StartPractice(_game);
                     else { _ui.Show("Rejimler"); Queue(_game); }
                     return true;
                 case "Netice|Lobbiyə qayıt":
+                    if (TourBack()) return true;
                     GoHome();
                     // levels gained: the map opens and the pin walks to its new place
                     if (MapPage.HasNews) MapPage.Open();
@@ -297,6 +300,7 @@ namespace Kiy
                     WireLevels(v);
                     WireCancel(v);
                     GamePicker(v);
+                    TourEntry(v);
                     break;
                 case "ProfilOtagi": Screens.Profile(v); WireRename(v); WireAvatar(v); FillProgress(v); break;
                 case "Liqalar":
@@ -916,6 +920,7 @@ namespace Kiy
             _tryOn = null;
             if (_tryOnBar != null) { _tryOnBar.RemoveFromHierarchy(); _tryOnBar = null; }
             _puzzle = null;
+            _tour = null;
             HideCoach();
             _phase = Phase.Home;
             _mode = Mode.Practice;
@@ -987,6 +992,7 @@ namespace Kiy
             UseGame(game);
             _mode = Mode.Practice;
             _lastWasPractice = true;
+            _tour = null;
             _you = 0;
             _rules = Games.NewRules(_game);
             _rng = new Rng((ulong)System.DateTime.UtcNow.Ticks);
@@ -1440,6 +1446,7 @@ namespace Kiy
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
                     _net.Send(new Msg { t = "progress" });
                     _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
+                    TourHello();
                     if (!_pushAsked)
                     {
                         _pushAsked = true;
@@ -1517,6 +1524,7 @@ namespace Kiy
                     if (_puzzle != null && !string.IsNullOrEmpty(Prog.DShot.result)) PuzzleResult(Prog.DShot);
                     else if (_ui.IsOn("GununZerbesi") || _ui.IsOn("Lobbi")) Fill(_ui.Current);
                     break;
+                case "tour": TourMessage(m); break;
                 case "friend_code":
                     if (_friendCode != null) _friendCode.text = "KIY · " + m.code;
                     break;
@@ -1788,7 +1796,7 @@ namespace Kiy
             if (!_botReady)
             {
                 if (_botClock < 0.9f) return;
-                _botDecision = Bot.Choose(_spec, _p, _balls, _rules, _practiceLevel, ref _rng);
+                _botDecision = _tour != null ? TourDecide() : Bot.Choose(_spec, _p, _balls, _rules, _practiceLevel, ref _rng);
                 if (_botDecision.PlaceCue) _balls[Rack.CueBall].Pos = _botDecision.CuePos;
                 _striker = _botDecision.Shot.Ball;
                 _botAimFrom = _aim;
@@ -1929,6 +1937,7 @@ namespace Kiy
             }
 
             int shooter = _rules.Turn;
+            TourStroke(shooter);
             _rules.Resolve(_spec, _p, _balls, _sim.Events, _shot);
             _sim = null;
             SyncAfterRestore();
@@ -1940,6 +1949,7 @@ namespace Kiy
                     ? (shooter == _rules.Winner ? "8 nömrəli top luzada"
                         : _rules.LastFoul == Foul.WrongPocket ? "8 nömrəli top seçilməyən luzaya düşdü" : "8 nömrəli top vaxtından əvvəl düşdü")
                     : WinWhy(_rules.Winner == _you);
+                if (_tour != null) { TourOver(_rules.Winner == _you, Loc.T(why)); return; }
                 ShowResult(_rules.Winner == _you, Loc.T(why) + " · " + Loc.T("məşq"), 0, Me.Rating, 0);
                 return;
             }

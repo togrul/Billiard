@@ -1,0 +1,296 @@
+{
+ "entries": [
+  {
+   "k": "Tək oyunçu karyerası",
+   "v": "Single-player career"
+  },
+  {
+   "k": "turu",
+   "v": "tour"
+  },
+  {
+   "k": "Bakı turu",
+   "v": "Baku Tour"
+  },
+  {
+   "k": "{0} qələbə internet olanda hesablanacaq",
+   "v": "{0} wins will count once you are online"
+  },
+  {
+   "k": "İnternetsiz də oynanılır",
+   "v": "Plays offline too"
+  },
+  {
+   "k": "Açmaq üçün {0} ulduz lazımdır",
+   "v": "{0} stars to open"
+  },
+  {
+   "k": "Mükafat",
+   "v": "Prize"
+  },
+  {
+   "k": "kiy",
+   "v": "cue"
+  },
+  {
+   "k": "stol",
+   "v": "table"
+  },
+  {
+   "k": "Yenə",
+   "v": "Again"
+  },
+  {
+   "k": "Oyna",
+   "v": "Play"
+  },
+  {
+   "k": "Qələbə",
+   "v": "Victory"
+  },
+  {
+   "k": "Faulsuz",
+   "v": "No fouls"
+  },
+  {
+   "k": "{0} gedişə qədər",
+   "v": "In {0} visits or fewer"
+  },
+  {
+   "k": "Yenidən cəhd et: ulduz yalnız qələbə ilə gəlir",
+   "v": "Try again: stars come only with a win"
+  },
+  {
+   "k": "Mükafat internet olanda hesablanacaq",
+   "v": "The prize counts once you are online"
+  },
+  {
+   "k": "Mükafat yoxlanılır…",
+   "v": "Checking the prize…"
+  },
+  {
+   "k": "Yenidən",
+   "v": "Again"
+  },
+  {
+   "k": "{0} açıldı!",
+   "v": "{0} is open!"
+  },
+  {
+   "k": "Bakı turu: {0} sənindir!",
+   "v": "Baku Tour: {0} is yours!"
+  },
+  {
+   "k": "Bakı turu · {0}: +{1} Təbaşir",
+   "v": "Baku Tour · {0}: +{1} Chalk"
+  },
+  {
+   "k": "Bakı turu · {0}: matç təsdiqlənmədi",
+   "v": "Baku Tour · {0}: the match could not be verified"
+  },
+  {
+   "k": "Final",
+   "v": "Final"
+  },
+  {
+   "k": "Bakı",
+   "v": "Baku"
+  },
+  {
+   "k": "Gəncə",
+   "v": "Ganja"
+  },
+  {
+   "k": "Şəki",
+   "v": "Shaki"
+  },
+  {
+   "k": "Lənkəran",
+   "v": "Lankaran"
+  },
+  {
+   "k": "Naxçıvan",
+   "v": "Nakhchivan"
+  },
+  {
+   "k": "İstanbul",
+   "v": "Istanbul"
+  },
+  {
+   "k": "İçərişəhər klubu",
+   "v": "Old City club"
+  },
+  {
+   "k": "Cavad xan klubu",
+   "v": "Javad Khan club"
+  },
+  {
+   "k": "Karvansaray zalı",
+   "v": "Caravanserai hall"
+  },
+  {
+   "k": "Çay evi klubu",
+   "v": "Tea house club"
+  },
+  {
+   "k": "Duzdağ salonu",
+   "v": "Duzdag hall"
+  },
+  {
+   "k": "Boğaziçi finalı",
+   "v": "Bosphorus final"
+  },
+  {
+   "k": "Əli dayı",
+   "v": "Uncle Ali"
+  },
+  {
+   "k": "Leyla",
+   "v": "Leyla"
+  },
+  {
+   "k": "Rəşid müəllim",
+   "v": "Teacher Rashid"
+  },
+  {
+   "k": "Nizami",
+   "v": "Nizami"
+  },
+  {
+   "k": "Tural",
+   "v": "Tural"
+  },
+  {
+   "k": "Mehriban xanım",
+   "v": "Ms Mehriban"
+  },
+  {
+   "k": "Fərid",
+   "v": "Farid"
+  },
+  {
+   "k": "Aygün",
+   "v": "Aygun"
+  },
+  {
+   "k": "Xan Səlim",
+   "v": "Khan Salim"
+  },
+  {
+   "k": "Kamran",
+   "v": "Kamran"
+  },
+  {
+   "k": "Səbinə",
+   "v": "Sabina"
+  },
+  {
+   "k": "Balıqçı Vaqif",
+   "v": "Vagif the Fisherman"
+  },
+  {
+   "k": "Elçin",
+   "v": "Elchin"
+  },
+  {
+   "k": "Gülnar",
+   "v": "Gulnar"
+  },
+  {
+   "k": "Ağsaqqal Həsən",
+   "v": "Elder Hasan"
+  },
+  {
+   "k": "Emre",
+   "v": "Emre"
+  },
+  {
+   "k": "Selin",
+   "v": "Selin"
+  },
+  {
+   "k": "Murat usta",
+   "v": "Master Murat"
+  },
+  {
+   "k": "Kənan",
+   "v": "Kanan"
+  },
+  {
+   "k": "Köhnə məktəb: yavaş, səbirli, tez-tez müdafiə oynayır",
+   "v": "Old school: slow, patient, often plays safe"
+  },
+  {
+   "k": "Cəsarətli: hər topa vurur, qırışı güclüdür",
+   "v": "Bold: goes for every ball, breaks hard"
+  },
+  {
+   "k": "Klubun sahibi, piramidanı əzbər bilir",
+   "v": "The club's owner, knows pyramid by heart"
+  },
+  {
+   "k": "Sakit və hesablı, sənin səhvini gözləyir",
+   "v": "Calm and calculating, waits for your mistake"
+  },
+  {
+   "k": "Sürətli oyunçu, riskdən qorxmur",
+   "v": "A fast player, not afraid of risk"
+  },
+  {
+   "k": "Dəqiq nişan, müdafiədə ustadır",
+   "v": "Precise aim, a master of defence"
+  },
+  {
+   "k": "Zarafatcıl, amma topu salmağı bilir",
+   "v": "A joker, but he knows how to pot"
+  },
+  {
+   "k": "9-top həvəskarı, sürətli və cəsur",
+   "v": "A 9-ball lover, fast and bold"
+  },
+  {
+   "k": "Şəkinin ustası: hər zərbəni əvvəlcədən görür",
+   "v": "Shaki's master: sees every shot in advance"
+  },
+  {
+   "k": "Güclü qırış, sonra tələsir",
+   "v": "A big break, then he rushes"
+  },
+  {
+   "k": "Soyuqqanlı, nadir hallarda səhv edir",
+   "v": "Cool-headed, rarely makes a mistake"
+  },
+  {
+   "k": "Səbirli ovçu: müdafiə qurub fürsət gözləyir",
+   "v": "A patient hunter: plays safe and waits for a chance"
+  },
+  {
+   "k": "Piramidada nadir istedad",
+   "v": "A rare talent at pyramid"
+  },
+  {
+   "k": "Dəqiq və amansız, 9-top çempionu",
+   "v": "Precise and ruthless, a 9-ball champion"
+  },
+  {
+   "k": "Əfsanəvi usta: az danışır, çox salır",
+   "v": "A legendary master: says little, pots a lot"
+  },
+  {
+   "k": "Türkiyə çempionu, sürətli ritm",
+   "v": "Turkey's champion, a quick rhythm"
+  },
+  {
+   "k": "Soyuq məntiq, müdafiə ustası",
+   "v": "Cold logic, a master of safety play"
+  },
+  {
+   "k": "Qəhvəxananın köhnə kralı: hər luzanı tanıyır",
+   "v": "The old king of the coffee house: knows every pocket"
+  },
+  {
+   "k": "Final: turun son sınağı, səhv bağışlamır",
+   "v": "The final: the tour's last test, forgives no mistake"
+  }
+ ]
+}
