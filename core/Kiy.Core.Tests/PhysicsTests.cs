@@ -190,13 +190,15 @@ public class PhysicsTests
     public void A_loosened_rack_is_deterministic_never_touches_and_moves_balls_less_than_half_a_millimetre()
     {
         double r = P.BallRadius.ToDouble();
-        foreach (System.Func<Ball[]> make in new System.Func<Ball[]>[] { () => Rack.EightBall(Table, P), () => Rack.NineBall(Table, P) })
+        foreach (bool nine in new[] { false, true })
         {
+            System.Func<Ball[]> make = () => nine ? Rack.NineBall(Table, P) : Rack.EightBall(Table, P);
+            void loosen(Ball[] x, ref Rng rng) { if (nine) Rack.LoosenNineBall(x, Table, P, ref rng); else Rack.Loosen(x, Table, P, ref rng); }
             for (ulong seed = 1; seed <= 50; seed++)
             {
                 var tight = make();
-                var a = make(); var rngA = new Rng(seed); Rack.Loosen(a, Table, P, ref rngA);
-                var b = make(); var rngB = new Rng(seed); Rack.Loosen(b, Table, P, ref rngB);
+                var a = make(); var rngA = new Rng(seed); loosen(a, ref rngA);
+                var b = make(); var rngB = new Rng(seed); loosen(b, ref rngB);
                 Assert.True(tight[0].Pos.X == a[0].Pos.X && tight[0].Pos.Y == a[0].Pos.Y); // the cue ball stays where it is
                 for (int i = 1; i < a.Length; i++)
                 {

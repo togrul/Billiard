@@ -34,19 +34,21 @@ namespace Kiy.Core
     /// rules they were played under (<see cref="Rules.LegacyHand"/>).
     /// Written now: header "kiy-replay 5 &lt;game&gt; &lt;rack seed, hex&gt;", lines as in 4. The seed rebuilds the loose rack
     /// the match started from (<see cref="Games.Rack"/>); versions 1-4 were played on the perfect rack (seed 0).
+    /// Written now: header "kiy-replay 6 &lt;game&gt; &lt;rack seed, hex&gt;", as 5; only the 9-ball rack differs: version 6
+    /// loosens the diamond with its own spacing (<see cref="Rack.LoosenNineBall"/>), version 5 like the 8-ball triangle.
     ///   t by                                           (the shot clock ran out)
     ///   r by                                           (resigned)
     /// </summary>
     public sealed class Replay
     {
         public const string Header = "kiy-replay 1", Header2 = "kiy-replay 2", Header3 = "kiy-replay 3", Header4 = "kiy-replay 4",
-            Header5 = "kiy-replay 5";
-        public const int CurrentVersion = 5;
+            Header5 = "kiy-replay 5", Header6 = "kiy-replay 6";
+        public const int CurrentVersion = 6;
         public readonly List<ReplayEntry> Entries = new List<ReplayEntry>();
         public GameMode Mode;
         /// <summary>The seed of the rack the match started from (0: the perfect rack, as in every replay before version 5).</summary>
         public ulong RackSeed;
-        /// <summary>The format the replay was read from (1-5); a new one is <see cref="CurrentVersion"/>.</summary>
+        /// <summary>The format the replay was read from (1-6); a new one is <see cref="CurrentVersion"/>.</summary>
         public int Version = CurrentVersion;
 
         /// <summary>The rules to play this replay back with: those of its version.</summary>
@@ -62,7 +64,7 @@ namespace Kiy.Core
         public Replay(GameMode mode, ulong rackSeed = 0) { Mode = mode; RackSeed = rackSeed; }
 
         /// <summary>The balls the match started from.</summary>
-        public Ball[] NewRack(TableSpec table, PhysicsParams p) { return Games.Rack(Mode, table, p, RackSeed); }
+        public Ball[] NewRack(TableSpec table, PhysicsParams p) { return Games.Rack(Mode, table, p, RackSeed, Version < 6); }
 
         public void AddShot(int by, Shot shot, bool placeCue, FxVec2 cue, ulong hash)
         {
@@ -80,7 +82,7 @@ namespace Kiy.Core
         public string Write()
         {
             CultureInfo c = CultureInfo.InvariantCulture;
-            var sb = new StringBuilder(Header5 + " " + Games.Name(Mode) + " " + RackSeed.ToString("x16", c)).Append('\n');
+            var sb = new StringBuilder(Header6 + " " + Games.Name(Mode) + " " + RackSeed.ToString("x16", c)).Append('\n');
             foreach (ReplayEntry e in Entries)
             {
                 switch (e.Kind)
@@ -106,7 +108,8 @@ namespace Kiy.Core
             if (text == null) throw new FormatException("empty replay");
             string[] lines = text.Replace("\r", "").Split('\n');
             string head = lines.Length > 0 ? lines[0].Trim() : "";
-            bool v5 = head.StartsWith(Header5 + " ", StringComparison.Ordinal);
+            bool v6 = head.StartsWith(Header6 + " ", StringComparison.Ordinal);
+            bool v5 = v6 || head.StartsWith(Header5 + " ", StringComparison.Ordinal);
             bool v4 = v5 || head.StartsWith(Header4 + " ", StringComparison.Ordinal);
             bool v3 = v4 || head.StartsWith(Header3 + " ", StringComparison.Ordinal);
             bool v2 = v3 || head.StartsWith(Header2 + " ", StringComparison.Ordinal);
@@ -115,7 +118,7 @@ namespace Kiy.Core
             // "kiy-replay <version> <game> [<rack seed>]"
             string[] h = head.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             var r = new Replay(v2 && h.Length > 2 ? Games.Parse(h[2]) : GameMode.EightBall);
-            r.Version = v5 ? 5 : v4 ? 4 : v3 ? 3 : v2 ? 2 : 1;
+            r.Version = v6 ? 6 : v5 ? 5 : v4 ? 4 : v3 ? 3 : v2 ? 2 : 1;
             if (v5)
             {
                 if (h.Length < 4) throw new FormatException("replay header has no rack seed");

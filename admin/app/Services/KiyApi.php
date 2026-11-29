@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -24,7 +25,28 @@ class KiyApi
         'unknown_item' => 'Belə əşya kataloqda yoxdur.',
         'already_owned' => 'Oyunçuda bu əşya artıq var.',
         'limited_sold_out' => 'Məhdud sayda əşyanın hamısı satılıb (yeni seriya nömrəsi qalmayıb).',
-        'default_item' => 'Standart əşyanı silmək olmaz.',
+        'default_item' => 'Standart əşyanı silmək və ya satışa çıxarmaq olmaz: o, hər oyunçuya pulsuz verilir.',
+        // the Admin API's other fixed 400 answers (server/Kiy.Server/Admin*.cs, Content.cs)
+        'one price: chalk or gold (0 = not sold)' => 'Qiymət ya təbaşirlə, ya qızılla olur: biri 0 olmalıdır (0 = satılmır).',
+        'events' => 'Tədbirlərin siyahısı göndərilmədi.',
+        'json' => 'Fayl boşdur və ya çox böyükdür (ən çoxu 2 MB).',
+        'stamp' => 'Tarixçədəki versiyanın vaxt nişanı yanlışdır.',
+        'itemId and reason' => 'Əşya və səbəb göstərilməlidir.',
+        'name: 2–16 letters' => 'Ad 2–16 hərfdən ibarət olmalıdır.',
+        'rating 0–4000 and a reason' => 'Reytinq 0 ilə 4000 arasında olmalı, səbəb də göstərilməlidir.',
+        'currency chalk|gold, a non-zero amount and a reason' => 'Valyuta (təbaşir və ya qızıl), sıfırdan fərqli məbləğ və səbəb göstərilməlidir.',
+        'status cleared|confirmed' => 'Bayrağın vəziyyəti yalnız «təmizlənib» və ya «təsdiqlənib» ola bilər.',
+        'title and body' => 'Başlıq və mətn doldurulmalıdır.',
+        'title ≤ 80, body ≤ 300' => 'Başlıq ən çoxu 80, mətn ən çoxu 300 simvol ola bilər.',
+        'path' => 'Faylın yolu yanlışdır.',
+        'too_big' => 'Şəkil çox böyükdür.',
+        'not_an_image' => 'Fayl PNG və ya JPEG şəkli deyil.',
+    ];
+
+    /** Fixed 400 answers that carry a detail after the code ("bad window: novruz_week"). */
+    public const ERROR_PREFIXES = [
+        'bad window: ' => 'Tədbirin vaxtı yanlışdır (ad ən çoxu 40 simvol, bitmə başlamadan sonra olmalıdır): ',
+        'bad_replay: ' => 'Təkrar oxunmadı: ',
     ];
 
     /**
@@ -101,7 +123,7 @@ class KiyApi
     public function putContent(string $path, string $bytes): array
     {
         $this->memo = [];
-        \Illuminate\Support\Facades\Cache::forget('kiy-content:'.$path);
+        Cache::forget('kiy-content:'.$path);
 
         return $this->send(fn (PendingRequest $http) => $http->withBody($bytes, 'application/octet-stream')->put('/admin/content/'.self::contentPath($path)));
     }
@@ -109,7 +131,7 @@ class KiyApi
     /** A picture the server hands to phones (/content/<path>), or null when it has none. Cached for a minute. */
     public function contentFile(string $path): ?string
     {
-        return \Illuminate\Support\Facades\Cache::remember('kiy-content:'.$path, 60, function () use ($path) {
+        return Cache::remember('kiy-content:'.$path, 60, function () use ($path) {
             try {
                 $r = Http::baseUrl($this->url)->timeout(min(4, $this->timeout))->connectTimeout(2)->get('/content/'.self::contentPath($path));
             } catch (ConnectionException) {
@@ -554,11 +576,30 @@ class KiyApi
             $response->status() === 401 => 'Admin API tokeni qəbul edilmədi (KIY_API_TOKEN serverin Admin:Token dəyəri ilə eyni deyil, yaxud serverdə token yoxdur).',
             $response->status() === 404 => 'Tapılmadı (serverdə bu ünvan və ya qeyd yoxdur).',
             $error !== null && isset(self::ERRORS[$error]) => self::ERRORS[$error],
+            $error !== null && ($prefix = self::errorPrefix($error)) !== null => self::ERROR_PREFIXES[$prefix].substr($error, strlen($prefix)),
+            // anything else (a config file the server would not run) is the server's own text, shown as it is
             $response->status() === 400 => 'Yanlış sorğu'.($error ? ": {$error}" : '.'),
             $response->serverError() => "Oyun serverində xəta baş verdi (HTTP {$response->status()}).",
             default => "Gözlənilməz cavab (HTTP {$response->status()}).",
         };
 
         throw new KiyApiException($message, $response->status(), serverError: $error);
+    }
+
+    /** True when the panel has its own Azerbaijani text for this server error (else the server's text is shown as it is). */
+    public static function knowsError(?string $error): bool
+    {
+        return $error !== null && (isset(self::ERRORS[$error]) || self::errorPrefix($error) !== null);
+    }
+
+    private static function errorPrefix(string $error): ?string
+    {
+        foreach (array_keys(self::ERROR_PREFIXES) as $prefix) {
+            if (str_starts_with($error, $prefix)) {
+                return $prefix;
+            }
+        }
+
+        return null;
     }
 }

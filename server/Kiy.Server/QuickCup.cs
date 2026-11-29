@@ -25,6 +25,7 @@ public sealed class QuickCup
     public readonly DateTimeOffset Opened;
     public int Round;              // 0 while waiting, then 1 (quarter-final), 2 (semi), 3 (final); a 64-seat cup has 6 rounds
     public string GrandPrix;       // the weekend whose live final this is (null otherwise); it runs like the daily cup
+    public string[] Absent;        // several servers: Grand Prix finalists who were not there at the start (kept for a takeover)
     public readonly bool Daily;    // the scheduled daily cup (its own prize table; bot pairs are decided without physics)
     public GameMode Game;          // every match of the cup is this game
     public bool Started => Round > 0;
@@ -35,6 +36,25 @@ public sealed class QuickCup
     private readonly List<(Entry a, Entry b, Room room)> _matches = new();
 
     public QuickCup(int size, DateTimeOffset now, bool daily = false) { _size = size; Opened = now; Daily = daily; }
+
+    /// <summary>A cup another server ran (ADR 0004): the same id, so its places are paid under the same keys.</summary>
+    public QuickCup(int size, DateTimeOffset opened, bool daily, string id) : this(size, opened, daily) { Id = id; }
+
+    /// <summary>Another server owns this cup now (several servers): this one stops running it and pays nothing more.</summary>
+    public bool Abandoned { get; private set; }
+
+    public void Abandon() => Abandoned = true;
+
+    /// <summary>The current round's entries in bracket order (those knocked out this round included).</summary>
+    public IReadOnlyList<Entry> Alive => _alive;
+
+    /// <summary>Takes over a saved bracket: its round, the entries still in it, and whether it is over. No match is being played.</summary>
+    public void Restore(int round, List<Entry> alive, bool finished)
+    {
+        Round = round;
+        _alive = alive;
+        Finished = finished;
+    }
 
     public int Size => _size;
     public bool Full => Entries.Count >= _size;

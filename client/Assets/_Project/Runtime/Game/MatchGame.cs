@@ -1759,7 +1759,12 @@ namespace Kiy
 
         void ShowResult(bool won, string why, int delta, int rating, int reward)
         {
-            Cam.enabled = false;
+            Cam.enabled = false;   // _tableRt keeps the last table view: the share picture's background (ShareCard)
+            _resultCard = new ShareCard.Info
+            {
+                Won = won, Me = Me.Name, Opponent = _opponentName, Game = Games.Name(_game),
+                Shots = _myShots, Potted = _myPots, BestRun = _bestRun, Seconds = (float)(GameClient.Now - _matchStarted),
+            };
             DesignView v = _ui.Show("Netice");
             ShareButton(v);
             Screens.Result(v, won, why, delta, rating, reward, new Screens.Stats

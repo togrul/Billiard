@@ -241,6 +241,51 @@ public class BackplaneTests
         Assert.Equal(2, b.QueueCount);
     }
 
+    [Theory, InlineData("memory"), InlineData("redis")]
+    public async Task A_tournament_has_one_owner_until_it_dies_and_then_another_takes_it_over(string kind)
+    {
+        using var c = await Two(kind);
+        Assert.Equal("a", c.A.Claim("c:x"));
+        Assert.Equal("a", c.B.Claim("c:x"));                   // held: the claim returns the owner
+        Assert.Equal("a", c.B.Owner("c:x"));
+        Assert.False(c.B.Save("c:x", "theirs"));               // only the owner writes
+        Assert.True(c.A.Save("c:x", "round 2"));
+        Assert.Equal("round 2", c.B.Load("c:x"));
+        Assert.Empty(c.B.Orphans());
+        c.B.Drop("c:x");                                       // not B's to drop
+        Assert.Equal("round 2", c.A.Load("c:x"));
+
+        Assert.Equal("a", c.A.Claim("q:0"));
+        Assert.True(c.A.Save("q:0", null));                    // no state: nothing to take over, the lease stays
+        Assert.Equal("a", c.B.Claim("q:0"));
+
+        c.A.Dispose();                                         // a leaves (for Redis: its heartbeat key goes at once)
+        Assert.Null(c.B.Owner("c:x"));
+        Assert.Equal(new[] { "c:x" }, c.B.Orphans());
+        Assert.Equal("b", c.B.Claim("c:x"));                   // taken over, with the state its owner saved
+        Assert.Equal("round 2", c.B.Load("c:x"));
+        Assert.True(c.B.Save("c:x", "round 3"));
+        Assert.Empty(c.B.Orphans());
+        c.B.Drop("c:x");
+        Assert.Null(c.B.Load("c:x"));
+        Assert.Null(c.B.Owner("c:x"));
+    }
+
+    [Fact]
+    public async Task An_owner_that_stops_beating_loses_its_tournament_and_cannot_save_it_any_more()
+    {
+        string conn = await TestRedis.Connection(), prefix = TestRedis.NewPrefix();
+        using var a = new RedisBackplane(conn, prefix, "a", NullLogger.Instance, ttlMs: 1500);
+        using var b = new RedisBackplane(conn, prefix, "b", NullLogger.Instance, ttlMs: 1500);
+        a.Claim("gp:w");
+        Assert.True(a.Save("gp:w", "final at 20:30"));
+        a.StopHeartbeat();                                     // a hangs: it still runs, but nobody hears it
+        await Until(() => b.Orphans().Count == 1, 5000);
+        Assert.Equal("b", b.Claim("gp:w"));
+        Assert.False(a.Save("gp:w", "stale"));                 // a learns it lost the final and drops it
+        Assert.Equal("final at 20:30", b.Load("gp:w"));
+    }
+
     [Fact]
     public void One_server_is_not_shared()
     {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Application.temporaryCachePath/share: the external cache when there is one, else the internal one. -->
+<paths>
+    <external-cache-path name="kiy_share_ext" path="share/" />
+    <cache-path name="kiy_share" path="share/" />
+</paths>

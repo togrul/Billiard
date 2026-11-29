@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Kiy.Core;
 using Kiy.Server;
 using Xunit;
@@ -14,14 +15,16 @@ public class ClusterTests
     private sealed class Cluster : IDisposable
     {
         public TestHost One, Two;
-        public void Dispose() { One.Dispose(); Two.Dispose(); }
+        public void Dispose() { One?.Dispose(); Two?.Dispose(); }
     }
 
-    private static async Task<Cluster> Start()
+    /// <param name="heartbeatMs">how soon a server that stops beating counts as dead (the failover tests shorten it)</param>
+    private static async Task<Cluster> Start(int heartbeatMs = 10_000)
     {
         string conn = await TestRedis.Connection(), prefix = TestRedis.NewPrefix();
-        var one = new TestHost(redis: new Dictionary<string, string> { ["Connection"] = conn, ["Prefix"] = prefix, ["Instance"] = "one" });
-        var two = new TestHost(one.ConnectionString, redis: new Dictionary<string, string> { ["Connection"] = conn, ["Prefix"] = prefix, ["Instance"] = "two" });
+        Dictionary<string, string> Redis(string name) => new() { ["Connection"] = conn, ["Prefix"] = prefix, ["Instance"] = name, ["HeartbeatMs"] = heartbeatMs.ToString() };
+        var one = new TestHost(redis: Redis("one"));
+        var two = new TestHost(one.ConnectionString, redis: Redis("two"));
         return new Cluster { One = one, Two = two };
     }
 
@@ -214,5 +217,163 @@ public class ClusterTests
         Assert.True(r.IsSuccessStatusCode);
         Assert.Contains("\"wasOnline\":true", await r.Content.ReadAsStringAsync());
         Assert.Equal("kicked", (await b.Expect("error")).error);
+    }
+
+    // ---------------------------------------------------------------- tournaments: one owner server each (ADR 0004 §9)
+
+    /// <summary>Plays the cup to its end: in every match the player whose name sorts first resigns. Returns the place reached.</summary>
+    private static async Task<int> PlayCup(TestClient c, string name)
+    {
+        while (true)
+        {
+            Msg m = await c.Expect("match_start", "cup_end");
+            if (m.t == "cup_end") return m.rating;
+            if (string.CompareOrdinal(name, m.opponentName) < 0) await c.Send(new Msg { t = "leave" });
+        }
+    }
+
+    /// <summary>Ledger rows per player under one idempotency key pattern (waits until <paramref name="players"/> have one).</summary>
+    private static async Task<Dictionary<string, long>> Paid(TestHost host, string keyPattern, int players)
+    {
+        var rows = new Dictionary<string, long>();
+        for (int tries = 0; tries < 100; tries++)
+        {
+            rows.Clear();
+            await using var conn = await host.Get<Kiy.Server.Data.Db>().Open();
+            await using var cmd = new Npgsql.NpgsqlCommand("SELECT player_id, count(*) FROM ledger WHERE idem_key LIKE $1 GROUP BY player_id", conn);
+            cmd.Parameters.AddWithValue(keyPattern);
+            await using (var rd = await cmd.ExecuteReaderAsync())
+                while (await rd.ReadAsync()) rows[rd.GetString(0)] = rd.GetInt64(1);
+            if (rows.Count >= players) break;
+            await Task.Delay(100);
+        }
+        return rows;
+    }
+
+    private static void QuickCupOf4(Cluster cl)
+    {
+        foreach (TestHost h in new[] { cl.One, cl.Two }) h.Get<Progression>().Tournaments.quickCup.size = 4;
+    }
+
+    [Fact]
+    public async Task A_quick_cup_fills_from_both_servers_and_is_played_on_its_owner()
+    {
+        using var cl = await Start();
+        QuickCupOf4(cl);
+        var (a, _) = await cl.One.Ready("qx-a", "Ali");
+        var (b, _) = await cl.Two.Ready("qx-b", "Banu");
+        var (c, _) = await cl.One.Ready("qx-c", "Cavid");
+        var (d, _) = await cl.Two.Ready("qx-d", "Dilan");
+        await using var _a = a; await using var _b = b; await using var _c = c; await using var _d = d;
+
+        // one gathering for 8-ball in the whole cluster: the first joiner's server owns it, the others join through it
+        var codes = new HashSet<string>();
+        TestClient[] all = { a, b, c, d };
+        for (int i = 0; i < all.Length; i++)
+        {
+            await all[i].Send(new Msg { t = "cup_join" });
+            Msg cup = await all[i].Expect("cup");
+            Assert.Equal(i + 1, cup.items.Length);
+            codes.Add(cup.code);
+        }
+        string cupId = Assert.Single(codes);
+        // full: the bracket is played on the owner, the players of the other server sit there through relays
+        Assert.Equal(2, cl.One.Get<Lobby>().RoomCount);
+        Assert.Equal(0, cl.Two.Get<Lobby>().RoomCount);
+
+        int[] places = await Task.WhenAll(PlayCup(a, "Ali"), PlayCup(b, "Banu"), PlayCup(c, "Cavid"), PlayCup(d, "Dilan"));
+        Assert.Equal(1, places[3]);                                   // Dilan beats everyone
+        Assert.Equal(new[] { 1, 2, 3, 3 }, places.OrderBy(p => p).ToArray());
+        Assert.Equal(0, cl.Two.Get<Lobby>().RoomCount);
+
+        // every place is paid once, by the owner, whichever server the player is on
+        Dictionary<string, long> paid = await Paid(cl.One, "cup:" + cupId + ":%:chalk", 4);
+        Assert.Equal(new[] { "qx-a", "qx-b", "qx-c", "qx-d" }, paid.Keys.OrderBy(k => k).ToArray());
+        Assert.All(paid.Values, n => Assert.Equal(1, n));
+    }
+
+    [Fact]
+    public async Task A_grand_prix_final_seats_finalists_from_both_servers()
+    {
+        using var cl = await Start();
+        var saturday = new DateTimeOffset(2026, 11, 28, 8, 0, 0, TimeSpan.Zero);
+        foreach (TestHost h in new[] { cl.One, cl.Two })
+        {
+            var r = h.Get<Progression>();
+            r.Tournaments.grandPrix.finalSize = 2;
+            r.Tournaments.grandPrix.games = new() { "8ball" };
+            h.Time.Advance(saturday - h.Time.GetUtcNow());
+        }
+        var (a, _) = await cl.One.Ready("gx-a", "Ace");
+        var (b, _) = await cl.Two.Ready("gx-b", "Bee");
+        await using var _a = a; await using var _b = b;
+        Player pa = await cl.One.Get<Accounts>().Login("gx-a", "s3cret", null);
+        Player pb = await cl.Two.Get<Accounts>().Login("gx-b", "s3cret", null);
+        for (int i = 0; i < 3; i++) await cl.One.Get<Progress>().ApplyMatch(new MatchResult(pa, true, 15, "gxa" + i, MatchKind.Practice, new MatchStats { Pots = 5 }, "eight", 0), 0);
+        for (int i = 0; i < 2; i++) await cl.Two.Get<Progress>().ApplyMatch(new MatchResult(pb, true, 15, "gxb" + i, MatchKind.Practice, new MatchStats(), "eight", 0), 0);
+        string weekend = cl.One.Get<Progression>().GrandPrixWindow(saturday).weekend;
+
+        // Sunday 20:10 Baku: closed. Both servers' payers run at once: one pays the weekend and owns its final
+        foreach (TestHost h in new[] { cl.One, cl.Two }) h.Time.Advance(TimeSpan.FromHours(32) + TimeSpan.FromMinutes(10));
+        GrandPrixPayer Payer(TestHost h) => h.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<GrandPrixPayer>().Single();
+        await Task.WhenAll(Payer(cl.One).Run(), Payer(cl.Two).Run());
+        // either server tells its finalist when the final starts
+        Assert.InRange(cl.One.Get<Lobby>().GrandPrixFinalIn("gx-a"), 1100, 1300);
+        Assert.InRange(cl.Two.Get<Lobby>().GrandPrixFinalIn("gx-b"), 1100, 1300);
+
+        foreach (TestHost h in new[] { cl.One, cl.Two }) h.Time.Advance(TimeSpan.FromMinutes(21));
+        Msg sa = await a.Expect("match_start"), sb = await b.Expect("match_start");
+        Assert.Equal("Bee", sa.opponentName);                            // both finalists play: none is "not there"
+        Assert.Equal("Ace", sb.opponentName);
+        Assert.Equal(1, cl.One.Get<Lobby>().RoomCount + cl.Two.Get<Lobby>().RoomCount);
+
+        await a.Send(new Msg { t = "leave" });
+        Assert.Equal(2, (await a.Expect("cup_end")).rating);
+        Assert.Equal(1, (await b.Expect("cup_end")).rating);
+        for (int i = 0; i < 50 && !(await cl.One.Get<Wallet>().Profile(pb)).Owned.Any(o => o.item == "cue_qizil_dovr"); i++) await Task.Delay(100);
+        Assert.Contains((await cl.One.Get<Wallet>().Profile(pb)).Owned, o => o.item == "cue_qizil_dovr");
+        Assert.DoesNotContain((await cl.One.Get<Wallet>().Profile(pb)).Owned, o => o.item == "table_qizil_dovr");   // not also paid as absent
+        for (int i = 0; i < 50 && !(await cl.One.Get<Wallet>().Profile(pa)).Owned.Any(o => o.item == "table_qizil_dovr"); i++) await Task.Delay(100);
+        Assert.Contains((await cl.One.Get<Wallet>().Profile(pa)).Owned, o => o.item == "table_qizil_dovr");
+        Dictionary<string, long> paid = await Paid(cl.One, "gp:" + weekend + ":%:final", 2);
+        Assert.Equal(2, paid.Count);
+        Assert.All(paid.Values, n => Assert.Equal(1, n));
+    }
+
+    [Fact]
+    public async Task When_a_cups_owner_dies_another_server_takes_it_over_and_pays_each_place_once()
+    {
+        using var cl = await Start(heartbeatMs: 1500);
+        QuickCupOf4(cl);
+        var (a, _) = await cl.One.Ready("fo-a", "Ali");
+        var (b, _) = await cl.Two.Ready("fo-b", "Banu");
+        var (c, _) = await cl.Two.Ready("fo-c", "Cavid");
+        var (d, _) = await cl.Two.Ready("fo-d", "Dilan");
+        await using var _a = a; await using var _b = b; await using var _c = c; await using var _d = d;
+        string cupId = null;
+        foreach (TestClient x in new[] { a, b, c, d })
+        {
+            await x.Send(new Msg { t = "cup_join" });
+            cupId = (await x.Expect("cup")).code;
+        }
+        // round one is being played on the owner (the server Ali joined on)
+        foreach (TestClient x in new[] { a, b, c, d }) await x.Expect("match_start");
+        Assert.Equal(2, cl.One.Get<Lobby>().RoomCount);
+
+        // the owner crashes: no goodbye, the others notice when its heartbeat expires
+        ((Kiy.Server.Cluster.RedisBackplane)cl.One.Get<Kiy.Server.Cluster.IBackplane>()).Crash();
+        cl.One.Dispose();
+        cl.One = null;
+
+        // the other server takes the cup over: Ali (gone with the owner) forfeits, the interrupted matches start again there
+        int[] places = await Task.WhenAll(PlayCup(b, "Banu"), PlayCup(c, "Cavid"), PlayCup(d, "Dilan"));
+        Assert.Equal(1, places[2]);
+        Assert.Equal(new[] { 1, 2, 3 }, places.OrderBy(p => p).ToArray());
+        await BackplaneTests.Until(() => cl.Two.Get<Lobby>().RoomCount == 0);
+
+        // the same cup (same id): every place, Ali's too, paid exactly once
+        Dictionary<string, long> paid = await Paid(cl.Two, "cup:" + cupId + ":%:chalk", 4);
+        Assert.Equal(new[] { "fo-a", "fo-b", "fo-c", "fo-d" }, paid.Keys.OrderBy(k => k).ToArray());
+        Assert.All(paid.Values, n => Assert.Equal(1, n));
     }
 }

@@ -19,6 +19,12 @@ class KiyApiException extends RuntimeException
         parent::__construct($message);
     }
 
+    /** For an inline error box: a config check's own text verbatim, a refusal the panel knows in its Azerbaijani. */
+    public function detail(): string
+    {
+        return $this->serverError !== null && ! KiyApi::knowsError($this->serverError) ? $this->serverError : $this->getMessage();
+    }
+
     public function isNotFound(): bool
     {
         return $this->status === 404;

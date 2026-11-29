@@ -76,9 +76,15 @@ return [
     | by Laravel's translation / localization methods. This option can be
     | set to any locale for which you plan to have translation strings.
     |
+    | Kiy Admin is Azerbaijani only (every label in the panel is written in
+    | Azerbaijani), so the locale is fixed to "az" and not read from .env: an
+    | old .env with APP_LOCALE=en would otherwise mix English validation and
+    | Filament texts into an Azerbaijani page. Strings lang/az lacks fall back
+    | to English.
+    |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => 'az',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

@@ -16,6 +16,8 @@ public sealed class MemoryHub
     internal readonly Dictionary<string, string> Rooms = new();
     internal readonly Dictionary<string, List<LiveEntry>> LiveRows = new();
     internal readonly Dictionary<string, MemoryBackplane> Members = new();
+    internal readonly Dictionary<string, string> Owners = new();             // tournament key → owner
+    internal readonly Dictionary<string, string> States = new();             // tournament key → saved state
 
     internal bool Alive(string instance) => Members.ContainsKey(instance);
 }
@@ -191,6 +193,58 @@ public sealed class MemoryBackplane : IBackplane
     {
         lock (_hub.Gate)
             return _hub.LiveRows.Where(kv => kv.Key != Instance && _hub.Alive(kv.Key)).SelectMany(kv => kv.Value).ToList();
+    }
+
+    public bool IsAlive(string instance)
+    {
+        lock (_hub.Gate) return instance == Instance || _hub.Alive(instance);
+    }
+
+    public string Claim(string key)
+    {
+        lock (_hub.Gate)
+        {
+            if (_hub.Owners.TryGetValue(key, out string o) && _hub.Alive(o)) return o;
+            _hub.Owners[key] = Instance;
+            return Instance;
+        }
+    }
+
+    public string Owner(string key)
+    {
+        lock (_hub.Gate) return _hub.Owners.TryGetValue(key, out string o) && _hub.Alive(o) ? o : null;
+    }
+
+    public bool Save(string key, string state)
+    {
+        lock (_hub.Gate)
+        {
+            if (!_hub.Owners.TryGetValue(key, out string o) || o != Instance) return false;
+            if (state == null) _hub.States.Remove(key);
+            else _hub.States[key] = state;
+            return true;
+        }
+    }
+
+    public string Load(string key)
+    {
+        lock (_hub.Gate) return _hub.States.TryGetValue(key, out string s) ? s : null;
+    }
+
+    public void Drop(string key)
+    {
+        lock (_hub.Gate)
+        {
+            if (!_hub.Owners.TryGetValue(key, out string o) || o != Instance) return;
+            _hub.Owners.Remove(key);
+            _hub.States.Remove(key);
+        }
+    }
+
+    public List<string> Orphans()
+    {
+        lock (_hub.Gate)
+            return _hub.States.Keys.Where(k => !_hub.Owners.TryGetValue(k, out string o) || !_hub.Alive(o)).ToList();
     }
 
     public void Send(string instance, ClusterMsg m)

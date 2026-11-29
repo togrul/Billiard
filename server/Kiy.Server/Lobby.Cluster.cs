@@ -172,7 +172,10 @@ public sealed partial class Lobby
     {
         _bp.SetRoom(room.Id, room.Seats.Where(x => x.Player != null).Select(x => x.Player.Id).ToList());
         foreach (Seat seat in room.Seats)
+        {
             if (seat.Session is { Relayed: true } r) _bp.Send(r.Instance, new ClusterMsg { T = "seated", Key = r.Key, Id = room.Id });
+            else if (seat.Session != null) _remoteRoom.Remove(seat.Session.Key);   // a room of a server that died is over for this socket
+        }
     }
 
     private void Unseated(Room room)
@@ -204,6 +207,7 @@ public sealed partial class Lobby
             _relayFree.Remove(key);
             if (_relays.TryGetValue(key, out Session r) && !_roomOf.TryGetValue(r.Player, out _)) _relays.Remove(key);
         }
+        TickTournaments();
     }
 
     // ---------------------------------------------------------------- messages from other servers
@@ -236,6 +240,7 @@ public sealed partial class Lobby
                         if (end.you == -1) _remoteWatch.Remove(m.Key);
                         else if (_remoteRoom.Remove(m.Key)) ApplyResult(to.Player, end);
                     }
+                    else if (m.Text.StartsWith("{\"t\":\"cup_end\"", StringComparison.Ordinal)) _remoteCup.Remove(m.Key);
                     to.SendText(m.Text);
                     break;
                 case "kick":
@@ -303,7 +308,8 @@ public sealed partial class Lobby
                         break;
                     }
                     // a viewer only receives: a stand-in player is enough
-                    Session v = Relay(m.Key, m.From, new Player { Id = m.Player.Id, Name = m.Player.Name });
+                    // (the account itself when this server knows it: the same relay may also carry a cup seat)
+                    Session v = Relay(m.Key, m.From, _accounts.Cached(m.Player.Id) ?? new Player { Id = m.Player.Id, Name = m.Player.Name });
                     StopWatching(v);
                     target.Spectators.Add(v);
                     _watching[v] = target;
@@ -312,6 +318,9 @@ public sealed partial class Lobby
                 }
                 case "unwatch":
                     if (_relays.Remove(m.Key, out Session viewer)) StopWatching(viewer);
+                    break;
+                default:
+                    OnTournamentMsg(m);
                     break;
             }
         }
