@@ -216,6 +216,27 @@ namespace Kiy
         }
 
         /// <summary>
+        /// What an avatar item draws in a disc of <paramref name="size"/>: its animation, or a still picture in a circle
+        /// (an avatar uploaded in the admin's item studio: DesignArt/&lt;id&gt;); null for none or the default monogram,
+        /// which is the player's initial.
+        /// </summary>
+        public static VisualElement AvatarFace(string picture, float size)
+        {
+            VisualElement anim = Animated.Make(picture, size);
+            if (anim != null || string.IsNullOrEmpty(picture)) return anim;
+            CatalogEntry e = Catalog.Get(picture);
+            if (e == null || e.type != "avatar_pic" || e.isDefault) return null;
+            Texture2D t = Catalog.Art(picture);
+            if (t == null) return null;
+            VisualElement still = Picture(t, size, size);
+            still.name = "still";
+            still.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            Radius(still, size / 2f);
+            still.style.overflow = Overflow.Hidden;
+            return still;
+        }
+
+        /// <summary>
         /// An avatar disc with an initial: gold ring for the player and winners, plain for others. With an animated
         /// picture (slot "avatar") the picture plays in the disc instead; the player's own disc wears theirs unasked.
         /// </summary>
@@ -225,7 +246,7 @@ namespace Kiy
             av.style.width = d; av.style.height = d; av.style.flexShrink = 0;
             av.style.backgroundImage = new StyleBackground(Art(gold ? "av-gold" : "av-plain"));
             if (picture == null) picture = Faces.Avatar(name);
-            VisualElement anim = Animated.Make(picture, d * 0.91f);
+            VisualElement anim = AvatarFace(picture, d * 0.91f);
             if (anim != null)
             {
                 Abs(anim, d * 0.045f, d * 0.045f, d * 0.91f, d * 0.91f);

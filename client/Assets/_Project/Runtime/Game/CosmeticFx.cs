@@ -62,12 +62,18 @@ namespace Kiy
 
         // ---------------------------------------------------------------- pocket
 
+        /// <summary>The pocket effects with a motion of their own; any other is a ring and sparks in its colour.</summary>
+        static readonly string[] PocketKinds = { "qizili_halqa", "alov", "buz", "neon", "ulduz_tozu", "nar_deneleri", "simsek", "qara_delik" };
+
         /// <summary>A ball dropped at <paramref name="at"/>: play the shooter's pocket effect there.</summary>
         public void Pocket(Vector3 at, string fxId)
         {
             CatalogEntry e = Catalog.Get(fxId);
             if (e == null || e.type != "pocket_effect") return;
-            string kind = fxId.Substring("pocket_".Length);
+            // the built-in effects move by their id ("pocket_alov"); one made in the admin's item studio has only a
+            // colour and an id of its own, so it gets the plain colour burst instead of nothing
+            string kind = fxId.StartsWith("pocket_") ? fxId.Substring("pocket_".Length) : fxId;
+            if (System.Array.IndexOf(PocketKinds, kind) < 0) kind = "colour";
             at.y = _y * 0.4f;
             Color c = e.Primary;
             var b = new Burst { Kind = kind, At = at, Colour = c, Life = kind == "qara_delik" ? 1.2f : kind == "simsek" ? 0.6f : 0.9f, Seed = UnityEngine.Random.Range(0, 9999) };
@@ -83,6 +89,7 @@ namespace Kiy
                 case "nar_deneleri": Sparks(at, n, new Color(1f, 0.42f, 0.48f), new Color(0.55f, 0.05f, 0.12f, 0), 0.5f, 0.8f, 0.009f, 4.5f, 0f); break;
                 case "simsek": Sparks(at, n / 3, new Color(1f, 1f, 0.85f), new Color(1f, 0.9f, 0.4f, 0), 0.3f, 0.4f, 0.006f, 6f, 0f); break;
                 case "qara_delik": Inward(at, n, new Color(0.75f, 0.45f, 1f), new Color(0.2f, 0.05f, 0.4f, 0)); break;
+                default: Sparks(at, n, Color.Lerp(c, Color.white, 0.35f), new Color(c.r, c.g, c.b, 0), 0.35f, 0.7f, 0.008f, 4f, 0.04f); break;
             }
         }
 
@@ -119,7 +126,8 @@ namespace Kiy
             CatalogEntry e = Catalog.Get(trailId);
             if (e == null || e.type != "break_trail" || power < 0.7f) return;
             _follow = cueBall;
-            _trail = trailId.Substring("trail_".Length);
+            // a built-in trail moves by its id; any other (one made in the item studio) is the comet in its own colour
+            _trail = trailId.StartsWith("trail_") ? trailId.Substring("trail_".Length) : trailId;
             _trailColour = e.Primary;
             _trailAge = 0f;
             _path.Clear();
@@ -188,6 +196,7 @@ namespace Kiy
                     break;
                 case "buz":
                 case "neon":
+                case "colour":
                     Ring(b.At, 0.02f + k * 0.07f, 0.003f, new Color(c.r, c.g, c.b, fade * 0.9f));
                     if (b.Kind == "neon") Ring(b.At, 0.015f + k * 0.05f, 0.0025f, new Color(1f, 0.3f, 0.85f, fade * 0.8f));
                     break;

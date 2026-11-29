@@ -57,6 +57,10 @@ unity_run() {  # $1 = log name, rest = unity args
 
 method() { unity_run "$1" -quit -executeMethod "Kiy.EditorTools.CLI.$1"; }
 
+# A build opens the project on its own platform: editor code behind #if UNITY_ANDROID / UNITY_IOS
+# (DeepLinkManifest, IosPush) only compiles when the editor starts on that target, not when the build switches to it.
+build() { unity_run "$1" -quit -buildTarget "$2" -executeMethod "Kiy.EditorTools.CLI.$1"; }
+
 # Same as method, but with a graphics device so cameras can render.
 method_gfx() {
   local log="$LOGS/unity-$1.log"
@@ -117,10 +121,10 @@ case "${1:-}" in
   scene)   method BuildScene ;;
   shots)   method_gfx Shots ;;
   test)    run_tests ;;
-  android) method BuildAndroid ;;
-  ios)     method BuildIOS ;;
-  android-release) method BuildAndroidRelease ;;
-  ios-release)     method BuildIOSRelease ;;
+  android) build BuildAndroid Android ;;
+  ios)     build BuildIOS iOS ;;
+  android-release) build BuildAndroidRelease Android ;;
+  ios-release)     build BuildIOSRelease iOS ;;
   all)     unity_run open -quit; method Setup; method BuildScene; run_tests ;;
   errors)  for f in "$LOGS"/unity-*.log; do show_errors "$f"; done ;;
   *) sed -n '2,13p' "$0"; exit 1 ;;

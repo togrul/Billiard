@@ -121,32 +121,45 @@ namespace Kiy
                 case "victory_atesfesanliq":
                 {
                     // fireworks: bursts of sparks across the top of the screen
-                    int bursts = small ? 2 : 5;
-                    Color[] colours = { new Color(1f, 0.82f, 0.4f), new Color(0.31f, 0.9f, 1f), new Color(1f, 0.31f, 0.85f), new Color(0.34f, 0.83f, 0.64f), Color.white };
-                    for (int b = 0; b < bursts; b++)
-                    {
-                        float bx = R(60, 330), by = R(90, 330), delay = b * 280f;
-                        Color c = colours[b % colours.Length];
-                        for (int k = 0; k < (small ? 14 : 22); k++)
-                        {
-                            var p = new VisualElement { pickingMode = PickingMode.Ignore };
-                            float sz = R(3, 6);
-                            Kit.Abs(p, bx, by, sz, sz);
-                            Kit.Radius(p, sz / 2f);
-                            p.style.backgroundColor = c;
-                            p.style.opacity = 0;
-                            layer.Add(p);
-                            float a = k / (small ? 14f : 22f) * Mathf.PI * 2f + R(-0.1f, 0.1f), dist = R(50, 90) * scale;
-                            Tween.Run(1100, t =>
-                            {
-                                float ease = Tween.EaseOut(t);
-                                p.style.left = bx + Mathf.Cos(a) * dist * ease;
-                                p.style.top = by + Mathf.Sin(a) * dist * ease + t * t * 30f;
-                                p.style.opacity = 1f - t;
-                            }, Tween.Linear, delay, () => p.RemoveFromHierarchy());
-                        }
-                    }
+                    Fireworks(layer, new[] { new Color(1f, 0.82f, 0.4f), new Color(0.31f, 0.9f, 1f), new Color(1f, 0.31f, 0.85f), new Color(0.34f, 0.83f, 0.64f), Color.white }, small, scale);
                     break;
+                }
+                default:
+                {
+                    // one made in the admin's item studio has only its colour and an id of its own: fireworks in that
+                    // colour (lighter and deeper shades of it) instead of nothing
+                    Color c = e.Primary;
+                    Fireworks(layer, new[] { c, Color.Lerp(c, Color.white, 0.45f), Color.Lerp(c, Color.black, 0.2f), Color.Lerp(c, Color.white, 0.75f) }, small, scale);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Bursts of sparks across the top of the screen, one colour per burst in turn.</summary>
+        static void Fireworks(VisualElement layer, Color[] colours, bool small, float scale)
+        {
+            int bursts = small ? 2 : 5, sparks = small ? 14 : 22;
+            for (int b = 0; b < bursts; b++)
+            {
+                float bx = R(60, 330), by = R(90, 330), delay = b * 280f;
+                Color c = colours[b % colours.Length];
+                for (int k = 0; k < sparks; k++)
+                {
+                    var p = new VisualElement { pickingMode = PickingMode.Ignore };
+                    float sz = R(3, 6);
+                    Kit.Abs(p, bx, by, sz, sz);
+                    Kit.Radius(p, sz / 2f);
+                    p.style.backgroundColor = c;
+                    p.style.opacity = 0;
+                    layer.Add(p);
+                    float a = k / (float)sparks * Mathf.PI * 2f + R(-0.1f, 0.1f), dist = R(50, 90) * scale;
+                    Tween.Run(1100, t =>
+                    {
+                        float ease = Tween.EaseOut(t);
+                        p.style.left = bx + Mathf.Cos(a) * dist * ease;
+                        p.style.top = by + Mathf.Sin(a) * dist * ease + t * t * 30f;
+                        p.style.opacity = 1f - t;
+                    }, Tween.Linear, delay, () => p.RemoveFromHierarchy());
                 }
             }
         }

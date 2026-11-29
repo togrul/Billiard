@@ -223,8 +223,11 @@ class ItemStudio extends Page
                                 ->helperText('Adətən lazım deyil: nümunə əşyadan gəlir.'),
                             FileUpload::make('ownCard')->label('Öz kart şəklim (studiyanın şəkli əvəzinə)')->disk('local')->directory('kiy-content-upload')
                                 ->image()->acceptedFileTypes(['image/png', 'image/jpeg'])->maxSize(4096),
+                            // an avatar or decor picture is uploaded in the look step into the same field: a second uploader
+                            // bound to it here would push its own empty list back and the picture would never reach the game
                             FileUpload::make('ownArt')->label('Öz əşya şəklim')->disk('local')->directory('kiy-content-upload')
-                                ->image()->acceptedFileTypes(['image/png', 'image/jpeg'])->maxSize(4096),
+                                ->image()->acceptedFileTypes(['image/png', 'image/jpeg'])->maxSize(4096)
+                                ->visible(fn (Get $get) => ! in_array($get('type'), StudioLooks::PICTURE_TYPES, true)),
                         ]),
                     ]),
             ])
@@ -291,7 +294,7 @@ class ItemStudio extends Page
         $files = [];
         foreach ($own as $field => $as) {
             $v = $data[$field] ?? null;
-            $files[$as] = is_array($v) ? reset($v) : $v;
+            $files[$as] = is_array($v) ? (reset($v) ?: null) : $v;
         }
         try {
             $pictures += count(CatalogForms::uploadPictures($this->kiy(), $id, $files));

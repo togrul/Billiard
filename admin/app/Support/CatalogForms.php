@@ -105,7 +105,8 @@ class CatalogForms
         foreach (self::PICTURES as $field => $pattern) {
             $stored = $data[$field] ?? null;
             $stored = is_array($stored) ? reset($stored) : $stored;
-            if (! filled($stored)) {
+            // an empty uploader's state is [] and reset([]) is false, which filled() counts as a value
+            if (! is_string($stored) || $stored === '') {
                 continue;
             }
             try {

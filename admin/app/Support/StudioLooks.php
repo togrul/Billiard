@@ -26,6 +26,9 @@ class StudioLooks
         'victory_effect' => 'Qələbə effekti', 'emote' => 'Emosiya', 'avatar_pic' => 'Avatar şəkli', 'room_decor' => 'Otaq dekoru',
     ];
 
+    /** Types whose look is a picture the user uploads (the look step's "ownArt"), not one the studio draws. */
+    public const PICTURE_TYPES = ['avatar_pic', 'room_decor'];
+
     public const TYPE_ICONS = [
         'cue' => 'heroicon-o-pencil', 'table' => 'heroicon-o-rectangle-group', 'ball_set' => 'heroicon-o-circle-stack',
         'avatar_frame' => 'heroicon-o-user-circle', 'nameplate' => 'heroicon-o-identification', 'pocket_effect' => 'heroicon-o-sparkles',

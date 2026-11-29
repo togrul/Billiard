@@ -4,3 +4,4 @@
 <script defer src="{{ asset('js/kiy/admin-ui.js') }}?v={{ @filemtime(public_path('js/kiy/admin-ui.js')) }}"></script>
 <script src="{{ asset('js/kiy/kiy-art.js') }}?v={{ @filemtime(public_path('js/kiy/kiy-art.js')) }}"></script>
 <script src="{{ asset('js/kiy/studio.js') }}?v={{ @filemtime(public_path('js/kiy/studio.js')) }}"></script>
+<script src="{{ asset('js/kiy/page-transition.js') }}?v={{ @filemtime(public_path('js/kiy/page-transition.js')) }}"></script>

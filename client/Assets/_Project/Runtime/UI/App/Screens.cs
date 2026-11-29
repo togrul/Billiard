@@ -919,14 +919,14 @@ namespace Kiy
         }
 
         /// <summary>
-        /// The animated picture in a designed avatar disc, in place of its initial (which hides); none, or a still one:
-        /// the initial again. <paramref name="d"/>: the disc's box; the picture fills <paramref name="share"/> of it.
+        /// The avatar's picture (animated, or an uploaded still one) in a designed avatar disc, in place of its initial
+        /// (which hides); none, or the default monogram: the initial again. <paramref name="d"/>: the disc's box; the picture fills <paramref name="share"/> of it.
         /// </summary>
         public static void AvatarPicture(VisualElement av, Label initial, float d, string picture, float share = 0.91f)
         {
             VisualElement old = av.Q("pic");
             if (old != null) old.RemoveFromHierarchy();
-            VisualElement anim = Animated.Make(picture, d * share);
+            VisualElement anim = Kit.AvatarFace(picture, d * share);
             if (initial != null) initial.style.visibility = anim != null ? Visibility.Hidden : Visibility.Visible;
             if (anim == null) return;
             var pic = new VisualElement { name = "pic", pickingMode = PickingMode.Ignore };

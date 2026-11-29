@@ -36,6 +36,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Kiy Admin')
             ->brandLogo(fn () => view('filament.brand'))
             ->topbar(false)
+            // SPA navigation: pages swap without a full reload, linked pages prefetch on hover (loader + transition: public/js/kiy/page-transition.js)
+            ->spa(hasPrefetching: true)
             ->sidebarWidth('16rem')
             ->collapsibleNavigationGroups(false)
             ->darkMode(false)

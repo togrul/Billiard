@@ -8,7 +8,9 @@ use App\Filament\Pages\ItemStudio;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Concerns\FakesKiyApi;
 use Tests\TestCase;
@@ -82,6 +84,22 @@ class CatalogEditorTest extends TestCase
             ->call('saveItem')->assertHasNoErrors();
         $this->assertSentToKiy('PUT', '/admin/catalog/items/balls_neon_dest', fn (Request $r) => count($r['item']['palette']) === 8
             && $r['item']['bundleOnly'] === true && $r['item']['finish'] === 'galaxy' && $r['style']['specs'] === ['Səth|Qalaktika']);
+    }
+
+    public function test_an_uploaded_avatar_or_decor_picture_reaches_the_game_server(): void
+    {
+        $this->fakeKiy();
+        Storage::fake('local');
+        $page = Livewire::test(ItemStudio::class)
+            ->set('data.type', 'avatar_pic')->set('data.name', 'Mənim avatarım')->set('data.rarity', 'rare')
+            ->set('data.ownArt', UploadedFile::fake()->image('avatar.png', 256, 256))
+            ->set('data.ownCard', [])   // the browser's empty uploader: no picture, not a "false" path
+            ->set('data.sale', 'shop_gold')->set('data.price', 100);
+        $page->call('saveItem')->assertHasNoErrors()->assertReturned('avatar_menim_avatarim');
+        $page->call('finish', 'avatar_menim_avatarim', 0)->assertRedirect(Catalog::getUrl());
+        $this->assertSentToKiy('PUT', '/admin/content/DesignArt/avatar_menim_avatarim.png');
+        $this->assertNotSentToKiy('PUT', '/admin/content/DesignArt/card-avatar_menim_avatarim.jpg');
+        $this->assertSame([], Storage::disk('local')->allFiles('kiy-content-upload'));
     }
 
     public function test_the_studio_needs_a_type_a_name_and_a_price(): void
