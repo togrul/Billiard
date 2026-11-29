@@ -291,6 +291,7 @@ public sealed class CupWriter : BackgroundService
             try
             {
                 ReportDto report = r.GrandPrix != null ? await _progress.ApplyGrandPrixFinal(r.Player, r.GrandPrix, r.Place, ct) : await _progress.ApplyCup(r.Player, r.CupId, r.Place, ct, r.Daily);
+                if (report == null) continue;   // paid before (a server that took the cup over pays decided places again)
                 Session s = _lobby.SessionOf(r.Player.Id);
                 if (s == null) continue;
                 Shop shop = _services.GetRequiredService<Shop>();

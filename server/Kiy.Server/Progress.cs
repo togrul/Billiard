@@ -544,6 +544,7 @@ public sealed class Progress
     /// <summary>
     /// A Grand Prix finalist's place in the live final: the weekend's prize for that place (the same idempotency key as
     /// the qualifier's payment, so a place is only ever paid once), a trophy for the podium.
+    /// Null when the finalist was paid before (another server, a takeover, or as absent): nothing more is paid, no second trophy.
     /// </summary>
     public async Task<ReportDto> ApplyGrandPrixFinal(Player p, string weekend, int place, CancellationToken ct = default)
     {
@@ -551,6 +552,7 @@ public sealed class Progress
         var report = new ReportDto { kind = "cup", label = "Qran-pri finalı", place = place, won = place == 1 };
         await using var c = await _db.Open(ct);
         await using var tx = await c.BeginTransactionAsync(ct);
+        if (!await FinalOnce(c, tx, p.Id, weekend, ct)) { await tx.RollbackAsync(ct); return null; }
         if (prize != null)
         {
             await Pay(c, tx, p.Id, new Reward { chalk = prize.chalk, gold = prize.gold, item = prize.item }, "grand_prix", "gp:" + weekend + ":" + p.Id, report, ct);
@@ -583,9 +585,18 @@ public sealed class Progress
         if (prize == null) return;
         await using var c = await _db.Open(ct);
         await using var tx = await c.BeginTransactionAsync(ct);
+        if (!await FinalOnce(c, tx, playerId, weekend, ct)) { await tx.RollbackAsync(ct); return; }
         await Pay(c, tx, playerId, new Reward { chalk = prize.chalk, gold = prize.gold, item = prize.item }, "grand_prix", "gp:" + weekend + ":" + playerId, new ReportDto(), ct);
         await tx.CommitAsync(ct);
     }
+
+    /// <summary>
+    /// A finalist's place is paid once, whatever pays it first (their place in the final, or the last place as absent; with several
+    /// servers two owners may race): a ledger mark under the wallet's row lock. The prize's item is granted before its chalk and gold,
+    /// so the chalk key alone would not stop a second item or trophy.
+    /// </summary>
+    private static async Task<bool> FinalOnce(NpgsqlConnection c, NpgsqlTransaction tx, string playerId, string weekend, CancellationToken ct) =>
+        await Wallet.Post(c, tx, playerId, "chalk", 0, "grand_prix", "gp:" + weekend + ":" + playerId + ":final", false, ct) != null;
 
     /// <summary>Pays a closed Grand Prix weekend once. Returns how many players were paid, -1 if it was paid before.</summary>
     public async Task<int> PayGrandPrix(string weekend, CancellationToken ct = default)
@@ -875,7 +886,12 @@ public sealed class GrandPrixPayer : BackgroundService
     private readonly Lobby _lobby;
     private readonly Push _push;
 
-    public GrandPrixPayer(Progress progress, Progression rules, TimeProvider time, Lobby lobby, Push push, ILogger<GrandPrixPayer> log) { _progress = progress; _rules = rules; _time = time; _lobby = lobby; _push = push; _log = log; }
+    private readonly Accounts _accounts;
+
+    public GrandPrixPayer(Progress progress, Progression rules, TimeProvider time, Lobby lobby, Push push, Accounts accounts, ILogger<GrandPrixPayer> log)
+    {
+        _progress = progress; _rules = rules; _time = time; _lobby = lobby; _push = push; _accounts = accounts; _log = log;
+    }
 
     /// <summary>One pass (also for tests): pay a closed weekend, set up its final, pay the finalists who missed it.</summary>
     public async Task Run(CancellationToken ct = default)
@@ -890,7 +906,9 @@ public sealed class GrandPrixPayer : BackgroundService
                 List<string> finalists = await _progress.GrandPrixFinalists(weekend, ct);
                 if (finalists.Count > 0)
                 {
-                    _lobby.ScheduleGrandPrixFinal(weekend, finalists, _rules.GrandPrixCloses(weekend) + TimeSpan.FromMinutes(_rules.Tournaments.grandPrix.finalDelayMinutes));
+                    // several servers: the one that paid the weekend owns its final; it seats finalists online elsewhere from their cards
+                    List<Kiy.Server.Cluster.PlayerCard> cards = _lobby.Clustered ? await _accounts.Cards(finalists, ct) : null;
+                    _lobby.ScheduleGrandPrixFinal(weekend, finalists, _rules.GrandPrixCloses(weekend) + TimeSpan.FromMinutes(_rules.Tournaments.grandPrix.finalDelayMinutes), cards);
                     // the finalists hear it on their phones: only those online when it starts play
                     await _push.Send(finalists, "Qran-pri finalı", $"Finala çıxdın! Final {_rules.Tournaments.grandPrix.finalDelayMinutes} dəqiqəyə başlayır, oyunda ol.", ct);
                 }

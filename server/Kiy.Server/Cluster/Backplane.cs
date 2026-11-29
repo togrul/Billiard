@@ -75,6 +75,36 @@ public interface IBackplane : IDisposable
     /// <summary>The watchable rooms of the other live servers.</summary>
     List<LiveEntry> Live();
 
+    /// <summary>False once the server stopped beating (crashed or shut down). This server is always alive to itself.</summary>
+    bool IsAlive(string instance);
+
+    // ---------------------------------------------------------------- tournaments (ADR 0004 §9)
+
+    /// <summary>
+    /// A tournament (a quick cup gathering per game, a running cup, the daily cup's registration, a Grand Prix final) has one owner:
+    /// the same lease as a room's host, valid while the owner's heartbeat lives. Atomic: takes the key when nobody owns it or its owner
+    /// died, and returns the live owner after the call (this server, or the one that holds it).
+    /// </summary>
+    string Claim(string key);
+
+    /// <summary>The live owner of the key, or null (nobody, or its owner died).</summary>
+    string Owner(string key);
+
+    /// <summary>
+    /// Saves the tournament's state for a server that may have to take it over (null deletes it, the lease stays).
+    /// False when this server no longer owns the key: another one took it over, this one must stop running it.
+    /// </summary>
+    bool Save(string key, string state);
+
+    /// <summary>The saved state, or null.</summary>
+    string Load(string key);
+
+    /// <summary>Gives the lease up and deletes the state (only when this server holds it).</summary>
+    void Drop(string key);
+
+    /// <summary>Keys with a saved state whose owner died: another server takes them over.</summary>
+    List<string> Orphans();
+
     // ---------------------------------------------------------------- messages between servers
 
     /// <summary>To one server, or to every other one (null). Messages from one server to another arrive in order.</summary>
@@ -93,7 +123,8 @@ public static class Backplane
         if (string.IsNullOrWhiteSpace(conn)) return new MemoryBackplane();
         string instance = config["Redis:Instance"];
         if (string.IsNullOrWhiteSpace(instance)) instance = Environment.MachineName + "-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
-        return new RedisBackplane(conn, config["Redis:Prefix"] ?? "kiy:", instance, logs.CreateLogger<RedisBackplane>());
+        int ttlMs = config.GetValue("Redis:HeartbeatMs", 10_000);
+        return new RedisBackplane(conn, config["Redis:Prefix"] ?? "kiy:", instance, logs.CreateLogger<RedisBackplane>(), ttlMs);
     }
 
     internal static readonly JsonSerializerOptions Json = new() { IncludeFields = true, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
@@ -174,6 +205,44 @@ public sealed class LiveEntry
     public string Instance;
     public long Rank;
     public LiveRoomDto Row;
+}
+
+/// <summary>A cup as its owner saves it (<see cref="IBackplane.Save"/>): enough for another server to go on with it.</summary>
+public sealed class CupState
+{
+    public string Id, GrandPrix;
+    public int Size, Round, Game;
+    public bool Daily, Finished;
+    public long OpenedMs;
+    public List<CupSeatState> Entries = new();
+    public int[] Alive;                  // indexes into Entries: the current round in bracket order
+    public string[] Absent;              // Grand Prix finalists not there at the start (paid the last place)
+}
+
+public sealed class CupSeatState
+{
+    public PlayerCard Player;            // null for a practice opponent
+    public string Name, Cue, Table, Balls;
+    public string[] Loadout;
+    public int Rating, BotLevel, Place;
+    public bool Out;
+}
+
+/// <summary>The daily cup's registration (owner: the "daily" key) and the cup it started last.</summary>
+public sealed class DailySignup
+{
+    public long AtMs;                    // 0: nobody registered
+    public List<PlayerCard> Players = new();
+    public string Running;               // the id of the daily cup being played, or null
+}
+
+/// <summary>A Grand Prix final waiting for its start (owner: "gp:" + weekend).</summary>
+public sealed class FinalPlan
+{
+    public string Weekend;
+    public long AtMs;
+    public List<string> Ids = new();
+    public List<PlayerCard> Cards = new();   // the finalists' accounts, for seating those whose socket is on another server
 }
 
 /// <summary>A message between servers. T says what it is; the other fields are used as that type needs.</summary>

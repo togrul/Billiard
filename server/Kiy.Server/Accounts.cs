@@ -85,6 +85,18 @@ public sealed class Accounts
         return p;
     }
 
+    /// <summary>The accounts as another server needs them to seat these players (cached, or read from the database).</summary>
+    public async Task<List<Kiy.Server.Cluster.PlayerCard>> Cards(IEnumerable<string> ids, CancellationToken ct = default)
+    {
+        var cards = new List<Kiy.Server.Cluster.PlayerCard>();
+        foreach (string id in ids)
+        {
+            Player p = Cached(id) ?? await Load(id, ct);
+            if (p != null) cards.Add(Kiy.Server.Cluster.PlayerCard.Of(p));
+        }
+        return cards;
+    }
+
     /// <summary>Reloads a cached player from the database (another server changed it). Null when not cached.</summary>
     public async Task<Player> Reload(string id, CancellationToken ct = default)
     {

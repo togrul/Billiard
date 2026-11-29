@@ -54,7 +54,16 @@ public sealed class RedisBackplane : IBackplane
     /// <summary>Tests: stops beating as if the server had died (its heartbeat key then expires on its own).</summary>
     public void StopHeartbeat() => _heartbeat.Change(Timeout.Infinite, Timeout.Infinite);
 
-    private bool IsAlive(string instance) => instance == Instance || _db.KeyExists(Alive(instance));
+    /// <summary>Tests: a crash. The heartbeat stops and closing does not say goodbye, so the others notice only when it expires.</summary>
+    public void Crash()
+    {
+        StopHeartbeat();
+        _crashed = true;
+    }
+
+    private bool _crashed;
+
+    public bool IsAlive(string instance) => instance == Instance || _db.KeyExists(Alive(instance));
 
     private void Deliver(ChannelMessage cm)
     {
@@ -301,6 +310,61 @@ return 1";
         return all;
     }
 
+    // ---------------------------------------------------------------- tournaments: one owner each, the same heartbeat lease as rooms
+
+    // KEYS: owners hash. ARGV: key, this server, heartbeat key prefix.
+    private const string ClaimLua = @"
+local o = redis.call('HGET', KEYS[1], ARGV[1])
+if o and (o == ARGV[2] or redis.call('EXISTS', ARGV[3] .. o) == 1) then return o end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+return ARGV[2]";
+
+    // KEYS: owners, states. ARGV: key, this server, state ('' deletes it). Only the owner writes (a server that lost the lease gets 0).
+    private const string SaveLua = @"
+if redis.call('HGET', KEYS[1], ARGV[1]) ~= ARGV[2] then return 0 end
+if ARGV[3] == '' then redis.call('HDEL', KEYS[2], ARGV[1]) else redis.call('HSET', KEYS[2], ARGV[1], ARGV[3]) end
+return 1";
+
+    private const string DropLua = @"
+if redis.call('HGET', KEYS[1], ARGV[1]) == ARGV[2] then
+  redis.call('HDEL', KEYS[1], ARGV[1]); redis.call('HDEL', KEYS[2], ARGV[1])
+end
+return 1";
+
+    private RedisKey[] TourKeys => new RedisKey[] { _p + "own", _p + "tour" };
+
+    public string Claim(string key) =>
+        (string)_db.ScriptEvaluate(ClaimLua, new RedisKey[] { _p + "own" }, new RedisValue[] { key, Instance, _p + "inst:" });
+
+    public string Owner(string key)
+    {
+        string o = _db.HashGet(_p + "own", key);
+        return o != null && IsAlive(o) ? o : null;
+    }
+
+    public bool Save(string key, string state) =>
+        (int)_db.ScriptEvaluate(SaveLua, TourKeys, new RedisValue[] { key, Instance, state ?? "" }) == 1;
+
+    public string Load(string key) => _db.HashGet(_p + "tour", key);
+
+    public void Drop(string key) => _db.ScriptEvaluate(DropLua, TourKeys, new RedisValue[] { key, Instance });
+
+    public List<string> Orphans()
+    {
+        RedisValue[] keys = _db.HashKeys(_p + "tour");
+        if (keys.Length == 0) return new List<string>();
+        RedisValue[] owners = _db.HashGet(_p + "own", keys);
+        var alive = new Dictionary<string, bool>();
+        var orphans = new List<string>();
+        for (int i = 0; i < keys.Length; i++)
+        {
+            string o = owners[i];
+            if (o != null && !alive.TryGetValue(o, out bool live)) alive[o] = live = IsAlive(o);
+            if (o == null || !alive[o]) orphans.Add(keys[i]);
+        }
+        return orphans;
+    }
+
     // ---------------------------------------------------------------- messages
 
     public void Send(string instance, ClusterMsg m)
@@ -324,6 +388,7 @@ return 1";
         if (_disposed) return;
         _disposed = true;
         _heartbeat.Dispose();
+        if (_crashed) { _mux.Dispose(); return; }
         try
         {
             _db.KeyDelete(new RedisKey[] { Alive(Instance), _p + "live:" + Instance });
