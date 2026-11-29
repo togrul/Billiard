@@ -55,9 +55,10 @@ namespace Kiy.Core
         /// The balls at the start of a game. <paramref name="rackSeed"/> 0 is the perfect rack (old replays, golden shots,
         /// tests); any other seed racks the way a real triangle does (<see cref="Kiy.Core.Rack.Loosen"/>), in the games
         /// where that changes the break (<see cref="LooseRack"/>). The server picks the seed; the phone gets the positions
-        /// in match_start and a replay keeps the seed.
+        /// in match_start and a replay keeps the seed. <paramref name="oldNineBallSpacing"/>: the 9-ball diamond loosened
+        /// like the 8-ball triangle, as it was before replay version 6 (<see cref="Kiy.Core.Rack.LoosenNineBall"/>).
         /// </summary>
-        public static Ball[] Rack(GameMode mode, TableSpec table, PhysicsParams p, ulong rackSeed = 0)
+        public static Ball[] Rack(GameMode mode, TableSpec table, PhysicsParams p, ulong rackSeed = 0, bool oldNineBallSpacing = false)
         {
             Ball[] balls;
             switch (mode)
@@ -70,7 +71,8 @@ namespace Kiy.Core
             if (rackSeed != 0 && LooseRack(mode))
             {
                 var rng = new Rng(rackSeed);
-                Kiy.Core.Rack.Loosen(balls, table, p, ref rng);
+                if (mode == GameMode.NineBall && !oldNineBallSpacing) Kiy.Core.Rack.LoosenNineBall(balls, table, p, ref rng);
+                else Kiy.Core.Rack.Loosen(balls, table, p, ref rng);
             }
             return balls;
         }

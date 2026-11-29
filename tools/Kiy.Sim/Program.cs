@@ -54,7 +54,7 @@ int OffsetAngle(Ball[] balls, double mm)
     for (int i = 0; i < n; i++)
     {
         var balls = nine ? Rack.NineBall(table, p) : Rack.EightBall(table, p);
-        if (loose) Rack.Loosen(balls, table, p, ref rackRng);
+        if (loose) { if (nine) Rack.LoosenNineBall(balls, table, p, ref rackRng); else Rack.Loosen(balls, table, p, ref rackRng); }
         balls[0].Pos = new FxVec2(Fx.FromMicro(side), balls[0].Pos.Y);
         FxVec2 toApex = balls[1].Pos - balls[0].Pos;
         var sim = new ShotSim(table, p, balls);
@@ -116,6 +116,42 @@ if (args.Length >= 4 && args[0] == "--breaks")
     {
         var r = Breaks(aim, spin, n, side, loose, nine);
         Console.WriteLine($"{(nine ? "9-ball" : "8-ball")} {(loose ? "loose" : "tight")} rack, aim +-{aim} deg, spinY {spin}, {(side == 0 ? "head spot " : "30 cm side")}, n {n}: scratch {r.scratch:0.0}%, potted {r.potted:0.00}, dry {r.dry:0}%");
+    }
+    return 0;
+}
+
+// --tune <8|9> <gapMicro> <jitterMicro> <aimDeg> <n>: loose-rack breaks with that spacing, a player's aim error
+// uniform within +-aimDeg, power 850..1000, tip height +-50, from the head spot and 30 cm to the side; also counts
+// the money ball (8 or 9) on the break
+if (args.Length >= 6 && args[0] == "--tune")
+{
+    bool nine = args[1] == "9";
+    int gap = int.Parse(args[2]), jit = int.Parse(args[3]), n = int.Parse(args[5]);
+    double aim = double.Parse(args[4], inv);
+    int noiseMax = (int)(aim / 360 * FxTrig.FullTurn);
+    int money = nine ? 9 : 8;
+    foreach (int side in new[] { 0, 300000 })
+    {
+        var random = new Random(3);
+        var seeds = new Rng(20261129);
+        int scr = 0, pot = 0, dry = 0, mb = 0;
+        for (int i = 0; i < n; i++)
+        {
+            var balls = nine ? Rack.NineBall(table, p) : Rack.EightBall(table, p);
+            var rng = new Rng(Games.NewRackSeed(ref seeds));
+            Rack.Loosen(balls, table, p, ref rng, gap, jit);
+            balls[0].Pos = new FxVec2(Fx.FromMicro(side), balls[0].Pos.Y);
+            FxVec2 to = balls[1].Pos - balls[0].Pos;
+            var sim = new ShotSim(table, p, balls);
+            sim.Strike(new Shot(FxTrig.Atan2(to.Y, to.X) + random.Next(-noiseMax, noiseMax + 1), random.Next(850, 1001), 0, random.Next(-50, 51)));
+            sim.RunToRest();
+            int k = 0;
+            for (int b = 1; b < balls.Length; b++) if (!sim.Balls[b].OnTable) k++;
+            pot += k; if (k == 0) dry++;
+            if (!sim.Balls[0].OnTable) scr++;
+            if (!sim.Balls[money].OnTable) mb++;
+        }
+        Console.WriteLine($"{(nine ? 9 : 8)}-ball gap {gap} jitter {jit} aim +-{aim} {(side == 0 ? "centre" : "side  ")} n {n}: potted {pot / (double)n:0.00}, dry {100.0 * dry / n:0}%, scratch {100.0 * scr / n:0.0}%, {money} on the break {100.0 * mb / n:0.0}%");
     }
     return 0;
 }
