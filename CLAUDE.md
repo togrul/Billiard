@@ -19,7 +19,7 @@ Plan: `docs/GAME_PLAN.md`. Vəziyyət: `docs/TASKS.md`. Qərarlar: `docs/adr/`.
 - Layihə gamma rəng fəzasındadır: brauzer kimi qarışdırma, parıltılar dizayndakı kimi çıxır.
 
 ## Əmrlər
-`make help` hamısını göstərir: `design`, `design-check`, `db` (lokal "kiy" bazası), `server` (ws://0.0.0.0:8787/ws, saxta mağaza açıq), `server-test`, `core-test`, `sim`, `golden`, `balls`, `unity-all`, `unity-scene`, `unity-test`, `shots`, `android`, `ios`, `ios-sim`, `verify`.
+`make help` hamısını göstərir: `design`, `design-check`, `art-check` (hər mağaza əşyasının oyundakı görünüşü Unity-də çəkilir və dizayner şəkli ilə Lab rəng + SSIM ilə tutuşdurulur → `logs/art/compare/<id>.png`, `logs/art/summary.md`; uyğunsuzluqda xəta), `db` (lokal "kiy" bazası), `server` (ws://0.0.0.0:8787/ws, saxta mağaza açıq), `server-test`, `core-test`, `sim`, `golden`, `balls`, `unity-all`, `unity-scene`, `unity-test`, `shots`, `android`, `ios`, `ios-sim`, `verify`.
 
 ## Quruluş
 - `core/Kiy.Core` oyun nüvəsi (Math, Physics, Rules, Bots); `core/Kiy.Core.Tests` xUnit

@@ -1,7 +1,7 @@
 {
   "name": "Kiy.Tests.PlayMode",
   "rootNamespace": "Kiy.Tests",
-  "references": ["Kiy.Core", "Kiy.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "references": ["Kiy.Core", "Kiy.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "overrideReferences": true,
   "precompiledReferences": ["nunit.framework.dll"],
   "autoReferenced": false,
