@@ -105,6 +105,37 @@ class CatalogEditorTest extends TestCase
             && $r['item']['forearm'] === '#4A2B17' && $r['chalk'] === 500 && $r['item']['isDefault'] === false);
     }
 
+    public function test_free_default_and_emote_pack_items_open_and_save_without_changing_how_they_are_got(): void
+    {
+        $item = fn (array $it, int $chalk = 0, int $gold = 0) => fn (Request $r) => $r->method() === 'GET'
+            ? Http::response(['item' => $it, 'style' => ['id' => $it['id']], 'chalk' => $chalk, 'gold' => $gold])
+            : Http::response(['ok' => true]);
+        $this->fakeKiy([
+            'kiy.test/admin/catalog/items/cue_klassik' => $item(['id' => 'cue_klassik', 'type' => 'cue', 'slot' => 'cue', 'name' => 'Klassik', 'rarity' => 'common',
+                'acquisition' => 'free', 'free' => true, 'isDefault' => true]),
+            'kiy.test/admin/catalog/items/emote_salam' => $item(['id' => 'emote_salam', 'type' => 'emote', 'slot' => 'emote', 'name' => 'Salam', 'rarity' => 'rare',
+                'acquisition' => 'pack:emote_pack_1', 'pack' => 'emote_pack_1', 'free' => false], 0, 90),
+        ]);
+
+        // a default item opens as "free" (it used to fail with "the selected ... is invalid") and cannot be put on sale
+        Livewire::withQueryParams(['item' => 'cue_klassik'])->test(ItemStudio::class)
+            ->assertSet('data.sale', 'free')
+            ->set('data.sale', 'shop_gold')->set('data.price', 300)
+            ->call('saveItem')->assertHasErrors(['data.sale']);
+        Livewire::withQueryParams(['item' => 'cue_klassik'])->test(ItemStudio::class)
+            ->set('data.name', 'Klassik kiy')
+            ->call('saveItem')->assertHasNoErrors()->assertReturned('cue_klassik');
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/cue_klassik', fn (Request $r) => $r['item']['free'] === true
+            && $r['item']['isDefault'] === true && $r['item']['acquisition'] === 'free' && $r['gold'] === 0 && $r['chalk'] === 0);
+
+        // an emote from a pack keeps its pack and its price
+        Livewire::withQueryParams(['item' => 'emote_salam'])->test(ItemStudio::class)
+            ->assertSet('data.sale', 'keep')
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/emote_salam', fn (Request $r) => $r['item']['acquisition'] === 'pack:emote_pack_1'
+            && $r['item']['pack'] === 'emote_pack_1' && $r['item']['free'] === false && $r['gold'] === 90);
+    }
+
     public function test_the_catalog_opens_the_studio_and_shows_pictures(): void
     {
         $this->fakeKiy();

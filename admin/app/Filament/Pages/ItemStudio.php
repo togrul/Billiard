@@ -56,6 +56,9 @@ class ItemStudio extends Page
     /** The item as the server had it when the page opened (fields the studio does not show are kept). */
     public array $before = [];
 
+    /** @var array{0: int, 1: int} the item's price when opened (chalk, gold): kept when its sale is left "as it is" */
+    public array $beforePrice = [0, 0];
+
     public bool $loaded = true;
 
     public function getTitle(): string
@@ -78,6 +81,7 @@ class ItemStudio extends Page
                 return;
             }
             $this->before = $got['item'] ?? [];
+            $this->beforePrice = [(int) ($got['chalk'] ?? 0), (int) ($got['gold'] ?? 0)];
             $this->form->fill(StudioLooks::state($got) + StudioLooks::blank());
 
             return;
@@ -190,7 +194,11 @@ class ItemStudio extends Page
                     ->description('Necə əldə olunur')
                     ->schema([
                         ToggleButtons::make('sale')->label('Oyunçu bunu necə əldə edir?')->required()->live()
-                            ->options(StudioLooks::SALES)->icons(StudioLooks::SALE_ICONS)->columns(['default' => 1, 'md' => 2]),
+                            ->options(fn () => StudioLooks::saleOptions($this->before))
+                            ->icons(StudioLooks::SALE_ICONS + ['keep' => 'heroicon-o-lock-closed'])->columns(['default' => 1, 'md' => 2])
+                            ->disableOptionWhen(fn (string $value) => ($this->before['isDefault'] ?? false) && $value !== 'free')
+                            ->helperText(fn () => ($this->before['isDefault'] ?? false)
+                                ? 'Bu, hər oyunçunun başlanğıc əşyasıdır: yalnız pulsuz qala bilər.' : null),
                         TextInput::make('price')->label(fn (Get $get) => $get('sale') === 'shop_chalk' ? 'Qiymət (təbaşir)' : 'Qiymət (qızıl)')
                             ->integer()->minValue(1)->maxValue(fn (Get $get) => $get('sale') === 'shop_chalk' ? 10_000_000 : 1_000_000)
                             ->required(fn (Get $get) => in_array($get('sale'), ['shop_chalk', 'shop_gold'], true))
@@ -236,7 +244,7 @@ class ItemStudio extends Page
         $id = $this->item ?? $this->newId($type, (string) ($data['id'] ?? ''), (string) $data['name']);
         $item = StudioLooks::itemJson($data, $this->before, $this->schemaOf()['types'][$type]['slot'] ?? '');
         $style = StudioLooks::styleJson($type, $data);
-        [$chalk, $gold] = StudioLooks::price($data);
+        [$chalk, $gold] = ($data['sale'] ?? '') === 'keep' ? $this->beforePrice : StudioLooks::price($data);
         try {
             $this->kiy()->saveItem($id, $item, $style, $chalk, $gold);
         } catch (KiyApiException $e) {

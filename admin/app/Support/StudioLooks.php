@@ -42,7 +42,28 @@ class StudioLooks
     public const SALES = [
         'shop_gold' => 'Mağazada · qızılla', 'shop_chalk' => 'Mağazada · təbaşirlə',
         'earn' => 'Yalnız qazanılır (turnir, mövsüm)', 'bundle' => 'Yalnız paketin içində',
+        'free' => 'Pulsuz · hamıda var',
     ];
+
+    /** The ways of getting an item the studio understands; anything else (an emote pack, the collection aura) it keeps as it is. */
+    private const PLAIN_ACQUISITIONS = ['shop', 'earned', 'bundle_only', 'free'];
+
+    /** An item got some other way than the studio's choices: saving it must not turn it into a shop item. */
+    public static function isSpecialSale(array $item): bool
+    {
+        return $item !== [] && (filled($item['pack'] ?? '') || ! in_array($item['acquisition'] ?? 'shop', self::PLAIN_ACQUISITIONS, true));
+    }
+
+    /** @return array<string, string> the sale choices for this item ("as it is" only for a special one) */
+    public static function saleOptions(array $before): array
+    {
+        if (! self::isSpecialSale($before)) {
+            return self::SALES;
+        }
+        $how = filled($before['pack'] ?? '') ? 'emosiya paketinin içində' : (string) ($before['acquisition'] ?? '');
+
+        return ['keep' => 'Olduğu kimi saxla ('.$how.')'] + self::SALES;
+    }
 
     public const SALE_ICONS = ['shop_gold' => 'heroicon-o-currency-dollar', 'shop_chalk' => 'heroicon-o-cube', 'earn' => 'heroicon-o-trophy', 'bundle' => 'heroicon-o-gift', 'free' => 'heroicon-o-check-badge'];
 
@@ -324,6 +345,7 @@ class StudioLooks
         $gold = (int) ($got['gold'] ?? 0);
         $chalk = (int) ($got['chalk'] ?? 0);
         $sale = match (true) {
+            self::isSpecialSale($item) => 'keep',
             (bool) ($item['free'] ?? false) => 'free',
             (bool) ($item['earnOnly'] ?? false) => 'earn',
             (bool) ($item['bundleOnly'] ?? false) => 'bundle',
@@ -373,12 +395,22 @@ class StudioLooks
         }
         $item['rarity'] = (string) $data['rarity'];
         $sale = (string) ($data['sale'] ?? 'shop_gold');
-        $free = (bool) ($before['free'] ?? false);
-        $item['acquisition'] = $free ? ($before['acquisition'] ?? 'free') : match ($sale) { 'earn' => 'earned', 'bundle' => 'bundle_only', default => 'shop' };
         $item['isDefault'] = (bool) ($before['isDefault'] ?? false);
-        $item['free'] = $free;
-        $item['earnOnly'] = ! $free && $sale === 'earn';
-        $item['bundleOnly'] = ! $free && $sale === 'bundle';
+        if ($sale === 'keep' && self::isSpecialSale($before)) {
+            // an emote-pack emote or the collection aura: its way of being got stays exactly as it was
+            foreach (['acquisition' => 'shop', 'free' => false, 'earnOnly' => false, 'bundleOnly' => false] as $k => $default) {
+                $item[$k] = $before[$k] ?? $default;
+            }
+        } else {
+            // a default item is what every player starts with: it can only stay free
+            $free = $sale === 'free' || $item['isDefault'];
+            $wasFree = (bool) ($before['free'] ?? false);
+            $item['acquisition'] = $free ? ($wasFree ? ($before['acquisition'] ?? 'free') : 'free')
+                : match ($sale) { 'earn' => 'earned', 'bundle' => 'bundle_only', default => 'shop' };
+            $item['free'] = $free;
+            $item['earnOnly'] = ! $free && $sale === 'earn';
+            $item['bundleOnly'] = ! $free && $sale === 'bundle';
+        }
         $item['pack'] = (string) ($before['pack'] ?? '');
         $limited = ($data['limitedOn'] ?? false) ? (int) ($data['limited'] ?? 0) : 0;
         $item['limited'] = $limited;
