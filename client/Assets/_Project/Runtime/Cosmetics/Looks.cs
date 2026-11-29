@@ -24,6 +24,7 @@ namespace Kiy
         public Looks(GameArt art)
         {
             _art = art;
+            RemoteArt.Updated += Arrived;   // a felt, ball set or cue skin that was still downloading
             // work on copies so the material assets are never changed (in the Editor they would stay changed)
             art.Cloth = new Material(art.Cloth); art.Cushion = new Material(art.Cushion); art.Wood = new Material(art.Wood); art.Gold = new Material(art.Gold);
             art.Pearl = new Material(art.Pearl);
@@ -124,10 +125,35 @@ namespace Kiy
             }
         }
 
-        static Texture2D Table3D(string name) { return string.IsNullOrEmpty(name) ? null : RemoteArt.Get("Table3D/" + name) ?? Resources.Load<Texture2D>("Table3D/" + name); }
+        // ---------------------------------------------------------------- pictures from the server
+        //
+        // A table's drawn felt and rail wood, a ball set and a cue skin may not be on the phone yet (ArtLoader): the
+        // look is put together without it (the tinted felt, the plain wood, the classic balls, the plain cue) and put
+        // on again when the picture arrives.
+
+        readonly HashSet<string> _waiting = new HashSet<string>();
+        string _wantTable, _wantBalls, _wantCue;
+
+        Texture2D Pic(string path)
+        {
+            Texture2D t = ArtLoader.Load(path);
+            if (t == null && RemoteArt.Knows(path)) _waiting.Add(path);
+            return t;
+        }
+
+        void Arrived(string path, Texture2D before, Texture2D now, bool placeholder)
+        {
+            if (!_waiting.Remove(path)) return;
+            if (path.StartsWith("Felts/") || path.StartsWith("Table3D/")) { _table = null; if (_wantTable != null) Table(_wantTable); }
+            else if (path.StartsWith("BallSets/")) { _balls = null; if (_wantBalls != null) Balls(_wantBalls); }
+            else if (path.StartsWith("CueSkins/")) { _cue = null; if (_wantCue != null) Cue(_wantCue); }
+        }
+
+        Texture2D Table3D(string name) { return string.IsNullOrEmpty(name) ? null : Pic("Table3D/" + name); }
 
         public void Table(string id)
         {
+            _wantTable = id;
             CatalogEntry e = Catalog.Get(id) ?? Catalog.Get(Catalog.DefaultFor("table"));
             // the pocket irons share the inlay's material in the built table: give them their own ring material
             // (every time: the table may be built after the first call)
@@ -227,15 +253,13 @@ namespace Kiy
 
         GameObject _corners, _inlayLine;
 
-        /// <summary>The designer's cloth, already turned to lie along the table (tools/design/cosmetics_textures.py).</summary>
-        /// <summary>One ball of a set: the server's picture if it has one, else the built-in.</summary>
-        static Texture2D BallArt(string set, int ball)
-        {
-            string path = "BallSets/" + set + "/ball_" + ball.ToString("00");
-            return RemoteArt.Get(path) ?? Resources.Load<Texture2D>(path);
-        }
+        static string BallPath(string set, int ball) { return "BallSets/" + set + "/ball_" + ball.ToString("00"); }
 
-        static Texture2D Felt(string id) { return RemoteArt.Get("Felts/" + id) ?? Resources.Load<Texture2D>("Felts/" + id); }
+        /// <summary>One ball of a set (ArtLoader: the server's picture, the built-in, or null while it downloads).</summary>
+        Texture2D BallArt(string set, int ball) { return Pic(BallPath(set, ball)); }
+
+        /// <summary>The designer's cloth, already turned to lie along the table (tools/design/cosmetics_textures.py).</summary>
+        Texture2D Felt(string id) { return Pic("Felts/" + id); }
 
         // ---------------------------------------------------------------- balls
 
@@ -247,6 +271,7 @@ namespace Kiy
 
         public void Balls(string id)
         {
+            _wantBalls = id;
             if (id == PyramidSet || id == SnookerSet)
             {
                 if (_balls == id) return;
@@ -274,9 +299,18 @@ namespace Kiy
                 case "black_lacquer_gold": smooth = 0.95f; metal = 0.15f; break;
                 case "glass_core": smooth = 0.86f; break;
             }
+            // a set still downloading is played with the classic balls (never half one, half the other), as varnish
+            var set = new Texture[_art.Balls.Length];
+            bool waiting = false;
+            for (int i = 0; i < set.Length && !e.isDefault; i++)
+            {
+                set[i] = BallArt(e.id, i);
+                if (set[i] == null && RemoteArt.Knows(BallPath(e.id, i))) waiting = true;
+            }
+            if (waiting) { smooth = 0.82f; metal = 0f; }
             for (int i = 0; i < _art.Balls.Length; i++)
             {
-                Texture t = e.isDefault ? _classicBalls[i] : BallArt(e.id, i);
+                Texture t = e.isDefault || waiting ? _classicBalls[i] : set[i];
                 if (t == null) t = _classicBalls[i];
                 Material m = _art.Balls[i];
                 m.SetTexture("_BaseMap", t);
@@ -285,7 +319,7 @@ namespace Kiy
                 // the neon set's rings light up: the texture is its own glow map (the dark body stays dark)
                 if (m.HasProperty("_EmissionColor"))
                 {
-                    bool glow = e.finish == "emissive_ring";
+                    bool glow = e.finish == "emissive_ring" && !waiting;
                     m.SetTexture("_EmissionMap", glow ? t : null);
                     m.SetColor("_EmissionColor", glow ? Color.white * 0.9f : Color.black);
                     if (glow) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
@@ -314,10 +348,11 @@ namespace Kiy
         /// <summary>The cue is one object; it is re-skinned whenever the player to shoot changes.</summary>
         public void Cue(string id)
         {
+            _wantCue = id;
             CatalogEntry e = Catalog.Get(id) ?? Catalog.Get(Catalog.DefaultFor("cue"));
             if (e == null || e.id == _cue) return;
             _cue = e.id;
-            Texture2D skin = RemoteArt.Get("CueSkins/" + e.id) ?? Resources.Load<Texture2D>("CueSkins/" + e.id);
+            Texture2D skin = Pic("CueSkins/" + e.id);
             if (skin != null)
             {
                 // the lathe's v runs along the cue in metres (0 at the tip): one copy of the drawing over its length

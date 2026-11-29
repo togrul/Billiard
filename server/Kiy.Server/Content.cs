@@ -10,12 +10,14 @@ namespace Kiy.Server;
 /// volume, see infra/), at the same paths the app uses under Resources ("DesignArt/card-cue_x.png", "CueSkins/cue_x.png",
 /// "Felts/table_x.png", "BallSets/balls_x/ball_03.png", "Table3D/oak.jpg"). The phone reads /content/manifest.json
 /// (path → short hash) when it connects, downloads what it lacks or what changed, and keeps it on disk.
-/// The admin panel uploads and deletes files (PUT/DELETE /admin/content/...).
+/// The admin panel uploads and deletes files (PUT/DELETE /admin/content/...). The store items' pictures that the
+/// app no longer carries (client/Assets/_Project/RemoteArt) are put here by `make content` (tools/content.py), with
+/// AnimatedArt/animated.json, the animated pictures' frame layout, so a new animated avatar needs no app update.
 /// </summary>
 public sealed class Content
 {
     public const long MaxBytes = 4 * 1024 * 1024;
-    private static readonly Regex PathRule = new(@"^(DesignArt|CueSkins|Felts|Table3D|AnimatedArt|BallSets/[a-z0-9_\-]+)/[a-z0-9_\-]+\.(png|jpg)$", RegexOptions.Compiled);
+    private static readonly Regex PathRule = new(@"^((DesignArt|CueSkins|Felts|Table3D|AnimatedArt|BallSets/[a-z0-9_\-]+)/[a-z0-9_\-]+\.(png|jpg)|AnimatedArt/animated\.json)$", RegexOptions.Compiled);
     public readonly string Dir;
     private readonly object _gate = new();
     private string _manifest;
@@ -33,7 +35,7 @@ public sealed class Content
         Directory.CreateDirectory(Dir);
     }
 
-    /// <summary>A path the app can use: one of the art folders, lower-case name, png or jpg, nothing else.</summary>
+    /// <summary>A path the app can use: one of the art folders, lower-case name, png or jpg (or the animated layout), nothing else.</summary>
     public static bool ValidPath(string path) => path != null && PathRule.IsMatch(path);
 
     public string FullPath(string path) => Path.Combine(Dir, path.Replace('/', Path.DirectorySeparatorChar));
@@ -60,9 +62,14 @@ public sealed class Content
 
     public void Changed() { lock (_gate) _manifest = null; }
 
-    /// <summary>Checks the bytes really are the image the name says (PNG or JPEG signature).</summary>
+    /// <summary>Checks the bytes really are the image the name says (PNG or JPEG signature), or JSON for a .json.</summary>
     public static bool LooksLikeImage(string path, byte[] data)
     {
+        if (path.EndsWith(".json", StringComparison.Ordinal))
+        {
+            try { using JsonDocument _ = JsonDocument.Parse(data); return true; }
+            catch (JsonException) { return false; }
+        }
         if (data.Length < 8) return false;
         if (path.EndsWith(".png", StringComparison.Ordinal)) return data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47;
         return data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
@@ -82,9 +89,12 @@ public sealed class Content
             if (!File.Exists(full)) return Results.NotFound();
             // the phone asks with ?h=<hash>: a changed file has a new URL, so a cached one can live forever
             ctx.Response.Headers.CacheControl = ctx.Request.Query.ContainsKey("h") ? "public, max-age=31536000, immutable" : "no-cache";
-            return Results.File(full, path.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : "image/jpeg", enableRangeProcessing: false);
+            return Results.File(full, TypeOf(path), enableRangeProcessing: false);
         });
     }
+
+    private static string TypeOf(string path) =>
+        path.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : path.EndsWith(".json", StringComparison.Ordinal) ? "application/json" : "image/jpeg";
 
     public static void MapAdmin(RouteGroupBuilder g)
     {

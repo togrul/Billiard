@@ -45,6 +45,27 @@ public class ContentTests
         Assert.False(m3.RootElement.GetProperty("files").TryGetProperty("DesignArt/card-cue_novruz.png", out _));
     }
 
+    [Fact]
+    public async Task The_animated_layout_is_content_and_the_manifest_matches_the_sync_tool()
+    {
+        using var host = new TestHost();
+        using HttpClient admin = host.Admin();
+        Assert.True((await admin.PutAsync("/admin/content/CueSkins/cue_x.png", Body(Png))).IsSuccessStatusCode);
+        byte[] layout = System.Text.Encoding.UTF8.GetBytes("{\"entries\":[]}");
+        Assert.True((await admin.PutAsync("/admin/content/AnimatedArt/animated.json", Body(layout))).IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync("/admin/content/AnimatedArt/animated.json", Body(new byte[] { 1, 2, 3 }))).StatusCode);
+        Assert.False((await admin.PutAsync("/admin/content/AnimatedArt/other.json", Body(layout))).IsSuccessStatusCode);
+
+        using HttpClient phone = host.Admin(token: false);
+        HttpResponseMessage file = await phone.GetAsync("/content/AnimatedArt/animated.json");
+        Assert.Equal("application/json", file.Content.Headers.ContentType!.MediaType);
+        // tools/content.py writes the same manifest.json for these two files (python3 -c "import content; content.manifest(dir)")
+        using JsonDocument m = JsonDocument.Parse(await phone.GetStringAsync("/content/manifest.json"));
+        Assert.Equal("7958408b714eb030", m.RootElement.GetProperty("files").GetProperty("CueSkins/cue_x.png").GetString());
+        Assert.Equal("d801aa1fb7ddcc33", m.RootElement.GetProperty("files").GetProperty("AnimatedArt/animated.json").GetString());
+        Assert.Equal("81a5db2495e389c8", m.RootElement.GetProperty("version").GetString());
+    }
+
     [Theory]
     [InlineData("../secrets/key.png")]
     [InlineData("DesignArt/../../x.png")]

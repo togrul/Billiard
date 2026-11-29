@@ -52,12 +52,29 @@ namespace Kiy
 
     /// <summary>
     /// The animated avatar pictures and frames (docs/design/kiy-animated, rendered by tools/design/animated.mjs): each a
-    /// sprite sheet of one 2 s loop in Resources/AnimatedArt, described in Resources/animated.json.
+    /// sprite sheet of one 2 s loop (AnimatedArt/&lt;id&gt;, downloaded: ArtLoader), described in Resources/animated.json and,
+    /// for ones added later, in the server's AnimatedArt/animated.json (so a new animated item needs no app update).
     /// </summary>
     public static class Animated
     {
+        const string ServerLayout = "AnimatedArt/animated.json";
         static Dictionary<string, AnimatedEntry> _entries;
         static readonly Dictionary<string, Texture2D> _sheets = new Dictionary<string, Texture2D>();
+
+        static Animated()
+        {
+            // the server's layout came down: read it again
+            RemoteArt.Updated += (path, before, now, placeholder) => { if (path + ".json" == ServerLayout) _entries = null; };
+        }
+
+        static void Read(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            AnimatedFile f;
+            try { f = JsonUtility.FromJson<AnimatedFile>(json); } catch (Exception) { return; }
+            if (f == null || f.entries == null) return;
+            foreach (AnimatedEntry e in f.entries) if (e != null && !string.IsNullOrEmpty(e.id)) _entries[e.id] = e;
+        }
 
         static AnimatedEntry Entry(string id)
         {
@@ -65,14 +82,15 @@ namespace Kiy
             {
                 _entries = new Dictionary<string, AnimatedEntry>();
                 var t = Resources.Load<TextAsset>("animated");
-                if (t != null) foreach (AnimatedEntry e in JsonUtility.FromJson<AnimatedFile>(t.text).entries ?? new AnimatedEntry[0]) _entries[e.id] = e;
+                if (t != null) Read(t.text);
+                Read(RemoteArt.Text(ServerLayout));
             }
             AnimatedEntry a;
             return id != null && _entries.TryGetValue(id, out a) ? a : null;
         }
 
         /// <summary>Has this item a moving picture?</summary>
-        public static bool Has(string id) { return Entry(id) != null && Sheet(id) != null; }
+        public static bool Has(string id) { return Entry(id) != null && ArtLoader.Exists("AnimatedArt/" + id); }
 
         /// <summary>A frame's hole: the avatar's share of the picture's width (0 for a picture).</summary>
         public static float Hole(string id) { AnimatedEntry e = Entry(id); return e != null ? e.hole : 0f; }
@@ -80,8 +98,9 @@ namespace Kiy
         static Texture2D Sheet(string id)
         {
             Texture2D t;
-            if (_sheets.TryGetValue(id, out t) && t != null) return t;
-            t = Resources.Load<Texture2D>("AnimatedArt/" + id);
+            if (_sheets.TryGetValue(id, out t) && t != null && !ArtLoader.IsPlaceholder(t)) return t;
+            // a placeholder until the sheet is down (filled in place when it comes); asked again until then
+            t = ArtLoader.LoadOrPlaceholder("AnimatedArt/" + id);
             _sheets[id] = t;
             return t;
         }
@@ -96,9 +115,12 @@ namespace Kiy
         }
 
         /// <summary>A sprite sheet played back in a square: one frame of the sheet at a time, drawn as a textured quad.</summary>
-        sealed class Flipbook : VisualElement
+        internal sealed class Flipbook : VisualElement
         {
-            readonly Texture2D _tex;
+            Texture2D _tex;
+
+            /// <summary>The sheet (ArtLoader points it at the downloaded one if that is a new texture object).</summary>
+            internal Texture2D Sheet { get { return _tex; } set { _tex = value; MarkDirtyRepaint(); } }
             readonly int _frames, _cols, _rows;
             readonly float _fps;
             int _frame = -1;
@@ -138,6 +160,7 @@ namespace Kiy
                 // the sheet's first row is at its top: v counts from the bottom
                 float u0 = uv.x + uv.width * col / _cols, u1 = uv.x + uv.width * (col + 1) / _cols;
                 float v1 = uv.y + uv.height * (1f - row / (float)_rows), v0 = uv.y + uv.height * (1f - (row + 1) / (float)_rows);
+                if (ArtLoader.IsPlaceholder(_tex)) { u0 = uv.x; u1 = uv.xMax; v0 = uv.y; v1 = uv.yMax; }   // not down yet: the whole stand-in
                 Color32 white = new Color32(255, 255, 255, 255);
                 m.SetNextVertex(new Vertex { position = new Vector3(r.xMin, r.yMin, Vertex.nearZ), tint = white, uv = new Vector2(u0, v1) });
                 m.SetNextVertex(new Vertex { position = new Vector3(r.xMax, r.yMin, Vertex.nearZ), tint = white, uv = new Vector2(u1, v1) });

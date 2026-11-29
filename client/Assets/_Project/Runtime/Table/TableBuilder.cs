@@ -182,7 +182,7 @@ namespace Kiy
         /// </summary>
         static void CornerOrnaments(Transform root, GameArt art, float ox, float oy, float y)
         {
-            var tex = Resources.Load<Texture2D>("Table3D/ornament");
+            var tex = ArtLoader.Load("Table3D/ornament");
             if (tex == null) return;
             var mat = new Material(art.BlobShadow) { name = "CornerOrnament" };
             mat.SetTexture("_MainTex", tex);

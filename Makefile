@@ -1,5 +1,5 @@
 # One entry point for humans and Claude Code.  `make help`
-.PHONY: help design cosmetics design-check server db server-test core-test sim golden balls unity-all unity-scene unity-test shots android ios ios-sim android-release ios-release verify
+.PHONY: help design cosmetics content content-size design-check server db server-test core-test sim golden balls unity-all unity-scene unity-test shots android ios ios-sim android-release ios-release verify
 
 help:          ## list targets
 	@grep -E '^[a-z-]+:.*##' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -15,11 +15,17 @@ design:        ## design handoff → game: screens (Resources/Design), item art,
 	node tools/design/art.mjs
 	python3 tools/design/trim_art.py
 	python3 tools/design/tokens.py
+	python3 tools/content.py split
 cosmetics:     ## cosmetics handoff → shared/config catalog + prices, item pictures, cue skins, ball sets (Chrome + Pillow)
 	python3 tools/design/cosmetics_import.py
 	node tools/design/cosmetics.mjs
 	node tools/design/animated.mjs
 	python3 tools/design/cosmetics_textures.py
+	python3 tools/content.py split
+content:       ## store art → the server's content folder (shared/content or KIY_CONTENT_DIR=…) + manifest.json + Resources/remote-art.txt
+	python3 tools/content.py sync
+content-size:  ## the art's cost: disk vs estimated ASTC in the iOS/Android build, in the app vs downloaded
+	python3 tools/content.py measure
 
 design-check:  ## draw every screen in Unity and compare with the design → logs/ui/compare/*.png
 	./tools/unity.sh playmode
