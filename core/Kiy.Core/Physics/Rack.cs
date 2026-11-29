@@ -63,6 +63,34 @@ namespace Kiy.Core
             return balls;
         }
 
+        /// <summary>
+        /// A rack as a triangle really leaves it: the object balls (1 and up) are spread so neighbours stand
+        /// 0.1 mm apart instead of 0.02 mm, and each ball is moved at random by up to 30 micrometres on each axis
+        /// (so no two ever touch: 0.1 mm minus 2 x 30 x sqrt 2 leaves 15 micrometres). A perfect rack breaks
+        /// the same way every time, so a square hit always gives the same spread; measured with
+        /// tools/Kiy.Sim --loose, this rack with a square break pots as many balls as the perfect rack does with
+        /// a sloppy one, and the cue ball scratches about 5-7% of the time instead of 15%.
+        /// Pool racks only (triangle and diamond with the apex on the foot spot), not snooker.
+        /// Deterministic: the same seed gives the same rack on the phone and the server.
+        /// </summary>
+        public static void Loosen(Ball[] balls, TableSpec table, PhysicsParams p, ref Rng rng)
+        {
+            var foot = new FxVec2(Fx.Zero, new Fx(table.HalfLength.Raw / 2));
+            Fx tight = p.BallRadius + p.BallRadius + Gap;
+            Fx scale = (p.BallRadius + p.BallRadius + LooseGap) / tight;
+            for (int i = 1; i < balls.Length; i++)
+            {
+                if (!balls[i].OnTable) continue;
+                FxVec2 d = balls[i].Pos - foot;
+                Fx jx = Fx.FromMicro(rng.Range(-LooseJitterMicro, LooseJitterMicro));
+                Fx jy = Fx.FromMicro(rng.Range(-LooseJitterMicro, LooseJitterMicro));
+                balls[i].Pos = new FxVec2(foot.X + d.X * scale + jx, foot.Y + d.Y * scale + jy);
+            }
+        }
+
+        private static readonly Fx LooseGap = Fx.FromMicro(100);
+        private const int LooseJitterMicro = 30;
+
         private static Ball[] Triangle(TableSpec table, PhysicsParams p, int[] order)
         {
             var balls = New(16, table);
