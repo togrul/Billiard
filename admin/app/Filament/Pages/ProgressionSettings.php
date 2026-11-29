@@ -1,0 +1,578 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Concerns\EditsConfigFile;
+use App\Support\ConfigJson;
+use App\Support\SettingsForms as F;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use UnitEnum;
+
+/**
+ * progression.json without JSON, except the tournaments (TournamentSettings): XP and win streaks, the daily login
+ * bonus, the daily quest pool, the Club Pass, the career road, achievements, the season end and the small extras.
+ * Everything pays fixed amounts or named items; premium is bought with gold and opens a known list (docs/adr/0003).
+ */
+class ProgressionSettings extends Page
+{
+    use EditsConfigFile;
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-arrow-trending-up';
+
+    protected static string|UnitEnum|null $navigationGroup = 'LiveOps';
+
+    protected static ?int $navigationSort = 38;
+
+    protected static ?string $title = 'İrəliləyiş və Pass';
+
+    protected static ?string $slug = 'liveops/progression';
+
+    protected string $view = 'filament.pages.config-settings';
+
+    /** The leagues (economy.json), for the season-end rewards. */
+    public array $leagues = [];
+
+    public static function configName(): string
+    {
+        return 'progression';
+    }
+
+    public function getSubheading(): ?string
+    {
+        return 'Təcrübə, seriya, giriş bonusu, gündəlik tapşırıqlar, Klub Pass, karyera yolu, nailiyyətlər və mövsüm sonu. Turnirlər ayrıca səhifədədir.';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('tournaments')->label('Turnirlər')->icon('heroicon-o-trophy')->color('gray')->url(fn () => TournamentSettings::getUrl()),
+            Action::make('advanced')->label('Qabaqcıl: JSON')->icon('heroicon-o-code-bracket-square')->color('gray')->url(fn () => $this->advancedUrl()),
+        ];
+    }
+
+    public const XP = [
+        'rankedWin' => 'Reytinqli qələbə', 'rankedLoss' => 'Reytinqli məğlubiyyət', 'practiceWin' => 'Məşq qələbəsi', 'practiceLoss' => 'Məşq məğlubiyyəti',
+        'cupWin' => 'Kubokda qələbə', 'cupLoss' => 'Kubokda məğlubiyyət', 'friendGame' => 'Dostla oyun', 'perPot' => 'Hər salınan daş',
+    ];
+
+    /** Quest kinds the server counts (Progression.QuestProgress). */
+    public const QUEST_KINDS = [
+        'play' => 'Matç oyna', 'win' => 'Matç qazan', 'ranked_win' => 'Reytinqli duel qazan', 'pots' => 'Daş sal (cəmi)',
+        'break_pot' => 'Qırışda daş sal', 'two_in_one' => 'Bir zərbədə 2 daş', 'run' => 'Bir növbədə N daş', 'clean_win' => 'Faulsuz qələbə',
+        'streak' => 'Dalbadal qələbə',
+    ];
+
+    public const TIERS = ['0' => 'Asan', '1' => 'Orta', '2' => 'Çətin'];
+
+    /** Achievement counters the server keeps (Progress.StatValue). */
+    public const STATS = [
+        'wins' => 'Qələbələr', 'matches' => 'Matçlar', 'pots' => 'Salınan daşlar', 'bestStreak' => 'Ən uzun seriya',
+        'bestRun' => 'Bir növbədə ən çox daş', 'bestStroke' => 'Bir zərbədə ən çox daş', 'cleanWins' => 'Faulsuz qələbələr',
+        'maxRating' => 'Ən yüksək reytinq', 'level' => 'Karyera səviyyəsi', 'cupWins' => 'Kubok qələbələri', 'items' => 'Əşya sayı',
+    ];
+
+    protected function beforeFill(array $json): void
+    {
+        // season-end rewards are by league: the ladder itself lives in economy.json
+        $econ = $this->tryKiy(fn ($api) => $api->configFile('economy'), null, notify: false);
+        try {
+            $this->leagues = self::rows(ConfigJson::decode((string) ($econ['json'] ?? '{}'))['leagues'] ?? []);
+        } catch (\JsonException) {
+            $this->leagues = [];
+        }
+        $this->apiError = null;
+    }
+
+    // ---------------------------------------------------------------- file <-> form
+
+    protected function toForm(array $json): array
+    {
+        $xp = ConfigJson::section($json, 'xp');
+        $pass = ConfigJson::section($json, 'pass');
+        $road = ConfigJson::section($json, 'road');
+        $season = ConfigJson::section($json, 'seasonEnd');
+        $shot = ConfigJson::section($json, 'dailyShot');
+        $mastery = ConfigJson::section($json, 'cueMastery');
+        $levels = max(1, (int) ($pass['levels'] ?? 20));
+
+        $free = collect($pass['free'] ?? [])->keyBy('level');
+        $prem = collect($pass['premium'] ?? [])->keyBy('level');
+        $track = [];
+        for ($l = 1; $l <= $levels; $l++) {
+            $track[] = self::passRow($l, $free[$l] ?? [], $prem[$l] ?? []);
+        }
+
+        $rewards = ConfigJson::section($season, 'rewards');
+        $leagueIds = array_values(array_unique(array_merge(array_column($this->leagues, 'id'), array_keys($rewards))));
+
+        return [
+            'xp' => array_map(fn ($k) => (int) ($xp[$k] ?? 0), array_combine(array_keys(self::XP), array_keys(self::XP))),
+            'streak' => array_map(fn ($t) => ConfigJson::row($t, ['at', 'mult', 'gold', 'name']), self::rows(ConfigJson::section($json, 'streak')['tiers'] ?? [])),
+            'login' => array_map(fn ($d) => ConfigJson::row($d, ['chalk', 'gold']) + ['chalk' => 0, 'gold' => 0], self::rows(ConfigJson::section($json, 'login')['days'] ?? [])),
+            'quests' => array_map(fn ($q) => ['tier' => (string) ($q['tier'] ?? 0)] + ConfigJson::row($q, ['kind', 'target', 'text', 'chalk', 'xp']),
+                self::rows(ConfigJson::section($json, 'quests')['pool'] ?? [])),
+            'pass' => [
+                'names' => array_values($pass['names'] ?? []),
+                'levels' => $levels, 'xpPerLevel' => (int) ($pass['xpPerLevel'] ?? 600),
+                'premiumGold' => (int) ($pass['premiumGold'] ?? 0), 'premiumPlusGold' => (int) ($pass['premiumPlusGold'] ?? 0),
+                'plusLevels' => (int) ($pass['plusLevels'] ?? 0), 'track' => $track,
+            ],
+            'road' => [
+                'maxLevel' => (int) ($road['maxLevel'] ?? 60), 'base' => (int) ($road['base'] ?? 200), 'step' => (int) ($road['step'] ?? 0),
+                'chalkBase' => (int) ($road['chalkBase'] ?? 0), 'chalkPerLevel' => (int) ($road['chalkPerLevel'] ?? 0),
+                'stages' => array_map(fn ($s) => ConfigJson::row($s, ['from', 'id', 'name']), self::rows($road['stages'] ?? [])),
+                'milestones' => array_map(fn ($m) => ConfigJson::row($m, ['level', 'chalk', 'gold', 'item']) + ['chalk' => 0, 'gold' => 0, 'item' => null],
+                    self::rows($road['milestones'] ?? [])),
+            ],
+            'achievements' => array_map(fn ($a) => ConfigJson::row($a, ['id', 'stat', 'name', 'text']) + [
+                'tiers' => array_map(fn ($t) => ConfigJson::row($t, ['at', 'chalk', 'gold']) + ['chalk' => 0, 'gold' => 0], self::rows($a['tiers'] ?? [])),
+            ], self::rows($json['achievements'] ?? [])),
+            'season' => [
+                'minMatches' => (int) ($season['minMatches'] ?? 5), 'softReset' => (float) ($season['softReset'] ?? 0.5),
+                'rewards' => array_map(fn ($id) => ['league' => $id] + ConfigJson::row(is_array($rewards[$id] ?? null) ? $rewards[$id] : [], ['chalk', 'gold', 'item'])
+                    + ['chalk' => 0, 'gold' => 0, 'item' => null], $leagueIds),
+            ],
+            'dailyShot' => ['chalk' => (int) ($shot['chalk'] ?? 150), 'streakStep' => (float) ($shot['streakStep'] ?? 0.1), 'maxMult' => (float) ($shot['maxMult'] ?? 2.0)],
+            'mastery' => array_map(fn ($w, $c) => ['wins' => (int) $w, 'chalk' => (int) $c], $mastery['levels'] ?? [], array_pad($mastery['chalk'] ?? [], count($mastery['levels'] ?? []), 0)),
+            'clubs' => ['maxMembers' => (int) (ConfigJson::section($json, 'clubs')['maxMembers'] ?? 30)],
+        ];
+    }
+
+    protected static function passRow(int $level, array $free, array $prem): array
+    {
+        return [
+            'level' => $level,
+            'free_chalk' => (int) ($free['chalk'] ?? 0), 'free_gold' => (int) ($free['gold'] ?? 0), 'free_item' => $free['item'] ?? null,
+            'prem_chalk' => (int) ($prem['chalk'] ?? 0), 'prem_gold' => (int) ($prem['gold'] ?? 0), 'prem_item' => $prem['item'] ?? null,
+        ];
+    }
+
+    protected function fromForm(array $s, array $json): array
+    {
+        $int = fn ($v) => self::int($v);
+        $json['xp'] = array_replace(ConfigJson::section($json, 'xp'), array_map($int, $s['xp'] ?? []));
+
+        $json['login'] = array_replace(ConfigJson::section($json, 'login'), ['days' => array_map(
+            fn ($d, $i) => ConfigJson::entry($d, ['day' => $i + 1] + ConfigJson::reward($d)), self::rows($s['login'] ?? []), array_keys(self::rows($s['login'] ?? []))),
+        ]);
+
+        $json['streak'] = array_replace(ConfigJson::section($json, 'streak'), ['tiers' => array_map(fn ($t) => ConfigJson::entry($t, [
+            'at' => $int($t['at']), 'mult' => round((float) $t['mult'], 2), 'gold' => $int($t['gold'] ?? 0), 'name' => trim((string) ($t['name'] ?? '')),
+        ]), self::rows($s['streak'] ?? []))]);
+
+        $json['quests'] = array_replace(ConfigJson::section($json, 'quests'), ['pool' => array_map(fn ($q) => ConfigJson::entry($q, [
+            'kind' => (string) $q['kind'], 'tier' => $int($q['tier']), 'target' => $int($q['target']), 'chalk' => $int($q['chalk'] ?? 0),
+            'xp' => $int($q['xp'] ?? 0), 'text' => trim((string) $q['text']),
+        ]), self::rows($s['quests'] ?? []))]);
+
+        $p = $s['pass'] ?? [];
+        // a level with nothing on one side simply has no entry there (Progression.PassReward finds none)
+        $tracks = ['free' => [], 'premium' => []];
+        foreach (self::rows($p['track'] ?? []) as $i => $row) {
+            foreach (['free' => 'free', 'prem' => 'premium'] as $pre => $track) {
+                $rw = ConfigJson::reward(['chalk' => $row[$pre.'_chalk'] ?? 0, 'gold' => $row[$pre.'_gold'] ?? 0, 'item' => $row[$pre.'_item'] ?? null]);
+                if ($rw !== ['chalk' => 0]) {
+                    $tracks[$track][] = ['level' => $i + 1] + $rw;
+                }
+            }
+        }
+        $json['pass'] = array_replace(ConfigJson::section($json, 'pass'), [
+            'names' => array_values(array_filter(array_map('trim', $p['names'] ?? []), 'filled')),
+            'levels' => count(self::rows($p['track'] ?? [])), 'xpPerLevel' => $int($p['xpPerLevel']),
+            'premiumGold' => $int($p['premiumGold']), 'premiumPlusGold' => $int($p['premiumPlusGold']), 'plusLevels' => $int($p['plusLevels']),
+            'free' => $tracks['free'], 'premium' => $tracks['premium'],
+        ]);
+
+        $r = $s['road'] ?? [];
+        $json['road'] = array_replace(ConfigJson::section($json, 'road'), [
+            'maxLevel' => $int($r['maxLevel']), 'base' => $int($r['base']), 'step' => $int($r['step']),
+            'chalkBase' => $int($r['chalkBase']), 'chalkPerLevel' => $int($r['chalkPerLevel']),
+            'stages' => array_map(fn ($st) => ConfigJson::entry($st, ['from' => $int($st['from']), 'id' => trim((string) $st['id']), 'name' => trim((string) $st['name'])]), self::rows($r['stages'] ?? [])),
+            'milestones' => array_map(fn ($m) => ConfigJson::entry($m, ['level' => $int($m['level'])] + ConfigJson::reward($m)), self::rows($r['milestones'] ?? [])),
+        ]);
+
+        $json['achievements'] = array_map(fn ($a) => ConfigJson::entry($a, [
+            'id' => trim((string) $a['id']), 'stat' => (string) $a['stat'], 'name' => trim((string) $a['name']), 'text' => trim((string) $a['text']),
+            'tiers' => array_map(fn ($t) => ConfigJson::entry($t, ['at' => $int($t['at'])] + ConfigJson::reward($t)), self::rows($a['tiers'] ?? [])),
+        ]), self::rows($s['achievements'] ?? []));
+
+        $se = $s['season'] ?? [];
+        $rewards = [];
+        foreach (self::rows($se['rewards'] ?? []) as $row) {
+            $rw = ConfigJson::reward($row);
+            if ($rw !== ['chalk' => 0]) {
+                $rewards[$row['league']] = ConfigJson::entry($row, $rw);
+            }
+        }
+        $json['seasonEnd'] = array_replace(ConfigJson::section($json, 'seasonEnd'), [
+            'minMatches' => $int($se['minMatches']), 'softReset' => round((float) $se['softReset'], 2), 'rewards' => ConfigJson::obj($rewards),
+        ]);
+
+        $d = $s['dailyShot'] ?? [];
+        $json['dailyShot'] = array_replace(ConfigJson::section($json, 'dailyShot'), [
+            'chalk' => $int($d['chalk']), 'streakStep' => round((float) $d['streakStep'], 2), 'maxMult' => round((float) $d['maxMult'], 2),
+        ]);
+        $m = self::rows($s['mastery'] ?? []);
+        $json['cueMastery'] = array_replace(ConfigJson::section($json, 'cueMastery'), [
+            'levels' => array_map(fn ($x) => $int($x['wins']), $m), 'chalk' => array_map(fn ($x) => $int($x['chalk']), $m),
+        ]);
+        $json['clubs'] = array_replace(ConfigJson::section($json, 'clubs'), ['maxMembers' => $int($s['clubs']['maxMembers'] ?? 30)]);
+
+        return $json;
+    }
+
+    protected function problemsOf(array $s): array
+    {
+        $out = [];
+        $tiers = array_map(fn ($q) => (string) $q['tier'], self::rows($s['quests'] ?? []));
+        foreach (self::TIERS as $t => $name) {
+            if (! in_array((string) $t, $tiers, true)) {
+                $out[] = 'Tapşırıqlar: "'.$name.'" səviyyəsində heç bir tapşırıq yoxdur (oyunçu gündə hər səviyyədən birini alır).';
+            }
+        }
+        $at = array_map(fn ($t) => (int) $t['at'], self::rows($s['streak'] ?? []));
+        if (count($at) !== count(array_unique($at))) {
+            $out[] = 'Seriya: iki pillə eyni qələbə sayından başlayır.';
+        }
+        $p = $s['pass'] ?? [];
+        if ((int) $p['plusLevels'] > count(self::rows($p['track'] ?? []))) {
+            $out[] = 'Klub Pass: Premium+ ilə keçilən səviyyələr Pass-ın səviyyə sayından çox ola bilməz.';
+        }
+        if ((int) $p['premiumPlusGold'] < (int) $p['premiumGold']) {
+            $out[] = 'Klub Pass: Premium+ qiyməti Premium-dan az ola bilməz.';
+        }
+        if (array_filter($p['names'] ?? [], 'filled') === []) {
+            $out[] = 'Klub Pass: ən azı bir mövsüm adı lazımdır.';
+        }
+        $r = $s['road'] ?? [];
+        $from = array_map(fn ($st) => (int) $st['from'], self::rows($r['stages'] ?? []));
+        if ($from === [] || $from[0] !== 1) {
+            $out[] = 'Karyera yolu: birinci mərhələ 1-ci səviyyədən başlamalıdır.';
+        } elseif ($from !== array_values(array_unique($from)) || $from !== collect($from)->sort()->values()->all()) {
+            $out[] = 'Karyera yolu: mərhələlər artan səviyyə ilə sıralanmalıdır.';
+        }
+        $ml = array_map(fn ($m) => (int) $m['level'], self::rows($r['milestones'] ?? []));
+        if (count($ml) !== count(array_unique($ml))) {
+            $out[] = 'Karyera yolu: iki xüsusi mükafat eyni səviyyədədir.';
+        }
+        if ($ml && max($ml) > (int) $r['maxLevel']) {
+            $out[] = 'Karyera yolu: '.max($ml).'-ci səviyyə yoxdur (son səviyyə '.(int) $r['maxLevel'].').';
+        }
+        foreach (self::rows($s['achievements'] ?? []) as $a) {
+            $ats = array_map(fn ($t) => (int) $t['at'], self::rows($a['tiers'] ?? []));
+            if ($ats !== collect($ats)->unique()->sort()->values()->all()) {
+                $out[] = 'Nailiyyət "'.$a['name'].'": pillələr artan sırada olmalıdır.';
+            }
+        }
+        $ids = array_map(fn ($a) => trim((string) $a['id']), self::rows($s['achievements'] ?? []));
+        if (count($ids) !== count(array_unique($ids))) {
+            $out[] = 'Nailiyyətlər: iki nailiyyətin kodu eynidir.';
+        }
+        $wins = array_map(fn ($m) => (int) $m['wins'], self::rows($s['mastery'] ?? []));
+        if ($wins !== collect($wins)->unique()->sort()->values()->all()) {
+            $out[] = 'Kiy ustalığı: hər səviyyə əvvəlkindən çox qələbə istəməlidir.';
+        }
+
+        return $out;
+    }
+
+    // ---------------------------------------------------------------- form
+
+    public function form(Schema $schema): Schema
+    {
+        $items = $this->itemOptions();
+
+        return $schema->statePath('data')->components([
+            Tabs::make('progression')->persistTabInQueryString()->tabs([
+                $this->xpTab(),
+                $this->loginTab(),
+                $this->questsTab(),
+                $this->passTab($items),
+                $this->roadTab($items),
+                $this->achievementsTab(),
+                $this->seasonTab($items),
+                $this->extrasTab(),
+            ]),
+        ]);
+    }
+
+    protected function xpTab(): Tab
+    {
+        return Tab::make('Təcrübə və seriya')->icon('heroicon-o-bolt')->schema([
+            Section::make('Matçdan təcrübə (XP)')->description('XP karyera yolunu və Klub Pass-ı irəlilədir. "Hər salınan daş" matçın XP-sinə əlavə olunur.')
+                ->columns(['default' => 2, 'lg' => 4])
+                ->schema(collect(self::XP)->map(fn ($l, $k) => F::amount('xp.'.$k, $l, null, 10_000)->suffix('XP'))->values()->all()),
+            Grid::make(['default' => 1, 'lg' => 5])->schema([
+                Section::make('Qələbə seriyası')->columnSpan(['lg' => 3])
+                    ->description('Dalbadal qələbələr (dostla oyun saymır, məğlubiyyət sıfırlayır). Pillədən sonra hər qələbənin təbaşiri və XP-si çarpılır; pilləyə çatanda bir dəfə qızıl verilir.')
+                    ->schema([
+                        Repeater::make('streak')->hiddenLabel()
+                            ->table([TableColumn::make('Qələbədən')->markAsRequired(), TableColumn::make('Çarpan')->markAsRequired(),
+                                TableColumn::make(new HtmlString(F::GOLD.' Bir dəfə qızıl')), TableColumn::make('Adı')])
+                            ->schema([
+                                F::amount('at', null, null, 100, 1)->required(),
+                                TextInput::make('mult')->numeric()->required()->minValue(1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true),
+                                F::gold('gold', null, 10_000),
+                                TextInput::make('name')->maxLength(30)->live(onBlur: true),
+                                Hidden::make('_extra'),
+                            ])
+                            ->addActionLabel('Pillə əlavə et')->reorderable(false)->defaultItems(0)->live(),
+                    ]),
+                View::make('filament.pages.partials.settings.streak-preview')->columnSpan(['lg' => 2])
+                    ->viewData(fn (Get $get) => ['tiers' => self::rows($get('streak')), 'win' => (int) $get('xp.rankedWin')]),
+            ]),
+        ]);
+    }
+
+    protected function loginTab(): Tab
+    {
+        return Tab::make('Gündəlik giriş')->icon('heroicon-o-calendar-days')->schema([
+            Grid::make(['default' => 1, 'lg' => 5])->schema([
+                Section::make('Hər gün girişə hədiyyə')->columnSpan(['lg' => 2])
+                    ->description('Bakı vaxtı ilə günün ilk girişində verilir. Ardıcıl günlər həftə boyu irəliləyir, sonuncudan sonra yenidən 1-ci gün. Bir gün buraxsa 1-ci gündən başlayır.')
+                    ->schema([
+                        Repeater::make('login')->hiddenLabel()
+                            ->table([TableColumn::make(new HtmlString(F::CHALK.' Təbaşir')), TableColumn::make(new HtmlString(F::GOLD.' Qızıl'))])
+                            ->schema([F::chalk('chalk', null, 100_000), F::gold('gold', null, 10_000), Hidden::make('_extra')])
+                            ->minItems(1)->maxItems(31)->addActionLabel('Gün əlavə et')->reorderable()->defaultItems(0)->live(),
+                    ]),
+                View::make('filament.pages.partials.settings.login-strip')->columnSpan(['lg' => 3])
+                    ->viewData(fn (Get $get) => ['days' => self::rows($get('login'))]),
+            ]),
+        ]);
+    }
+
+    protected function questsTab(): Tab
+    {
+        return Tab::make('Tapşırıqlar')->icon('heroicon-o-clipboard-document-check')->schema([
+            Section::make('Gündəlik tapşırıq hovuzu')
+                ->description('Hər oyunçu gündə üç tapşırıq alır: asan, orta və çətin səviyyədən biri (oyunçuya və günə görə sabit seçilir). Bakı vaxtı ilə gecə yarısı yenilənir; bitən tapşırığın mükafatını oyunçu özü götürür. Mətndə {0} hədəf rəqəmi ilə əvəz olunur.')
+                ->schema([
+                    Repeater::make('quests')->hiddenLabel()
+                        ->schema([
+                            Grid::make(['default' => 1, 'md' => 6])->schema([
+                                ToggleButtons::make('tier')->label('Səviyyə')->options(self::TIERS)->inline()->required()->live()
+                                    ->colors(['0' => 'success', '1' => 'warning', '2' => 'danger'])->columnSpan(['md' => 2]),
+                                Select::make('kind')->label('Nə etməli?')->options(self::QUEST_KINDS)->required()->live()->native(false)->columnSpan(['md' => 2])
+                                    ->afterStateUpdated(function (?string $state, Set $set, Get $get) {
+                                        if (blank($get('text')) && $state) {
+                                            $set('text', self::defaultQuestText($state));
+                                        }
+                                    }),
+                                F::amount('target', 'Hədəf', null, 1000, 1)->required()->columnSpan(['md' => 2]),
+                                TextInput::make('text')->label('Oyunçunun gördüyü mətn')->required()->maxLength(60)->live(onBlur: true)->columnSpan(['md' => 2])
+                                    ->placeholder('{0} matç qazan'),
+                                F::chalk('chalk', 'Təbaşir', 100_000)->columnSpan(['md' => 2]),
+                                F::amount('xp', 'XP', null, 100_000)->suffix('XP')->columnSpan(['md' => 2]),
+                                Hidden::make('_extra'),
+                            ]),
+                        ])
+                        ->itemLabel(fn (array $state) => (self::TIERS[(string) ($state['tier'] ?? '')] ?? '').' · '.str_replace('{0}', (string) ($state['target'] ?? ''), (string) ($state['text'] ?? '')))
+                        ->collapsible()->addActionLabel('Tapşırıq əlavə et')->reorderable(false)->defaultItems(0)->live(),
+                ]),
+            View::make('filament.pages.partials.settings.quests-preview')->viewData(fn (Get $get) => ['quests' => self::rows($get('quests'))]),
+        ]);
+    }
+
+    protected static function defaultQuestText(string $kind): string
+    {
+        return ['play' => '{0} matç oyna', 'win' => '{0} matç qazan', 'ranked_win' => 'Reytinqli duel qazan', 'pots' => '{0} daş sal',
+            'break_pot' => 'Qırışda daş sal', 'two_in_one' => 'Bir zərbədə 2 daş sal', 'run' => 'Bir növbədə {0} daş sal',
+            'clean_win' => 'Faulsuz qələbə qazan', 'streak' => '{0} qələbə dalbadal'][$kind] ?? '';
+    }
+
+    protected function passTab(array $items): Tab
+    {
+        return Tab::make('Klub Pass')->icon('heroicon-o-ticket')->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Section::make('Mövsüm')->columnSpan(['lg' => 2])->columns(['default' => 2, 'md' => 3])
+                    ->description('Hər təqvim ayı bir mövsümdür. Pass XP = matç XP + tapşırıq XP. Hər səviyyənin pulsuz və premium mükafatı var; premium qızılla açılır, içində təsadüf yoxdur.')
+                    ->schema([
+                        F::amount('pass.levels', 'Səviyyə sayı', null, 100, 1)->required()
+                            ->afterStateUpdated(fn ($state, Set $set, Get $get) => $set('pass.track', self::resizeTrack(self::rows($get('pass.track')), (int) $state))),
+                        F::amount('pass.xpPerLevel', 'Hər səviyyəyə XP', null, 100_000, 1)->required()->suffix('XP'),
+                        F::amount('pass.plusLevels', 'Premium+ neçə səviyyə keçirir', null, 100)->required(),
+                        F::gold('pass.premiumGold', 'Premium qiyməti', 100_000)->required()->minValue(1),
+                        F::gold('pass.premiumPlusGold', 'Premium+ qiyməti', 100_000)->required()->minValue(1),
+                        TagsInput::make('pass.names')->label('Mövsüm adları (növbə ilə)')->reorderable()->columnSpanFull()->live()
+                            ->helperText('Mövsümlər bu adları növbə ilə alır; siyahı bitəndə əvvəldən başlayır.'),
+                    ]),
+                View::make('filament.pages.partials.settings.pass-summary')->viewData(fn (Get $get) => [
+                    'p' => $get('pass') ?? [], 'track' => self::rows($get('pass.track')), 'info' => fn ($id) => $this->itemInfo($id),
+                ]),
+            ]),
+            View::make('filament.pages.partials.settings.pass-track')->viewData(fn (Get $get) => [
+                'track' => self::rows($get('pass.track')), 'info' => fn ($id) => $this->itemInfo($id),
+            ]),
+            Section::make('Səviyyələrin mükafatları')->collapsible()
+                ->description('Səviyyə sayını yuxarıda dəyişin; sətirlər özü artıb-azalır. Boş qalan mükafat heç nə vermir.')
+                ->schema([
+                    Repeater::make('pass.track')->hiddenLabel()
+                        ->table([
+                            TableColumn::make('Səv.')->width('3.5rem'),
+                            TableColumn::make(new HtmlString('Pulsuz '.F::CHALK))->width('7.5rem'), TableColumn::make(new HtmlString('Pulsuz '.F::GOLD))->width('6.5rem'), TableColumn::make('Pulsuz əşya'),
+                            TableColumn::make(new HtmlString('Premium '.F::CHALK))->width('7.5rem'), TableColumn::make(new HtmlString('Premium '.F::GOLD))->width('6.5rem'), TableColumn::make('Premium əşya'),
+                        ])
+                        ->schema([
+                            TextInput::make('level')->disabled()->dehydrated(),
+                            F::amount('free_chalk', null, null, 100_000), F::amount('free_gold', null, null, 10_000), F::item('free_item', $items, null),
+                            F::amount('prem_chalk', null, null, 100_000), F::amount('prem_gold', null, null, 10_000), F::item('prem_item', $items, null),
+                        ])
+                        ->addable(false)->deletable(false)->reorderable(false)->live(),
+                ]),
+        ]);
+    }
+
+    /** The pass rows for a new level count: kept from the top, empty ones added at the end. */
+    public static function resizeTrack(array $rows, int $levels): array
+    {
+        $levels = max(1, min(100, $levels));
+        $rows = array_slice(array_values($rows), 0, $levels);
+        $out = [];
+        foreach ($rows as $i => $r) {
+            $out[(string) Str::uuid()] = ['level' => $i + 1] + $r;
+        }
+        for ($l = count($rows) + 1; $l <= $levels; $l++) {
+            $out[(string) Str::uuid()] = self::passRow($l, [], []);
+        }
+
+        return $out;
+    }
+
+    protected function roadTab(array $items): Tab
+    {
+        return Tab::make('Karyera yolu')->icon('heroicon-o-map')->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Section::make('Səviyyələr')->columnSpan(['lg' => 2])->columns(['default' => 2, 'md' => 3])
+                    ->description('Yol heç vaxt sıfırlanmır. n → n+1 keçid "başlanğıc + addım × (n−1)" XP istəyir. Xüsusi mükafatı olmayan hər səviyyə "təbaşir bazası + səviyyə × artım" verir.')
+                    ->schema([
+                        F::amount('road.maxLevel', 'Son səviyyə', null, 500, 2)->required(),
+                        F::amount('road.base', 'İlk keçid', null, 100_000, 1)->required()->suffix('XP'),
+                        F::amount('road.step', 'Hər səviyyə artım', null, 100_000)->required()->suffix('XP'),
+                        F::chalk('road.chalkBase', 'Təbaşir bazası', 100_000)->required(),
+                        F::chalk('road.chalkPerLevel', 'Səviyyə başına təbaşir', 10_000)->required(),
+                    ]),
+                View::make('filament.pages.partials.settings.road-preview')->viewData(fn (Get $get) => ['r' => $get('road') ?? [], 'perMatch' => (int) $get('xp.rankedWin')]),
+            ]),
+            Grid::make(['default' => 1, 'lg' => 2])->schema([
+                Section::make('Mərhələlər')->description('Yolun adı bu səviyyədən etibarən (məs. 20-dən "Peşəkar"). Birincisi 1-dən.')->schema([
+                    Repeater::make('road.stages')->hiddenLabel()
+                        ->table([TableColumn::make('Səviyyədən')->markAsRequired(), TableColumn::make('Adı')->markAsRequired(), TableColumn::make('Kod')->markAsRequired()])
+                        ->schema([
+                            F::amount('from', null, null, 500, 1)->required(),
+                            TextInput::make('name')->required()->maxLength(30)->live(onBlur: true),
+                            TextInput::make('id')->required()->maxLength(30)->regex('/^[a-z0-9_]{2,30}$/')->validationMessages(['regex' => 'Kiçik latın hərfi, rəqəm, _.']),
+                            Hidden::make('_extra'),
+                        ])->addActionLabel('Mərhələ əlavə et')->reorderable()->defaultItems(0)->live(),
+                ]),
+                Section::make('Xüsusi mükafatlar')->description('Bu səviyyələr adi təbaşir əvəzinə bunu verir. Sahib olduğu əşya təkrar gəlsə təbaşirə çevrilir.')->schema([
+                    Repeater::make('road.milestones')->hiddenLabel()
+                        ->table(array_merge([TableColumn::make('Səviyyə')->markAsRequired()], F::rewardColumns()))
+                        ->schema(array_merge([F::amount('level', null, null, 500, 1)->required()], F::rewardFields($items)))
+                        ->addActionLabel('Mükafat əlavə et')->reorderable(false)->defaultItems(0)->live(),
+                ]),
+            ]),
+        ]);
+    }
+
+    protected function achievementsTab(): Tab
+    {
+        return Tab::make('Nailiyyətlər')->icon('heroicon-o-star')->schema([
+            Section::make('Nailiyyətlər')
+                ->description('Hər nailiyyət bir sayğaca baxır (qələbələr, salınan daşlar …) və pillələrdə bir dəfə mükafat verir. Mətndə {0} pillənin rəqəmidir.')
+                ->schema([
+                    Repeater::make('achievements')->hiddenLabel()
+                        ->schema([
+                            Grid::make(['default' => 1, 'md' => 4])->schema([
+                                TextInput::make('name')->label('Adı')->required()->maxLength(30)->live(onBlur: true),
+                                TextInput::make('text')->label('Mətn')->required()->maxLength(60)->placeholder('{0} matç qazan'),
+                                Select::make('stat')->label('Nəyi sayır')->options(self::STATS)->required()->native(false),
+                                TextInput::make('id')->label('Kod')->required()->maxLength(30)->regex('/^[a-z0-9_]{2,30}$/')
+                                    ->helperText('Oyunçuların irəliləyişi bu kodla saxlanır: dəyişməyin.'),
+                            ]),
+                            Repeater::make('tiers')->label('Pillələr')
+                                ->table(array_merge([TableColumn::make('Neçədə')->markAsRequired()], array_slice(F::rewardColumns(), 0, 2)))
+                                ->schema([F::amount('at', null, null, 10_000_000, 1)->required(), F::chalk('chalk', null, 100_000), F::gold('gold', null, 10_000), Hidden::make('_extra')])
+                                ->addActionLabel('Pillə əlavə et')->reorderable(false)->defaultItems(1)->minItems(1),
+                            Hidden::make('_extra'),
+                        ])
+                        ->itemLabel(fn (array $state) => ($state['name'] ?? '').' · '.(self::STATS[$state['stat'] ?? ''] ?? ''))
+                        ->collapsible()->collapsed()->addActionLabel('Nailiyyət əlavə et')->reorderable()->defaultItems(0),
+                ]),
+        ]);
+    }
+
+    protected function seasonTab(array $items): Tab
+    {
+        return Tab::make('Mövsüm sonu')->icon('heroicon-o-flag')->schema([
+            Grid::make(['default' => 1, 'lg' => 5])->schema([
+                Grid::make(1)->columnSpan(['lg' => 3])->schema([
+                    Section::make('Qayda')->columns(2)
+                        ->description('Ayın sonunda (Bakı vaxtı) mövsümdə ən azı bu qədər reytinqli 8-top matçı oynayan, 8-top reytinqinin liqasına görə mükafat və kubok alır. Sonra bütün reytinqlər 1000-ə doğru yaxınlaşır.')
+                        ->schema([
+                            F::amount('season.minMatches', 'Ən az matç', null, 1000)->required(),
+                            TextInput::make('season.softReset')->label('Reytinq nə qədər saxlanır')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true)
+                                ->helperText('0.5: 1600 olan növbəti mövsümə 1300 ilə başlayır. 1: dəyişmir, 0: hamı 1000.'),
+                        ]),
+                    Section::make('Liqaya görə mükafat')->description('Liqaların özü İqtisadiyyat → Mükafatlar və qızıl → Liqalar bölməsindədir.')->schema([
+                        Repeater::make('season.rewards')->hiddenLabel()
+                            ->table(array_merge([TableColumn::make('Liqa')], F::rewardColumns()))
+                            ->schema(array_merge([
+                                Select::make('league')->options(fn () => collect($this->leagues)->mapWithKeys(fn ($l) => [$l['id'] => $l['name'] ?? $l['id']])->all())
+                                    ->disabled()->dehydrated(),
+                            ], F::rewardFields($items)))
+                            ->addable(false)->deletable(false)->reorderable(false)->live(),
+                    ]),
+                ]),
+                View::make('filament.pages.partials.settings.league-ladder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                    'leagues' => $this->leagues,
+                    'rewards' => collect(self::rows($get('season.rewards')))->keyBy('league')->all(),
+                    'softReset' => (float) $get('season.softReset'),
+                    'info' => fn ($id) => $this->itemInfo($id),
+                ]),
+            ]),
+        ]);
+    }
+
+    protected function extrasTab(): Tab
+    {
+        return Tab::make('Digər')->icon('heroicon-o-adjustments-horizontal')->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Section::make('Günün zərbəsi')->description('3 cəhd; həll edən təbaşir alır. Ardıcıl günlər çarpanı artırır: 1 + addım × seriya, ən çox tavan.')->schema([
+                    F::chalk('dailyShot.chalk', 'Təbaşir', 100_000)->required(),
+                    TextInput::make('dailyShot.streakStep')->label('Hər gün artım')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true),
+                    TextInput::make('dailyShot.maxMult')->label('Tavan')->numeric()->required()->minValue(1)->maxValue(10)->step(0.1)->suffix('×')->live(onBlur: true),
+                    View::make('filament.pages.partials.settings.dailyshot-preview')->viewData(fn (Get $get) => ['d' => $get('dailyShot') ?? []]),
+                ]),
+                Section::make('Kiy ustalığı')->description('Taxılı kiylə qələbələr (dostla oyun saymır) kiyin ustalığını artırır; hər səviyyə bir dəfə təbaşir verir və kiyin üstündə qızıl halqa kimi görünür.')->schema([
+                    Repeater::make('mastery')->hiddenLabel()
+                        ->table([TableColumn::make('Qələbə')->markAsRequired(), TableColumn::make(new HtmlString(F::CHALK.' Təbaşir'))])
+                        ->schema([F::amount('wins', null, null, 100_000, 1)->required(), F::chalk('chalk', null, 100_000)])
+                        ->addActionLabel('Səviyyə əlavə et')->reorderable(false)->defaultItems(0),
+                ]),
+                Section::make('Klublar')->schema([
+                    F::amount('clubs.maxMembers', 'Klubda ən çox üzv', null, 500, 2)->required(),
+                ]),
+            ]),
+        ]);
+    }
+}
