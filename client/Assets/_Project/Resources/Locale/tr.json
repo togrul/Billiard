@@ -3963,6 +3963,190 @@
   {
    "k": "{0} · liqa xalı",
    "v": "{0} · lig puanı"
+  },
+  {
+   "k": "{0} · reytinq {1}",
+   "v": "{0} · puan {1}"
+  },
+  {
+   "k": "Oyunun",
+   "v": "Oyunun"
+  },
+  {
+   "k": "qaydaları",
+   "v": "kuralları"
+  },
+  {
+   "k": "Başa düşdüm",
+   "v": "Anladım"
+  },
+  {
+   "k": "Ən kiçik nömrəyə dəy",
+   "v": "En küçük numaraya vur"
+  },
+  {
+   "k": "Hər zərbədə ağ top əvvəlcə stoldakı ən kiçik nömrəli topa dəyməlidir. Sonra istənilən top düşə bilər.",
+   "v": "Her vuruşta beyaz top önce masadaki en küçük numaralı topa değmelidir. Sonra herhangi bir top düşebilir."
+  },
+  {
+   "k": "9-u salan qalib gəlir",
+   "v": "9'u sokan kazanır"
+  },
+  {
+   "k": "9 nömrəli top qaydaya uyğun zərbədə düşsə, oyun bitir: kombinasiya ilə də, qırışda da.",
+   "v": "9 numara kurallı bir vuruşta düşerse oyun biter: kombinasyonla da, kırışta da."
+  },
+  {
+   "k": "Faul: top əldə",
+   "v": "Faul: top elde"
+  },
+  {
+   "k": "Ağ top düşsə, yanlış topa dəysə və ya heç bir top borta çatmasa, rəqib ağ topu istədiyi yerə qoyur.",
+   "v": "Beyaz top düşerse, yanlış topa değerse ya da hiçbir top bandaya ulaşmazsa, rakip beyaz topu istediği yere koyar."
+  },
+  {
+   "k": "İstənilən daşla vur",
+   "v": "İstediğin taşla vur"
+  },
+  {
+   "k": "Qırışdan sonra stoldakı istənilən daşı vurucu seçə bilərsən: daşa toxun, sonra nişan al.",
+   "v": "Kırıştan sonra masadaki herhangi bir taşı vurucu seçebilirsin: taşa dokun, sonra nişan al."
+  },
+  {
+   "k": "Hər düşən daş bir xaldır",
+   "v": "Düşen her taş bir puandır"
+  },
+  {
+   "k": "Qaydaya uyğun zərbədə düşən hər daş (vurduğun daş da) bir xaldır. 8 xala çatan qalib gəlir.",
+   "v": "Kurallı vuruşta düşen her taş (vurduğun taş da) bir puandır. 8 puana ilk ulaşan kazanır."
+  },
+  {
+   "k": "Dar luzalar, faulda cərimə",
+   "v": "Dar ceplar, faulde ceza"
+  },
+  {
+   "k": "Luzalar daşdan azca genişdir. Heç bir daşa dəyməsən və ya heç nə borta çatmasa, 1 xal itirirsən.",
+   "v": "Ceplar taştan biraz geniştir. Hiçbir taşa değmezsen ya da hiçbir şey bandaya ulaşmazsa 1 puan kaybedersin."
+  },
+  {
+   "k": "Qırmızı, sonra rəngli",
+   "v": "Kırmızı, sonra renkli"
+  },
+  {
+   "k": "Əvvəlcə qırmızı sal (1 xal), sonra istədiyin rəngli (2–7 xal). Rəngli yerinə qayıdır, yenə qırmızı vurursan.",
+   "v": "Önce kırmızı sok (1 puan), sonra istediğin renkli (2–7 puan). Renkli yerine döner, yine kırmızıya vurursun."
+  },
+  {
+   "k": "Qırmızılar bitəndə",
+   "v": "Kırmızılar bitince"
+  },
+  {
+   "k": "Rənglilər ardıcıl düşür: sarı, yaşıl, qəhvəyi, göy, çəhrayı, qara. Ən çox xal toplayan freymi udur.",
+   "v": "Renkliler sırayla düşer: sarı, yeşil, kahverengi, mavi, pembe, siyah. En çok puanı toplayan frame'i kazanır."
+  },
+  {
+   "k": "Faul rəqibə xal verir",
+   "v": "Faul rakibe puan verir"
+  },
+  {
+   "k": "Səhv topa dəymək və ya ağ topun düşməsi rəqibə ən azı 4 xal verir. Qırışda ağ top D-dən vurulur.",
+   "v": "Yanlış topa değmek ya da beyaz topun düşmesi rakibe en az 4 puan verir. Kırış D'den yapılır."
+  },
+  {
+   "k": "Bu zərbəni açmaq olmadı",
+   "v": "Bu vuruş açılamadı"
+  },
+  {
+   "k": "Paylaşılan zərbə · çıxmaq üçün hesaba toxun",
+   "v": "Paylaşılan vuruş · çıkmak için skora dokun"
+  },
+  {
+   "k": "Link kopyalandı: göndər, dostun oyunda baxsın",
+   "v": "Bağlantı kopyalandı: gönder, arkadaşın oyunda izlesin"
+  },
+  {
+   "k": "Paylaş",
+   "v": "Paylaş"
+  },
+  {
+   "k": "Bir az yavaş: çox sürətli toxunursan",
+   "v": "Biraz yavaş: çok hızlı dokunuyorsun"
+  },
+  {
+   "k": "Bu matçda top salmadın: paylaşmağa zərbə yoxdur",
+   "v": "Bu maçta top sokmadın: paylaşacak vuruş yok"
+  },
+  {
+   "k": "Bu zərbə artıq yoxdur",
+   "v": "Bu vuruş artık yok"
+  },
+  {
+   "k": "Əvvəl 8 üçün luzanı seç",
+   "v": "Önce 8 için cebi seç"
+  },
+  {
+   "k": "Faul: zəif qırış · 4 top borta çatmadı",
+   "v": "Faul: zayıf kırış · 4 top bandaya ulaşmadı"
+  },
+  {
+   "k": "8 nömrəli top seçilməyən luzaya düşdü",
+   "v": "8 numara seçilmeyen cebe düştü"
+  },
+  {
+   "k": "Mövsüm bitdi!",
+   "v": "Sezon bitti!"
+  },
+  {
+   "k": "Mövsüm ustası lövhəsi",
+   "v": "Sezon ustası levhası"
+  },
+  {
+   "k": "Kiy ustalığı: səviyyə {0}",
+   "v": "Istaka ustalığı: seviye {0}"
+  },
+  {
+   "k": "USTALIQ",
+   "v": "USTALIK"
+  },
+  {
+   "k": "Səviyyə {0} · {1}/{2} qələbə",
+   "v": "Seviye {0} · {1}/{2} galibiyet"
+  },
+  {
+   "k": "Səviyyə {0} · ən yüksək",
+   "v": "Seviye {0} · en yüksek"
+  },
+  {
+   "k": "Həftənin zərbəsi",
+   "v": "Haftanın vuruşu"
+  },
+  {
+   "k": "{0} top bir zərbədə",
+   "v": "Tek vuruşta {0} top"
+  },
+  {
+   "k": "{0} baxış",
+   "v": "{0} izlenme"
+  },
+  {
+   "k": "Qırış · ağ topu sürüşdür",
+   "v": "Kırış · beyaz topu kaydır"
+  },
+  {
+   "k": "8 · luzaya toxun, seç",
+   "v": "8 · cebe dokun, seç"
+  },
+  {
+   "k": "{0} · ən yaxşı {1} oyunun xalı sayılır.",
+   "v": "{0} · en iyi {1} oyunun puanı sayılır."
+  },
+  {
+   "k": "İlk {0} nəfər canlı finala çıxır.",
+   "v": "İlk {0} kişi canlı finale çıkar."
+  },
+  {
+   "k": "{0} nəfər · pley-off",
+   "v": "{0} kişi · eleme"
   }
  ]
 }

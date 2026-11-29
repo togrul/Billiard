@@ -50,6 +50,7 @@ namespace Kiy
             EnterMatch(Loc.T("Məşqçi"));
             BeginTurn();
             _rules.BreakShot = false;
+            _rules.BallInHand = false;
             _hud.SetStatus(Loc.T("Təlim"));
             // the cue starts a little off, so the first step has something to do
             _aim = Mathf.PI + 0.35f;
@@ -160,17 +161,17 @@ namespace Kiy
             bool spun = _spin.sqrMagnitude > 0.04f;
             if (_coach == Coach.Aim || _coach == Coach.Power)
             {
-                if (potted) { _hud.Toast(Loc.T("Əla! Daş luzada")); Track("tutorial_step", "step=power"); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Spin); }
-                else { _hud.Toast(Loc.T("Az qaldı: yenə cəhd et")); TutorialLayout(0); BeginTurn(); _rules.BreakShot = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Power); }
+                if (potted) { _hud.Toast(Loc.T("Əla! Daş luzada")); Track("tutorial_step", "step=power"); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _rules.BallInHand = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Spin); }
+                else { _hud.Toast(Loc.T("Az qaldı: yenə cəhd et")); TutorialLayout(0); BeginTurn(); _rules.BreakShot = false; _rules.BallInHand = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Power); }
                 return;
             }
             if (_coach == Coach.Spin)
             {
-                if (!_balls[1].OnTable && spun) { _hud.Toast(Loc.T(potted ? "Vintli zərbə!" : "Vintli zərbə! Ağ daş da düşdü: daha güclü aşağı vint onu saxlayır")); Track("tutorial_step", "step=spin"); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Camera); }
-                else { _hud.Toast(Loc.T(potted ? "Daş düşdü, amma vint vermədin" : "Yenə cəhd et")); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Spin); }
+                if (!_balls[1].OnTable && spun) { _hud.Toast(Loc.T(potted ? "Vintli zərbə!" : "Vintli zərbə! Ağ daş da düşdü: daha güclü aşağı vint onu saxlayır")); Track("tutorial_step", "step=spin"); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _rules.BallInHand = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Camera); }
+                else { _hud.Toast(Loc.T(potted ? "Daş düşdü, amma vint vermədin" : "Yenə cəhd et")); TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _rules.BallInHand = false; _hud.SetStatus(Loc.T("Təlim")); ShowCoach(Coach.Spin); }
                 return;
             }
-            TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _hud.SetStatus(Loc.T("Təlim"));
+            TutorialLayout(1); BeginTurn(); _rules.BreakShot = false; _rules.BallInHand = false; _hud.SetStatus(Loc.T("Təlim"));
         }
 
         /// <summary>The view button was used (the camera step).</summary>

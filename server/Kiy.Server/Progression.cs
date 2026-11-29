@@ -1,3 +1,4 @@
+using Kiy.Core;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -141,6 +142,7 @@ public sealed class GrandPrixRules
     public int perStreak { get; set; }
     public int finalSize { get; set; }            // the best this many play the live final (0 = no final)
     public int finalDelayMinutes { get; set; } = 30;
+    public List<string> games { get; set; } = new();   // the weekend's game in turn by ISO week (empty: 8-ball)
     public List<PlacePrize> prizes { get; set; } = new();
 }
 
@@ -149,6 +151,7 @@ public sealed class DailyCupRules
     public int size { get; set; }
     public int hour { get; set; }
     public int minute { get; set; }
+    public List<string> games { get; set; } = new();   // by weekday, Monday first (empty: 8-ball)
     public List<PlacePrize> prizes { get; set; } = new();
 }
 
@@ -160,6 +163,25 @@ public sealed class TournamentRules
 }
 
 public sealed class ClubRules { public int maxMembers { get; set; } = 30; }
+
+/// <summary>
+/// The end of a monthly season (progression.json "seasonEnd"): who played at least minMatches ranked 8-ball matches
+/// gets the reward of the league their 8-ball rating is in, and a trophy; then every rating moves softReset of the way
+/// back to 1000 (0.5: a 1600 starts the next season at 1300).
+/// </summary>
+public sealed class SeasonEndRules
+{
+    public int minMatches { get; set; } = 5;
+    public double softReset { get; set; } = 0.5;
+    public Dictionary<string, Reward> rewards { get; set; } = new();   // by league id
+}
+
+/// <summary>Cue mastery (progression.json "cueMastery"): wins with a cue raise its level; each level pays once and shows on the cue.</summary>
+public sealed class CueMasteryRules
+{
+    public List<int> levels { get; set; } = new();          // wins needed for level 1, 2, ...
+    public List<int> chalk { get; set; } = new();           // what reaching each level pays
+}
 
 /// <summary>What one player did in one match, counted by the room.</summary>
 public sealed class MatchStats
@@ -199,6 +221,8 @@ public sealed class Progression
     public TournamentRules Tournaments { get; private set; }
     public ClubRules Clubs { get; private set; }
     public DailyShotRules DailyShot { get; private set; }
+    public SeasonEndRules SeasonEnd { get; private set; }
+    public CueMasteryRules CueMastery { get; private set; }
     public string Json { get; private set; }
     public string Dir { get; private set; }
 
@@ -215,6 +239,7 @@ public sealed class Progression
         Progression f = FromDir(Dir);
         UtcOffsetHours = f.UtcOffsetHours; Xp = f.Xp; Streak = f.Streak; Login = f.Login; Road = f.Road; Quests = f.Quests;
         Achievements = f.Achievements; Pass = f.Pass; Tournaments = f.Tournaments; Clubs = f.Clubs; DailyShot = f.DailyShot; Json = f.Json;
+        SeasonEnd = f.SeasonEnd; CueMastery = f.CueMastery;
     }
 
     private void Load(string dir)
@@ -234,6 +259,8 @@ public sealed class Progression
         Tournaments = r.GetProperty("tournaments").Deserialize<TournamentRules>();
         Clubs = r.TryGetProperty("clubs", out JsonElement clubs) ? clubs.Deserialize<ClubRules>() : new ClubRules();
         DailyShot = r.TryGetProperty("dailyShot", out JsonElement ds) ? ds.Deserialize<DailyShotRules>() : new DailyShotRules();
+        SeasonEnd = r.TryGetProperty("seasonEnd", out JsonElement se) ? se.Deserialize<SeasonEndRules>() : new SeasonEndRules();
+        CueMastery = r.TryGetProperty("cueMastery", out JsonElement cm) ? cm.Deserialize<CueMasteryRules>() : new CueMasteryRules();
         Streak.tiers.Sort((a, b) => a.at.CompareTo(b.at));
         Road.stages.Sort((a, b) => a.from.CompareTo(b.from));
     }
@@ -284,6 +311,44 @@ public sealed class Progression
     }
 
     /// <summary>The next start of the daily cup: today's at hour:minute Baku time, or tomorrow's once today's has started.</summary>
+    /// <summary>The game of the daily cup that starts at <paramref name="start"/> (Baku weekday, Monday = games[0]).</summary>
+    public GameMode DailyCupGame(DateTimeOffset start)
+    {
+        var list = Tournaments.dailyCup.games;
+        if (list == null || list.Count == 0) return GameMode.EightBall;
+        int monday0 = ((int)Local(start).DayOfWeek + 6) % 7;
+        return Games.Parse(list[monday0 % list.Count]);
+    }
+
+    /// <summary>The game of a Grand Prix weekend ("yyyy-MM-dd" of its Friday), in turn by ISO week number.</summary>
+    public GameMode GrandPrixGame(string weekend)
+    {
+        var list = Tournaments.grandPrix.games;
+        if (list == null || list.Count == 0 || !DateTime.TryParse(weekend, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime friday))
+            return GameMode.EightBall;
+        int week = System.Globalization.ISOWeek.GetWeekOfYear(friday) + 53 * System.Globalization.ISOWeek.GetYear(friday);
+        return Games.Parse(list[week % list.Count]);
+    }
+
+    /// <summary>When a season starts (the first of its month, 00:00 Baku time).</summary>
+    public DateTimeOffset SeasonStart(int season)
+    {
+        var first = DateTime.ParseExact(Pass.firstSeason, "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        DateTime local = first.AddMonths(season - 1);
+        return new DateTimeOffset(DateTime.SpecifyKind(local.AddHours(-UtcOffsetHours), DateTimeKind.Utc));
+    }
+
+    /// <summary>A rating after the season's soft reset.</summary>
+    public int SoftReset(int rating) => 1000 + (int)Math.Round((rating - 1000) * SeasonEnd.softReset, MidpointRounding.AwayFromZero);
+
+    /// <summary>The mastery level of a cue with this many wins (0 = none yet).</summary>
+    public int MasteryLevel(int wins)
+    {
+        int level = 0;
+        foreach (int need in CueMastery.levels) if (wins >= need) level++;
+        return level;
+    }
+
     public DateTimeOffset DailyCupStart(DateTimeOffset now)
     {
         DateTime l = Local(now);

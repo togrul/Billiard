@@ -243,6 +243,15 @@ namespace Kiy
             if (r.won) foreach (StreakTierDef t in Prog.StreakTiers) if (t.at == r.streak) reached = t;
             if (reached != null)
                 Enqueue(Hot(reached.mult), Loc.T(reached.name) + "!", Loc.F("{0} qələbə dalbadal · qazanc ×{1}", reached.at, reached.mult.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)), 0, reached.gold);
+            // the season closed: the league it ended in, and its reward
+            if (r.kind == "season" && !string.IsNullOrEmpty(r.label))
+                Enqueue(Kit.Gem(6, 40), Loc.T("Mövsüm bitdi!"), r.label + (r.tier == "name_mevsum_ustasi" ? " · " + Loc.T("Mövsüm ustası lövhəsi") : ""), r.chalk, r.gold);
+            // a cue got a new mastery level (the engraving on it grows)
+            if (!string.IsNullOrEmpty(r.masteryItem) && r.masteryLevel > 0)
+            {
+                CatalogEntry cue = Catalog.Get(r.masteryItem);
+                Enqueue(Kit.Hex(r.masteryLevel.ToString(), 40), Loc.F("Kiy ustalığı: səviyyə {0}", r.masteryLevel), cue != null ? Loc.T(cue.name) : "", 0, 0);
+            }
             if (r.kind == "cup" && r.place > 0)
                 Enqueue(Kit.Gem(r.place == 1 ? 6 : 2, 40), r.place == 1 ? Loc.T("Kubok sənindir!") : Loc.T("Kubok bitdi"), Pages.CupPlace(r.place), r.chalk, r.gold);
             if (r.levelRewards != null)

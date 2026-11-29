@@ -594,7 +594,11 @@ namespace Kiy
                 }
                 if (pic != null) pic.style.scale = new Scale(item.type == "cue" ? Vector3.one : new Vector3(0.66f, 0.66f, 1f));
             }
-            v.SetText("NÖMRƏN", serial > 0 ? "NÖMRƏN" : "");
+            // an owned cue without a serial shows its mastery in the serial's place: level and wins to the next
+            bool mastery = serial <= 0 && owned && item.type == "cue";
+            int masteryWins = 0, masteryNext = 0, masteryLevel = 0;
+            if (mastery) { Me.Mastery.TryGetValue(item.id, out masteryWins); masteryLevel = Prog.MasteryLevel(masteryWins, out masteryNext); }
+            v.SetText("NÖMRƏN", serial > 0 ? "NÖMRƏN" : mastery ? Loc.T("USTALIQ") : "");
             // the design's "№ 348" is a picture of a sample: it goes for good, and the real number is a live label in
             // its place (lining figures: the serif's old-style "001" read as "OO1")
             DNode noNode = v.Find(n => n.kind == "img" && n.alt != null && n.alt.StartsWith("№"));
@@ -615,7 +619,15 @@ namespace Kiy
                     no.style.letterSpacing = 2f;
                     box.Add(no);
                 }
-                if (no != null) no.text = serial > 0 ? "№ " + serial.ToString("000") : "";
+                if (no != null)
+                {
+                    no.style.fontSize = mastery ? 14 : 19;
+                    no.style.letterSpacing = mastery ? 0f : 2f;
+                    no.text = serial > 0 ? "№ " + serial.ToString("000")
+                        : !mastery ? ""
+                        : masteryNext > 0 ? Loc.F("Səviyyə {0} · {1}/{2} qələbə", masteryLevel, masteryWins, masteryNext)
+                        : Loc.F("Səviyyə {0} · ən yüksək", masteryLevel);
+                }
             }
             Label amount = v.Text("2 400"), act = v.Text("· Al");
             if (amount == null || act == null) return;
@@ -1122,15 +1134,17 @@ namespace Kiy
 
         public static void League(DesignView v)
         {
-            LeagueEntry next, l = Catalog.League(Me.Rating, out next);
+            // the rating of the game whose table is shown (each game has its own; the league follows it)
+            int rating = Me.RatingFor(Kiy.Core.Games.Parse(Prog.BoardGame));
+            LeagueEntry next, l = Catalog.League(rating, out next);
             v.SetText("Qızıl III", l.name + " " + l.roman);
             // "1 866" is shown twice (league card and your row); once replaced, the next one is the first again
-            v.SetText("1 866", Num(Me.Rating));
-            v.SetText("1 866", Num(Me.Rating), 1);   // your own row at the bottom
+            v.SetText("1 866", Num(rating));
+            v.SetText("1 866", Num(rating), 1);   // your own row at the bottom
             foreach (VisualElement g in v.ByClass("lg")) { var pic = g.Q("img"); if (pic != null) pic.style.backgroundImage = new StyleBackground(Gem(l, false)); break; }
             if (next != null)
             {
-                v.SetText("Platinə", Catalog.Dative(next.name)); v.SetText("34", Num(next.from - Me.Rating));
+                v.SetText("Platinə", Catalog.Dative(next.name)); v.SetText("34", Num(next.from - rating));
                 TailRight(v, v.Text("Platinə"), v.Text("34"));
             }
             v.SetText("Sən", Me.Name);

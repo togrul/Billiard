@@ -42,3 +42,6 @@ shared/config/.history/
 
 # Android build intermediates
 client/.utmp/
+
+# art uploaded through the admin panel (served at /content; production keeps it in a volume)
+shared/content/

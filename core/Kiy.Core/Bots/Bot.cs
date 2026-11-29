@@ -99,7 +99,9 @@ namespace Kiy.Core
 
             decision.PlaceCue = pick.Place;
             decision.CuePos = pick.Cue;
-            decision.Shot = new Shot(pick.Angle + noise, pick.Power, 0, 0, pick.Striker);
+            // 8-ball on the 8: call the pocket the plan aims at
+            int call = rules.NeedsCall(balls) ? pick.Pocket + 1 : 0;
+            decision.Shot = new Shot(pick.Angle + noise, pick.Power, 0, 0, pick.Striker, call);
             return decision;
         }
 
@@ -162,7 +164,7 @@ namespace Kiy.Core
             sim.RunToRest();
             // the struck ball may drop too only in pyramid (a point there); elsewhere that is a scratch
             bool strikerMayDrop = c.Striker != Rack.CueBall;
-            if ((!strikerMayDrop && !copy[c.Striker].OnTable) || copy[c.Target].OnTable) return false;
+            if ((!strikerMayDrop && !copy[c.Striker].OnTable) || copy[c.Target].OnTable || copy[c.Target].Pocket != c.Pocket) return false;
             for (int i = 0; i < sim.Events.Count; i++)
             {
                 SimEvent e = sim.Events[i];

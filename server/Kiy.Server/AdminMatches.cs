@@ -181,7 +181,7 @@ public static partial class AdminApi
                     events.Add(new { t = Math.Round(ev.Step / (double)p.StepsPerSecond, 3), type = ev.Type switch { SimEventType.BallBall => "ball", SimEventType.Cushion => "cushion", _ => "pocket" }, a = ev.A, b = ev.B });
                 }
                 if (sim.Events.Any(ev => ev.Type == SimEventType.Pocket && ev.A == Rack.CueBall)) potted.Add(0);
-                rules.Resolve(table, p, balls, sim.Events, e.Shot.Ball);
+                rules.Resolve(table, p, balls, sim.Events, e.Shot);
             }
             steps.Add(new
             {

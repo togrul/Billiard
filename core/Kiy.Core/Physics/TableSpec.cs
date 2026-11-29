@@ -42,17 +42,18 @@ namespace Kiy.Core
 
         /// <summary>
         /// The table the game is played on. Proportions of a 7-foot table (0.92 m x 1.84 m), so on a
-        /// phone the balls read large against the table, with pockets about 1.85 balls wide at the
-        /// corners and 2 balls wide at the sides.
+        /// phone the balls read large against the table. Pocket mouths follow a 7-foot table's spec:
+        /// about 116 mm (2 balls) at the corners and 124 mm (2.2 balls) at the sides. With the earlier
+        /// 1.85-ball corners a full break dropped only 0.5 balls on average.
         /// </summary>
         public static TableSpec Game()
         {
             return Build(
                 halfWidth: Fx.FromMicro(460000), halfLength: Fx.FromMicro(920000),
-                cornerCut: Fx.FromMicro(74000),
-                cornerJawX: Fx.FromMicro(39400), cornerJawY: Fx.FromMicro(30800),
-                cornerPocketOffset: Fx.FromMicro(12000), cornerPocketRadius: Fx.FromMicro(40000),
-                sideHalfMouth: Fx.FromMicro(58000),
+                cornerCut: Fx.FromMicro(82000),
+                cornerJawX: Fx.FromMicro(43660), cornerJawY: Fx.FromMicro(34130),
+                cornerPocketOffset: Fx.FromMicro(12000), cornerPocketRadius: Fx.FromMicro(44000),
+                sideHalfMouth: Fx.FromMicro(62000),
                 sideJawOut: Fx.FromMicro(34000), sideJawIn: Fx.FromMicro(8500),
                 sidePocketOffset: Fx.FromMicro(45000), sidePocketRadius: Fx.FromMicro(40000));
         }

@@ -26,12 +26,15 @@ namespace Kiy.Core
     ///   s by angle power spinX spinY [cueX cueY] hash   (a stroke; cue position only with ball in hand)
     /// Other games: header "kiy-replay 2 &lt;game&gt;" (9ball, pyramid) and strokes carry the struck ball:
     ///   s by ball angle power spinX spinY [cueX cueY] hash
+    /// Written now, every game: header "kiy-replay 3 &lt;game&gt;", strokes carry the struck ball and the call
+    /// (1 + the pocket called for the 8, 0 none):
+    ///   s by ball call angle power spinX spinY [cueX cueY] hash
     ///   t by                                           (the shot clock ran out)
     ///   r by                                           (resigned)
     /// </summary>
     public sealed class Replay
     {
-        public const string Header = "kiy-replay 1", Header2 = "kiy-replay 2";
+        public const string Header = "kiy-replay 1", Header2 = "kiy-replay 2", Header3 = "kiy-replay 3";
         public readonly List<ReplayEntry> Entries = new List<ReplayEntry>();
         public GameMode Mode;
 
@@ -54,8 +57,7 @@ namespace Kiy.Core
 
         public string Write()
         {
-            bool v2 = Mode != GameMode.EightBall;
-            var sb = new StringBuilder(v2 ? Header2 + " " + Games.Name(Mode) : Header).Append('\n');
+            var sb = new StringBuilder(Header3 + " " + Games.Name(Mode)).Append('\n');
             CultureInfo c = CultureInfo.InvariantCulture;
             foreach (ReplayEntry e in Entries)
             {
@@ -63,7 +65,7 @@ namespace Kiy.Core
                 {
                     case ReplayStep.Shot:
                         sb.Append("s ").Append(e.By.ToString(c)).Append(' ');
-                        if (v2) sb.Append(e.Shot.Ball.ToString(c)).Append(' ');
+                        sb.Append(e.Shot.Ball.ToString(c)).Append(' ').Append(e.Shot.Call.ToString(c)).Append(' ');
                         sb.Append(e.Shot.Angle.ToString(c)).Append(' ').Append(e.Shot.Power.ToString(c)).Append(' ')
                           .Append(e.Shot.SpinX.ToString(c)).Append(' ').Append(e.Shot.SpinY.ToString(c));
                         if (e.PlaceCue) sb.Append(' ').Append(e.CueX.ToString(c)).Append(' ').Append(e.CueY.ToString(c));
@@ -82,7 +84,8 @@ namespace Kiy.Core
             if (text == null) throw new FormatException("empty replay");
             string[] lines = text.Replace("\r", "").Split('\n');
             string head = lines.Length > 0 ? lines[0].Trim() : "";
-            bool v2 = head.StartsWith(Header2 + " ", StringComparison.Ordinal);
+            bool v3 = head.StartsWith(Header3 + " ", StringComparison.Ordinal);
+            bool v2 = v3 || head.StartsWith(Header2 + " ", StringComparison.Ordinal);
             if (head != Header && !v2) throw new FormatException("not a kiy replay");
             var r = new Replay(v2 ? Games.Parse(head.Substring(Header2.Length + 1).Trim()) : GameMode.EightBall);
             CultureInfo c = CultureInfo.InvariantCulture;
@@ -95,9 +98,10 @@ namespace Kiy.Core
                 if (by != 0 && by != 1) throw new FormatException("bad seat on line " + (i + 1));
                 if (f[0] == "t") { r.AddTimeout(by); continue; }
                 if (f[0] == "r") { r.AddResign(by); continue; }
-                int o = v2 ? 1 : 0;   // v2 lines carry the struck ball after the seat
+                int o = v3 ? 2 : v2 ? 1 : 0;   // v2 lines carry the struck ball after the seat, v3 the call too
                 if (f[0] != "s" || (f.Length != 7 + o && f.Length != 9 + o)) throw new FormatException("bad entry on line " + (i + 1));
-                var shot = new Shot(int.Parse(f[2 + o], c), int.Parse(f[3 + o], c), int.Parse(f[4 + o], c), int.Parse(f[5 + o], c), v2 ? int.Parse(f[2], c) : 0);
+                var shot = new Shot(int.Parse(f[2 + o], c), int.Parse(f[3 + o], c), int.Parse(f[4 + o], c), int.Parse(f[5 + o], c),
+                    v2 ? int.Parse(f[2], c) : 0, v3 ? int.Parse(f[3], c) : 0);
                 bool place = f.Length == 9 + o;
                 var cue = place ? new FxVec2(new Fx(long.Parse(f[6 + o], c)), new Fx(long.Parse(f[7 + o], c))) : FxVec2.Zero;
                 ulong hash = ulong.Parse(f[f.Length - 1], NumberStyles.HexNumber, c);
@@ -138,7 +142,7 @@ namespace Kiy.Core
                     sim.Strike(e.Shot);
                     sim.RunToRest();
                     if (sim.Hash() != e.Hash && mismatch < 0) mismatch = i;
-                    rules.Resolve(table, p, balls, sim.Events, e.Shot.Ball);
+                    rules.Resolve(table, p, balls, sim.Events, e.Shot);
                 }
                 onStep?.Invoke(i, balls, rules);
             }

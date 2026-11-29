@@ -12,6 +12,7 @@ public sealed class GameOptions
     public int TickMs { get; set; } = 200;
     public bool WaitForRoll { get; set; } = true;          // count the time a stroke takes to play out on screen
     public bool LoginBonus { get; set; } = true;           // pay the daily login bonus on the day's first connection
+    public bool CloseSeasons { get; set; } = true;         // close finished seasons on a timer (tests call SeasonCloser.Run themselves)
     public int DailyCupDelaySeconds { get; set; }          // dev/test: > 0 starts the daily cup this long after the first registration instead of at the configured hour
     public double EmoteCooldownSeconds { get; set; } = 10; // a player's emotes in a match are at least this far apart
     public string OpenEvents { get; set; } = "";           // dev/test: comma-separated event ids (economy.json "events") treated as open now, e.g. "novruz_week"

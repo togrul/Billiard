@@ -71,6 +71,56 @@ class KiyApi
         return $this->get('/admin/events', ['days' => $days]);
     }
 
+    /** Crash reports from the phones, grouped by fingerprint (most frequent first). */
+    public function crashes(int $days = 7): array
+    {
+        return $this->get('/admin/crashes', ['days' => $days]);
+    }
+
+    // ---------------------------------------------------------------- shared strokes
+
+    public function shares(int $days = 7): array
+    {
+        return $this->get('/admin/shares', ['days' => $days]);
+    }
+
+    /** Pins a shared stroke as the shot of the week (or unpins it). */
+    public function featureShare(string $id, bool $featured = true): array
+    {
+        return $this->post('/admin/shares/'.rawurlencode($id).'/feature', ['featured' => $featured]);
+    }
+
+    // ---------------------------------------------------------------- content (art served to phones)
+
+    public function content(): array
+    {
+        return $this->get('/admin/content');
+    }
+
+    /** Uploads one picture to the server's content folder (path like "DesignArt/card-cue_x.png"). */
+    public function putContent(string $path, string $bytes): array
+    {
+        $this->memo = [];
+
+        return $this->send(fn (PendingRequest $http) => $http->withBody($bytes, 'application/octet-stream')->put('/admin/content/'.self::contentPath($path)));
+    }
+
+    public function deleteContent(string $path): array
+    {
+        return $this->delete('/admin/content/'.self::contentPath($path));
+    }
+
+    protected static function contentPath(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
+    }
+
+    /** The latest samples (stack, device, version) of one crash group. */
+    public function crash(string $fingerprint): array
+    {
+        return $this->get('/admin/crashes/'.rawurlencode($fingerprint));
+    }
+
     // ---------------------------------------------------------------- players
 
     /**

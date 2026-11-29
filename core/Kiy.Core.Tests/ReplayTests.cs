@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Kiy.Core;
 using Xunit;
 
@@ -24,7 +25,7 @@ public class ReplayTests
             sim.Strike(d.Shot);
             sim.RunToRest();
             replay.AddShot(by, d.Shot, d.PlaceCue, d.CuePos, sim.Hash());
-            rules.Resolve(Table, P, balls, sim.Events);
+            rules.Resolve(Table, P, balls, sim.Events, d.Shot);
         }
         return (replay, rules.Winner);
     }
@@ -41,6 +42,23 @@ public class ReplayTests
         Assert.Equal(-1, mismatch);
         Assert.Equal(winner, w);
         Assert.True(text.Length < 64 * replay.Entries.Count, "a replay should stay small");
+    }
+
+    [Fact]
+    public void An_old_8_ball_replay_without_calls_still_plays()
+    {
+        var (replay, winner) = Record(7);
+        // the "kiy-replay 1" format: no struck ball, no call
+        var sb = new System.Text.StringBuilder(Replay.Header).Append('\n');
+        foreach (string line in replay.Write().Split('\n')[1..])
+        {
+            if (line.Length == 0) continue;
+            string[] f = line.Split(' ');
+            sb.Append(f[0] == "s" ? string.Join(" ", new[] { f[0], f[1] }.Concat(f[4..])) : line).Append('\n');
+        }
+        var (w, mismatch) = Replay.Read(sb.ToString()).Play();
+        Assert.Equal(-1, mismatch);
+        Assert.Equal(winner, w);
     }
 
     [Fact]

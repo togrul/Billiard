@@ -555,7 +555,7 @@ namespace Kiy
             Kit.Abs(sub, 88, 68);
             card.Add(sub);
             // the daily cup is a scheduled event: no "join again" (tomorrow's sign-up is on the tournaments screen)
-            VisualElement again = Kit.Button(Loc.T(Prog.CupDaily ? "Turnirlərə qayıt" : "Yenidən qoşul"), "gold", Prog.CupDaily ? (Action)(() => _ui.Pop()) : () => { Prog.CupPlace = 0; Prog.CupNames = new string[0]; Prog.CupRound = 0; Prog.CupJoinedAt = _now(); _send(new Msg { t = "cup_join" }); }, 40);
+            VisualElement again = Kit.Button(Loc.T(Prog.CupDaily ? "Turnirlərə qayıt" : "Yenidən qoşul"), "gold", Prog.CupDaily ? (Action)(() => _ui.Pop()) : () => { Prog.CupPlace = 0; Prog.CupNames = new string[0]; Prog.CupRound = 0; Prog.CupJoinedAt = _now(); _send(new Msg { t = "cup_join", game = Kiy.Core.Games.Name(Prog.PickedGame) }); }, 40);
             Kit.Abs(again, 88, 96, 150);
             card.Add(again);
             Tween.Pop(card, 520, 0, 0.8f);

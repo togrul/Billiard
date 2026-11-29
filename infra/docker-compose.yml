@@ -27,6 +27,10 @@ services:
       ConnectionStrings__Kiy: Host=db;Database=kiy;Username=kiy;Password=${KIY_DB_PASSWORD}
       Admin__Token: ${KIY_ADMIN_TOKEN:?set KIY_ADMIN_TOKEN (32+ random characters)}
       Store__AllowFake: "false"
+      # the server is reachable only through Caddy, so the client address comes from X-Forwarded-For (rate limits per address)
+      Limits__TrustProxy: "true"
+      # cosmetic art uploaded in the admin panel (Məzmun), served to phones at /content
+      Content__Dir: /content
       # store receipts: Google Play service account and App Store Connect API key (refunds, verification)
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: /secrets/google-play.json
       APPLE_ISSUER_ID: ${KIY_APPLE_ISSUER_ID:-}
@@ -40,6 +44,25 @@ services:
       Push__GoogleProjectId: ${KIY_FIREBASE_PROJECT:-}
     volumes:
       - ./secrets:/secrets:ro
+      - content:/content
+
+  # pg_dump every few hours to the "backups" volume (and optionally off-site): infra/backup/backup.sh
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c", "apt-get update -qq >/dev/null && apt-get install -y -qq rsync openssh-client >/dev/null; exec /backup/backup.sh"]
+    environment:
+      PGPASSWORD: ${KIY_DB_PASSWORD}
+      KIY_BACKUP_EVERY_HOURS: ${KIY_BACKUP_EVERY_HOURS:-6}
+      KIY_BACKUP_KEEP_DAYS: ${KIY_BACKUP_KEEP_DAYS:-14}
+      KIY_BACKUP_KEEP_WEEKS: ${KIY_BACKUP_KEEP_WEEKS:-12}
+      KIY_BACKUP_RSYNC: ${KIY_BACKUP_RSYNC:-}
+    volumes:
+      - ./backup:/backup:ro
+      - backups:/backups
+      - ./secrets/backup-ssh:/root/.ssh:ro
 
   caddy:
     image: caddy:2
@@ -55,3 +78,5 @@ services:
 volumes:
   pgdata:
   caddy:
+  backups:
+  content:

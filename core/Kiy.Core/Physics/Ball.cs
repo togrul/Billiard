@@ -22,10 +22,11 @@ namespace Kiy.Core
         public int SpinX;   // -1000..1000, positive = right side of the cue ball
         public int SpinY;   // -1000..1000, positive = above centre (follow), negative = draw
         public int Ball;    // the ball the cue strikes: always 0 (the cue ball) except in free pyramid, where any ball may be
+        public int Call;    // 8-ball, shooting at the 8: 1 + the index of the called pocket; 0 = no call
 
-        public Shot(int angle, int power, int spinX, int spinY, int ball = 0)
+        public Shot(int angle, int power, int spinX, int spinY, int ball = 0, int call = 0)
         {
-            Angle = angle; Power = power; SpinX = spinX; SpinY = spinY; Ball = ball;
+            Angle = angle; Power = power; SpinX = spinX; SpinY = spinY; Ball = ball; Call = call;
         }
     }
 

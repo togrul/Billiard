@@ -100,6 +100,16 @@ public sealed class Economy
     public IReadOnlyDictionary<string, EventWindow> Events { get; private set; }
     public IReadOnlyList<string> DefaultEmotes { get; private set; }
     public string CatalogJson { get; private set; }
+
+    /// <summary>The leagues by rating (economy.json "leagues"), lowest first: id, name, from.</summary>
+    public IReadOnlyList<League> Leagues { get; private set; } = Array.Empty<League>();
+
+    /// <summary>The league a rating is in (the highest whose "from" it reaches).</summary>
+    public League LeagueOf(int rating) => Leagues.LastOrDefault(l => rating >= l.from) ?? Leagues.FirstOrDefault();
+
+    /// <summary>The catalog text's fingerprint (SHA-256 of its UTF-8 bytes, 16 hex digits), as the phone computes it.</summary>
+    public string CatalogHash => _catalogHash ??= Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(CatalogJson ?? "")))[..16].ToLowerInvariant();
+    private string _catalogHash;
     /// <summary>The folder the config was read from (the admin panel edits the files there).</summary>
     public string Dir { get; private set; }
 
@@ -116,7 +126,8 @@ public sealed class Economy
         Economy fresh = FromDir(Dir);
         StartingBalance = fresh.StartingBalance; Rewards = fresh.Rewards; GoldPacks = fresh.GoldPacks;
         FirstPurchaseMultiplier = fresh.FirstPurchaseMultiplier; Items = fresh.Items; Bundles = fresh.Bundles;
-        Events = fresh.Events; DefaultEmotes = fresh.DefaultEmotes; CatalogJson = fresh.CatalogJson;
+        Events = fresh.Events; DefaultEmotes = fresh.DefaultEmotes; CatalogJson = fresh.CatalogJson; _catalogHash = null;
+        Leagues = fresh.Leagues;
     }
 
     private void Load(string dir)
@@ -136,6 +147,8 @@ public sealed class Economy
             StartingBalance = root.GetProperty("startingBalance").Deserialize<StartingBalance>(opts);
             Rewards = root.GetProperty("rewards").Deserialize<Rewards>(opts);
             GoldPacks = root.GetProperty("goldPacks").Deserialize<List<GoldPack>>(opts);
+            if (root.TryGetProperty("leagues", out JsonElement leagues))
+                Leagues = leagues.Deserialize<List<League>>(opts).OrderBy(l => l.from).ToList();
             if (root.TryGetProperty("firstPurchaseMultiplier", out JsonElement fm)) FirstPurchaseMultiplier = Math.Max(1, fm.GetInt32());
             foreach (JsonProperty price in root.GetProperty("prices").EnumerateObject())
             {
@@ -289,4 +302,12 @@ public sealed class Economy
         }
         throw new FileNotFoundException("shared/config/economy.json not found; set Economy:Dir");
     }
+}
+
+public sealed class League
+{
+    public string id { get; set; }
+    public string name { get; set; }
+    public string roman { get; set; }
+    public int from { get; set; }
 }

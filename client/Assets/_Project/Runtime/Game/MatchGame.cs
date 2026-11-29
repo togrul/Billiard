@@ -122,8 +122,17 @@ namespace Kiy
         bool _botReady;
         BotDecision _botDecision;
 
+        // only a session that vanishes in the foreground is reported as a crash
+        void OnApplicationPause(bool paused) { CrashReporter.Foreground(!paused, _ui != null && _ui.Current != null ? _ui.Current.Screen : ""); }
+
+        void OnApplicationQuit() { CrashReporter.Foreground(false); }
+
         void Awake()
         {
+            CrashReporter.Install();
+            // kiy://watch/<id> links open a shared stroke (at start, or while running)
+            Application.deepLinkActivated += OnDeepLink;
+            if (!string.IsNullOrEmpty(Application.absoluteURL)) OnDeepLink(Application.absoluteURL);
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -139,6 +148,7 @@ namespace Kiy
                 _iap = new IapStore(Catalog.GoldPacks, (store, product, receipt) => _net.Send(new Msg { t = "iap", store = store, product = product, receipt = receipt }));
             _net = GameClient.ForThisDevice();
             _net.Start();
+            RemoteArt.Start(this, _net.Url);   // new and changed cosmetic pictures from the server
             // progression: pages drawn in code, the designed screens' live numbers, celebrations, languages
             Pages.Init(_ui, m => { if (Online()) _net.Send(m); }, () => GameClient.Now);
             Screens.InitProgress(_ui, m => { if (Online()) _net.Send(m); }, () => GameClient.Now);
@@ -170,6 +180,7 @@ namespace Kiy
             // shop cards open their own item (OpenShop wires each card); the design's link would open a blank page
             if (screen == "Magaza" && target == "KiyDetal") return true;
             if (target == "Dostlar") _friendGame = screen == "Rejimler" ? Pick : GameMode.EightBall;   // the modes screen duels in the game picked there
+            if (target == "Dostlar" && screen == "Rejimler" && !RulesSeen(Pick)) { _ui.Show("Dostlar"); ShowRules(Pick); return true; }
             switch (screen + "|" + label)
             {
                 case "Splash|Qonaq kimi başla":
@@ -185,7 +196,7 @@ namespace Kiy
                     _ui.Toast("Hesab bağlama tezliklə; indi qonaq hesabı ilə oynayırsan");
                     return true;
                 case "Rejimler|Reytinqli duel":
-                    Queue(Pick);
+                    WithRules(Pick, () => Queue(Pick));   // a game played for the first time: its rules first
                     return true;
                 case "Rejimler|Ləğv et":
                     _net.Send(new Msg { t = "cancel" });
@@ -193,7 +204,7 @@ namespace Kiy
                     Screens.Searching(_ui.Current, false);
                     return true;
                 case "Rejimler|Başla":
-                    if (!TutorialDone && Pick == GameMode.EightBall) StartTutorial(); else StartPractice(Pick);
+                    if (!TutorialDone && Pick == GameMode.EightBall) StartTutorial(); else WithRules(Pick, () => StartPractice(Pick));
                     return true;
                 case "Netice|Revanş":
                     if (_lastWasCup && _mode == Mode.Online) { _ui.Show("Turnirler"); Pages.Cup(); return true; }
@@ -220,6 +231,8 @@ namespace Kiy
                 case "Turnirler|Canlı · Bakı kuboku finalı":
                     if (!Online()) return true;
                     LiveRoom live = Prog.Live != null && Prog.Live.rooms != null && Prog.Live.rooms.Length > 0 ? Prog.Live.rooms[0] : null;
+                    // nothing live: the card is the shot of the week
+                    if (live == null && Prog.ShotWeek != null) { _net.Send(new Msg { t = "watch", code = Prog.ShotWeek.id }); return true; }
                     _net.Send(new Msg { t = "spectate", code = live != null ? live.id : "" });
                     return true;
                 case "Ayarlar|Dil":
@@ -249,6 +262,7 @@ namespace Kiy
         /// <summary>A screen went up: put live data in it.</summary>
         void Fill(DesignView v)
         {
+            CrashReporter.OnScreen(v.Screen);
             FillScreen(v);
             Screens.BakedWords(v);
         }
@@ -272,7 +286,7 @@ namespace Kiy
                     break;
                 case "Turnirler":
                     FillProgress(v);
-                    if (_net.Status == GameClient.Link.Online) { _net.Send(new Msg { t = "progress" }); _net.Send(new Msg { t = "live" }); }
+                    if (_net.Status == GameClient.Link.Online) { _net.Send(new Msg { t = "progress" }); _net.Send(new Msg { t = "live" }); _net.Send(new Msg { t = "shot_week" }); }
                     break;
                 case "KlubPass": FillProgress(v); break;
                 case "Rejimler":
@@ -285,7 +299,7 @@ namespace Kiy
                 case "ProfilOtagi": Screens.Profile(v); WireRename(v); WireAvatar(v); FillProgress(v); break;
                 case "Liqalar":
                     Screens.League(v); FillProgress(v);
-                    if (_net.Status == GameClient.Link.Online) _net.Send(new Msg { t = "leaderboard", code = Prog.BoardScope });
+                    if (_net.Status == GameClient.Link.Online) _net.Send(new Msg { t = "leaderboard", code = Prog.BoardScope, game = Prog.BoardGame });
                     break;
                 case "Ayarlar":
                     Screens.Settings(v, Me.Id, PlayerPrefs.GetInt("kiy.zoom", 1) == 1, PlayerPrefs.GetInt("kiy.vibrate", 1) == 1);
@@ -1000,6 +1014,7 @@ namespace Kiy
             EnterMatch(Loc.T("Tapmaca"));
             BeginTurn();
             _rules.BreakShot = false;
+            _rules.BallInHand = false;
             // the cue points at the target ball to start with
             Vector3 toTarget = BallWorld(d.target) - BallWorld(Rack.CueBall);
             _aim = Mathf.Atan2(toTarget.z, toTarget.x);
@@ -1082,6 +1097,8 @@ namespace Kiy
             _looks.Table(m.table);
             GameBalls(m.balls);
             _myCue = m.cue; _oppCue = m.oppCue;
+            _seatCueLevel[0] = m.cueLevels != null && m.cueLevels.Length > 1 ? m.cueLevels[0] : 0;   // watching: seat order
+            _seatCueLevel[1] = m.cueLevels != null && m.cueLevels.Length > 1 ? m.cueLevels[1] : 0;
             SetSeatLooks(Me.Parse(m.loadout), Me.Parse(m.oppLoadout));
             _awaitingEcho = false;
             _versusEnds = -1;
@@ -1105,6 +1122,7 @@ namespace Kiy
         {
             _spectating = false;
             _mode = Mode.Online;
+            if (!m.resume || string.IsNullOrEmpty(_lastRoomId)) _lastRoomId = m.code;   // the match "Paylaş" shares
             _lastWasPractice = false;
             _lastWasCup = m.cup > 0;
             _ui.Pop(true);
@@ -1119,6 +1137,11 @@ namespace Kiy
             // the host's balls are in play; a player may ask to see a rival's set as the standard one (design §3.3)
             GameBalls(m.you != 0 && StorePages.PlainRivalBalls ? Catalog.DefaultFor("balls") : m.balls);
             _myCue = m.cue; _oppCue = m.oppCue;
+            if (m.cueLevels != null && m.cueLevels.Length > 1 && m.you >= 0 && m.you <= 1)
+            {
+                _seatCueLevel[m.you] = m.cueLevels[0];      // playing: mine first, then the opponent's
+                _seatCueLevel[1 - m.you] = m.cueLevels[1];
+            }
             Dictionary<string, string> mine = m.loadout != null && m.loadout.Length > 0 ? Me.Parse(m.loadout) : new Dictionary<string, string>(Me.Loadout), theirs = Me.Parse(m.oppLoadout);
             if (m.you == 0) SetSeatLooks(mine, theirs); else SetSeatLooks(theirs, mine);
             LeagueEntry oppNext, oppLeague = Catalog.League(m.opponentRating, out oppNext);
@@ -1185,6 +1208,14 @@ namespace Kiy
 
         bool MyTurn { get { return !_spectating && _rules.Turn == _you; } }
 
+        // 8-ball at the 8: the pocket called for it (-1 none yet) and whether the player tapped it (else it follows the aim)
+        int _called = -1;
+        bool _calledByHand;
+        readonly int[] _seatCueLevel = new int[2];   // cue mastery level of each seat's cue (seat order)
+
+        /// <summary>8- and 9-ball break: the cue ball goes anywhere behind the head string.</summary>
+        bool KitchenBreak { get { return _rules.BreakShot && _rules.BallInHand && (_game == GameMode.EightBall || _game == GameMode.NineBall); } }
+
         void BeginTurn()
         {
             _phase = Phase.Aiming;
@@ -1197,10 +1228,14 @@ namespace Kiy
             _hud.SetControlsVisible(MyTurn);
             bool firstSeatCue = _spectating ? _rules.Turn == 0 : MyTurn;
             _looks.Cue(Look(_rules.Turn, "cue") ?? (firstSeatCue ? _myCue : _oppCue));
+            // the shooter's cue wears its mastery rings (online and watching: as the server sent; practice: mine, the bot none)
+            _cue.SetMastery(_mode == Mode.Online || _spectating ? _seatCueLevel[_rules.Turn] : MyTurn ? Prog.MasteryLevel(Me.Cue) : 0);
             _guide.Style(Look(_rules.Turn, "aim"));
             _botReady = false;
             _botClock = 0f;
             _striker = PickStriker();
+            _called = -1;
+            _calledByHand = false;
             _scoreSeen[0] = _rules.Score[0]; _scoreSeen[1] = _rules.Score[1];
             if (MyTurn)
             {
@@ -1215,6 +1250,8 @@ namespace Kiy
                 else if (!_rules.BallInHand && !_rules.BreakShot && _game == GameMode.NineBall) status = Loc.F("Hədəf: {0}", NineBallRules.Lowest(_balls));
                 else if (_game == GameMode.Snooker)
                     status = _rules.BallInHand ? Loc.T("Top əldə: D-də sürüşdür") : Loc.F("Hədəf: {0}", Loc.T(SnookerOn()));
+                if (KitchenBreak) status = Loc.T("Qırış · ağ topu sürüşdür");
+                else if (_rules.NeedsCall(_balls)) status = Loc.T("8 · luzaya toxun, seç");
                 _hud.SetStatus(status);
             }
             else _hud.SetStatus(_mode == Mode.Practice ? Loc.T("Rəqib düşünür…") : Loc.F("{0} oynayır…", _spectating ? _seatNames[_rules.Turn] : _opponentName));
@@ -1261,6 +1298,8 @@ namespace Kiy
         {
             if (Cam.enabled && Mathf.Abs(Cam.aspect - _lastAspect) > 0.0005f) FitCamera();
             PumpNetwork();
+            CrashReporter.Flush(_net);
+            TickWatch();
             if (_ui.IsOn(MatchHud.Screen)) HandleInput();
             if (_coach != Coach.None && _phase == Phase.Aiming) TickTutorial();
             _ui.Tick(Time.deltaTime);
@@ -1347,6 +1386,9 @@ namespace Kiy
             switch (m.t)
             {
                 case "hello":
+                    _net.Send(new Msg { t = "catalog", code = Catalog.Hash });   // the text comes only if ours differs
+                    _net.Send(new Msg { t = "shot_week" });
+                    if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
                     _net.Send(new Msg { t = "progress" });
                     _net.Send(new Msg { t = "dshot" });
                     if (!_pushAsked)
@@ -1357,6 +1399,7 @@ namespace Kiy
                     _myName = m.name;
                     _myRating = m.rating;
                     Me.Name = m.name; Me.Id = m.id; Me.Rating = m.rating; Me.Wins = m.wins; Me.Losses = m.losses;
+                    Me.SetRatings(m.ratings);
                     break;
                 case "profile":
                     _myName = m.name;
@@ -1399,6 +1442,17 @@ namespace Kiy
                 case "tutorial_reward":
                     _ui.Toast(Loc.F("+{0} Təbaşir · təlim mükafatı", m.reward), 3f);
                     break;
+                case "share": OnShared(m); break;
+                case "watch":
+                    if (!string.IsNullOrEmpty(m.data)) StartWatch(JsonUtility.FromJson<WatchInfo>(m.data));
+                    break;
+                case "shot_week":
+                    Prog.ShotWeek = string.IsNullOrEmpty(m.data) ? null : JsonUtility.FromJson<WatchInfo>(m.data);
+                    Prog.SetBoard(Prog.Board);   // the Turnirlər card redraws
+                    break;
+                case "catalog":
+                    if (!string.IsNullOrEmpty(m.data)) Catalog.UseServerCatalog(m.data);   // the server has items this app does not
+                    break;
                 case "prices":
                     if (!string.IsNullOrEmpty(m.data)) Catalog.ApplyPrices(m.data, true);   // server prices win over the built-in copy
                     break;
@@ -1429,7 +1483,9 @@ namespace Kiy
                     if (!string.IsNullOrEmpty(m.data)) Prog.Set(JsonUtility.FromJson<ProgressInfo>(m.data), GameClient.Now);
                     break;
                 case "leaderboard":
-                    if (!string.IsNullOrEmpty(m.data)) Prog.SetBoard(JsonUtility.FromJson<Leaderboard>(m.data));
+                    // an answer for the game shown now (a quick switch can leave an older answer on its way)
+                    if (!string.IsNullOrEmpty(m.data) && (string.IsNullOrEmpty(m.game) ? "8ball" : m.game) == Prog.BoardGame)
+                        Prog.SetBoard(JsonUtility.FromJson<Leaderboard>(m.data));
                     break;
                 case "cup":
                     if (Prog.CupNames == null || Prog.CupNames.Length == 0) Prog.CupJoinedAt = GameClient.Now;
@@ -1438,6 +1494,7 @@ namespace Kiy
                     Prog.CupPlaces = m.serials ?? new int[0];
                     Prog.CupRound = m.turn;
                     Prog.CupSize = m.winner > 0 ? m.winner : 8;
+                    Prog.CupGame = string.IsNullOrEmpty(m.game) ? "8ball" : m.game;
                     Prog.SetBoard(Prog.Board);   // tells open pages to redraw
                     break;
                 case "cup_end":
@@ -1540,6 +1597,16 @@ namespace Kiy
                     else if (m.error == "in_cup") _ui.Toast("Kubokdasan: növbəti matçını gözlə");
                     else if (m.error == "bad_place") _ui.Toast("Ölkə və ya şəhər qəbul edilmədi");
                     else if (m.error == "replaced") _hud.Toast("Hesab başqa cihazda açıldı");
+                    else if (m.error == "rate_limited" && !_awaitingEcho) _ui.Toast("Bir az yavaş: çox sürətli toxunursan");
+                    else if (RetryShare(m.error)) { }
+                    else if (m.error == "nothing_to_share") _ui.Toast("Bu matçda top salmadın: paylaşmağa zərbə yoxdur");
+                    else if (m.error == "no_share") _ui.Toast("Bu zərbə artıq yoxdur");
+                    else if (m.error == "call_pocket" && _awaitingEcho)
+                    {
+                        _awaitingEcho = false;
+                        if (_lastState != null) { _lastState.Restore(_balls, _rules); SyncAfterRestore(); }
+                        _hud.Toast("Əvvəl 8 üçün luzanı seç");
+                    }
                     else if (_awaitingEcho)
                     {
                         // the server refused our stroke: back to the last table it confirmed
@@ -1593,7 +1660,7 @@ namespace Kiy
                 t = "aim", angle = AngleUnits(_aim), power = Mathf.RoundToInt(_power * 1000f),
                 spinX = Mathf.RoundToInt(_spin.x * 1000f), spinY = Mathf.RoundToInt(_spin.y * 1000f),
                 hasCue = _rules.BallInHand, cueX = _balls[Rack.CueBall].Pos.X.Raw, cueY = _balls[Rack.CueBall].Pos.Y.Raw,
-                ball = _striker,
+                ball = _striker, call = _rules.NeedsCall(_balls) ? _called + 1 : 0,
             };
             _net.Send(m);
         }
@@ -1623,15 +1690,19 @@ namespace Kiy
             _deadlineAt = -1;
             _hud.ClearTimers();
             _hud.Refresh(_rules, _balls, _you);
-            LeagueEntry nextBefore, before = Catalog.League(Me.Rating, out nextBefore);
-            LeagueEntry nextAfter, after = Catalog.League(m.rating, out nextAfter);
-            _myRating = m.rating;
-            Me.Rating = m.rating; Me.Wins = m.wins; Me.Losses = m.losses;
+            // m.rating is the rating of the game just played; the league (and its celebrations) follow 8-ball only
+            bool eight = m.Game == GameMode.EightBall;
+            LeagueEntry nextBefore, before = Catalog.League(eight ? Me.Rating : 0, out nextBefore);
+            LeagueEntry nextAfter, after = Catalog.League(eight ? m.rating : 0, out nextAfter);
+            if (eight) { _myRating = m.rating; Me.Rating = m.rating; }
+            Me.SetRatings(m.ratings);
+            Me.Wins = m.wins; Me.Losses = m.losses;
             bool won = m.winner == _you;
             if (won || (before != null && after != null && before != after && m.delta > 0)) Haptics.Play(Haptics.Kind.Success);
             string why = m.reason == "left" ? (won ? "Rəqib oyunu tərk etdi" : "Bağlantı vaxtında bərpa olunmadı")
                 : m.reason == "resign" ? (won ? "Rəqib təslim oldu" : "Təslim oldun")
                 : m.reason == "eight_foul" ? "8 nömrəli top qaydaya zidd düşdü"
+                : m.reason == "eight_pocket" ? "8 nömrəli top seçilməyən luzaya düşdü"
                 : WinWhy(won);
             ShowResult(won, Loc.T(why) + " · " + _opponentName, m.delta, m.rating, m.reward);
         }
@@ -1640,6 +1711,7 @@ namespace Kiy
         {
             Cam.enabled = false;
             DesignView v = _ui.Show("Netice");
+            ShareButton(v);
             Screens.Result(v, won, why, delta, rating, reward, new Screens.Stats
             {
                 Shots = _myShots, Potted = _myPots, BestRun = _bestRun, Seconds = (float)(GameClient.Now - _matchStarted),
@@ -1688,11 +1760,40 @@ namespace Kiy
 
         static int AngleUnits(float radians) { return Mathf.RoundToInt(radians * (FxTrig.FullTurn / (2 * Mathf.PI))); }
 
+        /// <summary>A tap on a pocket (within a ball and a half of its mouth) calls it for the 8.</summary>
+        bool TapPocket(Vector2 screen)
+        {
+            Vector3 table;
+            if (!TablePoint(screen, out table)) return false;
+            Vector2 at = new Vector2(table.x, table.z);
+            int best = -1;
+            float bestD = _radius * 3.2f;
+            for (int k = 0; k < _spec.Pockets.Length; k++)
+            {
+                float d = (new Vector2(_spec.Pockets[k].Center.X.ToFloat(), _spec.Pockets[k].Center.Y.ToFloat()) - at).magnitude;
+                if (d < bestD) { bestD = d; best = k; }
+            }
+            if (best < 0) return false;
+            _called = best;
+            _calledByHand = true;
+            Haptics.Play(Haptics.Kind.Light);
+            return true;
+        }
+
         /// <summary>The player let go of the power strip.</summary>
         void PlayerShoots()
         {
+            bool needsCall = _rules.NeedsCall(_balls);
+            if (needsCall && _called < 0)
+            {
+                // nothing aimed at a pocket and nothing tapped: ask for the call instead of shooting
+                _power = 0f;
+                _hud.SetPower(0, false);
+                _hud.Toast(Loc.T("Əvvəl 8 üçün luzanı seç"));
+                return;
+            }
             _shot = new Shot(AngleUnits(_aim), Mathf.Clamp(Mathf.RoundToInt(_power * 1000f), 1, 1000),
-                Mathf.RoundToInt(_spin.x * 1000f), Mathf.RoundToInt(_spin.y * 1000f), _striker);
+                Mathf.RoundToInt(_spin.x * 1000f), Mathf.RoundToInt(_spin.y * 1000f), _striker, needsCall ? _called + 1 : 0);
             _shotPlacesCue = _rules.BallInHand;
             _shotCue = _balls[Rack.CueBall].Pos;
             _myShots++;
@@ -1759,6 +1860,7 @@ namespace Kiy
 
         void EndShot()
         {
+            if (_watch != null) { WatchShotDone(); return; }
             if (_coach != Coach.None) { TutorialShotDone(); return; }
             if (_puzzle != null) { PuzzleShotDone(); return; }
             if (_mode == Mode.Online)
@@ -1772,7 +1874,7 @@ namespace Kiy
             }
 
             int shooter = _rules.Turn;
-            _rules.Resolve(_spec, _p, _balls, _sim.Events, _shot.Ball);
+            _rules.Resolve(_spec, _p, _balls, _sim.Events, _shot);
             _sim = null;
             SyncAfterRestore();
             if (_rules.Winner >= 0)
@@ -1780,7 +1882,8 @@ namespace Kiy
                 _phase = Phase.Over;
                 _hud.Refresh(_rules, _balls, _you);
                 string why = _game == GameMode.EightBall
-                    ? (shooter == _rules.Winner ? "8 nömrəli top luzada" : "8 nömrəli top vaxtından əvvəl düşdü")
+                    ? (shooter == _rules.Winner ? "8 nömrəli top luzada"
+                        : _rules.LastFoul == Foul.WrongPocket ? "8 nömrəli top seçilməyən luzaya düşdü" : "8 nömrəli top vaxtından əvvəl düşdü")
                     : WinWhy(_rules.Winner == _you);
                 ShowResult(_rules.Winner == _you, Loc.T(why) + " · " + Loc.T("məşq"), 0, Me.Rating, 0);
                 return;
@@ -1842,6 +1945,7 @@ namespace Kiy
                 case Foul.NoHit: _hud.Toast(_game == GameMode.Pyramid ? "Faul: heç bir daşa dəymədi · 1 xal cəza" : "Faul: heç bir topa dəymədi"); break;
                 case Foul.WrongBall: _hud.Toast(_game == GameMode.NineBall ? "Faul: əvvəl ən kiçik nömrəyə dəymədi" : "Faul: yanlış topa dəydi"); break;
                 case Foul.NoRail: _hud.Toast(_game == GameMode.Pyramid ? "Faul: daş borta çatmadı · 1 xal cəza" : "Faul: top borta çatmadı"); break;
+                case Foul.BadBreak: _hud.Toast("Faul: zəif qırış · 4 top borta çatmadı"); break;
                 default:
                     if (_spectating)
                     {
@@ -1898,6 +2002,7 @@ namespace Kiy
                     _lastTapPos = pos;
                 }
                 if (!canPlay) { _drag = Drag.None; return; }
+                if (zone != HudZone.Power && zone != HudZone.Spin && zone != HudZone.Wheel && _rules.NeedsCall(_balls) && TapPocket(pos)) { _drag = Drag.None; return; }
                 _drag = zone == HudZone.Power ? Drag.Power : zone == HudZone.Wheel ? Drag.Wheel : zone == HudZone.Spin ? Drag.Spin
                     : _hud.OverTable(pos) ? Drag.Aim : Drag.None;
                 if (_drag == Drag.Aim)
@@ -1936,6 +2041,12 @@ namespace Kiy
                         {
                             var spot = new FxVec2(Fx.FromMicro((long)(table.x * 1e6f)), Fx.FromMicro((long)(table.z * 1e6f)));
                             if (_game == GameMode.Snooker) spot = IntoD(spot);   // the cue ball slides along the D's edge
+                            else if (KitchenBreak)
+                            {
+                                // the cue ball stops at the head string
+                                Fx line = Rules.HeadString(_spec);
+                                if (spot.Y > line) spot.Y = line;
+                            }
                             if (_rules.CanPlace(_spec, _p, _balls, spot)) _balls[Rack.CueBall].Pos = spot;
                         }
                         break;
@@ -2034,6 +2145,7 @@ namespace Kiy
         /// <summary>The bottom-right button. Practice: back to the lobby. Online: resigns, after a second tap to confirm.</summary>
         void MenuPressed()
         {
+            if (_watch != null) { EndWatch(); return; }
             if (_spectating) { StopSpectating(); return; }
             if (_tryOn != null) { if (_phase != Phase.Rolling && _phase != Phase.Striking) EndTryOn(); return; }
             if (_mode == Mode.Practice || _phase == Phase.Over) { if (_phase != Phase.Rolling && _phase != Phase.Striking) GoHome(); return; }
@@ -2117,7 +2229,14 @@ namespace Kiy
             if (_phase == Phase.Striking) gap = Mathf.Lerp(gap, 0.001f, Mathf.Clamp01(_strikeClock / StrikeTime));
             float reach = _radius * _p.MaxTipOffset.ToFloat();
             _cue.Place(BallWorld(_striker), dir, _radius, gap, _spin * reach);
-            if (guide) _guide.Rebuild(_balls, _spec, _radius, _aim, _striker);
+            if (guide)
+            {
+                _guide.CallMode = MyTurn && _rules.NeedsCall(_balls);
+                _guide.Called = _calledByHand ? _called : -1;
+                _guide.KitchenLine = KitchenBreak ? Rules.HeadString(_spec).ToFloat() : float.NaN;
+                _guide.Rebuild(_balls, _spec, _radius, _aim, _striker);
+                if (_guide.CallMode && !_calledByHand) _called = _guide.Predicted;
+            }
         }
 
         /// <summary>Straight-down camera that keeps the whole table between the side controls.</summary>

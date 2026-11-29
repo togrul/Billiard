@@ -15,12 +15,12 @@ namespace Kiy
         public int[] claimedFree = new int[0], claimedPremium = new int[0];
     }
     [Serializable] public sealed class LoginInfo { public int day, streak; public bool today; }
-    [Serializable] public sealed class DailyInfo { public bool registered, running; public int players, secondsToStart; }
+    [Serializable] public sealed class DailyInfo { public bool registered, running; public int players, secondsToStart; public string game = "8ball"; }
     [Serializable] public sealed class LiveRoom { public string id, name0, name1, kind, face0, face1; public int rating0, rating1, round, spectators; }
     [Serializable] public sealed class LiveList { public LiveRoom[] rooms = new LiveRoom[0]; }
     [Serializable] public sealed class MemberInfo { public string name, avatar, frame, handle; public int rating; public bool online; }
     [Serializable] public sealed class ClubInfo { public string name, code; public bool owner; public MemberInfo[] members = new MemberInfo[0]; }
-    [Serializable] public sealed class GpInfo { public bool open; public int secondsLeft, points, played, rank, players, countBest, finalIn = -1, finalSize; }
+    [Serializable] public sealed class GpInfo { public bool open; public int secondsLeft, points, played, rank, players, countBest, finalIn = -1, finalSize; public string game = "8ball"; }
     [Serializable] public sealed class RewardInfo { public int level, chalk, gold; public string item; }
     [Serializable] public sealed class UnlockInfo { public string id, name, text; public int tier, at, chalk, gold; }
     [Serializable]
@@ -32,6 +32,8 @@ namespace Kiy
         public RewardInfo[] levelRewards = new RewardInfo[0];
         public UnlockInfo[] unlocked = new UnlockInfo[0];
         public string[] questsDone = new string[0];
+        public string label;                       // cup and season: what it was ("Mövsüm 3 · Platin")
+        public string masteryItem; public int masteryLevel;   // match: a cue reached a new mastery level
     }
     [Serializable]
     public sealed class ProgressInfo
@@ -93,7 +95,8 @@ namespace Kiy
     [Serializable] public sealed class GrandPrixDef { public int countBest; public PrizeDef[] prizes; }
     [Serializable] public sealed class DailyCupDef { public int size, hour, minute; public PrizeDef[] prizes; }
     [Serializable] public sealed class TournamentsDef { public CupDef quickCup; public DailyCupDef dailyCup; public GrandPrixDef grandPrix; }
-    [Serializable] sealed class ProgressionFile { public RoadDef road; public LoginDef login; public StreakDef streak; public PassDef pass; public TournamentsDef tournaments; }
+    [Serializable] public sealed class CueMasteryDef { public int[] levels = { 10, 30, 75, 150, 300 }; public int[] chalk = new int[0]; }
+    [Serializable] sealed class ProgressionFile { public RoadDef road; public LoginDef login; public StreakDef streak; public PassDef pass; public TournamentsDef tournaments; public CueMasteryDef cueMastery; }
 
     /// <summary>
     /// The player's progression as the server last sent it, the leaderboard, the quick cup they are in,
@@ -111,6 +114,30 @@ namespace Kiy
         public static LiveList Live = new LiveList();
         public static ClubInfo Club;
         public static string BoardScope = "global";
+        /// <summary>Which game's table the league screen shows ("8ball", "9ball", "pyramid", "snooker").</summary>
+        public static string BoardGame = "8ball";
+
+        /// <summary>The game the player last picked on the Oyna screen (MatchGame.Modes, "kiy.game"): the quick cup is joined in it.</summary>
+        public static Kiy.Core.GameMode PickedGame
+        {
+            get
+            {
+                int g = UnityEngine.PlayerPrefs.GetInt("kiy.game", 0);
+                return g >= 0 && g <= 3 ? (Kiy.Core.GameMode)g : Kiy.Core.GameMode.EightBall;
+            }
+        }
+
+        /// <summary>A game's name as the player reads it ("8-top", "9-top", "Piramida", "Snuker"), translated.</summary>
+        public static string GameName(string game)
+        {
+            switch (game)
+            {
+                case "9ball": return Loc.T("9-top");
+                case "pyramid": return Loc.T("Piramida");
+                case "snooker": return Loc.T("Snuker");
+                default: return Loc.T("8-top");
+            }
+        }
 
         public static void SetLive(LiveList l)
         {
@@ -130,6 +157,9 @@ namespace Kiy
         public static string[] CupNames;
         public static int[] CupPlaces;
         public static int CupRound, CupSize = 8, CupPlace;
+        public static string CupGame = "8ball";   // the game of the cup this player is in
+        /// <summary>The shot of the week (server "shot_week"), null when nobody shared one this week.</summary>
+        public static WatchInfo ShotWeek;
         public static bool CupDaily { get { return CupSize > 8; } }   // CupPlace: where this player finished (0 = still playing)
         public static double CupJoinedAt;
         public static bool InCup { get { return CupNames != null && CupPlace == 0; } }
@@ -161,6 +191,29 @@ namespace Kiy
             _login = f.login ?? new LoginDef { days = new LoginDayDef[0] };
             _pass = f.pass ?? new PassDef { free = new PassRewardDef[0], premium = new PassRewardDef[0], levels = 20, xpPerLevel = 600 };
             _tour = f.tournaments ?? new TournamentsDef();
+            _mastery = f.cueMastery ?? new CueMasteryDef();
+        }
+
+        static CueMasteryDef _mastery;
+
+        /// <summary>The mastery level of a cue with this many wins, and the wins the next level needs (0 at the top).</summary>
+        public static int MasteryLevel(int wins, out int nextAt)
+        {
+            Load();
+            int level = 0;
+            nextAt = 0;
+            foreach (int need in _mastery.levels ?? new int[0])
+            {
+                if (wins >= need) level++;
+                else { nextAt = need; break; }
+            }
+            return level;
+        }
+
+        public static int MasteryLevel(string cue)
+        {
+            int wins, next;
+            return cue != null && Me.Mastery.TryGetValue(cue, out wins) ? MasteryLevel(wins, out next) : 0;
         }
 
         public static RoadDef Road { get { Load(); return _road; } }

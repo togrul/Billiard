@@ -6,7 +6,8 @@ namespace Kiy.Server;
 
 /// <summary>
 /// Everyone online, the ranked queues (one per game: 8-ball, 9-ball, pyramid, snooker), friend codes and running rooms.
-/// Cups, the daily cup and the Grand Prix are 8-ball only. The rating is one number for all games. One lock guards it all:
+/// Every game has its own quick cups and rating; the daily cup and the Grand Prix weekend each play one game in turn
+/// (progression.json "games"). One lock guards it all:
 /// a match is a few messages a minute, so this is far from a bottleneck on one server.
 /// (Running several servers needs the queue and the room index in Redis; that is M3+ work.)
 /// </summary>
@@ -29,7 +30,21 @@ public sealed class Lobby
     private readonly Dictionary<Player, Room> _roomOf = new();
     private readonly List<Room> _rooms = new();
     private readonly Progression _rules;
-    private QuickCup _waitingCup;
+    private readonly Dictionary<GameMode, QuickCup> _waiting = new();   // one quick cup gathering per game
+
+    /// <summary>The quick cup this player waits in (any game), or null.</summary>
+    private QuickCup WaitingOf(Player p) => _waiting.Values.FirstOrDefault(c => c.Of(p) != null);
+
+    /// <summary>Takes the player out of a quick cup still gathering; tells the others; an empty cup is dropped.</summary>
+    private void LeaveWaiting(Player p, bool tell = true)
+    {
+        QuickCup cup = WaitingOf(p);
+        if (cup == null || cup.Of(p) is not QuickCup.Entry e) return;
+        cup.Entries.Remove(e);
+        _cupOf.Remove(p);
+        if (cup.Entries.Count == 0) _waiting.Remove(cup.Game);
+        else if (tell) TellCup(cup);
+    }
     private readonly Dictionary<Player, QuickCup> _cupOf = new();          // quick cups only
     private readonly List<QuickCup> _runningCups = new();                   // quick and daily cups whose bracket is being played
     private readonly List<Player> _dailyRegistered = new();                 // for the next daily cup, in order of registration
@@ -81,7 +96,7 @@ public sealed class Lobby
                 old.Kick();
             }
             _online[s.Player.Id] = s;
-            s.Send(new Msg { t = "hello", id = s.Player.Id, name = s.Player.Name, rating = s.Player.Rating, wins = s.Player.Wins, losses = s.Player.Losses });
+            s.Send(new Msg { t = "hello", id = s.Player.Id, name = s.Player.Name, rating = s.Player.Rating, wins = s.Player.Wins, losses = s.Player.Losses, ratings = s.Player.AllRatings() });
             s.Send(new Msg { t = "prices", data = _econ.PricesJson() });
             if (_roomOf.TryGetValue(s.Player, out Room room)) room.Reattach(s);
             else if (_cupOf.TryGetValue(s.Player, out QuickCup cup)) s.Send(cup.Describe("cup"));
@@ -105,7 +120,7 @@ public sealed class Lobby
         _queue.RemoveAll(q => q.s == s);
         foreach (var code in _codes.Where(c => c.Value.s == s).Select(c => c.Key).ToList()) _codes.Remove(code);
         if (_roomOf.TryGetValue(s.Player, out Room room) && room.SeatOf(s) >= 0) room.Detach(s);
-        if (_waitingCup != null && _waitingCup.Of(s.Player) is QuickCup.Entry e) { _waitingCup.Entries.Remove(e); _cupOf.Remove(s.Player); TellCup(_waitingCup); }
+        LeaveWaiting(s.Player);
     }
 
     public void Handle(Session s, Msg m)
@@ -153,20 +168,16 @@ public sealed class Lobby
                     if (_cupOf.TryGetValue(s.Player, out QuickCup mine)) { s.Send(mine.Describe("cup")); return; }
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
                     _queue.RemoveAll(q => q.s == s);
-                    _waitingCup ??= new QuickCup(_rules.Tournaments.quickCup.size, Now);
-                    _waitingCup.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
-                    _cupOf[s.Player] = _waitingCup;
-                    TellCup(_waitingCup);
-                    if (_waitingCup.Full) StartCup();
+                    // one cup gathers per game; the player joins the one of the game they picked
+                    if (!_waiting.TryGetValue(m.Game, out QuickCup gathering))
+                        _waiting[m.Game] = gathering = new QuickCup(_rules.Tournaments.quickCup.size, Now) { Game = m.Game };
+                    gathering.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
+                    _cupOf[s.Player] = gathering;
+                    TellCup(gathering);
+                    if (gathering.Full) StartCup(gathering);
                     break;
                 case "cup_leave":
-                    if (_waitingCup != null && _waitingCup.Of(s.Player) is QuickCup.Entry left)
-                    {
-                        _waitingCup.Entries.Remove(left);
-                        _cupOf.Remove(s.Player);
-                        TellCup(_waitingCup);
-                        if (_waitingCup.Entries.Count == 0) _waitingCup = null;
-                    }
+                    LeaveWaiting(s.Player);
                     break;
                 case "daily_join":
                     if (!_dailyRegistered.Contains(s.Player))
@@ -221,7 +232,7 @@ public sealed class Lobby
                 {
                     var a = _queue[i]; var b = _queue[j];
                     if (a.game != b.game) continue;
-                    int gap = Math.Abs(a.s.Player.Rating - b.s.Player.Rating);
+                    int gap = Math.Abs(a.s.Player.RatingFor(a.game) - b.s.Player.RatingFor(b.game));
                     if (gap > Math.Min(Window(now - a.at), Window(now - b.at))) continue;
                     _queue.RemoveAt(j); _queue.RemoveAt(i);
                     StartRoom(HumanSeat(a.s), HumanSeat(b.s), MatchKind.Ranked, game: a.game);
@@ -230,7 +241,8 @@ public sealed class Lobby
                 }
             }
             // a waiting cup starts once it is full or has waited long enough
-            if (_waitingCup != null && _waitingCup.Entries.Count > 0 && now - _waitingCup.Opened > TimeSpan.FromSeconds(_rules.Tournaments.quickCup.fillSeconds)) StartCup();
+            foreach (QuickCup gathering in _waiting.Values.ToList())
+                if (gathering.Entries.Count > 0 && now - gathering.Opened > TimeSpan.FromSeconds(_rules.Tournaments.quickCup.fillSeconds)) StartCup(gathering);
             // the daily cup at its hour (or, in development, a little after the first registration)
             if (_dailyAt is DateTimeOffset dailyAt && now >= dailyAt) StartDaily();
             if (_gpFinal is { } gpf && now >= gpf.at) StartGrandPrixFinal();
@@ -240,7 +252,7 @@ public sealed class Lobby
                 var q = _queue[i];
                 if (now - q.at < TimeSpan.FromSeconds(_o.BotAfterSeconds)) continue;
                 _queue.RemoveAt(i);
-                StartRoom(HumanSeat(q.s), Bot(q.s.Player.Rating), MatchKind.Practice, game: q.game);
+                StartRoom(HumanSeat(q.s), Bot(q.s.Player.RatingFor(q.game)), MatchKind.Practice, game: q.game);
             }
             foreach (Room room in _rooms.ToList()) room.Tick();
         }
@@ -265,10 +277,9 @@ public sealed class Lobby
 
     // ---------------------------------------------------------------- quick cup
 
-    private void StartCup()
+    private void StartCup(QuickCup cup)
     {
-        QuickCup cup = _waitingCup;
-        _waitingCup = null;
+        _waiting.Remove(cup.Game);
         Fill(cup, 0);
         _runningCups.Add(cup);
         _log.LogInformation("cup {Cup}: {Humans} players", cup.Id, cup.Entries.Count(e => e.Seat.Player != null));
@@ -317,7 +328,7 @@ public sealed class Lobby
             if (aGone || bGone) { CupDecided(cup, a, b, !aGone); continue; }   // whoever left forfeits
             if ((a.Seat.Player != null && _roomOf.ContainsKey(a.Seat.Player)) || (b.Seat.Player != null && _roomOf.ContainsKey(b.Seat.Player))) continue;
             Seat seatA = a.Seat.Player != null ? HumanSeat(sa) : CloneBot(a.Seat), seatB = b.Seat.Player != null ? HumanSeat(sb) : CloneBot(b.Seat);
-            Room room = StartRoom(seatA, seatB, MatchKind.Cup, cup);
+            Room room = StartRoom(seatA, seatB, MatchKind.Cup, cup, cup.Game);
             cup.Playing(a, b, room);
         }
         if (cup.RoundOver) AdvanceCup(cup);
@@ -346,7 +357,7 @@ public sealed class Lobby
             registered = _dailyRegistered.Contains(p), players = _dailyRegistered.Count,
             secondsToStart = (int)Math.Max(0, Math.Ceiling((at - Now).TotalSeconds)),
             running = running != null, playing = RunningDailyOf(p) != null, size = _rules.Tournaments.dailyCup.size,
-            code = running?.Id,
+            code = running?.Id, game = Games.Name(running?.Game ?? _rules.DailyCupGame(at)),
         };
     }
 
@@ -364,21 +375,15 @@ public sealed class Lobby
         var registered = _dailyRegistered.ToList();
         _dailyRegistered.Clear();
         _dailyAt = null;
-        var cup = new QuickCup(_rules.Tournaments.dailyCup.size, Now, daily: true);
-        bool quickChanged = false;
+        var cup = new QuickCup(_rules.Tournaments.dailyCup.size, Now, daily: true) { Game = _rules.DailyCupGame(Now) };
         foreach (Player p in registered)
         {
             Session s = Online(p);
             if (s == null || cup.Full) continue;   // only those online at the start play; past the size, the latest have no seat
             // a seat in the daily cup takes the player out of the ranked queue and out of a quick cup still gathering
             _queue.RemoveAll(q => q.s.Player == p);
-            if (_waitingCup?.Of(p) is QuickCup.Entry e) { _waitingCup.Entries.Remove(e); _cupOf.Remove(p); quickChanged = true; }
+            LeaveWaiting(p);
             cup.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
-        }
-        if (quickChanged && _waitingCup != null)
-        {
-            TellCup(_waitingCup);
-            if (_waitingCup.Entries.Count == 0) _waitingCup = null;
         }
         if (cup.Entries.Count > 0)
         {
@@ -419,13 +424,13 @@ public sealed class Lobby
         var (weekend, ids, _) = _gpFinal.Value;
         _gpFinal = null;
         int size = Math.Max(2, _rules.Tournaments.grandPrix.finalSize);
-        var cup = new QuickCup(size, Now, daily: true) { GrandPrix = weekend };
+        var cup = new QuickCup(size, Now, daily: true) { GrandPrix = weekend, Game = _rules.GrandPrixGame(weekend) };
         foreach (string id in ids)
         {
             Session s = _online.TryGetValue(id, out Session on) ? on : null;
             if (s == null || cup.Full) { GrandPrixAbsent.Enqueue((weekend, id)); continue; }
             _queue.RemoveAll(q => q.s.Player == s.Player);
-            if (_waitingCup?.Of(s.Player) is QuickCup.Entry e) { _waitingCup.Entries.Remove(e); _cupOf.Remove(s.Player); }
+            LeaveWaiting(s.Player);
             cup.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
         }
         if (cup.Entries.Count == 0) return;
@@ -566,6 +571,12 @@ public sealed class Lobby
 
     private Room StartRoom(Seat a, Seat b, MatchKind kind, QuickCup cup = null, GameMode game = GameMode.EightBall)
     {
+        // the seats show the rating of the game being played
+        if (a.Player != null) a.Rating = a.Player.RatingFor(game);
+        if (b.Player != null) b.Rating = b.Player.RatingFor(game);
+        // the cue's mastery shows on it, to both players
+        foreach (Seat seat in new[] { a, b })
+            if (seat.Player != null && seat.Cue != null) seat.CueLevel = _rules.MasteryLevel(seat.Player.Mastery.TryGetValue(seat.Cue, out int w) ? w : 0);
         var room = new Room(_o, _time, _econ.Rewards, a, b, kind, OnEnd, r => _results.Channel.Writer.TryWrite(r), game) { Cup = cup, CupRound = cup?.Round ?? 0 };
         _rooms.Add(room);
         foreach (Seat seat in room.Seats)

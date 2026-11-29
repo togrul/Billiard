@@ -36,19 +36,20 @@ public class PhysicsTests
     public void A_centre_hit_slides_then_rolls_and_stops_where_the_formula_says()
     {
         var s = Sim(0, -1.0);
-        s.Strike(new Shot(Quarter, 200, 0, 0)); // 1.8 m/s straight up the table
+        double vmax = PhysicsParams.Pool().MaxCueSpeed.ToDouble();
+        s.Strike(new Shot(Quarter, 200, 0, 0)); // a fifth of full power, straight up the table
         s.RunToRest();
 
-        double v = 1.8, g = 9.81, muS = 0.2, muR = 0.011;
+        double v = vmax * 0.2, g = 9.81, muS = 0.2, muR = 0.011;
         double slide = 12 * v * v / (49 * muS * g);
         double roll = Math.Pow(5 * v / 7, 2) / (2 * muR * g);
         // the ball meets the top cushion before stopping, so compare with a shorter shot instead
         Assert.True(slide + roll > 2.0);
 
         var s2 = Sim(0, -1.0);
-        s2.Strike(new Shot(Quarter, 60, 0, 0)); // 0.54 m/s
+        s2.Strike(new Shot(Quarter, 60, 0, 0)); // 6% of full power
         s2.RunToRest();
-        v = 0.54;
+        v = vmax * 0.06;
         double expected = 12 * v * v / (49 * muS * g) + Math.Pow(5 * v / 7, 2) / (2 * muR * g);
         Assert.Equal(-1.0 + expected, s2.Balls[0].Pos.Y.ToDouble(), 2);
         Assert.Equal(0.0, s2.Balls[0].Pos.X.ToDouble(), 6);

@@ -1,3 +1,4 @@
+using Kiy.Core;
 using System.Text.Json;
 using Kiy.Server.Data;
 using Npgsql;
@@ -16,7 +17,7 @@ public sealed class PassDto
     public int[] claimedFree = Array.Empty<int>(), claimedPremium = Array.Empty<int>();
 }
 public sealed class LoginDto { public int day, streak; public bool today; }
-public sealed class GpDto { public bool open; public int secondsLeft, points, played, rank, players, countBest, finalIn = -1, finalSize; }   // finalIn: seconds to this player's live final (-1: none)
+public sealed class GpDto { public bool open; public int secondsLeft, points, played, rank, players, countBest, finalIn = -1, finalSize; public string game = "8ball"; }   // finalIn: seconds to this player's live final (-1: none)
 public sealed class RewardDto { public int level, chalk, gold; public string item; }
 public sealed class UnlockDto { public string id, name, text; public int tier, at, chalk, gold; }
 /// <summary>The daily cup ("Günün kuboku"): registration for the next one, and whether one is being played.</summary>
@@ -25,6 +26,7 @@ public sealed class DailyDto
     public bool registered, running, playing;   // playing: I am in the running cup and not out yet
     public int players, secondsToStart, size;   // players: registered for the next cup
     public string code;                         // id of the running cup (as in its "cup" messages)
+    public string game = "8ball";               // the game of the running cup, or of the next one
 }
 public sealed class ReportDto
 {
@@ -37,6 +39,8 @@ public sealed class ReportDto
     public RewardDto[] levelRewards = Array.Empty<RewardDto>();
     public UnlockDto[] unlocked = Array.Empty<UnlockDto>();
     public string[] questsDone = Array.Empty<string>();
+    public string masteryItem;          // match: the cue that reached a new mastery level (null: none)
+    public int masteryLevel;
 }
 public sealed class ProgressDto
 {
@@ -62,6 +66,7 @@ public sealed class LeaderRow { public int rank, rating; public string name, ava
 public sealed class LeaderboardDto
 {
     public string scope, label;                 // label: the country code, city or club name of the scope
+    public string game = "8ball";               // the game whose ratings these are
     public LeaderRow[] top = Array.Empty<LeaderRow>();
     public int myRank, myRating, weekDelta, players;   // rank and count within the scope
 }
@@ -133,6 +138,23 @@ public sealed class Progress
             int first = _econ.Rewards.firstWinOfDay;
             if (await Wallet.Post(c, tx, p.Id, "chalk", first, "first_win", "first_win:" + _rules.Day(Now) + ":" + p.Id, false, ct) != null) report.chalk += first;
         }
+        // cue mastery: a win with a cue (not a friend game) counts for it; a new level pays once
+        string cue = p.Cue;
+        if (r.Won && r.Kind != MatchKind.Friend && !string.IsNullOrEmpty(cue))
+        {
+            int wins = (int)(await Scalar(c, tx, """
+                INSERT INTO cue_mastery (player_id, item_id, wins) VALUES ($1, $2, 1)
+                ON CONFLICT (player_id, item_id) DO UPDATE SET wins = cue_mastery.wins + 1 RETURNING wins
+                """, ct, p.Id, cue))!;
+            int before = _rules.MasteryLevel(wins - 1), after = _rules.MasteryLevel(wins);
+            p.Mastery[cue] = wins;
+            if (after > before)
+            {
+                int pay = after - 1 < _rules.CueMastery.chalk.Count ? _rules.CueMastery.chalk[after - 1] : 0;
+                if (pay > 0 && await Wallet.Post(c, tx, p.Id, "chalk", pay, "cue_mastery", "mastery:" + cue + ":" + after + ":" + p.Id, false, ct) != null) report.chalk += pay;
+                report.masteryItem = cue; report.masteryLevel = after;
+            }
+        }
         StreakTier reached = counts && r.Won ? _rules.Streak.tiers.FirstOrDefault(t => t.at == streak) : null;
         if (reached != null && reached.gold > 0)
         {
@@ -182,7 +204,8 @@ public sealed class Progress
 
         // Grand Prix qualifying
         var (weekend, open, _) = _rules.GrandPrixWindow(Now);
-        if (open && r.Kind != MatchKind.Friend)
+        // only the weekend's game scores (progression.json grandPrix.games)
+        if (open && r.Kind != MatchKind.Friend && r.Game == _rules.GrandPrixGame(weekend))
         {
             await using var gp = new NpgsqlCommand("INSERT INTO gp_scores (weekend, player_id, match_id, points) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", c, tx);
             gp.Parameters.AddWithValue(weekend); gp.Parameters.AddWithValue(p.Id); gp.Parameters.AddWithValue(r.RoomId);
@@ -427,11 +450,16 @@ public sealed class Progress
     /// The rating table of one scope: "global" (default), "country", "city" (same country and city), "friends" (me and my
     /// friends) or "club" (my club). Returns an error code instead when the scope needs a place or a club the player lacks.
     /// </summary>
-    public async Task<(LeaderboardDto board, string error)> Leaderboard(Player p, string scope, int top = 50, CancellationToken ct = default)
+    public async Task<(LeaderboardDto board, string error)> Leaderboard(Player p, string scope, int top = 50, CancellationToken ct = default, GameMode game = GameMode.EightBall)
     {
         scope = string.IsNullOrEmpty(scope) ? "global" : scope.Trim().ToLowerInvariant();
         await using var c = await _db.Open(ct);
-        var dto = new LeaderboardDto { scope = scope, myRating = p.Rating };
+        var dto = new LeaderboardDto { scope = scope, myRating = p.RatingFor(game), game = Games.Name(game) };
+        // 8-ball ranks everyone by players.rating; another game only those who played it ranked (game_ratings), as "o.rating"
+        bool other = game != GameMode.EightBall;
+        string from = other
+            ? "(SELECT pl.id, pl.name, pl.country, pl.city, pl.created_at, gr.rating FROM players pl JOIN game_ratings gr ON gr.player_id = pl.id AND gr.game = '" + Games.Name(game) + "') o"
+            : "players o";
         // players in the scope, as a condition on "o" ($1 = me)
         string where;
         switch (scope)
@@ -453,7 +481,7 @@ public sealed class Progress
         }
         var rows = new List<LeaderRow>();
         var ids = new List<string>();
-        await using (var cmd = new NpgsqlCommand($"SELECT o.id, o.name, o.rating FROM players o WHERE {where} ORDER BY o.rating DESC, o.created_at LIMIT $2", c))
+        await using (var cmd = new NpgsqlCommand($"SELECT o.id, o.name, o.rating FROM {from} WHERE {where} ORDER BY o.rating DESC, o.created_at LIMIT $2", c))
         {
             cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(top);
             await using var rd = await cmd.ExecuteReaderAsync(ct);
@@ -468,11 +496,21 @@ public sealed class Progress
         for (int i = 0; i < rows.Count; i++) { (rows[i].avatar, rows[i].frame) = faces[ids[i]]; rows[i].handle = Social.Handle(ids[i]); }
         dto.top = rows.ToArray();
         // the same order as the list: rating, then who came first
-        dto.myRank = 1 + (int)(long)(await Scalar(c, null,
-            $"SELECT count(*) FROM players o, players me WHERE me.id = $1 AND {where} AND (o.rating > me.rating OR (o.rating = me.rating AND o.created_at < me.created_at))", ct, p.Id))!;
-        dto.players = (int)(long)(await Scalar(c, null, $"SELECT count(*) FROM players o WHERE {where}", ct, p.Id))!;
-        object wr = await Scalar(c, null, "SELECT week_rating FROM progress WHERE player_id = $1 AND week = $2", ct, p.Id, Week(Now));
-        dto.weekDelta = wr == null ? 0 : p.Rating - (int)wr;
+        if (!other)
+            dto.myRank = 1 + (int)(long)(await Scalar(c, null,
+                $"SELECT count(*) FROM players o, players me WHERE me.id = $1 AND {where} AND (o.rating > me.rating OR (o.rating = me.rating AND o.created_at < me.created_at))", ct, p.Id))!;
+        else
+        {
+            // not on the table yet (no ranked match in this game): after everyone
+            dto.myRank = 1 + (int)(long)(await Scalar(c, null,
+                $"SELECT count(*) FROM {from} WHERE {where} AND (o.rating > $2 OR (o.rating = $2 AND o.created_at < (SELECT created_at FROM players WHERE id = $1)))", ct, p.Id, dto.myRating))!;
+        }
+        dto.players = (int)(long)(await Scalar(c, null, $"SELECT count(*) FROM {from} WHERE {where}", ct, p.Id))!;
+        if (!other)
+        {
+            object wr = await Scalar(c, null, "SELECT week_rating FROM progress WHERE player_id = $1 AND week = $2", ct, p.Id, Week(Now));
+            dto.weekDelta = wr == null ? 0 : p.Rating - (int)wr;
+        }
         return (dto, null);
     }
 
@@ -482,7 +520,7 @@ public sealed class Progress
     {
         var (weekend, open, left) = _rules.GrandPrixWindow(Now);
         int best = _rules.Tournaments.grandPrix.countBest;
-        var dto = new GpDto { open = open, secondsLeft = left, countBest = best, finalSize = _rules.Tournaments.grandPrix.finalSize };
+        var dto = new GpDto { open = open, secondsLeft = left, countBest = best, finalSize = _rules.Tournaments.grandPrix.finalSize, game = Games.Name(_rules.GrandPrixGame(weekend)) };
         string standings = Standings();
         await using (var cmd = new NpgsqlCommand($"SELECT points, played, place, total FROM ({standings}) s WHERE player_id = $3", c, tx))
         {
@@ -655,6 +693,79 @@ public sealed class Progress
         }
         if (chalk > 0 && await Wallet.Post(c, tx, playerId, "chalk", chalk, reason, key + ":chalk", false, ct) != null) into.chalk += chalk;
         if (rw.gold > 0 && await Wallet.Post(c, tx, playerId, "gold", rw.gold, reason, key + ":gold", false, ct) != null) into.gold += rw.gold;
+    }
+
+    // ---------------------------------------------------------------- season end
+
+    public sealed record SeasonPrize(string PlayerId, string League, string LeagueName, int Rating, ReportDto Report);
+
+    /// <summary>
+    /// Closes a finished season once (seasons_closed): every player with at least seasonEnd.minMatches ranked 8-ball
+    /// matches in it gets their league's reward and a trophy, then every rating (8-ball and the other games) is
+    /// softly reset. Returns null when the season was closed before (or is not over), else who got what.
+    /// </summary>
+    public async Task<List<SeasonPrize>> CloseSeason(int season, CancellationToken ct = default)
+    {
+        var paid = new List<SeasonPrize>();
+        if (season < 1 || Now < _rules.SeasonStart(season + 1)) return null;
+        await using var c = await _db.Open(ct);
+        await using var tx = await c.BeginTransactionAsync(ct);
+        if (await Scalar(c, tx, "INSERT INTO seasons_closed (season) VALUES ($1) ON CONFLICT DO NOTHING RETURNING season", ct, season) == null)
+        {
+            await tx.RollbackAsync(ct);
+            return null;
+        }
+        var qualified = new List<(string id, int rating, int matches)>();
+        await using (var cmd = new NpgsqlCommand("""
+            SELECT s.player_id, pl.rating, count(*)::int FROM match_stats s
+            JOIN players pl ON pl.id = s.player_id LEFT JOIN matches m ON m.id = s.match_id
+            WHERE s.kind = 'ranked' AND coalesce(m.game, '8ball') = '8ball' AND s.at >= $1 AND s.at < $2
+            GROUP BY s.player_id, pl.rating HAVING count(*) >= $3
+            """, c, tx))
+        {
+            cmd.Parameters.AddWithValue(_rules.SeasonStart(season).UtcDateTime); cmd.Parameters.AddWithValue(_rules.SeasonStart(season + 1).UtcDateTime);
+            cmd.Parameters.AddWithValue(Math.Max(1, _rules.SeasonEnd.minMatches));
+            await using var rd = await cmd.ExecuteReaderAsync(ct);
+            while (await rd.ReadAsync(ct)) qualified.Add((rd.GetString(0), rd.GetInt32(1), rd.GetInt32(2)));
+        }
+        int leagueCount = _econ.Leagues.Count;
+        foreach (var (id, rating, matches) in qualified)
+        {
+            League league = _econ.LeagueOf(rating);
+            string leagueId = league?.id ?? "bronze", leagueName = league?.name ?? "";
+            string label = "Mövsüm " + season + " · " + leagueName;
+            var report = new ReportDto { kind = "season", label = label, won = true, place = season };
+            if (_rules.SeasonEnd.rewards.TryGetValue(leagueId, out Reward rw))
+            {
+                await Pay(c, tx, id, rw, "season", "season:" + season + ":" + id, report, ct);
+                if (rw.item != null) report.tier = rw.item;   // the item it gave (the Grandmaster nameplate)
+            }
+            int index = 0;
+            for (int i = 0; i < leagueCount; i++) if (_econ.Leagues[i].id == leagueId) index = i;
+            await AddTrophy(c, tx, id, "season", leagueCount - index, label, ct);   // place 1 = the top league
+            await using (var ins = new NpgsqlCommand("INSERT INTO season_results (season, player_id, league, rating, matches) VALUES ($1, $2, $3, $4, $5)", c, tx))
+            {
+                ins.Parameters.AddWithValue(season); ins.Parameters.AddWithValue(id); ins.Parameters.AddWithValue(leagueId);
+                ins.Parameters.AddWithValue(rating); ins.Parameters.AddWithValue(matches);
+                await ins.ExecuteNonQueryAsync(ct);
+            }
+            paid.Add(new SeasonPrize(id, leagueId, leagueName, rating, report));
+        }
+        // the soft reset, every game
+        double f = _rules.SeasonEnd.softReset;
+        foreach (string table in new[] { "players", "game_ratings" })
+        {
+            await using var up = new NpgsqlCommand($"UPDATE {table} SET rating = 1000 + round((rating - 1000) * $1::float8)::int WHERE rating <> 1000", c, tx);
+            up.Parameters.AddWithValue(f);
+            await up.ExecuteNonQueryAsync(ct);
+        }
+        await using (var mark = new NpgsqlCommand("UPDATE seasons_closed SET players = $2 WHERE season = $1", c, tx))
+        {
+            mark.Parameters.AddWithValue(season); mark.Parameters.AddWithValue(paid.Count);
+            await mark.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return paid;
     }
 
     private static async Task AddTrophy(NpgsqlConnection c, NpgsqlTransaction tx, string playerId, string kind, int place, string label, CancellationToken ct)

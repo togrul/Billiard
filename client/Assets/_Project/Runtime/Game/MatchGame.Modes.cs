@@ -141,6 +141,9 @@ namespace Kiy
             _pickRule = Kit.Text("", 13f, Tokens.Ivory2, Kit.Inter(500));
             Kit.Abs(_pickRule, Tokens.SpaceScreenX + 2f, RuleTop, 350, 18);
             box.Add(_pickRule);
+            // the rule line opens the game's rules (8-ball: its tutorial)
+            _pickRule.pickingMode = PickingMode.Position;
+            Kit.Tap(_pickRule, () => { if (_pick == GameMode.EightBall) StartTutorial(); else ShowRules(_pick); });
             return box;
         }
 
@@ -169,10 +172,11 @@ namespace Kiy
             }
             if (_pickRule != null)
             {
-                _pickRule.text = Loc.T(RuleLine(_pick));
+                _pickRule.text = Loc.T(RuleLine(_pick)) + "  ›";   // tap: the rules
                 if (animate) Tween.FadeIn(_pickRule, Tokens.MotionBase, 0f, 4f);
             }
-            if (_rankedSub != null) _rankedSub.text = Loc.F("{0} · liqa xalı", Loc.T(GameTitle(_pick)));
+            // each game has its own rating: show the one this duel plays for
+            if (_rankedSub != null) _rankedSub.text = Loc.F("{0} · reytinq {1}", Loc.T(GameTitle(_pick)), Me.RatingFor(_pick));
         }
 
         // ---------------------------------------------------------------- the small tables

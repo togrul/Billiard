@@ -302,7 +302,85 @@ public sealed class Db
         """
         ALTER TABLE matches ADD COLUMN game text NOT NULL DEFAULT '8ball';
         """,
+        // 12: crash reports from the phones (exceptions, and sessions that ended without a clean exit), grouped by fingerprint
+        """
+        CREATE TABLE crashes (
+            id          bigserial PRIMARY KEY,
+            player_id   text,
+            fingerprint text NOT NULL,
+            kind        text NOT NULL,
+            message     text NOT NULL DEFAULT '',
+            stack       text NOT NULL DEFAULT '',
+            version     text NOT NULL DEFAULT '',
+            platform    text NOT NULL DEFAULT '',
+            device      text NOT NULL DEFAULT '',
+            screen      text NOT NULL DEFAULT '',
+            at          timestamptz NOT NULL DEFAULT now()
+        );
+        CREATE INDEX crashes_fingerprint ON crashes (fingerprint, at DESC);
+        CREATE INDEX crashes_at ON crashes (at DESC);
+        """,
+        // 13: a rating per game type besides 8-ball (players.rating stays the 8-ball one: leagues, cups, the season)
+        """
+        CREATE TABLE game_ratings (
+            player_id  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            game       text NOT NULL,
+            rating     int NOT NULL DEFAULT 1000,
+            wins       int NOT NULL DEFAULT 0,
+            losses     int NOT NULL DEFAULT 0,
+            max_rating int NOT NULL DEFAULT 1000,
+            PRIMARY KEY (player_id, game)
+        );
+        CREATE INDEX game_ratings_board ON game_ratings (game, rating DESC);
+        """,
+        // 14: season end (each season closed once, what every qualified player got) and cue mastery (wins per cue)
+        """
+        CREATE TABLE seasons_closed (
+            season    int PRIMARY KEY,
+            players   int NOT NULL DEFAULT 0,
+            closed_at timestamptz NOT NULL DEFAULT now()
+        );
+        CREATE TABLE season_results (
+            season    int NOT NULL,
+            player_id text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            league    text NOT NULL,
+            rating    int NOT NULL,
+            matches   int NOT NULL,
+            PRIMARY KEY (season, player_id)
+        );
+        CREATE TABLE cue_mastery (
+            player_id text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            item_id   text NOT NULL,
+            wins      int NOT NULL DEFAULT 0,
+            PRIMARY KEY (player_id, item_id)
+        );
+        CREATE INDEX match_stats_season ON match_stats (kind, at);
+        """,
+        // 15: shared strokes (a link to one stroke of a match), who watched them, and the admin's pick for the shot of the week
+        """
+        CREATE TABLE shares (
+            id         text PRIMARY KEY,
+            match_id   text NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+            player_id  text NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            stroke     int NOT NULL,
+            potted     int NOT NULL,
+            game       text NOT NULL,
+            views      int NOT NULL DEFAULT 0,
+            featured   boolean NOT NULL DEFAULT false,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            UNIQUE (match_id, player_id)
+        );
+        CREATE INDEX shares_week ON shares (created_at DESC, views DESC);
+        CREATE TABLE share_views (
+            share_id  text NOT NULL REFERENCES shares(id) ON DELETE CASCADE,
+            player_id text NOT NULL,
+            PRIMARY KEY (share_id, player_id)
+        );
+        """,
     };
+
+    /// <summary>The schema version once every migration has run.</summary>
+    public static int LatestVersion => Migrations.Length;
 
     /// <param name="upTo">tests: stop after this version (null = all)</param>
     public async Task Migrate(CancellationToken ct = default, int? upTo = null)

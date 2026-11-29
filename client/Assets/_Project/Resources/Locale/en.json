@@ -3963,6 +3963,190 @@
   {
    "k": "{0} · liqa xalı",
    "v": "{0} · league points"
+  },
+  {
+   "k": "{0} · reytinq {1}",
+   "v": "{0} · rating {1}"
+  },
+  {
+   "k": "Oyunun",
+   "v": "Rules of"
+  },
+  {
+   "k": "qaydaları",
+   "v": "the game"
+  },
+  {
+   "k": "Başa düşdüm",
+   "v": "Got it"
+  },
+  {
+   "k": "Ən kiçik nömrəyə dəy",
+   "v": "Hit the lowest number"
+  },
+  {
+   "k": "Hər zərbədə ağ top əvvəlcə stoldakı ən kiçik nömrəli topa dəyməlidir. Sonra istənilən top düşə bilər.",
+   "v": "On every shot the cue ball must first touch the lowest-numbered ball on the table. After that, any ball may drop."
+  },
+  {
+   "k": "9-u salan qalib gəlir",
+   "v": "Pot the 9 to win"
+  },
+  {
+   "k": "9 nömrəli top qaydaya uyğun zərbədə düşsə, oyun bitir: kombinasiya ilə də, qırışda da.",
+   "v": "If the 9 drops on a legal shot, the game is over: on a combination and on the break too."
+  },
+  {
+   "k": "Faul: top əldə",
+   "v": "Foul: ball in hand"
+  },
+  {
+   "k": "Ağ top düşsə, yanlış topa dəysə və ya heç bir top borta çatmasa, rəqib ağ topu istədiyi yerə qoyur.",
+   "v": "If the cue ball drops, hits the wrong ball first or no ball reaches a cushion, your opponent places the cue ball anywhere."
+  },
+  {
+   "k": "İstənilən daşla vur",
+   "v": "Strike with any ball"
+  },
+  {
+   "k": "Qırışdan sonra stoldakı istənilən daşı vurucu seçə bilərsən: daşa toxun, sonra nişan al.",
+   "v": "After the break you may choose any ball on the table to strike with: tap the ball, then aim."
+  },
+  {
+   "k": "Hər düşən daş bir xaldır",
+   "v": "Every ball potted is a point"
+  },
+  {
+   "k": "Qaydaya uyğun zərbədə düşən hər daş (vurduğun daş da) bir xaldır. 8 xala çatan qalib gəlir.",
+   "v": "Every ball that drops on a legal shot (the one you struck too) is a point. First to 8 points wins."
+  },
+  {
+   "k": "Dar luzalar, faulda cərimə",
+   "v": "Tight pockets, a point for a foul"
+  },
+  {
+   "k": "Luzalar daşdan azca genişdir. Heç bir daşa dəyməsən və ya heç nə borta çatmasa, 1 xal itirirsən.",
+   "v": "The pockets are only a little wider than a ball. Miss every ball or reach no cushion and you lose a point."
+  },
+  {
+   "k": "Qırmızı, sonra rəngli",
+   "v": "A red, then a colour"
+  },
+  {
+   "k": "Əvvəlcə qırmızı sal (1 xal), sonra istədiyin rəngli (2–7 xal). Rəngli yerinə qayıdır, yenə qırmızı vurursan.",
+   "v": "Pot a red first (1 point), then any colour (2–7 points). The colour goes back on its spot and you are on a red again."
+  },
+  {
+   "k": "Qırmızılar bitəndə",
+   "v": "When the reds are gone"
+  },
+  {
+   "k": "Rənglilər ardıcıl düşür: sarı, yaşıl, qəhvəyi, göy, çəhrayı, qara. Ən çox xal toplayan freymi udur.",
+   "v": "The colours go down in order: yellow, green, brown, blue, pink, black. Most points wins the frame."
+  },
+  {
+   "k": "Faul rəqibə xal verir",
+   "v": "A foul gives points away"
+  },
+  {
+   "k": "Səhv topa dəymək və ya ağ topun düşməsi rəqibə ən azı 4 xal verir. Qırışda ağ top D-dən vurulur.",
+   "v": "Hitting the wrong ball or potting the cue ball gives your opponent at least 4 points. The break is played from the D."
+  },
+  {
+   "k": "Bu zərbəni açmaq olmadı",
+   "v": "Could not open this shot"
+  },
+  {
+   "k": "Paylaşılan zərbə · çıxmaq üçün hesaba toxun",
+   "v": "Shared shot · tap the score to leave"
+  },
+  {
+   "k": "Link kopyalandı: göndər, dostun oyunda baxsın",
+   "v": "Link copied: send it and your friend can watch in the game"
+  },
+  {
+   "k": "Paylaş",
+   "v": "Share"
+  },
+  {
+   "k": "Bir az yavaş: çox sürətli toxunursan",
+   "v": "Easy: you are tapping too fast"
+  },
+  {
+   "k": "Bu matçda top salmadın: paylaşmağa zərbə yoxdur",
+   "v": "You potted nothing this match: no shot to share"
+  },
+  {
+   "k": "Bu zərbə artıq yoxdur",
+   "v": "This shot is no longer there"
+  },
+  {
+   "k": "Əvvəl 8 üçün luzanı seç",
+   "v": "Call a pocket for the 8 first"
+  },
+  {
+   "k": "Faul: zəif qırış · 4 top borta çatmadı",
+   "v": "Foul: weak break · fewer than 4 balls reached a cushion"
+  },
+  {
+   "k": "8 nömrəli top seçilməyən luzaya düşdü",
+   "v": "The 8 dropped in a pocket that was not called"
+  },
+  {
+   "k": "Mövsüm bitdi!",
+   "v": "Season over!"
+  },
+  {
+   "k": "Mövsüm ustası lövhəsi",
+   "v": "Season Master nameplate"
+  },
+  {
+   "k": "Kiy ustalığı: səviyyə {0}",
+   "v": "Cue mastery: level {0}"
+  },
+  {
+   "k": "USTALIQ",
+   "v": "MASTERY"
+  },
+  {
+   "k": "Səviyyə {0} · {1}/{2} qələbə",
+   "v": "Level {0} · {1}/{2} wins"
+  },
+  {
+   "k": "Səviyyə {0} · ən yüksək",
+   "v": "Level {0} · the highest"
+  },
+  {
+   "k": "Həftənin zərbəsi",
+   "v": "Shot of the week"
+  },
+  {
+   "k": "{0} top bir zərbədə",
+   "v": "{0} balls in one shot"
+  },
+  {
+   "k": "{0} baxış",
+   "v": "{0} views"
+  },
+  {
+   "k": "Qırış · ağ topu sürüşdür",
+   "v": "Break · slide the cue ball"
+  },
+  {
+   "k": "8 · luzaya toxun, seç",
+   "v": "8 · tap a pocket to call"
+  },
+  {
+   "k": "{0} · ən yaxşı {1} oyunun xalı sayılır.",
+   "v": "{0} · your best {1} games count."
+  },
+  {
+   "k": "İlk {0} nəfər canlı finala çıxır.",
+   "v": "The top {0} play a live final."
+  },
+  {
+   "k": "{0} nəfər · pley-off",
+   "v": "{0} players · knockout"
   }
  ]
 }

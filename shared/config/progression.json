@@ -748,6 +748,8 @@
     "dailyCup": {
       "_comment": "Günün kuboku: one scheduled single-elimination cup a day at hour:minute Baku time, free to enter. Players register (daily_join) until the start; those online at the start take the seats, empty seats are practice opponents. Prizes by place; each entry covers the places down to the next one (3-4, 5-8, 9-16, 17-32, 33-64).",
       "size": 64,
+      "_games": "the game of the daily cup by weekday, Monday first (8ball, 9ball, pyramid, snooker)",
+      "games": ["8ball", "9ball", "8ball", "pyramid", "8ball", "snooker", "9ball"],
       "hour": 20,
       "minute": 0,
       "prizes": [
@@ -785,6 +787,8 @@
     "grandPrix": {
       "_comment": "Weekend Grand Prix qualifier: from Friday 00:00 to Sunday 20:00 Baku time every ranked, practice and cup match scores points; the best 'countBest' of a player's matches count. When it closes, places are paid once. The best 'finalSize' of the qualifier then play a live knock-out final 'finalDelayMinutes' after it closes; their place in the final decides their prize (a qualifier who is not online at the start takes the last final place).",
       "countBest": 10,
+      "_games": "the weekend's game, in turn by ISO week number: only matches of it score, and the final is played in it",
+      "games": ["8ball", "9ball", "snooker", "pyramid"],
       "win": 100,
       "loss": 20,
       "perPot": 5,
@@ -831,5 +835,24 @@
     "maxMult": 2.0,
     "firstDay": "2026-04-28",
     "_comment": "Günün zərbəsi: 3 cəhd; həll edən Təbaşir alır, ardıcıl günlərə görə çarpan (1 + addım × seriya, ən çox maxMult). Nömrə firstDay-dən sayılır."
+  },
+  "seasonEnd": {
+    "_comment": "Season end (monthly, Baku time): who played at least minMatches ranked 8-ball matches in the season gets the reward of the league their 8-ball rating is in, and a trophy. Then every rating (all games) moves softReset of the way back to 1000. The Grandmaster nameplate is never sold.",
+    "minMatches": 5,
+    "softReset": 0.5,
+    "rewards": {
+      "bronze": { "chalk": 150 },
+      "silver": { "chalk": 250 },
+      "gold": { "chalk": 400, "gold": 10 },
+      "platinum": { "chalk": 600, "gold": 25 },
+      "diamond": { "chalk": 900, "gold": 50 },
+      "master": { "chalk": 1300, "gold": 100 },
+      "grandmaster": { "chalk": 2000, "gold": 200, "item": "name_mevsum_ustasi" }
+    }
+  },
+  "cueMastery": {
+    "_comment": "Wins (not friend games) with a cue equipped raise that cue's mastery: levels[i] wins reach level i+1, which pays chalk[i] once. The level shows as gold engraving rings on the cue's butt (glowing from level 4), to both players.",
+    "levels": [10, 30, 75, 150, 300],
+    "chalk": [100, 200, 400, 700, 1200]
   }
 }

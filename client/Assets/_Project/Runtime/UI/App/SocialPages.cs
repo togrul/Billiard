@@ -75,7 +75,7 @@ namespace Kiy
                     if (c.Length == 0) { _ui.Toast(Loc.T("Şəhəri seç və ya yaz")); return; }
                     _send(new Msg { t = "set_place", country = country, city = c });
                     _send(new Msg { t = "progress" });
-                    if (Prog.BoardScope == "country" || Prog.BoardScope == "city") _send(new Msg { t = "leaderboard", code = Prog.BoardScope });
+                    if (Prog.BoardScope == "country" || Prog.BoardScope == "city") _send(new Msg { t = "leaderboard", code = Prog.BoardScope, game = Prog.BoardGame });
                     _ui.Pop();
                 });
                 save.style.marginTop = 22;

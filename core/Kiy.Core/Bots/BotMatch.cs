@@ -18,7 +18,7 @@ namespace Kiy.Core
                 var sim = new ShotSim(table, p, balls);
                 sim.Strike(d.Shot);
                 sim.RunToRest();
-                rules.Resolve(table, p, balls, sim.Events, d.Shot.Ball);
+                rules.Resolve(table, p, balls, sim.Events, d.Shot);
                 if (rules.LastFoul != Foul.None) fouls++;
                 shots++;
             }

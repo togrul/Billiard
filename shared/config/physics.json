@@ -10,7 +10,7 @@
     "ballFriction": 50000,
     "cushionRestitution": 880000,
     "cushionFriction": 180000,
-    "maxCueSpeed": 9000000,
+    "maxCueSpeed": 10500000,
     "maxTipOffset": 450000,
     "stepsPerSecond": 500
   },

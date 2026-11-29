@@ -29,6 +29,8 @@ GAME_PLAN.md §5 M7. Kodda hazır olanlar və **sənin** etməli olduğun addım
 3. `docker compose -f infra/docker-compose.yml up -d --build` → Caddy `https://<domen>` üçün sertifikatı özü alır; telefon `wss://<domen>/ws`-ə qoşulur. Miqrasiyalar server açılanda özü işləyir.
 4. Apple bildirişləri (geri qaytarma): App Store Connect → App → App Store Server Notifications V2 → `https://<domen>/store/apple/notifications`.
 5. Yoxla: `curl https://<domen>/health`.
+6. Ehtiyat nüsxə: `backup` xidməti 6 saatdan bir `pg_dump` edir (`backups` volume, 14 gün + 12 həftə). Kənar nüsxə üçün (tövsiyə): Hetzner Storage Box və ya başqa SSH hədəfi, `KIY_BACKUP_RSYNC` + açar `infra/secrets/backup-ssh/id_ed25519`. Bərpa: `docker compose -f infra/docker-compose.yml stop server`, sonra `docker compose -f infra/docker-compose.yml run --rm backup /backup/restore.sh /backups/<fayl>.dump`. Ayda bir dəfə bərpanı sınaq bazasında yoxlayın.
+7. Şəkillər (`content` volume): admin paneldə "Məzmun" səhifəsindən yüklənir, telefonlar növbəti açılışda alır. Çökmələr: admin "Sistem → Çökmələr".
 
 ## 4. Admin panel (`admin/`)
 `admin/README.md`: `KIY_API_URL=https://<domen>`, `KIY_API_TOKEN=<KIY_ADMIN_TOKEN>`. Panel öz kompüterində işləyir (`make admin`) və yalnız serverin Admin API-si ilə danışır (`docs/ADMIN_API.md`): göstəricilər, matçlar və təkrar (stolda zərbə-zərbə), canlı otaqlar, oyunçular (valyuta/əşya vermə, ad, reytinq, ban, çıxarma), anti-çit, kataloq və qiymətlər, tədbir pəncərələri, konfiq redaktoru (tarixçə ilə), reytinq/Qran-pri/mövsüm, klublar, push seqmentləri, audit jurnalı. Serverdə `/admin/*` yolunu Caddy-də yalnız öz IP-nə açmaq tövsiyə olunur.

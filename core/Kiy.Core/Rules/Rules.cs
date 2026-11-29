@@ -82,6 +82,19 @@ namespace Kiy.Core
         public int Winner = -1;
         public Foul LastFoul;
         public bool LastShotKeptTurn;
+        /// <summary>The pocket called for this stroke (8-ball, on the 8), -1 none. Set by <see cref="Resolve(TableSpec, PhysicsParams, Ball[], IList{SimEvent}, Shot)"/>.</summary>
+        public int Called = -1;
+
+        /// <summary>Must the player to shoot call a pocket (8-ball: shooting at the 8)?</summary>
+        public virtual bool NeedsCall(Ball[] balls) { return false; }
+
+        /// <summary>Applies a finished stroke together with what the shot called (the pocket for the 8).</summary>
+        public void Resolve(TableSpec table, PhysicsParams p, Ball[] balls, IList<SimEvent> events, Shot shot)
+        {
+            Called = shot.Call > 0 ? shot.Call - 1 : -1;
+            try { Resolve(table, p, balls, events, shot.Ball); }
+            finally { Called = -1; }
+        }
 
         /// <summary>May the player to shoot hit this ball first?</summary>
         public abstract bool IsLegalTarget(Ball[] balls, int ball);
@@ -145,6 +158,31 @@ namespace Kiy.Core
 
         protected static FxVec2 HeadSpot(TableSpec table) { return new FxVec2(Fx.Zero, -new Fx(table.HalfLength.Raw / 2)); }
 
+        /// <summary>The head string: the break is played with the cue ball anywhere behind it (towards the head rail).</summary>
+        public static Fx HeadString(TableSpec table) { return -new Fx(table.HalfLength.Raw / 2); }
+
+        /// <summary>Behind the head string ("the kitchen"), on the bed, not touching a ball.</summary>
+        public static bool InKitchen(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
+        {
+            return pos.Y <= HeadString(table) && CanPlaceCue(table, p, balls, pos);
+        }
+
+        /// <summary>Where the bot may break from: the head spot and two spots towards the side rails.</summary>
+        protected static FxVec2[] KitchenSpots(TableSpec table)
+        {
+            Fx y = HeadString(table), x = new Fx(table.HalfWidth.Raw / 2);
+            return new[] { new FxVec2(Fx.Zero, y), new FxVec2(x, y), new FxVec2(-x, y) };
+        }
+
+        /// <summary>How many different object balls touched a cushion during the stroke.</summary>
+        protected static int BallsToRail(IList<SimEvent> events)
+        {
+            var seen = new HashSet<int>();
+            for (int i = 0; i < events.Count; i++)
+                if (events[i].Type == SimEventType.Cushion && events[i].A != Rack.CueBall) seen.Add(events[i].A);
+            return seen.Count;
+        }
+
         protected static bool IsFree(PhysicsParams p, Ball[] balls, FxVec2 pos, int ignore)
         {
             Fx d = p.BallRadius + p.BallRadius + Fx.FromMicro(200);
@@ -156,7 +194,7 @@ namespace Kiy.Core
     }
 
     /// <summary>
-    /// 9-ball: the cue ball must first touch the lowest-numbered ball on the table; any ball potted after a legal hit
+    /// 9-ball: the break is played from behind the head string; the cue ball must first touch the lowest-numbered ball on the table; any ball potted after a legal hit
     /// keeps the turn; the 9 potted on a legal shot (the break and combinations too) wins. A foul gives the
     /// opponent ball in hand anywhere; a 9 potted on a foul comes back to the foot spot.
     /// </summary>
@@ -165,6 +203,15 @@ namespace Kiy.Core
         public const int NineBall = 9;
 
         public override GameMode Mode { get { return GameMode.NineBall; } }
+
+        public NineBallRules() { BallInHand = true; }   // the break: the cue ball anywhere behind the head string
+
+        public override bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
+        {
+            return BreakShot ? InKitchen(table, p, balls, pos) : CanPlaceCue(table, p, balls, pos);
+        }
+
+        public override FxVec2[] HandSpots(TableSpec table, PhysicsParams p) { return BreakShot ? KitchenSpots(table) : null; }
 
         /// <summary>The lowest-numbered object ball still on the table (-1 when none).</summary>
         public static int Lowest(Ball[] balls)

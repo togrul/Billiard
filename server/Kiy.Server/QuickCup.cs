@@ -26,6 +26,7 @@ public sealed class QuickCup
     public int Round;              // 0 while waiting, then 1 (quarter-final), 2 (semi), 3 (final); a 64-seat cup has 6 rounds
     public string GrandPrix;       // the weekend whose live final this is (null otherwise); it runs like the daily cup
     public readonly bool Daily;    // the scheduled daily cup (its own prize table; bot pairs are decided without physics)
+    public GameMode Game;          // every match of the cup is this game
     public bool Started => Round > 0;
     public bool Finished { get; private set; }
 
@@ -103,7 +104,7 @@ public sealed class QuickCup
     {
         return new Msg
         {
-            t = t, code = Id, turn = Round, winner = _size,
+            t = t, code = Id, turn = Round, winner = _size, game = Games.Name(Game),
             items = Entries.Select(e => e.Seat.Name).ToArray(),
             faces = Entries.Select(e => Economy.Face(e.Seat.Player?.Loadout ?? e.Seat.Loadout)).ToArray(),
             serials = Entries.Select(e => e.Out ? e.Place : 0).ToArray(),
@@ -117,15 +118,16 @@ public sealed class QuickCup
     /// </summary>
     public bool BotPairWinsA(Seat a, Seat b)
     {
-        if (!Daily) return BotWins(a, b);
+        // a whole 8-ball game is quick to simulate; the longer games (and the daily cup's many pairs) are drawn
+        if (!Daily && Game == GameMode.EightBall) return BotWins(a, b, Game);
         int wa = 1 + Math.Max(0, a.BotLevel), wb = 1 + Math.Max(0, b.BotLevel);
         return RandomNumberGenerator.GetInt32(wa + wb) < wa;
     }
 
     /// <summary>A whole game between two practice opponents, played out at once.</summary>
-    public static bool BotWins(Seat a, Seat b)
+    public static bool BotWins(Seat a, Seat b, GameMode game = GameMode.EightBall)
     {
-        var (winner, _, _) = BotMatch.Play(Math.Max(0, a.BotLevel), Math.Max(0, b.BotLevel), (ulong)RandomNumberGenerator.GetInt32(int.MaxValue));
+        var (winner, _, _) = BotMatch.Play(Math.Max(0, a.BotLevel), Math.Max(0, b.BotLevel), (ulong)RandomNumberGenerator.GetInt32(int.MaxValue), mode: game);
         return winner == 0;
     }
 }

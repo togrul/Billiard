@@ -32,6 +32,8 @@ public static partial class AdminApi
     {
         string token = app.Configuration["Admin:Token"] ?? "";
         RouteGroupBuilder g = app.MapGroup("/admin");
+        g.RequireRateLimiting(Limits.Admin);
+        Content.MapAdmin(g);
         g.AddEndpointFilter(async (ctx, next) =>
         {
             string auth = ctx.HttpContext.Request.Headers.Authorization.ToString();
@@ -201,9 +203,11 @@ public static partial class AdminApi
             int season = rules.Season(time.GetUtcNow()).season;
             var pass = await Rows($"SELECT season, xp, premium FROM pass WHERE player_id = $1 AND season = {season}");
             var trophies = await Rows("SELECT kind, place, label, created_at AS \"createdAt\" FROM trophies WHERE player_id = $1 ORDER BY created_at DESC");
+            // the other games' ratings (8-ball is player.rating)
+            var games = await Rows("SELECT game, rating, wins, losses, max_rating AS \"maxRating\" FROM game_ratings WHERE player_id = $1 ORDER BY game");
             return Results.Ok(new
             {
-                player = head, balances, items, equipped, matches, purchases, flags, ledger, likes,
+                player = head, balances, items, equipped, matches, purchases, flags, ledger, likes, games,
                 progress = prog.FirstOrDefault(), club = club.FirstOrDefault(), pass = pass.FirstOrDefault(), trophies, online = lobby.SessionOf(id) != null,
             });
         });
@@ -307,6 +311,80 @@ public static partial class AdminApi
             return Results.Ok(new { events = list });
         });
 
+        // shared strokes (most watched first) and the pick for the shot of the week
+        g.MapGet("/shares", async (Db db, int? days) =>
+        {
+            await using var c = await db.Open();
+            await using var cmd = new NpgsqlCommand("""
+                SELECT s.id, s.match_id, s.player_id, pl.name, s.game, s.potted, s.views, s.featured, s.created_at
+                FROM shares s JOIN players pl ON pl.id = s.player_id
+                WHERE s.created_at > now() - make_interval(days => $1) ORDER BY s.featured DESC, s.views DESC, s.created_at DESC LIMIT 200
+                """, c);
+            cmd.Parameters.AddWithValue(Math.Clamp(days ?? 7, 1, 90));
+            var list = new List<object>();
+            await using var r = await cmd.ExecuteReaderAsync();
+            while (await r.ReadAsync())
+                list.Add(new
+                {
+                    id = r.GetString(0), matchId = r.GetString(1), playerId = r.GetString(2), name = r.GetString(3), game = r.GetString(4),
+                    potted = r.GetInt32(5), views = r.GetInt32(6), featured = r.GetBoolean(7), createdAt = r.GetDateTime(8),
+                });
+            return Results.Ok(new { shares = list });
+        });
+
+        g.MapPost("/shares/{id}/feature", async (Db db, string id, FeatureBody body) =>
+        {
+            await using var c = await db.Open();
+            await using var tx = await c.BeginTransactionAsync();
+            // one pick at a time
+            if (body?.featured != false)
+                await using (var clear = new NpgsqlCommand("UPDATE shares SET featured = false WHERE featured", c, tx)) await clear.ExecuteNonQueryAsync();
+            await using var up = new NpgsqlCommand("UPDATE shares SET featured = $2 WHERE id = $1", c, tx);
+            up.Parameters.AddWithValue(id ?? ""); up.Parameters.AddWithValue(body?.featured != false);
+            int n = await up.ExecuteNonQueryAsync();
+            await tx.CommitAsync();
+            return n == 0 ? Results.NotFound() : Results.Ok(new { ok = true });
+        });
+
+        // crash reports grouped by fingerprint (most frequent first), and the latest samples of one group
+        g.MapGet("/crashes", async (Db db, int? days) =>
+        {
+            await using var c = await db.Open();
+            await using var cmd = new NpgsqlCommand("""
+                SELECT fingerprint, min(kind), (array_agg(message ORDER BY at DESC))[1], count(*), count(DISTINCT player_id), max(at), min(at),
+                       string_agg(DISTINCT version, ', '), string_agg(DISTINCT platform, ', ')
+                FROM crashes WHERE at > now() - make_interval(days => $1)
+                GROUP BY fingerprint ORDER BY count(*) DESC LIMIT 200
+                """, c);
+            cmd.Parameters.AddWithValue(Math.Clamp(days ?? 7, 1, 90));
+            var list = new List<object>();
+            await using var r = await cmd.ExecuteReaderAsync();
+            while (await r.ReadAsync())
+                list.Add(new
+                {
+                    fingerprint = r.GetString(0), kind = r.GetString(1), message = r.GetString(2), count = r.GetInt64(3), players = r.GetInt64(4),
+                    lastSeen = r.GetDateTime(5), firstSeen = r.GetDateTime(6), versions = r.GetString(7), platforms = r.GetString(8),
+                });
+            return Results.Ok(new { crashes = list });
+        });
+
+        g.MapGet("/crashes/{fingerprint}", async (Db db, string fingerprint) =>
+        {
+            await using var c = await db.Open();
+            await using var cmd = new NpgsqlCommand(
+                "SELECT kind, message, stack, version, platform, device, screen, at, player_id FROM crashes WHERE fingerprint = $1 ORDER BY at DESC LIMIT 20", c);
+            cmd.Parameters.AddWithValue(fingerprint ?? "");
+            var list = new List<object>();
+            await using var r = await cmd.ExecuteReaderAsync();
+            while (await r.ReadAsync())
+                list.Add(new
+                {
+                    kind = r.GetString(0), message = r.GetString(1), stack = r.GetString(2), version = r.GetString(3), platform = r.GetString(4),
+                    device = r.GetString(5), screen = r.GetString(6), at = r.GetDateTime(7), playerId = r.IsDBNull(8) ? null : r.GetString(8),
+                });
+            return list.Count == 0 ? Results.NotFound() : Results.Ok(new { fingerprint, samples = list });
+        });
+
         g.MapPost("/push", async (Db db, Push push, PushRequest body) =>
         {
             if (body == null || string.IsNullOrWhiteSpace(body.title) || string.IsNullOrWhiteSpace(body.body)) return Results.BadRequest(new { error = "title and body" });
@@ -317,3 +395,5 @@ public static partial class AdminApi
         });
     }
 }
+
+public sealed class FeatureBody { public bool? featured { get; set; } }

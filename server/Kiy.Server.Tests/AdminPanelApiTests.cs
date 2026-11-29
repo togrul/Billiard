@@ -26,7 +26,7 @@ public class AdminPanelApiTests
             sim.Strike(d.Shot);
             sim.RunToRest();
             rep.AddShot(rules.Turn, d.Shot, d.PlaceCue, d.CuePos, sim.Hash());
-            rules.Resolve(table, p, balls, sim.Events);
+            rules.Resolve(table, p, balls, sim.Events, d.Shot);
         }
         return rep.Write();
     }
@@ -66,7 +66,7 @@ public class AdminPanelApiTests
         Assert.Equal(replay.Split('\n').Count(l => l.StartsWith("s ")), row.GetProperty("shots").GetInt32());
 
         using JsonDocument detail = await Json(admin, "/admin/matches/m1");
-        Assert.StartsWith(Replay.Header, detail.RootElement.GetProperty("replayText").GetString());
+        Assert.StartsWith(Replay.Header3, detail.RootElement.GetProperty("replayText").GetString());
 
         using JsonDocument rp = await Json(admin, "/admin/matches/m1/replay");
         JsonElement root = rp.RootElement;
@@ -326,7 +326,7 @@ public class AdminPanelApiTests
 
         using (JsonDocument sys = await Json(admin, "/admin/system"))
         {
-            Assert.Equal(11, sys.RootElement.GetProperty("schemaVersion").GetInt32());
+            Assert.Equal(Kiy.Server.Data.Db.LatestVersion, sys.RootElement.GetProperty("schemaVersion").GetInt32());
             Assert.Equal(2, sys.RootElement.GetProperty("online").GetInt32());
             Assert.True(sys.RootElement.GetProperty("store").GetProperty("fake").GetBoolean());
         }

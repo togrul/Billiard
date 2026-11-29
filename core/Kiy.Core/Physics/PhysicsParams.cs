@@ -25,7 +25,7 @@ namespace Kiy.Core
         public int StepsPerSecond;
 
         /// <summary>
-        /// American pool, 57.15 mm balls. The values are the "pool" block of shared/config/physics.json,
+        /// American pool, 57.15 mm balls; full power is a strong amateur break (10.5 m/s, about 23 mph). The values are the "pool" block of shared/config/physics.json,
         /// compiled in so the phone and the server cannot load different files; a test checks they agree.
         /// </summary>
         public static PhysicsParams Pool()
@@ -41,7 +41,7 @@ namespace Kiy.Core
                 BallFriction = Fx.FromMicro(50000),
                 CushionRestitution = Fx.FromMicro(880000),
                 CushionFriction = Fx.FromMicro(180000),
-                MaxCueSpeed = Fx.FromMicro(9000000),
+                MaxCueSpeed = Fx.FromMicro(10500000),
                 MaxTipOffset = Fx.FromMicro(450000),
                 Dt = Fx.FromRatio(1, 500),
                 StepsPerSecond = 500,

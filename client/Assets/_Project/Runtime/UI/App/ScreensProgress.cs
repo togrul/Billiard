@@ -223,6 +223,9 @@ namespace Kiy
                 Once(chip, "wired", () => Kit.Tap(chip, () => PickScope(scope)));
             }
 
+            GameTabs(v);
+            League(v);   // the card and your row follow the chosen game's rating
+
             Leaderboard b = Prog.Board;
             LeaderRow[] top = b != null ? b.top : new LeaderRow[0];
             // podium: 2nd left, 1st middle, 3rd right
@@ -233,6 +236,7 @@ namespace Kiy
             Row(v, top, 4, "Aysel", "Almaz", "2 096", "A", 89);
             // the player's own row at the bottom wears their picture and frame too
             DesignedFace(v, "T", Me.Name);
+            if (b == null) v.SetText("148", "—");   // the table is on its way (another game was just picked)
             if (b != null)
             {
                 v.SetText("148", Num(b.myRank));
@@ -293,8 +297,60 @@ namespace Kiy
             if (scope == "club" && Prog.BoardScope == "club") { SocialPages.Club(); return; }
             if ((scope == "country" || scope == "city") && Prog.BoardScope == scope) { SocialPages.Place(); return; }
             Prog.BoardScope = scope;
-            _send(new Msg { t = "leaderboard", code = scope });
+            _send(new Msg { t = "leaderboard", code = scope, game = Prog.BoardGame });
             Prog.SetBoard(Prog.Board);
+        }
+
+        static readonly string[] BoardGames = { "8ball", "9ball", "pyramid", "snooker" };
+        static readonly string[] BoardGameNames = { "8-top", "9-top", "Piramida", "Snuker" };
+
+        /// <summary>
+        /// Under the scope chips: which game's table this is. Each game has its own rating, so a snooker player is ranked
+        /// with snooker players; the league card above follows the chosen game's rating too.
+        /// </summary>
+        static void GameTabs(DesignView v)
+        {
+            VisualElement row = v.Root.Q("game-tabs");
+            if (row == null)
+            {
+                // spread to the sides: the middle stays clear for the leader's crown just below
+                row = Kit.Abs(new VisualElement { name = "game-tabs" }, 34, 344, 322, 19);
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.justifyContent = Justify.SpaceBetween;
+                v.Root.Add(row);
+                for (int i = 0; i < BoardGames.Length; i++)
+                {
+                    string game = BoardGames[i];
+                    var tab = new VisualElement { name = "tab-" + game };
+                    tab.style.height = 19;
+                    tab.style.justifyContent = Justify.Center;
+                    Label l = Kit.Text(Loc.T(BoardGameNames[i]), 11.5f, Tokens.TextMuted2, Kit.Inter(600), TextAnchor.MiddleCenter);
+                    l.name = "label";
+                    tab.Add(l);
+                    var line = new VisualElement { name = "line" };
+                    line.style.height = 2; line.style.marginTop = 1;
+                    Kit.Radius(line, 1);
+                    tab.Add(line);
+                    row.Add(tab);
+                    Kit.Tap(tab, () => PickGame(game));
+                }
+            }
+            for (int i = 0; i < BoardGames.Length; i++)
+            {
+                VisualElement tab = row.Q("tab-" + BoardGames[i]);
+                bool on = BoardGames[i] == Prog.BoardGame;
+                tab.Q<Label>("label").style.color = on ? Tokens.GoldHi : Tokens.TextMuted2;
+                tab.Q("line").style.backgroundColor = on ? Tokens.Gold : Color.clear;
+            }
+        }
+
+        static void PickGame(string game)
+        {
+            if (Prog.BoardGame == game) return;
+            Prog.BoardGame = game;
+            Prog.Board = null;   // the other game's rows must not show under this one
+            _send(new Msg { t = "leaderboard", code = Prog.BoardScope, game = game });
+            Prog.SetBoard(null);
         }
 
         static void Podium(DesignView v, LeaderRow[] top, int i, string sampleName, string sampleRating, string sampleInitial, int avId)
@@ -303,6 +359,8 @@ namespace Kiy
             foreach (string sample in new[] { sampleName, sampleRating }) { Label l = v.Text(sample); if (l != null) l.parent.style.visibility = has ? Visibility.Visible : Visibility.Hidden; }
             VisualElement av = v.Node(avId);
             if (av != null) av.style.visibility = has ? Visibility.Visible : Visibility.Hidden;
+            Label init = v.Text(sampleInitial);
+            if (init != null) init.style.visibility = has ? Visibility.Visible : Visibility.Hidden;   // an empty table shows no sample letters
             if (!has) return;
             v.SetText(sampleName, top[i].name);
             v.SetText(sampleRating, Num(top[i].rating));
@@ -344,6 +402,9 @@ namespace Kiy
             // a finalist counts down to the live final; everyone else to the end (or the start) of the qualifier
             bool finalist = gp.finalIn >= 0;
             v.SetText("SEÇMƏ GEDİR", (finalist ? Loc.F("Finala çıxdın · ilk {0}", gp.finalSize) : gp.open ? Loc.T("Seçmə gedir") : Loc.T("Seçmə bağlıdır")).ToLocaleUpper());
+            // the weekend plays one game in turn: it leads the description
+            v.SetText("Ən yaxşı 10 oyunun xalı sayılır. İlk 16 nəfər", Loc.F("{0} · ən yaxşı {1} oyunun xalı sayılır.", Prog.GameName(gp.game), gp.countBest));
+            v.SetText("canlı finala çıxır.", Loc.F("İlk {0} nəfər canlı finala çıxır.", gp.finalSize));
             Label clock = v.Text("34:12:08");
             Once(clock, "ticking", () => clock.schedule.Execute(() =>
             {
@@ -363,6 +424,9 @@ namespace Kiy
             // quick cup: who is in, and join
             string[] names = Prog.InCup ? Prog.CupNames : new string[0];
             v.SetText("5 / 8", names.Length + " / " + Prog.CupSize);
+            // the cup gathers in the game picked on Oyna (or the one already joined)
+            string cupGame = Prog.GameName(Prog.InCup ? Prog.CupGame : Kiy.Core.Games.Name(Prog.PickedGame));
+            v.SetText("8 nəfər · pley-off · ~15 dəq", cupGame + " · " + Loc.F("{0} nəfər · pley-off", Prog.CupSize));
             string[] initials = { "T", "E", "S", "K", "A" };
             int[] avatars = { 62, 65, 68, 71, 74 };
             for (int i = 0; i < avatars.Length; i++)
@@ -383,7 +447,7 @@ namespace Kiy
                 {
                     Prog.CupNames = new string[0]; Prog.CupPlaces = new int[0]; Prog.CupRound = 0; Prog.CupPlace = 0;
                     Prog.CupJoinedAt = _now();
-                    _send(new Msg { t = "cup_join" });
+                    _send(new Msg { t = "cup_join", game = Kiy.Core.Games.Name(Prog.PickedGame) });   // the game picked on Oyna
                 }
                 Pages.Cup();
             }));
@@ -396,14 +460,14 @@ namespace Kiy
             Label dailySub = v.Text("64 nəfər · bu gün 20:00");
             if (dailySub != null)
             {
-                dailySub.text = d.running ? Loc.F("Gedir · {0} nəfər", size)
-                    : Loc.F("{0} nəfər · {1}", size, at) + " · " + Loc.F("{0} yazılıb", d.players);
+                dailySub.text = Prog.GameName(d.game) + " · " + (d.running ? Loc.F("Gedir · {0} nəfər", size)
+                    : Loc.F("{0} nəfər · {1}", size, at) + " · " + Loc.F("{0} yazılıb", d.players));
                 Once(dailySub, "ticking", () => dailySub.schedule.Execute(() =>
                 {
                     DailyInfo dd = Prog.State.daily ?? new DailyInfo();
                     if (dd.running) return;
                     int left = Prog.Left(dd.secondsToStart, _now());
-                    dailySub.text = Loc.F("{0} sonra", Prog.Clock(left)) + " · " + Loc.F("{0} yazılıb", dd.players);
+                    dailySub.text = Prog.GameName(dd.game) + " · " + Loc.F("{0} sonra", Prog.Clock(left)) + " · " + Loc.F("{0} yazılıb", dd.players);
                 }).Every(1000));
             }
             v.SetText("Xatırlat", d.running ? Loc.T("Gedir") : d.registered ? Loc.T("Yazıldın") : Loc.T("Yazıl"));
@@ -425,7 +489,14 @@ namespace Kiy
             // live: the best match being played now (the daily cup final first); tap to watch
             LiveRoom live = Prog.Live != null && Prog.Live.rooms != null && Prog.Live.rooms.Length > 0 ? Prog.Live.rooms[0] : null;
             VisualElement liveCard = v.Node(90);
-            if (liveCard != null) liveCard.style.display = live != null ? DisplayStyle.Flex : DisplayStyle.None;
+            WatchInfo week = Prog.ShotWeek;
+            if (liveCard != null) liveCard.style.display = live != null || week != null ? DisplayStyle.Flex : DisplayStyle.None;
+            // nothing live: the card is the shot of the week (the most watched stroke shared these 7 days)
+            if (live == null && week != null)
+            {
+                v.SetText("Canlı · Bakı kuboku finalı", Loc.T("Həftənin zərbəsi") + " · " + Prog.GameName(week.game));
+                v.SetText("Rauf_8ball – Elvin.cue · 1 240 izləyici", week.name + " · " + Loc.F("{0} top bir zərbədə", week.potted) + " · " + Loc.F("{0} baxış", week.views));
+            }
             if (live != null)
             {
                 string kind = live.kind == "gp_final" ? Loc.T("Qran-pri finalı") : live.kind == "daily_final" ? Loc.T("Günün kuboku finalı") : live.kind == "cup" ? Loc.T("Kubok matçı") : live.kind == "ranked" ? Loc.T("Reytinqli duel") : Loc.T("Duel");

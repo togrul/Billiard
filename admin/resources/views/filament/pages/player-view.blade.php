@@ -43,7 +43,15 @@
                             <dt>Ad</dt><dd>{{ $p['name'] }}</dd>
                             <dt>Handle</dt><dd>{{ '@'.$p['handle'] }}</dd>
                             <dt>ID</dt><dd class="kiy-muted kiy-break">{{ $p['id'] }}</dd>
-                            <dt>Reytinq</dt><dd>{{ number_format($p['rating']) }}</dd>
+                            <dt>Reytinq</dt>
+                            <dd>
+                                {{-- each game has its own rating; 8-ball is the league one --}}
+                                <div class="kiy-row-gap"><x-kiy.game game="8ball" /> {{ number_format($p['rating']) }}</div>
+                                @foreach ($profile['games'] ?? [] as $g)
+                                    <div class="kiy-row-gap"><x-kiy.game :game="$g['game']" /> {{ number_format($g['rating']) }}
+                                        <span class="kiy-muted">· {{ $g['wins'] }}/{{ $g['losses'] }}</span></div>
+                                @endforeach
+                            </dd>
                             <dt>Qələbə / məğlubiyyət</dt><dd>{{ $p['wins'] }} / {{ $p['losses'] }}</dd>
                             <dt>Yer</dt><dd>{{ trim(($p['city'] ?? '').', '.($p['country'] ?? ''), ', ') ?: '—' }}</dd>
                             <dt>Qeydiyyat</dt><dd>{{ $fmt($p['createdAt']) }}</dd>

@@ -16,5 +16,33 @@
         @endif
     </x-filament::section>
 
+    @if ($s !== null)
+        <x-filament::section heading="Bitmiş mövsümlər"
+            description="{{ 'Ayın 1-də (Bakı vaxtı) bağlanır: ən azı '.($s['seasonEnd']['minMatches'] ?? 5).' reytinqli 8-top matçı oynayanlar liqasına görə mükafat və kubok alır, sonra bütün reytinqlər 1000-ə doğru '.round(100 * ($s['seasonEnd']['softReset'] ?? 0.5)).'% yaxınlaşır.' }}">
+            @if (empty($s['closed']))
+                <p class="kiy-muted">Hələ bağlanmış mövsüm yoxdur.</p>
+            @else
+                @php($leagueNames = ['bronze' => 'Bürünc', 'silver' => 'Gümüş', 'gold' => 'Qızıl', 'platinum' => 'Platin', 'diamond' => 'Almaz', 'master' => 'Usta', 'grandmaster' => 'Qrossmeyster'])
+                <table class="kiy-table">
+                    <thead><tr><th>Mövsüm</th><th>Bağlanıb</th><th class="kiy-num">Mükafat alan</th><th>Liqalar üzrə</th></tr></thead>
+                    <tbody>
+                        @foreach ($s['closed'] as $row)
+                            <tr>
+                                <td>#{{ $row['season'] }}</td>
+                                <td>{{ \App\Support\Fmt::dt($row['closedAt']) }}</td>
+                                <td class="kiy-num">{{ number_format($row['players']) }}</td>
+                                <td>
+                                    @forelse ($row['leagues'] ?? [] as $league => $n)
+                                        <span class="kiy-muted">{{ $leagueNames[$league] ?? $league }}</span> {{ $n }}@if (! $loop->last) · @endif
+                                    @empty — @endforelse
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </x-filament::section>
+    @endif
+
     {{ $this->table }}
 </x-filament-panels::page>

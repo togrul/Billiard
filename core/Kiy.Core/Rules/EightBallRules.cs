@@ -13,12 +13,17 @@ namespace Kiy.Core
         NoRail,      // nothing potted and no ball reached a cushion after contact
         TimeOut,     // the shot clock ran out
         WrongPot,    // snooker: a ball that was not on dropped
+        BadBreak,    // 8-ball: the break potted nothing and fewer than four object balls reached a cushion
+        WrongPocket, // 8-ball: the 8 dropped, but not in the called pocket (the game is lost)
     }
 
     /// <summary>
-    /// 8-ball as played in the game: the table is open after the break; the first legally potted
-    /// ball decides the groups; a foul gives the opponent ball in hand; potting the 8 wins once
-    /// your group is cleared and loses otherwise (on the break it is put back on its spot).
+    /// 8-ball as played in the game: the break is played with the cue ball anywhere behind the head
+    /// string and must pot a ball or drive at least four object balls to a cushion (otherwise the
+    /// opponent gets ball in hand); the table is open after the break; the first legally potted
+    /// ball decides the groups; a foul gives the opponent ball in hand; the 8 must be called: potting
+    /// it in the called pocket wins once your group is cleared, anything else loses (on the break it
+    /// is put back on its spot).
     /// The server owns one of these per match; clients mirror it only to show the state.
     /// </summary>
     public sealed class EightBallRules : Rules
@@ -26,6 +31,26 @@ namespace Kiy.Core
         public const int EightBall = 8;
 
         public override GameMode Mode { get { return GameMode.EightBall; } }
+
+        /// <summary>Balls that must reach a cushion on a break that pots nothing.</summary>
+        public const int BreakRailBalls = 4;
+
+        public EightBallRules() { BallInHand = true; }   // the break: the cue ball anywhere behind the head string
+
+        public override bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
+        {
+            return BreakShot ? InKitchen(table, p, balls, pos) : CanPlaceCue(table, p, balls, pos);
+        }
+
+        public override FxVec2[] HandSpots(TableSpec table, PhysicsParams p) { return BreakShot ? KitchenSpots(table) : null; }
+
+        /// <summary>The shooter's group is cleared: the next shot is at the 8 and needs a called pocket.</summary>
+        public override bool NeedsCall(Ball[] balls)
+        {
+            if (BreakShot || Winner >= 0) return false;
+            BallGroup g = Groups[Turn];
+            return g != BallGroup.None && Remaining(balls, g) == 0 && balls[EightBall].OnTable;
+        }
 
         public static BallGroup GroupOf(int ball)
         {
@@ -57,6 +82,7 @@ namespace Kiy.Core
             if (Winner >= 0) return;
             int first = -1, pottedOwnOrAny = 0, firstPotted = -1;
             bool railAfter = false, cuePotted = false, eightPotted = false;
+            int eightPocket = -1;
             int shooter = Turn;
             BallGroup g = Groups[shooter];
             int pottedInGroup = 0;
@@ -70,7 +96,7 @@ namespace Kiy.Core
                 }
                 else if (e.Type == SimEventType.Cushion) { if (first >= 0) railAfter = true; }
                 else if (e.A == Rack.CueBall) cuePotted = true;
-                else if (e.A == EightBall) eightPotted = true;
+                else if (e.A == EightBall) { eightPotted = true; eightPocket = e.B; }
                 else
                 {
                     pottedOwnOrAny++;
@@ -91,6 +117,7 @@ namespace Kiy.Core
                 else if (GroupOf(first) != g) foul = Foul.WrongBall;
                 if (foul == Foul.None && !railAfter && pottedOwnOrAny == 0 && !eightPotted) foul = Foul.NoRail;
             }
+            else if (pottedOwnOrAny == 0 && !eightPotted && BallsToRail(events) < BreakRailBalls) foul = Foul.BadBreak;
             LastFoul = foul;
 
             if (cuePotted) Respot(table, p, balls, Rack.CueBall, new FxVec2(Fx.Zero, -new Fx(table.HalfLength.Raw / 2)), false);
@@ -99,7 +126,10 @@ namespace Kiy.Core
             {
                 if (!BreakShot)
                 {
-                    Winner = foul == Foul.None && wasOnEight ? shooter : 1 - shooter;
+                    // no call (older replays, the client before calls) accepts any pocket
+                    bool rightPocket = Called < 0 || Called == eightPocket;
+                    if (foul == Foul.None && wasOnEight && !rightPocket) LastFoul = Foul.WrongPocket;
+                    Winner = foul == Foul.None && wasOnEight && rightPocket ? shooter : 1 - shooter;
                     LastShotKeptTurn = false;
                     BallInHand = false;
                     return;

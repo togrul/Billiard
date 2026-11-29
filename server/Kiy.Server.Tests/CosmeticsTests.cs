@@ -434,6 +434,6 @@ public class CosmeticsTests
             await Rows("SELECT player_id, item_id, serial FROM inventory ORDER BY player_id, item_id"));
         Assert.Equal(new[] { "old:cue:cue_qizil_dovr", "old2:cue:cue_xezer_gecesi" }, await Rows("SELECT player_id, slot, item_id FROM equipped ORDER BY player_id, slot"));
         Assert.Equal(new[] { "cue_qizil_dovr:5", "cue_xezer_gecesi:5" }, await Rows("SELECT item_id, sold FROM editions ORDER BY item_id"));
-        Assert.Equal(11, Convert.ToInt32(await new NpgsqlCommand("SELECT max(version) FROM schema_version", conn).ExecuteScalarAsync()));
+        Assert.Equal(Kiy.Server.Data.Db.LatestVersion, Convert.ToInt32(await new NpgsqlCommand("SELECT max(version) FROM schema_version", conn).ExecuteScalarAsync()));
     }
 }

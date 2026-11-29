@@ -279,4 +279,47 @@ public class GameModeTests
         Assert.Equal("8ball", sb.game);
         Assert.Equal(16, sb.px.Length);
     }
+
+    [Fact]
+    public async Task Each_game_has_its_own_rating_and_leaderboard()
+    {
+        using var host = new TestHost();
+        await using TestClient a = await host.Connect("dev-a", "Ali");
+        await using TestClient b = await host.Connect("dev-b", "Banu");
+        Msg ha = await a.Expect("hello"); await b.Expect("hello");
+        Assert.Equal(new[] { 1000, 1000, 1000, 1000 }, ha.ratings);
+
+        await a.Send(new Msg { t = "queue", game = "9ball" });
+        await b.Send(new Msg { t = "queue", game = "9ball" });
+        Msg sa = await a.Expect("match_start"); await b.Expect("match_start");
+        Assert.True(sa.ranked);
+        await a.Send(new Msg { t = "leave" });    // resigns
+        Msg endB = await b.Expect("match_end");
+        Assert.Equal("9ball", endB.game);
+        Assert.Equal(1016, endB.rating);          // the 9-ball rating moved ...
+        Assert.Equal(new[] { 1000, 1016, 1000, 1000 }, endB.ratings);   // ... and only that one
+        await a.Expect("match_end");
+
+        // the 9-ball table lists who played it ranked; the 8-ball one still has everyone at 1000
+        await Task.Delay(300);   // the result writer saves the rating
+        await b.Send(new Msg { t = "leaderboard", code = "global", game = "9ball" });
+        Msg board = await b.Expect("leaderboard");
+        Assert.Equal("9ball", board.game);
+        using (var doc = JsonDocument.Parse(board.data))
+        {
+            JsonElement top = doc.RootElement.GetProperty("top");
+            Assert.Equal(2, top.GetArrayLength());
+            Assert.Equal("Banu", top[0].GetProperty("name").GetString());
+            Assert.Equal(1016, top[0].GetProperty("rating").GetInt32());
+            Assert.Equal(1, doc.RootElement.GetProperty("myRank").GetInt32());
+        }
+        await b.Send(new Msg { t = "leaderboard", code = "global" });
+        using (var doc = JsonDocument.Parse((await b.Expect("leaderboard")).data))
+            Assert.All(doc.RootElement.GetProperty("top").EnumerateArray(), r => Assert.Equal(1000, r.GetProperty("rating").GetInt32()));
+
+        // a fresh connection loads the saved 9-ball rating
+        b.Abort();
+        await using TestClient b2 = await host.Connect("dev-b", "Banu");
+        Assert.Equal(new[] { 1000, 1016, 1000, 1000 }, (await b2.Expect("hello")).ratings);
+    }
 }

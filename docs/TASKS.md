@@ -10,7 +10,7 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Testlər: .NET (xUnit) və Unity EditMode eyni hash-ləri verir
 - [x] Unity: stol fizika cədvəlindən qurulur, 16 top, kiy, nişan xətti, güc/vint/incə nişan, səs
 - [ ] Real Android cihazında sınaq (APK: `make android`)
-- [ ] Fizika sazlaması: qırışda düşən top sayı azdır (orta 0.2), luza ölçüsü və bort sıçrayışı yoxlanmalıdır
+- [x] Fizika sazlaması (29.11.2026): luza ağızları 7 futluq stolun ölçüsünə gətirildi (künc ~116 mm = 2 top, yan ~124 mm), tam güc 9 → 10.5 m/s (güclü həvəskar qırışı); qırışda orta düşən top 0.52 → 0.89, quru qırış 57% → 38%. Ağ topun düşməsi mərkəzdən 15%, yandan (30 sm) 12%: ağ top sıx düzülüşdən geri qayıdır (fiziki); 5 fərqli toqquşma həlli sınandı (`make sim`), heç biri bunu düzəltmədən qırışı pozmadı
 - [ ] 5-10 nəfərlə "zərbə hissi" sınağı, davam qərarı
 
 ## M1: Core tam
@@ -21,8 +21,8 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Müştəri: oyunçu vs bot matçı, oyunçu kartları, qrup topları, faul bildirişləri, əldə top, nəticə pəncərəsi
 - [x] Təkrar (replay): `Kiy.Core.Replay` (mətn formatı `kiy-replay 1`, zərbə/vaxt/təslim), oxuyub yenidən oynayır və dəyişdirilmiş zərbəni hash ilə tapır; server hər matçı `matches` cədvəlinə yazır, `replay` mesajı ilə verir
 - [x] Fiziki sabitlər `shared/config/physics.json`-da; `PhysicsParams.Pool()` onun kompilyasiya olunmuş surətidir (telefon və server fərqli fayl yükləyə bilməsin), test ikisinin eyni olduğunu yoxlayır
-- [ ] Qırış sazlaması: orta 0.5 top düşür, ağ top 14% luzaya gedir
-- [ ] Sadələşdirmələr: luza elan etmə yoxdur; qırışda "4 top borta" qaydası yoxdur; əldə top hər yerə qoyulur
+- [x] 8-top qaydaları tamamlandı (29.11): qırış baş xəttin arxasından (ağ topu sürüşdürmək, 9-top da), qırışda heç nə düşməyibsə ən azı 4 top borta çatmalıdır (`Foul.BadBreak` → rəqibə top əldə), 8 üçün luza elan edilir (nişan aldığın luza özü seçilir, başqasına toxunmaq olar; server elansız zərbəni `call_pocket` ilə qaytarır; başqa luzaya düşən 8 = məğlubiyyət, `eight_pocket`); `Shot.Call`, replay v3 (köhnə v1/v2 oxunur)
+- [ ] Faul sonrası əldə top hələ də hər yerə qoyulur (WPA-da da belədir); qırışda ağ top düşəndə də
 
 ## M2: Onlayn duel
 - [x] Server `server/Kiy.Server` (.NET 8, ASP.NET Core, WebSocket `/ws`, `/health`); mesaj formatı `Kiy.Core.Msg` (JSON)
@@ -36,7 +36,8 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Müştəri: ana ekran (onlayn duel, dostla oyna, məşq), axtarış, kod pəncərəsi, onlayn matç, taymer halqası, nəticə + reytinq dəyişikliyi
 - [x] Testlər: 8 server testi real WebSocket müştəriləri ilə (tam oyun, növbə, vaxt, qopma, bot, dost kodu, reytinq pəncərəsi)
 - [x] Hesablar və reytinq PostgreSQL-də (M3-də edildi)
-- [ ] Bir server üçündür; bir neçə server üçün növbə və otaq indeksi Redis-ə keçməlidir
+- [ ] Bir server üçündür; bir neçə server üçün növbə və otaq indeksi Redis-ə keçməlidir (yumşaq buraxılış üçün lazım deyil)
+- [x] Sorğu limiti (29.11, `Limits.cs`): ünvan başına dəqiqədə 30 qoşulma, 600 admin, 120 mağaza bildirişi (Caddy arxasında X-Forwarded-For); hər bağlantıda saniyədə 20 mesaj (60 partlayış), bazaya yazan mesajlar dəqiqədə 30; davam edən daşqın bağlantını bağlayır; test RateLimitTests
 - [ ] Google/Apple ilə hesab bağlama, hesab silmə (M3)
 - [ ] Real telefonda iki cihazla sınaq; mobil şəbəkədə gecikmə ölçülməyib
 - [ ] TLS (wss://) və domen: prod-dan əvvəl
@@ -157,3 +158,17 @@ GAME_PLAN.md, bölmə 5.
 - [x] Dost dueli kartında kodun iki dəfə görünməsi: dizaynın nümunə kodu `display:none` ilə gizlənir (BakedWords onu yenidən göstərirdi)
 - [ ] Cihaz attestasiyası (Play Integrity / App Attest), Google/Apple hesab bağlama, Firebase (Android uzaq push): mağaza hesabları lazımdır
 - [ ] Mağazalarda məhsullar, hesablar, beta və yumşaq buraxılışın özü: sənin addımların (docs/LAUNCH.md)
+
+## Analizdən sonrakı iş (29.11.2026)
+- [x] Bazanın ehtiyat nüsxəsi: `infra/backup/backup.sh` (compose `backup` xidməti: 6 saatdan bir `pg_dump`, 14 gün + 12 həftəlik, `pg_restore --list` ilə yoxlanır, istəyə görə rsync ilə kənara), `restore.sh` (RESTORE yazmaqla); atılan bazada sınanıb (dump → cədvəl silindi → bərpa → sətirlər qayıtdı)
+- [x] Çökmə hesabatı (xarici xidmətsiz): telefon istisnaları və ön planda gözlənilmədən bağlanmanı (native çökmə / yaddaş) `crash` ilə göndərir (`CrashReporter.cs`), server qruplaşdırır (`crashes`, miqrasiya 12, gündə oyunçu başına 20), admin "Sistem → Çökmələr" (qruplar + stack); test CrashTests
+- [x] Serverdən şəkillər (CDN əvəzi): `/content/manifest.json` + `/content/<yol>` (`Content.cs`), telefon çatışmayan/dəyişən şəkilləri yükləyir və diskdə saxlayır (`RemoteArt.cs`), kataloq da serverdən gəlir (yalnız fərqlidirsə, `catalog` + hash); admin "LiveOps → Məzmun" (yüklə/sil); test ContentTests. Animasiyalı avatarlar hələ yalnız tətbiqin içindən
+- [x] Hər oyunun öz reytinqi (`game_ratings`, miqrasiya 13): növbə, Elo, matç sonu, `hello/profile` `ratings`; Liqa ekranında oyun tabları (8-top / 9-top / Piramida / Snuker) və həmin oyunun cədvəli; Oyna ekranında "Snuker · reytinq 1016"; admin oyunçu səhifəsində hər oyunun reytinqi; test Each_game_has_its_own_rating_and_leaderboard
+- [x] Turnirlər hər oyunda: sürətli kubok seçilən oyunda toplanır (hər oyuna ayrıca), Günün kuboku həftənin gününə görə növbələşir, Qran-pri həftəsonları növbə ilə (yalnız həmin oyunun matçları xal verir); `progression.json` `dailyCup.games`, `grandPrix.games`; test GrandPrixTests
+- [ ] Günün zərbəsi 8-top stolunda qalır (həndəsə tapmacası; digər stollar üçün generator yoxdur)
+- [x] Mövsüm sonu (`SeasonCloser`, miqrasiya 14): ayın 1-də ən azı 5 reytinqli 8-top matçı oynayanlara liqaya görə mükafat + kubok, Qrossmeysterə "Mövsüm ustası" lövhəsi, sonra bütün reytinqlər 1000-ə doğru yarıyadək; admin Mövsüm səhifəsində bağlanmış mövsümlər; test SeasonTests
+- [x] Kiy ustalığı: qələbələr taxılan kiyə yazılır (`cue_mastery`), 5 səviyyə (10/30/75/150/300) hərəsi bir dəfə Təbaşir verir, kiyin dibində qızılı halqalar (4-dən parlayır) hər iki oyunçuya görünür, əşya səhifəsində "Səviyyə 2 · 37/75 qələbə"
+- [x] Qayda təlimi: 9-top, Piramida, Snukerin ilk oyunundan əvvəl 3 kartlıq qaydalar səhifəsi (oyunun kiçik stolu ilə), Oyna ekranında qayda sətrinə toxunanda yenidən açılır
+- [x] Zərbəni paylaşmaq: nəticə ekranında "Paylaş" (server matçın ən yaxşı zərbəni replay-dən özü tapır), link panoya köçür, `kiy://watch/<id>` oyunda zərbəni təkrar-təkrar göstərir, `/r/<id>` veb səhifəsi; "Həftənin zərbəsi" (7 gündə ən çox baxılan, admin sancağı öndə) Turnirlərdə canlı matç yoxdursa; admin "Rəqabət → Həftənin zərbəsi"; test ShareTests. Paylaşma pəncərəsi (native share) plagin tələb edir: indi link kopyalanır
+- [x] Tərcümələr: 43 yeni açar EN/RU/TR; bütün 1034 açar avtomatik yoxlandı (yer tutucular, qarışıq hərflər, tərcüməsiz sətirlər). Doğma danışanla yoxlama yenə sizdədir
+- [x] Bitki yarpağının ucu bortun yanında qalır (`room.py`), lampanın isti işıq ləkəsi stolun sol yuxarısında (`TableBuilder` "LampPool")

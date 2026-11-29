@@ -177,9 +177,27 @@ public static partial class AdminApi
             await using var c = await db.Open();
             await using var cmd = new NpgsqlCommand("SELECT count(*), count(*) FILTER (WHERE premium >= 1), count(*) FILTER (WHERE premium >= 2) FROM pass WHERE season = $1", c);
             cmd.Parameters.AddWithValue(season);
-            await using var r = await cmd.ExecuteReaderAsync();
-            await r.ReadAsync();
-            return Results.Ok(new { season, name, secondsLeft = left, levels = rules.Pass.levels, passPlayers = r.GetInt64(0), premium = r.GetInt64(1), premiumPlus = r.GetInt64(2) });
+            long passPlayers, premium, premiumPlus;
+            await using (var r = await cmd.ExecuteReaderAsync())
+            {
+                await r.ReadAsync();
+                passPlayers = r.GetInt64(0); premium = r.GetInt64(1); premiumPlus = r.GetInt64(2);
+            }
+            // the seasons closed so far (SeasonCloser): when, how many were paid, by league
+            var closed = new List<object>();
+            await using (var cl = new NpgsqlCommand("""
+                SELECT sc.season, sc.players, sc.closed_at,
+                       coalesce((SELECT json_object_agg(league, n) FROM (SELECT league, count(*) AS n FROM season_results sr WHERE sr.season = sc.season GROUP BY league) x), '{}')::text
+                FROM seasons_closed sc ORDER BY sc.season DESC LIMIT 12
+                """, c))
+            await using (var r = await cl.ExecuteReaderAsync())
+                while (await r.ReadAsync())
+                    closed.Add(new { season = r.GetInt32(0), players = r.GetInt32(1), closedAt = r.GetDateTime(2), leagues = System.Text.Json.JsonDocument.Parse(r.GetString(3)).RootElement.Clone() });
+            return Results.Ok(new
+            {
+                season, name, secondsLeft = left, levels = rules.Pass.levels, passPlayers, premium, premiumPlus, closed,
+                seasonEnd = new { rules.SeasonEnd.minMatches, rules.SeasonEnd.softReset },
+            });
         });
 
         g.MapGet("/dailyshot", async (Db db, int? days) =>

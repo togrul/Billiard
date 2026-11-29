@@ -124,7 +124,7 @@ namespace Kiy
             }
         }
 
-        static Texture2D Table3D(string name) { return string.IsNullOrEmpty(name) ? null : Resources.Load<Texture2D>("Table3D/" + name); }
+        static Texture2D Table3D(string name) { return string.IsNullOrEmpty(name) ? null : RemoteArt.Get("Table3D/" + name) ?? Resources.Load<Texture2D>("Table3D/" + name); }
 
         public void Table(string id)
         {
@@ -228,7 +228,14 @@ namespace Kiy
         GameObject _corners, _inlayLine;
 
         /// <summary>The designer's cloth, already turned to lie along the table (tools/design/cosmetics_textures.py).</summary>
-        static Texture2D Felt(string id) { return Resources.Load<Texture2D>("Felts/" + id); }
+        /// <summary>One ball of a set: the server's picture if it has one, else the built-in.</summary>
+        static Texture2D BallArt(string set, int ball)
+        {
+            string path = "BallSets/" + set + "/ball_" + ball.ToString("00");
+            return RemoteArt.Get(path) ?? Resources.Load<Texture2D>(path);
+        }
+
+        static Texture2D Felt(string id) { return RemoteArt.Get("Felts/" + id) ?? Resources.Load<Texture2D>("Felts/" + id); }
 
         // ---------------------------------------------------------------- balls
 
@@ -246,7 +253,7 @@ namespace Kiy
                 _balls = id;
                 for (int i = 0; i < _art.Balls.Length; i++)
                 {
-                    Texture t = Resources.Load<Texture2D>("BallSets/" + id + "/ball_" + i.ToString("00"));
+                    Texture t = BallArt(id, i);
                     Material m = _art.Balls[i];
                     if (t != null) m.SetTexture("_BaseMap", t);
                     m.SetFloat("_Metallic", 0f);
@@ -269,7 +276,7 @@ namespace Kiy
             }
             for (int i = 0; i < _art.Balls.Length; i++)
             {
-                Texture t = e.isDefault ? _classicBalls[i] : Resources.Load<Texture2D>("BallSets/" + e.id + "/ball_" + i.ToString("00"));
+                Texture t = e.isDefault ? _classicBalls[i] : BallArt(e.id, i);
                 if (t == null) t = _classicBalls[i];
                 Material m = _art.Balls[i];
                 m.SetTexture("_BaseMap", t);
@@ -291,7 +298,7 @@ namespace Kiy
         {
             CatalogEntry e = Catalog.Get(setId);
             if (e == null || e.isDefault) return _classicBalls[ball];
-            return Resources.Load<Texture2D>("BallSets/" + e.id + "/ball_" + ball.ToString("00")) ?? _classicBalls[ball];
+            return BallArt(e.id, ball) ?? _classicBalls[ball];
         }
 
         // ---------------------------------------------------------------- cue
@@ -310,7 +317,7 @@ namespace Kiy
             CatalogEntry e = Catalog.Get(id) ?? Catalog.Get(Catalog.DefaultFor("cue"));
             if (e == null || e.id == _cue) return;
             _cue = e.id;
-            Texture2D skin = Resources.Load<Texture2D>("CueSkins/" + e.id);
+            Texture2D skin = RemoteArt.Get("CueSkins/" + e.id) ?? Resources.Load<Texture2D>("CueSkins/" + e.id);
             if (skin != null)
             {
                 // the lathe's v runs along the cue in metres (0 at the tip): one copy of the drawing over its length

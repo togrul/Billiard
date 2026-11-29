@@ -271,11 +271,57 @@ public class LoginBonusTests
 public class GrandPrixTests
 {
     [Fact]
+    public async Task Only_the_weekends_game_scores_and_the_daily_cup_game_follows_the_weekday()
+    {
+        using var host = new TestHost();
+        var rules = host.Get<Progression>();
+        rules.Tournaments.grandPrix.games = new() { "snooker" };
+        rules.Tournaments.dailyCup.games = new() { "8ball", "9ball", "8ball", "pyramid", "8ball", "snooker", "9ball" };
+        var progress = host.Get<Progress>();
+        host.Time.Advance(new DateTimeOffset(2026, 11, 28, 8, 0, 0, TimeSpan.Zero) - host.Time.GetUtcNow());   // Saturday in Baku
+        string weekend = rules.GrandPrixWindow(host.Time.GetUtcNow()).weekend;
+        Assert.Equal(GameMode.Snooker, rules.GrandPrixGame(weekend));
+        Assert.Equal(GameMode.Snooker, rules.DailyCupGame(host.Time.GetUtcNow()));   // Saturday: the sixth entry
+
+        var (c, _) = await host.Ready("gp-s", "Sam");
+        await using var _c = c;
+        Player p = await host.Get<Accounts>().Login("gp-s", "s3cret", null);
+        await progress.ApplyMatch(new MatchResult(p, true, 15, "g8", MatchKind.Practice, new MatchStats { Pots = 5 }, "eight", 0), 0);
+        Assert.Equal(0, (await progress.State(p)).gp.played);   // an 8-ball match does not count this weekend
+        await progress.ApplyMatch(new MatchResult(p, true, 15, "gs", MatchKind.Practice, new MatchStats { Pots = 5 }, "frame", 0, null, GameMode.Snooker), 0);
+        var gp = (await progress.State(p)).gp;
+        Assert.Equal(1, gp.played);
+        Assert.Equal("snooker", gp.game);
+    }
+
+    [Fact]
+    public async Task A_quick_cup_gathers_per_game()
+    {
+        using var host = new TestHost();
+        var (a, _) = await host.Ready("qc-a", "Ali"); var (b, _) = await host.Ready("qc-b", "Banu");
+        await using var _a = a; await using var _b = b;
+        await a.Send(new Msg { t = "cup_join", game = "9ball" });
+        Msg ca = await a.Expect("cup");
+        Assert.Equal("9ball", ca.game);
+        await b.Send(new Msg { t = "cup_join" });   // 8-ball: another cup
+        Msg cb = await b.Expect("cup");
+        Assert.Equal("8ball", cb.game);
+        Assert.NotEqual(ca.code, cb.code);
+        Assert.Single(cb.items);
+
+        // when it fills with practice opponents, its matches are 9-ball
+        host.Time.Advance(TimeSpan.FromSeconds(host.Get<Progression>().Tournaments.quickCup.fillSeconds + 1));
+        Msg start = await a.Expect("match_start");
+        Assert.Equal("9ball", start.game);
+    }
+
+    [Fact]
     public async Task A_closed_weekend_pays_places_once_and_the_winner_gets_the_numbered_cue()
     {
         using var host = new TestHost();
         var rules = host.Get<Progression>();
         rules.Tournaments.grandPrix.finalSize = 0;   // no live final: the qualifier pays every place
+        rules.Tournaments.grandPrix.games = new() { "8ball" };
         var progress = host.Get<Progress>();
         var accounts = host.Get<Accounts>();
         // Saturday noon in Baku: qualifying is open
@@ -309,6 +355,7 @@ public class GrandPrixTests
         using var host = new TestHost();
         var rules = host.Get<Progression>();
         rules.Tournaments.grandPrix.finalSize = 2;
+        rules.Tournaments.grandPrix.games = new() { "8ball" };
         var progress = host.Get<Progress>();
         var accounts = host.Get<Accounts>();
         host.Time.Advance(new DateTimeOffset(2026, 11, 28, 8, 0, 0, TimeSpan.Zero) - host.Time.GetUtcNow());

@@ -26,6 +26,7 @@ public sealed class Seat
     public DateTimeOffset? LeftAt;
     public string Cue, Table, Balls;   // cosmetics on show
     public string[] Loadout = Array.Empty<string>();   // everything worn, "slot=item", taken when the match starts
+    public int CueLevel;               // cue mastery level of the cue on show (0 for bots)
     public DateTimeOffset LastEmote = DateTimeOffset.MinValue;
     public bool IsBot => BotLevel >= 0;
 }
@@ -118,12 +119,12 @@ public sealed class Room
         Seat other = Seats[1 - i];
         var m = new Msg
         {
-            t = "match_start", game = Games.Name(Game), you = i, opponentName = other.Name, opponentRating = other.Rating,
+            t = "match_start", game = Games.Name(Game), code = Id, you = i, opponentName = other.Name, opponentRating = other.Rating,
             bot = other.IsBot, ranked = Ranked, resume = resume, connected = other.IsBot || other.Session != null,
             deadlineMs = MsLeft(),
             cue = Seats[i].Cue, oppCue = other.Cue, table = Seats[0].Table, balls = Seats[0].Balls,   // the breaker's table
             myBalls = Seats[i].Balls, oppBalls = other.Balls, cup = CupRound,
-            loadout = Seats[i].Loadout, oppLoadout = other.Loadout,
+            loadout = Seats[i].Loadout, oppLoadout = other.Loadout, cueLevels = new[] { Seats[i].CueLevel, other.CueLevel },
         };
         m.Capture(_balls, _rules);
         return m;
@@ -139,7 +140,7 @@ public sealed class Room
             bot = Seats[0].IsBot || Seats[1].IsBot, ranked = Ranked, cup = CupRound,
             cue = Seats[0].Cue, oppCue = Seats[1].Cue, table = Seats[0].Table, balls = Seats[0].Balls,
             myBalls = Seats[0].Balls, oppBalls = Seats[1].Balls,
-            loadout = Seats[0].Loadout, oppLoadout = Seats[1].Loadout,
+            loadout = Seats[0].Loadout, oppLoadout = Seats[1].Loadout, cueLevels = new[] { Seats[0].CueLevel, Seats[1].CueLevel },
             connected = (Seats[0].IsBot || Seats[0].Session != null) && (Seats[1].IsBot || Seats[1].Session != null),
             deadlineMs = MsLeft(),
         };
@@ -174,8 +175,13 @@ public sealed class Room
             var cue = new FxVec2(new Fx(m.cueX), new Fx(m.cueY));
             if (!_rules.BallInHand || !_rules.CanPlace(_table, _p, _balls, cue)) { s.Error("bad_cue_position"); return; }
         }
+        // 8-ball at the 8: the pocket must be called (1..6); otherwise no call is recorded
+        bool needsCall = _rules.NeedsCall(_balls);
+        if (needsCall && (m.call < 1 || m.call > _table.Pockets.Length)) { s.Error("call_pocket"); return; }
         Stats[seat].DecideMs += (long)Math.Max(0, (Now - _rollEnds).TotalMilliseconds);
-        Execute(m.ToShot(), m.hasCue, new FxVec2(new Fx(m.cueX), new Fx(m.cueY)));
+        Shot shot = m.ToShot();
+        if (!needsCall) shot.Call = 0;
+        Execute(shot, m.hasCue, new FxVec2(new Fx(m.cueX), new Fx(m.cueY)));
     }
 
     public void Aim(Session s, Msg m)
@@ -187,7 +193,7 @@ public sealed class Room
         var aim = new Msg
         {
             t = "aim", by = seat, angle = m.angle, power = Math.Clamp(m.power, 0, 1000), spinX = m.spinX, spinY = m.spinY,
-            hasCue = m.hasCue, cueX = m.cueX, cueY = m.cueY, ball = m.ball,
+            hasCue = m.hasCue, cueX = m.cueX, cueY = m.cueY, ball = m.ball, call = Math.Clamp(m.call, 0, 6),
         };
         Seats[1 - seat].Session?.Send(aim);
         foreach (Session v in Spectators) v.Send(aim);
@@ -283,7 +289,7 @@ public sealed class Room
         ulong hash = sim.Hash();                         // before the rules re-spot anything
         Replay.AddShot(shooter, shot, placeCue, cue, hash);
         bool breakShot = _rules.BreakShot;
-        _rules.Resolve(_table, _p, _balls, sim.Events, shot.Ball);
+        _rules.Resolve(_table, _p, _balls, sim.Events, shot);
         Count(shooter, sim.Events, breakShot);
         int rollMs = steps * 1000 / _p.StepsPerSecond;
         ArmTurn(rollMs);
@@ -301,7 +307,7 @@ public sealed class Room
             GameMode.NineBall => "nine",          // only a legal 9 wins
             GameMode.Pyramid => "points",         // reached the points to win
             GameMode.Snooker => "frame",          // the black, or a lead the other cannot catch
-            _ => _rules.LastFoul == Foul.None ? "eight" : "eight_foul",
+            _ => _rules.LastFoul == Foul.None ? "eight" : _rules.LastFoul == Foul.WrongPocket ? "eight_pocket" : "eight_foul",
         });
     }
 
@@ -352,11 +358,12 @@ public sealed class Room
         int[] delta = new int[2];
         if (Ranked && Seats[0].Player != null && Seats[1].Player != null)
         {
+            // each game has its own rating: a strong snooker player starts at 1000 in 8-ball
             Player w = Seats[winner].Player, l = Seats[1 - winner].Player;
-            double expected = 1.0 / (1.0 + Math.Pow(10, (l.Rating - w.Rating) / 400.0));
+            double expected = 1.0 / (1.0 + Math.Pow(10, (l.RatingFor(Game) - w.RatingFor(Game)) / 400.0));
             int k = (int)Math.Round(32 * (1 - expected));
             if (k < 1) k = 1;
-            w.Rating += k; l.Rating -= k;
+            w.Rated(Game, k, true); l.Rated(Game, -k, false);
             delta[winner] = k; delta[1 - winner] = -k;
         }
         for (int i = 0; i < 2; i++)
@@ -366,8 +373,12 @@ public sealed class Room
             bool won = i == winner;
             if (won) p.Wins++; else p.Losses++;
             int reward = Reward(won, reason);
-            Seats[i].Session?.Send(new Msg { t = "match_end", winner = winner, reason = reason, delta = delta[i], rating = p.Rating, wins = p.Wins, losses = p.Losses, reward = reward });
-            _onResult(new MatchResult(p, won, reward, Id, Kind, Stats[i], reason, delta[i], Seats[1 - i].Player?.Id));
+            Seats[i].Session?.Send(new Msg
+            {
+                t = "match_end", winner = winner, reason = reason, delta = delta[i], rating = p.RatingFor(Game), wins = p.Wins, losses = p.Losses, reward = reward,
+                game = Games.Name(Game), ratings = p.AllRatings(),
+            });
+            _onResult(new MatchResult(p, won, reward, Id, Kind, Stats[i], reason, delta[i], Seats[1 - i].Player?.Id, Game));
         }
         // viewers learn who won and why; no reward or rating is theirs to see
         foreach (Session v in Spectators) v.Send(new Msg { t = "match_end", winner = winner, reason = reason, you = -1 });

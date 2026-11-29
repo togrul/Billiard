@@ -20,7 +20,7 @@ public class RulesTests
     {
         var rules = new EightBallRules();
         var balls = Rack.EightBall(Table, P);
-        rules.Resolve(Table, P, balls, new[] { Hit(1), Rail(1) });   // dry break
+        rules.Resolve(Table, P, balls, new[] { Hit(1), Rail(1), Rail(4), Rail(11), Rail(15) });   // dry, legal break
         return (rules, balls);
     }
 
@@ -105,6 +105,71 @@ public class RulesTests
         rules.Resolve(Table, P, balls, new[] { Hit(1), Pot(balls, 8) });
         Assert.Equal(-1, rules.Winner);
         Assert.True(balls[8].OnTable);
+    }
+
+    private static SimEvent PotIn(Ball[] balls, int ball, int pocket)
+    {
+        balls[ball].OnTable = false;
+        balls[ball].Pocket = pocket;
+        return new SimEvent { Type = SimEventType.Pocket, A = ball, B = pocket };
+    }
+
+    private static (EightBallRules rules, Ball[] balls) OnTheEight()
+    {
+        var (rules, balls) = AfterBreak();
+        rules.Resolve(Table, P, balls, new[] { Hit(9), Pot(balls, 9) });              // player 1: stripes
+        for (int b = 10; b <= 15; b++) rules.Resolve(Table, P, balls, new[] { Hit(b), Pot(balls, b) });
+        return (rules, balls);
+    }
+
+    [Fact]
+    public void The_break_is_played_from_behind_the_head_string()
+    {
+        var rules = new EightBallRules();
+        var balls = Rack.EightBall(Table, P);
+        Assert.True(rules.BallInHand);
+        Fx head = Rules.HeadString(Table);
+        Assert.True(rules.CanPlace(Table, P, balls, new FxVec2(Fx.FromMicro(250000), head - Fx.FromMicro(50000))));
+        Assert.False(rules.CanPlace(Table, P, balls, new FxVec2(Fx.Zero, head + Fx.FromMicro(50000))));
+        rules.Resolve(Table, P, balls, new[] { Hit(1), Rail(1), Rail(2), Rail(3), Rail(4) });
+        Assert.False(rules.BallInHand);
+    }
+
+    [Fact]
+    public void A_break_that_drives_fewer_than_four_balls_to_a_cushion_gives_ball_in_hand()
+    {
+        var rules = new EightBallRules();
+        var balls = Rack.EightBall(Table, P);
+        rules.Resolve(Table, P, balls, new[] { Hit(1), Rail(1), Rail(2), Rail(2), Rail(3), Rail(0) });   // 3 object balls
+        Assert.Equal(Foul.BadBreak, rules.LastFoul);
+        Assert.Equal(1, rules.Turn);
+        Assert.True(rules.BallInHand);
+        // anywhere on the table now, not only the kitchen
+        Assert.True(rules.CanPlace(Table, P, balls, new FxVec2(Fx.Zero, Fx.Zero)));
+    }
+
+    [Fact]
+    public void The_eight_needs_a_called_pocket_and_only_that_pocket_wins()
+    {
+        var (rules, balls) = OnTheEight();
+        Assert.Equal(1, rules.Turn);
+        Assert.True(rules.NeedsCall(balls));
+        rules.Resolve(Table, P, balls, new[] { Hit(8), PotIn(balls, 8, 3) }, new Shot(0, 500, 0, 0, 0, call: 3 + 1));
+        Assert.Equal(1, rules.Winner);
+
+        (rules, balls) = OnTheEight();
+        rules.Resolve(Table, P, balls, new[] { Hit(8), PotIn(balls, 8, 5) }, new Shot(0, 500, 0, 0, 0, call: 2 + 1));
+        Assert.Equal(0, rules.Winner);
+        Assert.Equal(Foul.WrongPocket, rules.LastFoul);
+    }
+
+    [Fact]
+    public void Nobody_calls_while_a_group_is_left()
+    {
+        var (rules, balls) = AfterBreak();
+        Assert.False(rules.NeedsCall(balls));
+        rules.Resolve(Table, P, balls, new[] { Hit(9), Pot(balls, 9) });
+        Assert.False(rules.NeedsCall(balls));
     }
 
     [Fact]

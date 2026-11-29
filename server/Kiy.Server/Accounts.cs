@@ -1,3 +1,4 @@
+using Kiy.Core;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,6 +19,25 @@ public sealed class Player
     // where the player says they are (country and city leaderboards); empty = not set
     public volatile string Country = "", City = "";
     public volatile bool Banned;   // set from the admin panel: the account cannot log in
+
+    /// <summary>Ratings of the other games (9ball, pyramid, snooker); 8-ball is <see cref="Rating"/>. 1000 until played.</summary>
+    public readonly ConcurrentDictionary<GameMode, (int rating, int wins, int losses)> Games = new();
+
+    /// <summary>Wins with each cue (cue mastery), by item id.</summary>
+    public readonly ConcurrentDictionary<string, int> Mastery = new();
+
+    public int RatingFor(GameMode game) => game == GameMode.EightBall ? Rating : Games.TryGetValue(game, out var g) ? g.rating : 1000;
+
+    /// <summary>The four ratings in <see cref="Kiy.Core.Games.All"/> order (8-ball, 9-ball, pyramid, snooker), for the phone.</summary>
+    public int[] AllRatings() => Kiy.Core.Games.All.Select(RatingFor).ToArray();
+
+    /// <summary>A ranked result in one game: the game's rating moves; wins and losses count for that game and overall.</summary>
+    public void Rated(GameMode game, int delta, bool won)
+    {
+        if (game == GameMode.EightBall) { Rating += delta; return; }
+        (int rating, int wins, int losses) g = Games.TryGetValue(game, out var cur) ? cur : (1000, 0, 0);
+        Games[game] = (g.rating + delta, g.wins + (won ? 1 : 0), g.losses + (won ? 0 : 1));
+    }
 }
 
 /// <summary>
@@ -71,6 +91,18 @@ public sealed class Accounts
             p = new Player { Id = id, SecretHash = (byte[])r[0], Name = r.GetString(1), Rating = r.GetInt32(2), Wins = r.GetInt32(3), Losses = r.GetInt32(4), Country = r.GetString(5), City = r.GetString(6), Banned = r.GetBoolean(7) };
         }
         SetLoadout(p, await Inventory.Rows(c, null, id, ct), _econ);
+        await using (var cmd = new NpgsqlCommand("SELECT game, rating, wins, losses FROM game_ratings WHERE player_id = $1", c))
+        {
+            cmd.Parameters.AddWithValue(id);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) p.Games[Kiy.Core.Games.Parse(r.GetString(0))] = (r.GetInt32(1), r.GetInt32(2), r.GetInt32(3));
+        }
+        await using (var cmd = new NpgsqlCommand("SELECT item_id, wins FROM cue_mastery WHERE player_id = $1", c))
+        {
+            cmd.Parameters.AddWithValue(id);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) p.Mastery[r.GetString(0)] = r.GetInt32(1);
+        }
         return p;
     }
 
@@ -100,12 +132,24 @@ public sealed class Accounts
         p.Cue = Economy.InSlot(loadout, "cue"); p.Table = Economy.InSlot(loadout, "table"); p.Balls = Economy.InSlot(loadout, "balls");
     }
 
-    public async Task SaveResult(Player p, CancellationToken ct = default)
+    public async Task SaveResult(Player p, CancellationToken ct = default, GameMode game = GameMode.EightBall)
     {
         await using var c = await _db.Open(ct);
-        await using var cmd = new NpgsqlCommand("UPDATE players SET rating = $2, wins = $3, losses = $4 WHERE id = $1", c);
-        cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(p.Rating); cmd.Parameters.AddWithValue(p.Wins); cmd.Parameters.AddWithValue(p.Losses);
-        await cmd.ExecuteNonQueryAsync(ct);
+        await using (var cmd = new NpgsqlCommand("UPDATE players SET rating = $2, wins = $3, losses = $4 WHERE id = $1", c))
+        {
+            cmd.Parameters.AddWithValue(p.Id); cmd.Parameters.AddWithValue(p.Rating); cmd.Parameters.AddWithValue(p.Wins); cmd.Parameters.AddWithValue(p.Losses);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        if (game != GameMode.EightBall && p.Games.TryGetValue(game, out var g))
+        {
+            await using var up = new NpgsqlCommand("""
+                INSERT INTO game_ratings (player_id, game, rating, wins, losses, max_rating) VALUES ($1, $2, $3, $4, $5, greatest($3, 1000))
+                ON CONFLICT (player_id, game) DO UPDATE SET rating = $3, wins = $4, losses = $5, max_rating = greatest(game_ratings.max_rating, $3)
+                """, c);
+            up.Parameters.AddWithValue(p.Id); up.Parameters.AddWithValue(Kiy.Core.Games.Name(game));
+            up.Parameters.AddWithValue(g.rating); up.Parameters.AddWithValue(g.wins); up.Parameters.AddWithValue(g.losses);
+            await up.ExecuteNonQueryAsync(ct);
+        }
     }
 
     /// <summary>Changes the shown name. Returns the cleaned name, or null if nothing usable is left.</summary>
@@ -162,6 +206,16 @@ public sealed class Accounts
     }
 
     /// <summary>Deletes the account and everything that belongs to it (store rule). Store purchase records stay, unlinked.</summary>
+    /// <summary>The season's soft reset reached the database: the players kept in memory follow (else their next save would undo it).</summary>
+    public void SoftReset(Func<int, int> reset)
+    {
+        foreach (Player p in _cache.Values)
+        {
+            p.Rating = reset(p.Rating);
+            foreach (var kv in p.Games.ToArray()) p.Games[kv.Key] = (reset(kv.Value.rating), kv.Value.wins, kv.Value.losses);
+        }
+    }
+
     public async Task Delete(Player p, CancellationToken ct = default)
     {
         await using var c = await _db.Open(ct);

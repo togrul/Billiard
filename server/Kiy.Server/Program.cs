@@ -26,6 +26,9 @@ builder.Services.AddSingleton<Shop>();
 builder.Services.AddSingleton<Social>();
 builder.Services.AddSingleton<DailyShots>();
 builder.Services.AddSingleton<Analytics>();
+builder.Services.AddSingleton<Crashes>();
+builder.Services.AddSingleton<Content>();
+builder.Services.AddSingleton<Shares>();
 builder.Services.AddSingleton<Integrity>();
 builder.Services.AddSingleton<Push>();
 builder.Services.AddSingleton<GooglePlayVerifier>();
@@ -39,13 +42,35 @@ builder.Services.AddHostedService<MatchWriter>();
 builder.Services.AddHostedService<CupWriter>();
 builder.Services.AddHostedService<FriendWriter>();
 builder.Services.AddHostedService<GrandPrixPayer>();
+builder.Services.AddSingleton<SeasonCloser>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<SeasonCloser>());
 builder.Services.AddHostedService<GoogleRefundPoller>();
+builder.Services.AddKiyLimits(builder.Configuration);
 
 var app = builder.Build();
 if (app.Configuration.GetValue("Database:Migrate", true)) await app.Services.GetRequiredService<Db>().Migrate();
+app.UseKiyLimits();
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
 
 app.MapAdmin();
+Content.Map(app);
+
+// a shared stroke's link: opens the game on the phone (kiy://watch/<id>), or says where to get it
+app.MapGet("/r/{id}", async (Shares shares, string id) =>
+{
+    WatchDto w = await shares.Watch(id, null);
+    if (w == null) return Results.NotFound();
+    string name = System.Net.WebUtility.HtmlEncode(w.name), safe = System.Net.WebUtility.HtmlEncode(w.id);
+    string html = $$"""
+        <!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Kiy · {{name}}</title><meta property="og:title" content="{{name}}: {{w.potted}} top bir zərbədə">
+        <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c0b0c;color:#f3ead8;font:16px/1.5 -apple-system,Inter,sans-serif}
+        main{max-width:340px;padding:24px;text-align:center}h1{font:600 28px Georgia,serif;margin:0 0 8px}p{color:#b9ad97;margin:0 0 24px}
+        a{display:block;padding:14px;border-radius:14px;background:linear-gradient(#fce9b6,#d9a84f);color:#241703;font-weight:700;text-decoration:none}</style></head>
+        <body><main><h1>{{name}}</h1><p>Bir zərbədə {{w.potted}} top. Kiy-də bax.</p><a href="kiy://watch/{{safe}}">Oyunda aç</a></main></body></html>
+        """;
+    return Results.Content(html, "text/html; charset=utf-8");
+}).RequireRateLimiting(Limits.Store);
 app.MapGet("/health", (Lobby lobby) => Results.Ok(new { ok = true, online = lobby.OnlineCount, rooms = lobby.RoomCount }));
 
 // App Store Server Notifications v2: refunds and revocations take the gold back.
@@ -65,10 +90,10 @@ app.MapPost("/store/apple/notifications", async (HttpContext ctx, AppleVerifier 
         log.LogInformation("apple {Type}: taken back from {Player}", type, player ?? "(unknown)");
     }
     return Results.Ok();
-});
+}).RequireRateLimiting(Limits.Store);
 
 // One WebSocket per device. The first message must be login (id + secret the device made up).
-app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, Analytics analytics, Push push, Progress progress, GameOptions options, ILogger<Program> log) =>
+app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop, Social social, DailyShots dailyShots, Analytics analytics, Crashes crashes, Shares shares, Push push, Progress progress, GameOptions options, LimitOptions limits, TimeProvider time, ILogger<Program> log) =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
     using WebSocket ws = await ctx.WebSockets.AcceptWebSocketAsync();
@@ -101,6 +126,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
     }
 
     var session = new Session(ws, player);
+    var gate = new MessageGate(limits, time);
     Task writer = session.WriteLoopAsync(ct);
     lobby.Connect(session);
     await analytics.Track(player.Id, "session_start", "", ct);
@@ -116,12 +142,22 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
             if (text == null) break;
             Msg m = Wire.Read(text);
             if (m?.t == null) { session.Error("bad_message"); continue; }
+            MessageGate.Verdict verdict = gate.Check(m.t);
+            if (verdict == MessageGate.Verdict.Kick)
+            {
+                log.LogWarning("closing {Player}: message flood", player.Id);
+                session.Error("rate_limited");
+                break;
+            }
+            if (verdict == MessageGate.Verdict.Drop) { session.Error("rate_limited"); continue; }
             try
             {
                 if (Shop.Messages.Contains(m.t)) await shop.Handle(session, m, ct);
                 else if (Social.Messages.Contains(m.t)) await social.Handle(session, m, ct, shop);
                 else if (DailyShots.Messages.Contains(m.t)) await dailyShots.Handle(session, m, ct, shop);
                 else if (Analytics.Messages.Contains(m.t)) await analytics.Handle(session, m, ct);
+                else if (Crashes.Messages.Contains(m.t)) await crashes.Handle(session, m, ct);
+                else if (Shares.Messages.Contains(m.t)) await shares.Handle(session, m, ct);
                 else if (Push.Messages.Contains(m.t)) await push.Handle(session, m, ct);
                 else lobby.Handle(session, m);
             }
@@ -140,7 +176,7 @@ app.Map("/ws", async (HttpContext ctx, Accounts accounts, Lobby lobby, Shop shop
         session.CloseOutgoing();
         await writer;
     }
-});
+}).RequireRateLimiting(Limits.Connect);
 
 app.Run();
 

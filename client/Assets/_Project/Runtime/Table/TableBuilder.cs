@@ -33,6 +33,13 @@ namespace Kiy
             cloth.Quad(new Vector3(-ix, 0, -iy), new Vector3(-ix, 0, iy), new Vector3(ix, 0, iy), new Vector3(ix, 0, -iy), ClothUv);
             MeshKit.Object("Cloth", root, cloth.Bake("Cloth"), art.Cloth, false);
 
+            // the club lamp's pool of light on the cloth, towards the top left: the designer's scene has a warm spot there
+            // (scene3d/scene.html: '#ffd9a0' from (-.95, .74, -.38)); extra lights are off in this project, so a soft
+            // warm glow is laid on the cloth instead, under the spots and the balls' shadows
+            var pool = new MeshKit { Tint = new Color32(255, 217, 160, 30) };
+            pool.FlatQuad(new Vector3(-hx * 0.42f, 0.0003f, hy * 0.40f), hx * 1.25f, hy * 0.95f);
+            MeshKit.Object("LampPool", root, pool.Bake("LampPool"), art.BlobShadow, false);
+
             // spots
             var marks = new MeshKit { Tint = new Color32(255, 255, 255, 46) };
             marks.Ring(new Vector3(0, 0.0006f, hy / 2), 0, 0.009f, 20);

@@ -35,7 +35,9 @@ public sealed class Shop
                 await SendProfile(s, ct);
                 break;
             case "catalog":
-                s.Send(new Msg { t = "catalog", data = _econ.CatalogJson });
+                // the phone says which catalog it has (code = its hash): the text goes only when it differs
+                string hash = _econ.CatalogHash;
+                s.Send(new Msg { t = "catalog", code = hash, data = m.code == hash ? null : _econ.CatalogJson });
                 break;
             case "buy":
                 Wallet.Outcome bought = await _wallet.Buy(p, m.code, m.key, ct);
@@ -100,9 +102,9 @@ public sealed class Shop
             }
             case "leaderboard":
             {
-                var (board, error) = await _progress.Leaderboard(p, m.code, 50, ct);
+                var (board, error) = await _progress.Leaderboard(p, m.code, 50, ct, m.Game);
                 if (error != null) s.Error(error);
-                else s.Send(new Msg { t = "leaderboard", code = board.scope, data = System.Text.Json.JsonSerializer.Serialize(board, Progress.Json) });
+                else s.Send(new Msg { t = "leaderboard", code = board.scope, game = Games.Name(m.Game), data = System.Text.Json.JsonSerializer.Serialize(board, Progress.Json) });
                 break;
             }
             case "delete_account":
@@ -160,7 +162,8 @@ public sealed class Shop
         Profile pr = await _wallet.Profile(p, ct);
         s.Send(new Msg
         {
-            t = "profile", id = p.Id, name = p.Name, rating = p.Rating, wins = p.Wins, losses = p.Losses,
+            t = "profile", id = p.Id, name = p.Name, rating = p.Rating, wins = p.Wins, losses = p.Losses, ratings = p.AllRatings(),
+            mastery = p.Mastery.Select(kv => kv.Key + "=" + kv.Value).ToArray(),
             chalk = (int)pr.Chalk, gold = (int)pr.Gold,
             items = pr.Owned.Select(o => o.item).ToArray(), serials = pr.Owned.Select(o => o.serial).ToArray(),
             cue = pr.Cue, table = pr.Table, balls = pr.Balls, loadout = pr.Loadout, country = p.Country, city = p.City,
@@ -188,7 +191,7 @@ public sealed class Shop
 
 public enum MatchKind { Ranked, Practice, Friend, Cup }
 
-public sealed record MatchResult(Player Player, bool Won, int Reward, string RoomId, MatchKind Kind, MatchStats Stats, string Reason, int Delta, string Opponent = null);
+public sealed record MatchResult(Player Player, bool Won, int Reward, string RoomId, MatchKind Kind, MatchStats Stats, string Reason, int Delta, string Opponent = null, GameMode Game = GameMode.EightBall);
 
 /// <summary>A player finished a quick cup (or the daily cup) in this place.</summary>
 public sealed record CupResult(Player Player, string CupId, int Place, bool Daily = false, string GrandPrix = null);
@@ -248,7 +251,7 @@ public sealed class ResultWriter : BackgroundService
         {
             try
             {
-                await _accounts.SaveResult(r.Player, ct);
+                await _accounts.SaveResult(r.Player, ct, r.Game);
                 // the anti-cheat numbers never hold up the reward
                 try { await _services.GetRequiredService<Integrity>().Record(r, ct); }
                 catch (Exception e) when (e is not OperationCanceledException) { _log.LogError(e, "integrity record of {Match} failed", r.RoomId); }

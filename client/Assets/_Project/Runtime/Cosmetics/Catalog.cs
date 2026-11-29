@@ -101,11 +101,14 @@ namespace Kiy
         /// Prices from economy.json-shaped text ("prices", "bundlePrices"). The server sends the prices in force at login and
         /// whenever the admin panel changes them, so the shop never shows a stale price from the copy built into the app.
         /// </summary>
+        static string _serverPrices;
+
         public static void ApplyPrices(string json, bool replace = false)
         {
             Load();
             var root = MiniJson.Obj(MiniJson.Parse(json));
             if (root == null) return;
+            if (replace) _serverPrices = json;   // applied again if the server's catalog replaces the items
             if (replace)   // the server's list is complete: anything missing from it is not for sale now
             {
                 foreach (CatalogEntry e in _items) { e.chalk = 0; e.gold = 0; }
@@ -132,12 +135,60 @@ namespace Kiy
                 }
         }
 
-        static void Load()
+        /// <summary>The fingerprint of the catalog in use (as the server computes it); sent with "catalog" so the text comes only when it differs.</summary>
+        public static string Hash { get { Load(); return _hash; } }
+        static string _hash;
+
+        static string ServerCopyPath { get { return System.IO.Path.Combine(Application.persistentDataPath, "catalog.server.json"); } }
+
+        static string HashOf(string text)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] h = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text ?? ""));
+                return BitConverter.ToString(h, 0, 8).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        /// <summary>
+        /// The server's catalog (new items without an app update). Kept on disk for the next start, stamped with the
+        /// app version so an updated app falls back to its own newer copy until the server answers.
+        /// </summary>
+        public static void UseServerCatalog(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            CatalogFile cf;
+            try { cf = JsonUtility.FromJson<CatalogFile>(json); } catch (Exception) { return; }
+            if (cf == null || cf.items == null || cf.items.Length == 0) return;
+            try { System.IO.File.WriteAllText(ServerCopyPath, Application.version + "\n" + json); } catch (Exception) { }
+            _items = null;
+            Load(json);
+        }
+
+        static void Load() { Load(null); }
+
+        static void Load(string serverJson)
         {
             if (_items != null) return;
             var cat = Resources.Load<TextAsset>("catalog");
             var econ = Resources.Load<TextAsset>("economy");
-            CatalogFile cf = cat != null ? JsonUtility.FromJson<CatalogFile>(cat.text) : new CatalogFile();
+            string catText = serverJson ?? (cat != null ? cat.text : null);
+            if (serverJson == null)
+            {
+                try
+                {
+                    // the copy the server sent last time, if it was saved by this version of the app
+                    if (System.IO.File.Exists(ServerCopyPath))
+                    {
+                        string saved = System.IO.File.ReadAllText(ServerCopyPath);
+                        int nl = saved.IndexOf('\n');
+                        if (nl > 0 && saved.Substring(0, nl) == Application.version) catText = saved.Substring(nl + 1);
+                    }
+                }
+                catch (Exception) { }
+            }
+            _hash = HashOf(catText);
+            CatalogFile cf = catText != null ? JsonUtility.FromJson<CatalogFile>(catText) : new CatalogFile();
             _items = new List<CatalogEntry>(cf.items ?? new CatalogEntry[0]);
             _bundles = new List<BundleEntry>(cf.bundles ?? new BundleEntry[0]);
             _defaultEmotes = cf.defaultEmotes ?? new string[0];
@@ -148,6 +199,7 @@ namespace Kiy
             foreach (CatalogEntry e in _items) _byId[e.id] = e;
             // prices are keyed by id in economy.json, which JsonUtility cannot read
             if (econ != null) ApplyPrices(econ.text);
+            if (_serverPrices != null) ApplyPrices(_serverPrices, true);
             _styles = new Dictionary<string, CosmeticStyle>();
             var st = Resources.Load<TextAsset>("cosmetics-style");
             if (st != null) foreach (CosmeticStyle c in JsonUtility.FromJson<StyleFile>(st.text).entries ?? new CosmeticStyle[0]) _styles[c.id] = c;
@@ -227,10 +279,14 @@ namespace Kiy
         }
 
         /// <summary>The picture of an item drawn in the design's style (tools/design/art.mjs).</summary>
-        public static Texture2D Art(string id) { return Resources.Load<Texture2D>("DesignArt/" + id.Replace('.', '-')); }
+        public static Texture2D Art(string id)
+        {
+            string path = "DesignArt/" + id.Replace('.', '-');
+            return RemoteArt.Get(path) ?? Resources.Load<Texture2D>(path);
+        }
 
         /// <summary>The item on its stage, as on the designer's card (cosmetics.mjs).</summary>
-        public static Texture2D Card(string id) { return Resources.Load<Texture2D>("DesignArt/card-" + id) ?? Art(id); }
+        public static Texture2D Card(string id) { return RemoteArt.Get("DesignArt/card-" + id) ?? Resources.Load<Texture2D>("DesignArt/card-" + id) ?? Art(id); }
 
         /// <summary>What kind of thing an item is, by its type (or by its slot, for the old callers).</summary>
         public static string SlotName(string typeOrSlot)
@@ -309,6 +365,23 @@ namespace Kiy
     public static class Me
     {
         public static int Chalk, Gold, Rating = 1000, Wins, Losses;
+        /// <summary>The rating in each game (Games.All order: 8-ball, 9-ball, pyramid, snooker); 8-ball is also <see cref="Rating"/>.</summary>
+        public static int[] Ratings = { 1000, 1000, 1000, 1000 };
+        /// <summary>Wins with each cue (cue mastery), by item id.</summary>
+        public static readonly Dictionary<string, int> Mastery = new Dictionary<string, int>();
+
+        public static int RatingFor(Kiy.Core.GameMode game)
+        {
+            int i = (int)game;
+            return game == Kiy.Core.GameMode.EightBall ? Rating : Ratings != null && i < Ratings.Length ? Ratings[i] : 1000;
+        }
+
+        public static void SetRatings(int[] ratings)
+        {
+            if (ratings == null || ratings.Length < 4) return;
+            Ratings = (int[])ratings.Clone();
+            Rating = ratings[0];
+        }
         /// <summary>How many times its gold the next gold pack gives (the first one of an account; 0 = used).</summary>
         public static int FirstBonus;
         /// <summary>How many players like this player's profile room.</summary>
@@ -326,6 +399,17 @@ namespace Kiy
         {
             Chalk = m.chalk; Gold = m.gold; FirstBonus = m.reward; Likes = m.likes;
             Rating = m.rating; Wins = m.wins; Losses = m.losses;
+            SetRatings(m.ratings);
+            if (m.mastery != null)
+            {
+                Mastery.Clear();
+                foreach (string kv in m.mastery)
+                {
+                    int eq = kv.LastIndexOf('=');
+                    int wins;
+                    if (eq > 0 && int.TryParse(kv.Substring(eq + 1), out wins)) Mastery[kv.Substring(0, eq)] = wins;
+                }
+            }
             if (!string.IsNullOrEmpty(m.name)) Name = m.name;
             if (!string.IsNullOrEmpty(m.id)) Id = m.id;
             Owned.Clear();

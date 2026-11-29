@@ -27,6 +27,15 @@ namespace Kiy
 
         public void SetVisible(bool visible) { if (_go.activeSelf != visible) _go.SetActive(visible); }
 
+        /// <summary>8-ball at the 8: draw the six pockets to call, the called one in gold.</summary>
+        public bool CallMode;
+        /// <summary>The pocket the player tapped (-1: follow <see cref="Predicted"/>).</summary>
+        public int Called = -1;
+        /// <summary>The pocket the object ball is heading for on the current aim (-1 none), from the last rebuild.</summary>
+        public int Predicted { get; private set; } = -1;
+        /// <summary>The break from behind the head string: where the line is (NaN: no line).</summary>
+        public float KitchenLine = float.NaN;
+
         // the line's style (kiy-cosmetics-handoff §3.6): colour, pattern and glow only; length, width and the ghost ball never change
         Color32 _colour = new Color32(255, 255, 255, 255);
         string _pattern = "solid";
@@ -80,10 +89,19 @@ namespace Kiy
             _kit.Ring(new Vector3(ghost.x, radius, ghost.y), radius - LineWidth * 0.75f, radius, 48);
             if (_glow) { _kit.Tint = Shade(60); _kit.Ring(new Vector3(ghost.x, radius - 0.0002f, ghost.y), radius - LineWidth * 2.2f, radius + LineWidth * 1.2f, 36); }
 
+            Predicted = -1;
             if (hit >= 0)
             {
                 Vector2 obj = new Vector2(balls[hit].Pos.X.ToFloat(), balls[hit].Pos.Y.ToFloat());
                 Vector2 n = (obj - ghost).normalized;
+                // the pocket the object ball's way points at most closely (within ~25 degrees)
+                float bestCos = 0.9f;
+                for (int k = 0; k < spec.Pockets.Length; k++)
+                {
+                    Vector2 to = new Vector2(spec.Pockets[k].Center.X.ToFloat(), spec.Pockets[k].Center.Y.ToFloat()) - obj;
+                    float c = Vector2.Dot(to.normalized, n);
+                    if (c > bestCos) { bestCos = c; Predicted = k; }
+                }
                 float fullness = Mathf.Clamp01(Vector2.Dot(dir, n));
                 // the object ball's way: white dashes, 17 mm on, 16 off
                 _kit.Tint = Shade(120);
@@ -103,6 +121,35 @@ namespace Kiy
                         _kit.Ring(new Vector3(p.x, radius, p.y), 0f, 0.002f, 10);
                     }
                 }
+            }
+            if (CallMode)
+            {
+                int chosen = Called >= 0 ? Called : Predicted;
+                for (int k = 0; k < spec.Pockets.Length; k++)
+                {
+                    Vector3 c = new Vector3(spec.Pockets[k].Center.X.ToFloat(), radius * 0.2f, spec.Pockets[k].Center.Y.ToFloat());
+                    float r = spec.Pockets[k].Radius.ToFloat() + radius * 0.35f;
+                    if (k == chosen)
+                    {
+                        _kit.Tint = new Color32(0xF0, 0xCE, 0x83, 255);
+                        _kit.Ring(c, r - LineWidth * 1.6f, r + LineWidth * 0.6f, 48);
+                        _kit.Tint = new Color32(0xF0, 0xCE, 0x83, 70);
+                        _kit.Ring(c, r + LineWidth * 0.6f, r + LineWidth * 3f, 48);
+                    }
+                    else
+                    {
+                        _kit.Tint = new Color32(255, 255, 255, 90);
+                        _kit.Ring(c, r - LineWidth * 0.7f, r, 40);
+                    }
+                }
+            }
+            if (!float.IsNaN(KitchenLine))
+            {
+                // the head string, dashed across the bed
+                _kit.Tint = new Color32(255, 255, 255, 110);
+                float half = spec.HalfWidth.ToFloat();
+                for (float x = -half; x < half; x += 0.03f)
+                    Bar(new Vector2(x, KitchenLine), new Vector2(Mathf.Min(x + 0.016f, half), KitchenLine), radius * 0.05f, LineWidth * 0.8f);
             }
             _kit.BakeInto(_mesh);
         }

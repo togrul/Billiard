@@ -87,6 +87,7 @@ namespace Kiy.EditorTools
         static void Build(BuildTarget target, string output, BuildOptions options)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output) ?? BuildsDir);
+            PlayerSettings.iOS.iOSUrlSchemes = new[] { "kiy" };   // shared-stroke links (ProjectSetup sets it too)
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { SceneBuilder.MainScene },

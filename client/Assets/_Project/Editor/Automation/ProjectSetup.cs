@@ -33,6 +33,8 @@ namespace Kiy.EditorTools
             PlayerSettings.Android.forceInternetPermission = true;                       // the match server
             PlayerSettings.iOS.targetOSVersionString = "15.0";
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
+            // kiy://watch/<id> links open a shared stroke (Runtime/Game/MatchGame.Watch); Android: DeepLinkManifest
+            PlayerSettings.iOS.iOSUrlSchemes = new[] { "kiy" };
 
             // touches are read through the Input System; 1 = "Input System Package (New)"
             var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);

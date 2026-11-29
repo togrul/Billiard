@@ -48,15 +48,19 @@ public sealed class TestHost : IDisposable
     public readonly GameOptions Options = new()
     {
         TurnSeconds = 30, ReconnectSeconds = 30, BotAfterSeconds = 8, BotThinkSeconds = 0,
-        TickMs = 15, WaitForRoll = false, LoginBonus = false,   // the login bonus has its own test
+        TickMs = 15, WaitForRoll = false, LoginBonus = false, CloseSeasons = false,   // the login bonus and the season end have their own tests
     };
     private readonly WebApplicationFactory<Program> _factory;
 
     public readonly string ConnectionString;
 
+    /// <summary>This host's own content folder (art served at /content), empty at the start.</summary>
+    public readonly string ContentDir = Directory.CreateTempSubdirectory("kiy-content-").FullName;
+
     /// <param name="connectionString">reuse a database (a server restart); null = a fresh one</param>
     /// <param name="configDir">a copy of shared/config the test may change (null = the repo's own, read only)</param>
-    public TestHost(string connectionString = null, bool allowFake = true, string configDir = null)
+    /// <param name="limits">rate limit settings ("Limits:*"); by default the tests open many connections, so the limits are raised</param>
+    public TestHost(string connectionString = null, bool allowFake = true, string configDir = null, IDictionary<string, string> limits = null)
     {
         ConnectionString = connectionString ?? TestDatabase.Create().GetAwaiter().GetResult();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -65,6 +69,13 @@ public sealed class TestHost : IDisposable
             b.UseSetting("Store:AllowFake", allowFake ? "true" : "false");
             b.UseSetting("Admin:Token", AdminToken);
             if (configDir != null) b.UseSetting("Economy:Dir", configDir);
+            b.UseSetting("Content:Dir", ContentDir);
+            b.UseSetting("Limits:ConnectsPerMinute", "100000");
+            b.UseSetting("Limits:MessagesPerSecond", "100000");
+            b.UseSetting("Limits:MessageBurst", "100000");
+            b.UseSetting("Limits:HeavyPerMinute", "1000000");
+            b.UseSetting("Limits:HeavyBurst", "100000");
+            if (limits != null) foreach (var kv in limits) b.UseSetting("Limits:" + kv.Key, kv.Value);
             b.ConfigureServices(s =>
             {
                 s.AddSingleton<TimeProvider>(Time);

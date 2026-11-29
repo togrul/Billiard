@@ -21,6 +21,8 @@ TABLE = (8, 272, 692, 1424)
 # the cue that lies past the table towards the bottom left corner: from its tip to the picture's edge
 CUE = ((213, 1197), (-10, 1660))
 PAD = 1.5          # the floor canvas is this many times the picture
+# outside the rails' outer edge (x ≈ 660) but inside TABLE: where the plant's leaf tips lie (top right)
+LEAF = (656, 272, 700, 470)
 FLOOR = (20, 20, 19)
 
 
@@ -49,11 +51,23 @@ def main():
     seam = band.filter(ImageFilter.MaxFilter(7))
     im.paste(im.filter(ImageFilter.GaussianBlur(2)), mask=seam)
 
+    # the plant's leaves that reach past the rail (top right) must survive the shade below: keep their pixels
+    before = im.copy()
+    leaf = Image.new("L", im.size, 0)
+    lp, bp2 = leaf.load(), before.load()
+    for y in range(LEAF[1], LEAF[3]):
+        for x in range(LEAF[0], LEAF[2]):
+            r, g, b = bp2[x, y]
+            if g > 32 and g > r + 10 and g > b + 4:
+                lp[x, y] = 255
+    leaf = leaf.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+
     # the table: dark floor in its shadow (the 3D table covers it)
     shade = Image.new("L", im.size, 0)
     ImageDraw.Draw(shade).rounded_rectangle(TABLE, radius=20, fill=255)
     shade = shade.filter(ImageFilter.GaussianBlur(14))
     im.paste(Image.new("RGB", im.size, (12, 12, 11)), mask=shade)
+    im.paste(before, mask=leaf)
 
     # a wider floor round the picture, fading into it
     W, H = int(w * PAD), int(h * PAD)

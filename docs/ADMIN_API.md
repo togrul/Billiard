@@ -45,7 +45,7 @@ Every POST/PUT/DELETE is written to the audit log (`GET /admin/audit`).
 → `{page, matches:[{id, game, kind, at, players:[{id,name}|null, {id,name}|null], winner, reason, shots}]}` (50 per page)
 
 `game` is the match's game: `8ball`, `9ball`, `pyramid` (free pyramid, Russian billiards) or `snooker`; matches stored before it existed are `8ball`.
-`reason` for a won game: `eight` / `eight_foul` (8-ball), `nine` (9-ball, a legal 9), `points` (pyramid, 8 points), `frame` (snooker: the black, or a lead the other can no longer catch); or `resign`, `left`.
+`reason` for a won game: `eight` / `eight_foul` / `eight_pocket` (8-ball; the last: the 8 dropped in a pocket that was not called), `nine` (9-ball, a legal 9), `points` (pyramid, 8 points), `frame` (snooker: the black, or a lead the other can no longer catch); or `resign`, `left`.
 
 `GET /admin/matches/{id}` → `{match:{id, game, kind, at, players, winner, reason, shots}, stats:[{playerId, name, won, shots, potShots, pots, decideMs}], replayText}`
 
@@ -110,3 +110,11 @@ Raw config files (economy, catalog, progression):
 ## Operations
 - `GET /admin/audit?page=` → `{page, rows:[{id, at, user, action, target, detail}]}`
 - `GET /admin/system` → `{version, startedAt, uptimeSeconds, schemaVersion, dbSizeBytes, online, rooms, queue, configDir, memoryMb, push:{apple, google}, store:{apple, google}}`
+
+## 29.11.2026 əlavələri
+- `GET /admin/crashes?days=7` — çökmə qrupları (fingerprint, kind, message, count, players, versions, platforms, firstSeen, lastSeen); `GET /admin/crashes/{fingerprint}` — son 20 nümunə (stack, device, version, screen, playerId).
+- `GET /admin/content` — serverdəki şəkillər; `PUT /admin/content/{yol}` (bədən: PNG/JPEG baytları, ≤ 4 MB; yol `DesignArt|CueSkins|Felts|Table3D|AnimatedArt|BallSets/<id>` / `<ad>.png|jpg`); `DELETE /admin/content/{yol}`.
+- `GET /admin/shares?days=7` — paylaşılan zərbələr (baxış sayı ilə); `POST /admin/shares/{id}/feature` `{featured: true|false}` — həftənin zərbəsini sanc/götür.
+- `GET /admin/players/{id}` cavabında `games`: digər oyunların reytinqi (`game, rating, wins, losses, maxRating`).
+- `GET /admin/season` cavabında `closed` (bağlanmış mövsümlər, liqalar üzrə sayı) və `seasonEnd` (minMatches, softReset).
+- Bütün `/admin/*` ünvan başına dəqiqədə 600 sorğu ilə məhdudlaşır (`Limits:AdminPerMinute`).

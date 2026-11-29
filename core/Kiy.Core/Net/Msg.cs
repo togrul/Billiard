@@ -52,10 +52,14 @@ namespace Kiy.Core
         public int opponentRating, you, by;
         public bool bot, ranked, resume, connected;
         public int cup;               // match_start: the round of a quick cup this match belongs to (0 = not a cup match)
-        public string game;           // queue, friend_create, match_start, spectate_start: "8ball" (default), "9ball", "pyramid"
+        public string game;           // queue, friend_create, match_start, spectate_start, match_end, leaderboard: "8ball" (default), "9ball", "pyramid", "snooker"
+        public int[] ratings;         // hello, profile, match_end: the player's rating in each game (Games.All order: 8-ball, 9-ball, pyramid, snooker)
+        public string[] mastery;      // profile: wins with each cue, "item=wins" (cue mastery)
+        public int[] cueLevels;       // match_start / spectate_start: the mastery level of each seat's cue, in this message's order (me, opponent / seat 0, seat 1)
 
         // a stroke (also used for live aiming)
         public int angle, power, spinX, spinY, ball;   // ball: the struck ball (free pyramid; 0 = the cue ball)
+        public int call;            // 8-ball, at the 8: 1 + the called pocket (0 = none); also on "shot" broadcasts and "aim"
         public bool hasCue;
         public long cueX, cueY;     // raw fixed-point
         public string hash;         // table fingerprint after the stroke, hex
@@ -69,9 +73,9 @@ namespace Kiy.Core
         public int deadlineMs;      // time the player to shoot has left
         public int rollMs;          // how long the stroke takes to play out
 
-        public Shot ToShot() { return new Shot(angle, power, spinX, spinY, ball); }
+        public Shot ToShot() { return new Shot(angle, power, spinX, spinY, ball, call); }
 
-        public void SetShot(Shot s) { angle = s.Angle; power = s.Power; spinX = s.SpinX; spinY = s.SpinY; ball = s.Ball; }
+        public void SetShot(Shot s) { angle = s.Angle; power = s.Power; spinX = s.SpinX; spinY = s.SpinY; ball = s.Ball; call = s.Call; }
 
         /// <summary>The game type this message names (8-ball when it names none).</summary>
         public GameMode Game { get { return Games.Parse(game); } }
