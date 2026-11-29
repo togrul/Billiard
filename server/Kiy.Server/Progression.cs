@@ -471,4 +471,104 @@ public sealed class Progression
         GrandPrixRules g = Tournaments.grandPrix;
         return (won ? g.win : g.loss) + g.perPot * pots + (won ? g.perStreak * Math.Min(streakAfter, 20) : 0);
     }
+
+    // ---------------------------------------------------------------- admin save check
+
+    public static readonly string[] QuestKinds = { "play", "win", "ranked_win", "pots", "break_pot", "two_in_one", "run", "clean_win", "streak" };
+    public static readonly string[] AchievementStats = { "wins", "matches", "pots", "bestStreak", "bestRun", "bestStroke", "cleanWins", "maxRating", "level", "cupWins", "items" };
+    private static readonly string[] GameNames = { "8ball", "9ball", "pyramid", "snooker" };
+
+    /// <summary>
+    /// What loading alone lets through but play would get wrong, checked when the admin panel saves a config (not at start,
+    /// so an old file never stops the server): a reward naming an item the catalog lacks silently pays 500 chalk instead,
+    /// an unknown game name silently becomes 8-ball, a quest kind nobody counts can never be finished, a cup that is not a
+    /// power of two cannot be drawn. Throws <see cref="InvalidOperationException"/> with the first problem.
+    /// </summary>
+    public void CheckAgainst(Economy econ)
+    {
+        void Fail(string what) => throw new InvalidOperationException("progression: " + what);
+        void Item(string item, string where)
+        {
+            if (item != null && !econ.Items.ContainsKey(item)) Fail(where + " gives unknown item " + item);
+        }
+        static bool Pow2(int n) => n >= 2 && (n & (n - 1)) == 0;
+
+        if (Login.days.Count == 0) Fail("login needs at least one day");
+        if (Login.days.Any(d => d.chalk < 0 || d.gold < 0)) Fail("login reward below 0");
+        if (Streak.tiers.Any(t => t.at < 1 || t.mult < 1 || t.gold < 0)) Fail("streak tier needs at >= 1, mult >= 1, gold >= 0");
+        if (Streak.tiers.Select(t => t.at).Distinct().Count() != Streak.tiers.Count) Fail("two streak tiers at the same win");
+
+        if (Road.maxLevel < 2 || Road.@base < 1 || Road.step < 0) Fail("road needs maxLevel >= 2, base >= 1, step >= 0");
+        if (Road.stages.Count == 0 || Road.stages[0].from != 1) Fail("road stages must start at level 1");
+        foreach (Milestone m in Road.milestones)
+        {
+            if (m.level < 1 || m.level > Road.maxLevel) Fail("road milestone at level " + m.level + " is off the road");
+            Item(m.item, "road level " + m.level);
+        }
+        if (Road.milestones.Select(m => m.level).Distinct().Count() != Road.milestones.Count) Fail("two road milestones at one level");
+
+        for (int tier = 0; tier < 3; tier++)
+            if (!Quests.pool.Any(q => q.tier == tier)) Fail("quest pool needs a quest of tier " + tier);
+        foreach (QuestDef q in Quests.pool)
+        {
+            if (!QuestKinds.Contains(q.kind)) Fail("unknown quest kind " + q.kind);
+            if (q.tier is < 0 or > 2 || q.target < 1 || q.chalk < 0 || q.xp < 0) Fail("quest " + q.kind + " needs tier 0-2, target >= 1");
+        }
+
+        foreach (AchievementDef a in Achievements)
+            if (!AchievementStats.Contains(a.stat)) Fail("achievement " + a.id + " counts unknown stat " + a.stat);
+
+        if (Pass.levels < 1 || Pass.xpPerLevel < 1) Fail("pass needs levels >= 1 and xpPerLevel >= 1");
+        if (Pass.premiumGold < 1 || Pass.premiumPlusGold < Pass.premiumGold) Fail("pass premium costs gold, premium+ at least as much");
+        if (Pass.plusLevels < 0 || Pass.plusLevels > Pass.levels) Fail("pass plusLevels must be 0.." + Pass.levels);
+        foreach (var (track, list) in new[] { ("free", Pass.free), ("premium", Pass.premium) })
+        {
+            foreach (PassLevelReward r in list)
+            {
+                if (r.level < 1 || r.level > Pass.levels) Fail("pass " + track + " level " + r.level + " is past the last level");
+                Item(r.item, "pass " + track + " level " + r.level);
+            }
+            if (list.Select(r => r.level).Distinct().Count() != list.Count) Fail("pass " + track + " has two rewards for one level");
+        }
+
+        void Prizes(string cup, List<PlacePrize> prizes)
+        {
+            foreach (PlacePrize p in prizes)
+            {
+                if (p.place < 1) Fail(cup + " prize place below 1");
+                Item(p.item, cup + " place " + p.place);
+            }
+            if (prizes.Select(p => p.place).Distinct().Count() != prizes.Count) Fail(cup + " has two prizes for one place");
+        }
+        if (Tournaments.quickCup is { } qc)
+        {
+            if (!Pow2(qc.size)) Fail("quickCup size must be a power of two");
+            Prizes("quickCup", qc.prizes);
+        }
+        if (Tournaments.dailyCup is { } dc)
+        {
+            if (!Pow2(dc.size)) Fail("dailyCup size must be a power of two");
+            if (dc.hour is < 0 or > 23 || dc.minute is < 0 or > 59) Fail("dailyCup time");
+            foreach (string g in dc.games) if (!GameNames.Contains(g)) Fail("dailyCup unknown game " + g);
+            Prizes("dailyCup", dc.prizes);
+        }
+        if (Tournaments.grandPrix is { } gp)
+        {
+            if (gp.finalSize != 0 && !Pow2(gp.finalSize)) Fail("grandPrix finalSize must be 0 or a power of two");
+            if (gp.countBest < 1) Fail("grandPrix countBest must be >= 1");
+            foreach (string g in gp.games) if (!GameNames.Contains(g)) Fail("grandPrix unknown game " + g);
+            Prizes("grandPrix", gp.prizes);
+        }
+
+        if (SeasonEnd.softReset is < 0 or > 1) Fail("seasonEnd softReset must be 0..1");
+        foreach (var (league, rw) in SeasonEnd.rewards)
+        {
+            if (!econ.Leagues.Any(l => l.id == league)) Fail("seasonEnd reward for unknown league " + league);
+            Item(rw.item, "seasonEnd " + league);
+        }
+        if (CueMastery.levels.Count != CueMastery.chalk.Count) Fail("cueMastery needs one chalk reward per level");
+        for (int i = 1; i < CueMastery.levels.Count; i++)
+            if (CueMastery.levels[i] <= CueMastery.levels[i - 1]) Fail("cueMastery levels must grow");
+        if (DailyShot.maxMult < 1 || DailyShot.streakStep < 0) Fail("dailyShot needs maxMult >= 1, streakStep >= 0");
+    }
 }

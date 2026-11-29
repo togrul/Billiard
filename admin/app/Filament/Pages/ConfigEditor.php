@@ -32,7 +32,16 @@ class ConfigEditor extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Oyun konfiqurasiya fayllarını redaktə edin.';
+        return 'Oyun konfiqurasiya fayllarını xam JSON kimi redaktə edin (qabaqcıl). Mükafat, qızıl, Pass və turnirlər üçün formalı səhifələr daha rahatdır.';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('economySettings')->label('Mükafatlar və qızıl')->icon('heroicon-o-banknotes')->color('gray')->url(fn () => EconomySettings::getUrl()),
+            Action::make('progressionSettings')->label('İrəliləyiş və Pass')->icon('heroicon-o-arrow-trending-up')->color('gray')->url(fn () => ProgressionSettings::getUrl()),
+            Action::make('tournamentSettings')->label('Turnirlər')->icon('heroicon-o-trophy')->color('gray')->url(fn () => TournamentSettings::getUrl()),
+        ];
     }
 
     protected string $view = 'filament.pages.config-editor';

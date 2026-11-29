@@ -260,6 +260,43 @@ public class AdminPanelApiTests
     }
 
     [Fact]
+    public async Task A_config_that_loads_but_would_play_wrong_is_refused_by_name()
+    {
+        string dir = ConfigCopy();
+        try
+        {
+            using var host = new TestHost(configDir: dir);
+            HttpClient admin = host.Admin();
+            string prog = await File.ReadAllTextAsync(Path.Combine(dir, "progression.json"));
+            string econ = await File.ReadAllTextAsync(Path.Combine(dir, "economy.json"));
+
+            async Task<string> Refused(string name, string text, Action<System.Text.Json.Nodes.JsonObject> edit)
+            {
+                var root = System.Text.Json.Nodes.JsonNode.Parse(text)!.AsObject();
+                edit(root);
+                return await Error(await admin.PutAsJsonAsync("/admin/config/" + name, new { json = root.ToJsonString() }));
+            }
+
+            // a typo in a reward item would otherwise pay 500 chalk without a word
+            Assert.Contains("unknown item cue_yoxdur", await Refused("progression", prog, r => r["pass"]!["premium"]![0]!["item"] = "cue_yoxdur"));
+            Assert.Contains("unknown game", await Refused("progression", prog, r => r["tournaments"]!["dailyCup"]!["games"]![0] = "darts"));
+            Assert.Contains("power of two", await Refused("progression", prog, r => r["tournaments"]!["quickCup"]!["size"] = 6));
+            Assert.Contains("past the last level", await Refused("progression", prog, r => r["pass"]!["levels"] = 10));
+            Assert.Contains("quest kind", await Refused("progression", prog, r => r["quests"]!["pool"]![0]!["kind"] = "jump"));
+            Assert.Contains("unknown league", await Refused("progression", prog, r => r["seasonEnd"]!["rewards"]!["wood"] = new System.Text.Json.Nodes.JsonObject { ["chalk"] = 1 }));
+            Assert.Contains("one product", await Refused("economy", econ, r => r["goldPacks"]![1]!["product"] = r["goldPacks"]![0]!["product"]!.GetValue<string>()));
+            Assert.Contains("rating 0", await Refused("economy", econ, r => r["leagues"]![0]!["from"] = 50));
+
+            // nothing was written; the unchanged files still save
+            Assert.Equal(prog, await File.ReadAllTextAsync(Path.Combine(dir, "progression.json")));
+            Assert.Equal(econ, await File.ReadAllTextAsync(Path.Combine(dir, "economy.json")));
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/admin/config/progression", new { json = prog })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/admin/config/economy", new { json = econ })).StatusCode);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public async Task Ledger_leaderboards_tournaments_clubs_push_and_system_are_readable()
     {
         using var host = new TestHost();

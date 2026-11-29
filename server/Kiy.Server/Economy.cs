@@ -219,6 +219,26 @@ public sealed class Economy
     }
 
     /// <summary>
+    /// Checked when the admin panel saves (not at start, so an old file never stops the server): what loads fine but
+    /// would sell or rank wrongly. Two gold packs with one store product would pay the first one's gold for both; a league
+    /// ladder that does not start at 0 or repeats a rating leaves players in no league. Throws with the first problem.
+    /// </summary>
+    public void CheckForAdmin()
+    {
+        void Fail(string what) => throw new InvalidOperationException("economy: " + what);
+        if (StartingBalance.chalk < 0 || StartingBalance.gold < 0) Fail("starting balance below 0");
+        if (new[] { Rewards.rankedWin, Rewards.rankedLoss, Rewards.practiceWin, Rewards.practiceLoss, Rewards.friendGame, Rewards.firstWinOfDay, Rewards.tutorial }.Any(v => v < 0))
+            Fail("match reward below 0");
+        if (GoldPacks.Count == 0) Fail("at least one gold pack");
+        foreach (GoldPack p in GoldPacks)
+            if (string.IsNullOrWhiteSpace(p.product) || p.gold < 1 || p.priceUsd <= 0) Fail("gold pack needs a product, gold >= 1 and a price");
+        if (GoldPacks.Select(p => p.product).Distinct().Count() != GoldPacks.Count) Fail("two gold packs with one product");
+        if (Leagues.Count == 0 || Leagues[0].from != 0) Fail("the lowest league must start at rating 0");
+        if (Leagues.Select(l => l.from).Distinct().Count() != Leagues.Count) Fail("two leagues start at one rating");
+        if (Leagues.Any(l => string.IsNullOrWhiteSpace(l.id)) || Leagues.Select(l => l.id).Distinct().Count() != Leagues.Count) Fail("league ids must be set and different");
+    }
+
+    /// <summary>
     /// The prices now in force, shaped like economy.json "prices" / "bundlePrices": the phone shows these instead of the
     /// copy built into the app, so a price changed in the admin panel shows at once.
     /// </summary>
