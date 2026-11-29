@@ -81,16 +81,24 @@ def hash3(x, y, z):
     return v - math.floor(v)
 
 
-def decal(number, disc, ink, ring):
+def decal(number, disc, ink, ring, text_scale=1.0, ring_width=12):
+    """The number's disc, seen face on. disc None: see-through (the ball's own colours show, RGBA)."""
     size = 128
-    img = Image.new("RGB", (size * 2, size * 2), disc)
+    img = Image.new("RGBA", (size * 2, size * 2), (disc or (0, 0, 0)) + ((255,) if disc else (0,)))
     d = ImageDraw.Draw(img)
+    if ring and disc is None:
+        # a neon ring's glow on the inside, fading towards the middle (the card's inset glow)
+        reach = int(size * 2 * 0.2)
+        for k in range(reach, 0, -2):
+            a = int(110 * (1 - k / reach) ** 2)
+            d.ellipse((6 + ring_width + k, 6 + ring_width + k, size * 2 - 6 - ring_width - k, size * 2 - 6 - ring_width - k), outline=ring + (a,), width=3)
     if ring:
-        d.ellipse((6, 6, size * 2 - 6, size * 2 - 6), outline=ring, width=12)
-    text = str(number)
-    font = ImageFont.truetype(FONT, 168 if len(text) == 1 else 132)
-    box = d.textbbox((0, 0), text, font=font)
-    d.text(((size * 2 - (box[2] - box[0])) / 2 - box[0], (size * 2 - (box[3] - box[1])) / 2 - box[1]), text, font=font, fill=ink)
+        d.ellipse((6, 6, size * 2 - 6, size * 2 - 6), outline=ring, width=ring_width)
+    if number is not None:
+        text = str(number)
+        font = ImageFont.truetype(FONT, int((168 if len(text) == 1 else 132) * text_scale))
+        box = d.textbbox((0, 0), text, font=font)
+        d.text(((size * 2 - (box[2] - box[0])) / 2 - box[0], (size * 2 - (box[3] - box[1])) / 2 - box[1]), text, font=font, fill=ink)
     img = img.resize((size, size), Image.LANCZOS)
     return img.load(), size
 
@@ -127,15 +135,28 @@ def render_ball(n, st):
     else:
         colour = st["colors"][(n if n < 8 else n - 8) - 1] or IVORY
     if f == "metallic" and 0 < n != 8:
+        # each ball its own metal from the palette, as the designer drew them (Daslar: 6 is a green patina); the
+        # five named metals only for a set without one (cycling them gave 6 the 1's gold)
+        own = st["colors"][(n if n < 8 else n - 8) - 1]
         metals = st["metals"] or [GOLD]
-        colour = metals[(n - 1) % len(metals)] if n < 8 else mix(metals[(n - 9) % len(metals)], (255, 255, 255), 0.1)
+        base = own or metals[(n - 1 if n < 8 else n - 9) % len(metals)]
+        colour = base if n < 8 else mix(base, (255, 255, 255), 0.1)
     striped = n > 8
     ink = st["eight_ink"] if n == 8 and st["eight_ink"] else st["ink"]
-    if f == "emissive_ring" and n:
-        ink = colour if n != 8 else (240, 244, 255)
-    ring = st["ring"] or (colour if f == "emissive_ring" and n else None)
-    dec, dsize = decal(n, st["disc"] if not (f == "black_lacquer_gold") else (14, 14, 16), ink, ring) if n else (None, 0)
-    cos_disc, sin_disc = math.cos(DISC), math.sin(DISC)
+    disc_angle = DISC
+    if f == "emissive_ring":
+        # the designer's neon ball (Daslar, K3): a dark glossy ball with a glowing ring in the ball's colour round
+        # its outline, the number in that colour (white on the 8 and on a stripe's band), the stripe a band across;
+        # the cue ball dark with a pale ring. The ring sits at the edge of a see-through disc that covers almost the
+        # whole face, so seen number-on it rings the outline as drawn (and lies round the ball from any other side)
+        disc_angle = 1.5
+        ink = colour if 0 < n < 8 else (240, 244, 255)
+        # the drawn number is small (about a fifth of the ball), the ring a thin line on the outline
+        dec, dsize = decal(n or None, None, ink, colour, 0.75 * math.sin(DISC) / math.sin(disc_angle), 16)
+    else:
+        ring = st["ring"]
+        dec, dsize = decal(n, st["disc"] if not (f == "black_lacquer_gold") else (14, 14, 16), ink, ring) if n else (None, 0)
+    cos_disc, sin_disc = math.cos(disc_angle), math.sin(disc_angle)
     spots = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
     for y in range(H):
         lat = (0.5 - (y + 0.5) / H) * math.pi
@@ -143,7 +164,9 @@ def render_ball(n, st):
         for x in range(W):
             lon = ((x + 0.5) / W - 0.5) * 2 * math.pi
             dx, dy, dz = cl * math.cos(lon), sl, cl * math.sin(lon)
-            if n == 0:
+            if n == 0 and f == "emissive_ring":
+                c = st["base"]
+            elif n == 0:
                 c = st["cue"]
                 for s in spots:
                     if dx * s[0] + dy * s[1] + dz * s[2] > math.cos(DOT):
@@ -151,10 +174,9 @@ def render_ball(n, st):
             else:
                 band = abs(lat) < BAND
                 if f == "emissive_ring":
-                    # dark body, a glowing line: the stripe for stripes, a belt for solids
-                    c = colour if (striped and band and abs(lat) > BAND * 0.55) or (not striped and n != 8 and abs(lat) < 0.07) else st["base"]
-                    if n == 8:
-                        c = st["base"] if abs(lat) > 0.05 else (220, 230, 255)
+                    # dark body; a stripe is a narrow band of its colour across (the ring is the decal's); the
+                    # texture is also the glow map (Looks.Balls)
+                    c = colour if striped and abs(lat) < 0.13 else st["base"]
                 elif f == "black_lacquer_gold":
                     c = GOLD if striped and band and abs(lat) > BAND * 0.6 else st["base"]
                 else:
@@ -182,10 +204,11 @@ def render_ball(n, st):
                     # still reads on the table (at 35-60 % white the set looked washed out under the game's lights)
                     c = mix(c, (236, 244, 255), 0.06 + 0.12 * abs(dy) ** 2)
             for side in (1, -1):
-                if n and dx * side > cos_disc:
+                if dec and dx * side > cos_disc:
                     u = (dz * side / sin_disc + 1) / 2
                     v = (1 - dy / sin_disc) / 2
-                    c = dec[min(dsize - 1, int(u * dsize)), min(dsize - 1, int(v * dsize))]
+                    d = dec[min(dsize - 1, int(u * dsize)), min(dsize - 1, int(v * dsize))]
+                    c = mix(c, d[:3], d[3] / 255)
             px[x, y] = c
     return img
 

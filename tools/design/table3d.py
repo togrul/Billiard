@@ -50,13 +50,8 @@ def main():
     for w in WOODS:
         im = Image.open(os.path.join(SRC, "wood_%s.png" % w)).convert("RGB").transpose(Image.ROTATE_90)
         im.save(os.path.join(OUT, "wood_%s.png" % w), optimize=True)
-    # the match scene's rail (scene.html woodM: wood_a × #a07a5c under a clearcoat): the lacquer's reflection and
-    # ACES turn it a greyish dark brown in the render (design 05b, about #3D2B24–#5E4B44); without them in the game
-    # the wood is made that way: half its colour taken out
-    from PIL import ImageEnhance
-    club = Image.open(os.path.join(SRC, "wood_a.png")).convert("RGB").transpose(Image.ROTATE_90)
-    club = ImageEnhance.Color(club).enhance(0.5)
-    club.save(os.path.join(OUT, "wood_club.png"), optimize=True)
+    # (the house table's walnut rail is wood_walnut, as table.html draws it: the greyed match-scene wood_club it
+    # wore came out near black beside its store picture, make art-check)
     # felt_a is the match scene's green cloth; felt_g is the grey one the cosmetic tables are tinted over (table.html)
     for f in ("felt_a", "felt_g", "felt_n"):
         Image.open(os.path.join(SRC, f + ".png")).convert("RGB").save(os.path.join(OUT, f + ".png"), optimize=True)

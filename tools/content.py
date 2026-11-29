@@ -40,9 +40,9 @@ ART = ("DesignArt", "CueSkins", "Felts", "Table3D", "AnimatedArt", "BallSets")
 MEASURED = ("Design",) + ART + ("Room", "Fonts")
 IMAGE = (".png", ".jpg")
 
-# the house table (Looks.Table, TableBuilder): its felt, the grey felt every other table tints, the normal map,
-# the club's rail wood and the corner ornament
-CORE_TABLE3D = {"felt_a", "felt_g", "felt_n", "wood_club", "ornament"}
+# the house table (Looks.Table, TableBuilder): the scene's green felt (the fallback), the grey felt every table is
+# tinted over, the normal map, its walnut rail and the corner ornament
+CORE_TABLE3D = {"felt_a", "felt_g", "felt_n", "wood_walnut", "ornament"}
 # game modes played with their own set whatever is worn
 CORE_BALLSETS = {"pyramid", "snooker"}
 

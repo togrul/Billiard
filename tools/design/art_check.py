@@ -337,8 +337,33 @@ def card_balls(set_id):
 
 
 def ball_circles(pic):
-    """(cx, cy, r) of the card's balls: the big one, then the grid row by row."""
-    a = pic.getchannel("A").point(lambda v: 255 if v > 100 else 0)
+    """(cx, cy, r) of the card's balls: the big one, then the grid row by row. The balls are the solid shapes of the
+    picture's coverage; how solid depends on the set (a glass ball is half see-through, a neon one's glow joins its
+    neighbours), so the first level that gives seven separate, round shapes is taken."""
+    found = None
+    for level in (100, 180, 250):
+        boxes = ball_boxes(pic, level)
+        if found is None:
+            found = boxes
+        if len(boxes) == 7 and all(0.85 < b[3] / b[2] < 1.25 for b in boxes):
+            found = boxes
+            break
+    boxes = sorted(found, key=lambda b: -min(b[2], b[3]))
+    big = boxes[0]
+    # top, left and right edges are the ball's (its shadow falls below)
+    bx, by, br = big[0] + big[2] / 2, big[1] + big[2] / 2, big[2] / 2
+    small = sorted(boxes[1:], key=lambda b: (round(b[1] / 20), b[0]))
+    if len(small) == 6:
+        grid = [(b[0] + b[2] / 2, b[1] + b[2] / 2, b[2] / 2) for b in small]
+    else:   # no level separated them: the card's layout, measured from the big ball (cosmetics card .stg)
+        k = br / 79.5
+        grid = [(bx + dx * k, by + dy * k, 31.5 * k) for dy in (-38, 38) for dx in (144, 220, 296)]
+    return [(bx, by, br)] + grid
+
+
+def ball_boxes(pic, level):
+    """Bounding boxes (x, y, w, h) of the shapes covered more than level."""
+    a = pic.getchannel("A").point(lambda v: 255 if v > level else 0)
     W, H = a.size
     px = a.load()
     seen = bytearray(W * H)
@@ -355,18 +380,7 @@ def ball_circles(pic):
                             seen[ny * W + nx] = 1; stack.append((nx, ny))
                 if len(xs) > 200:
                     boxes.append((min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1))
-    # the big ball: the largest round one (glowing small balls can run together into one wide shape)
-    boxes.sort(key=lambda b: -min(b[2], b[3]))
-    big = boxes[0]
-    # top, left and right edges are the ball's (its shadow falls below)
-    bx, by, br = big[0] + big[2] / 2, big[1] + big[2] / 2, big[2] / 2
-    small = sorted(boxes[1:], key=lambda b: (round(b[1] / 20), b[0]))
-    if len(small) == 6:
-        grid = [(b[0] + b[2] / 2, b[1] + b[2] / 2, b[2] / 2) for b in small]
-    else:   # glows ran together: the card's layout, measured from the big ball (cosmetics card .stg)
-        k = br / 79.5
-        grid = [(bx + dx * k, by + dy * k, 31.5 * k) for dy in (-38, 38) for dx in (144, 220, 296)]
-    return [(bx, by, br)] + grid
+    return boxes
 
 
 def check_balls(item, meta):
