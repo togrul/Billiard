@@ -230,7 +230,7 @@ public class GameModesTests
         }
         Assert.InRange(rules.Winner, 0, 1);
         string text = replay.Write();
-        Assert.StartsWith(Replay.Header4 + " " + Games.Name(mode), text);
+        Assert.StartsWith(Replay.Header5 + " " + Games.Name(mode), text);
         Replay back = Replay.Read(text);
         Assert.Equal(mode, back.Mode);
         Assert.Equal(text, back.Write());

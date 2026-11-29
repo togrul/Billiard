@@ -93,7 +93,18 @@ namespace Kiy.Core
                 }
                 if (from < 0) from = Rack.CueBall;
                 FxVec2 to = nearest >= 0 ? balls[nearest].Pos - balls[from].Pos : new FxVec2(Fx.Zero, Fx.One);
-                decision.Shot = new Shot(FxTrig.Atan2(to.Y, to.X) + noise, 420, 0, 0, from);
+                // 8-ball on the 8: even a safety needs a called pocket; call the one nearest the ball reached
+                int safetyCall = 0;
+                if (rules.NeedsCall(balls) && nearest >= 0)
+                {
+                    Fx bestP = Fx.FromInt(1000);
+                    for (int k = 0; k < table.Pockets.Length; k++)
+                    {
+                        Fx dk = (table.Pockets[k].Center - balls[nearest].Pos).LengthSq;
+                        if (dk < bestP) { bestP = dk; safetyCall = k + 1; }
+                    }
+                }
+                decision.Shot = new Shot(FxTrig.Atan2(to.Y, to.X) + noise, 420, 0, 0, from, safetyCall);
                 return decision;
             }
 

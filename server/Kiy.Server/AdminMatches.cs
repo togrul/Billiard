@@ -137,7 +137,7 @@ public static partial class AdminApi
         GameMode mode = rep.Mode;
         TableSpec table = Games.Table(mode);
         PhysicsParams p = Games.Physics(mode);
-        Ball[] balls = Games.Rack(mode, table, p);
+        Ball[] balls = rep.NewRack(table, p);
         Rules rules = rep.NewRules();
         int mismatch = -1;
         var steps = new List<object>();

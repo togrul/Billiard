@@ -6,6 +6,7 @@
 //                                                   tip height spinY +-50; "loose" = Rack.Loosen rack; "9" = 9-ball
 //   -- --grid [n]                                  scratch % / balls potted / cue ball rest, by mm off square x spinY
 //   -- --trace <mmOffSquare> <spinY> <power>       one break: every cue ball event
+//   -- --game [n]                                  breaks as the game plays them (player assist, bots), tight vs loose rack
 //   -- --impact [nofric]                           cue ball velocity right after the rack impact, by mm off square
 //                                                   (compare with tools/hertz_rack.py, a compliant-contact reference)
 using System.Diagnostics;
@@ -67,6 +68,45 @@ int OffsetAngle(Ball[] balls, double mm)
     return (100.0 * scr / n, pot / (double)n, 100.0 * dry / n);
 }
 
+// breaks as the game plays them, on the perfect rack or on a seeded loose one (Games.Rack, as the server racks):
+// "player": the break assist aims at the head ball's centre (AimAtNearestTarget), power 850..1000, no spin;
+// "player 30 cm side": the same from the kitchen 30 cm towards a side rail; "bot Lx": Bot.Choose itself
+(double scratch, double potted, double dry) GameBreaks(GameMode mode, bool loose, string who, int n)
+{
+    TableSpec t = Games.Table(mode);
+    PhysicsParams pp = Games.Physics(mode);
+    var random = new Random(5);
+    var seeds = new Rng(20261129);
+    int scr = 0, pot = 0, dry = 0;
+    for (int i = 0; i < n; i++)
+    {
+        Ball[] balls = Games.Rack(mode, t, pp, loose ? Games.NewRackSeed(ref seeds) : 0);
+        Rules rules = Games.NewRules(mode);
+        Shot shot;
+        if (who.StartsWith("bot"))
+        {
+            var rng = new Rng((ulong)(i + 1));
+            BotDecision d = Bot.Choose(t, pp, balls, rules, who[who.Length - 1] - '0', ref rng);
+            if (d.PlaceCue) balls[Rack.CueBall].Pos = d.CuePos;
+            shot = d.Shot;
+        }
+        else
+        {
+            if (who.Contains("side")) balls[0].Pos = new FxVec2(Fx.FromMicro(300000), balls[0].Pos.Y);
+            FxVec2 to = balls[1].Pos - balls[0].Pos;
+            shot = new Shot(FxTrig.Atan2(to.Y, to.X), random.Next(850, 1001), 0, 0);
+        }
+        var sim = new ShotSim(t, pp, balls);
+        sim.Strike(shot);
+        sim.RunToRest();
+        int k = 0;
+        for (int b = 1; b < balls.Length; b++) if (!sim.Balls[b].OnTable) k++;
+        pot += k; if (k == 0) dry++;
+        if (!sim.Balls[0].OnTable) scr++;
+    }
+    return (100.0 * scr / n, pot / (double)n, 100.0 * dry / n);
+}
+
 if (args.Length >= 4 && args[0] == "--breaks")
 {
     double aim = double.Parse(args[1], inv);
@@ -77,6 +117,19 @@ if (args.Length >= 4 && args[0] == "--breaks")
         var r = Breaks(aim, spin, n, side, loose, nine);
         Console.WriteLine($"{(nine ? "9-ball" : "8-ball")} {(loose ? "loose" : "tight")} rack, aim +-{aim} deg, spinY {spin}, {(side == 0 ? "head spot " : "30 cm side")}, n {n}: scratch {r.scratch:0.0}%, potted {r.potted:0.00}, dry {r.dry:0}%");
     }
+    return 0;
+}
+
+if (args.Length >= 1 && args[0] == "--game")
+{
+    int n = args.Length > 1 ? int.Parse(args[1]) : 1000;
+    foreach (GameMode mode in new[] { GameMode.EightBall, GameMode.NineBall })
+        foreach (bool loose in new[] { false, true })
+            foreach (string who in new[] { "player", "player 30 cm side", "bot L0", "bot L1", "bot L2" })
+            {
+                var r = GameBreaks(mode, loose, who, n);
+                Console.WriteLine($"{(mode == GameMode.NineBall ? "9-ball" : "8-ball")} {(loose ? "loose" : "tight")} rack, {who,-17}, n {n}: scratch {r.scratch:0.0}%, potted {r.potted:0.00}, dry {r.dry:0}%");
+            }
     return 0;
 }
 
@@ -186,14 +239,12 @@ foreach (int side in new[] { 0, 300000 })
     if (side == 0) sw.Stop();
     Console.WriteLine($"breaks from {(side == 0 ? "the head spot" : "30 cm off centre")}: {runs}, balls potted per break {pottedTotal / (double)runs:0.00}, dry {100.0 * dry / runs:0}%, cue ball scratched {100.0 * cuePotted / runs:0}%");
 }
-// the same full breaks hit square (aim within +-0.1 degree, as with the aim line), on the perfect rack and on a
-// loosened one (Rack.Loosen): a perfect rack only spreads well when the head ball is hit off square
-foreach (bool loose in new[] { false, true })
-    foreach (int side in new[] { 0, 300000 })
-    {
-        var r = Breaks(0.1, 0, runs, side, loose, false);
-        Console.WriteLine($"square breaks, {(loose ? "loose" : "tight")} rack, {(side == 0 ? "head spot " : "30 cm side")}: {runs}, balls potted per break {r.potted:0.00}, dry {r.dry:0}%, cue ball scratched {r.scratch:0.0}%");
-    }
+// the breaks the game plays (the player's break assist, the weakest bot) on the seeded loose rack the server deals
+foreach (string who in new[] { "player", "player 30 cm side", "bot L0" })
+{
+    var r = GameBreaks(GameMode.EightBall, true, who, runs);
+    Console.WriteLine($"game breaks, loose rack, {who}: {runs}, balls potted per break {r.potted:0.00}, dry {r.dry:0}%, cue ball scratched {r.scratch:0.0}%");
+}
 Console.WriteLine($"average shot length: {steps / (double)runs / p.StepsPerSecond:0.0} s, longest {longest:0.0} s");
 Console.WriteLine($"server cost: {sw.Elapsed.TotalMilliseconds / runs:0.00} ms per break, {steps / sw.Elapsed.TotalSeconds / 1e6:0.00} M steps/s");
 foreach (var (a, b) in new[] { (0, 0), (1, 1), (2, 2), (2, 0), (2, 1) })

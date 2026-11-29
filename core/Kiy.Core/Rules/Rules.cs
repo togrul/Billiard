@@ -51,15 +51,42 @@ namespace Kiy.Core
             return mode == GameMode.Pyramid ? PhysicsParams.Pyramid() : mode == GameMode.Snooker ? PhysicsParams.Snooker() : PhysicsParams.Pool();
         }
 
-        public static Ball[] Rack(GameMode mode, TableSpec table, PhysicsParams p)
+        /// <summary>
+        /// The balls at the start of a game. <paramref name="rackSeed"/> 0 is the perfect rack (old replays, golden shots,
+        /// tests); any other seed racks the way a real triangle does (<see cref="Kiy.Core.Rack.Loosen"/>), in the games
+        /// where that changes the break (<see cref="LooseRack"/>). The server picks the seed; the phone gets the positions
+        /// in match_start and a replay keeps the seed.
+        /// </summary>
+        public static Ball[] Rack(GameMode mode, TableSpec table, PhysicsParams p, ulong rackSeed = 0)
         {
+            Ball[] balls;
             switch (mode)
             {
-                case GameMode.NineBall: return Kiy.Core.Rack.NineBall(table, p);
+                case GameMode.NineBall: balls = Kiy.Core.Rack.NineBall(table, p); break;
                 case GameMode.Pyramid: return Kiy.Core.Rack.Pyramid(table, p);
                 case GameMode.Snooker: return Kiy.Core.Rack.Snooker(table, p);
-                default: return Kiy.Core.Rack.EightBall(table, p);
+                default: balls = Kiy.Core.Rack.EightBall(table, p); break;
             }
+            if (rackSeed != 0 && LooseRack(mode))
+            {
+                var rng = new Rng(rackSeed);
+                Kiy.Core.Rack.Loosen(balls, table, p, ref rng);
+            }
+            return balls;
+        }
+
+        /// <summary>
+        /// Games racked loose: 8-ball and 9-ball, broken at full power into a tight pack, where a perfect rack would
+        /// break the same way every time. Not pyramid (a soft opening shot, tuned on its own) or snooker (a thin hit on
+        /// the side of the reds): their breaks were not measured with a loose rack, so they keep the perfect one.
+        /// </summary>
+        public static bool LooseRack(GameMode mode) { return mode == GameMode.EightBall || mode == GameMode.NineBall; }
+
+        /// <summary>A new rack seed from a random source (never 0, which means the perfect rack).</summary>
+        public static ulong NewRackSeed(ref Rng rng)
+        {
+            ulong s = rng.Next();
+            return s == 0 ? 1UL : s;
         }
 
         public static Rules NewRules(GameMode mode)

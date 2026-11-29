@@ -990,7 +990,7 @@ namespace Kiy
             _you = 0;
             _rules = Games.NewRules(_game);
             _rng = new Rng((ulong)System.DateTime.UtcNow.Ticks);
-            ResetBalls();
+            ResetBalls(Games.NewRackSeed(ref _rng));   // racked loose like the server's games (8-ball, 9-ball)
             ApplyMyLooks();
             _myCue = Me.Equipped("cue");
             _oppCue = Catalog.DefaultFor("cue");
@@ -1214,9 +1214,10 @@ namespace Kiy
             BeginTurn();
         }
 
-        void ResetBalls()
+        /// <summary>A fresh rack: perfect with seed 0 (online, puzzles and replays put their own balls on it next).</summary>
+        void ResetBalls(ulong rackSeed = 0)
         {
-            _balls = Games.Rack(_game, _spec, _p);
+            _balls = Games.Rack(_game, _spec, _p, rackSeed);
             _sim = null;
             for (int i = 0; i < _balls.Length; i++)
             {

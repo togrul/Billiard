@@ -85,10 +85,13 @@ public sealed class Room
         // the table, physics and rack differ per game (pyramid: narrower pockets, bigger balls)
         _table = Games.Table(game);
         _p = Games.Physics(game);
-        _balls = Games.Rack(game, _table, _p);
-        _rules = Games.NewRules(game);
-        Replay = new Replay(game);
         _rng = new Rng(BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)));
+        // the rack, as loose as a real triangle leaves it: the seed is this room's, the players get the positions in
+        // match_start and the replay keeps the seed (perfect rack in pyramid and snooker, see Games.LooseRack)
+        ulong rackSeed = Games.LooseRack(game) ? Games.NewRackSeed(ref _rng) : 0;
+        _balls = Games.Rack(game, _table, _p, rackSeed);
+        _rules = Games.NewRules(game);
+        Replay = new Replay(game, rackSeed);
         bool swap = (_rng.Next() & 1) == 1;   // who breaks is a coin toss
         Seats[0] = swap ? b : a;
         Seats[1] = swap ? a : b;
