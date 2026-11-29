@@ -285,7 +285,7 @@ public class SnookerTests
         }
         Assert.InRange(rules.Winner, 0, 1);
         string text = replay.Write();
-        Assert.StartsWith(Replay.Header3 + " snooker", text);
+        Assert.StartsWith(Replay.Header5 + " snooker", text);
         Assert.Equal((rules.Winner, -1), Replay.Read(text).Play());
     }
 }

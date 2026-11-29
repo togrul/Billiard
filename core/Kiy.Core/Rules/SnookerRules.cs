@@ -107,6 +107,9 @@ namespace Kiy.Core
             return d.LengthSq <= r * r;
         }
 
+        /// <summary>In hand only on or within the D: the break, and after the cue ball went in-off or off the table (Section 3 rule 14).</summary>
+        public override HandZone Zone { get { return BallInHand ? HandZone.D : HandZone.None; } }
+
         public override bool CanPlace(TableSpec table, PhysicsParams p, Ball[] balls, FxVec2 pos)
         {
             return InD(table, p, pos) && IsFree(p, balls, pos, Rack.CueBall);

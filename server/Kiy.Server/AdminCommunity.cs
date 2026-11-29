@@ -1,3 +1,4 @@
+using Kiy.Core;
 using System.Diagnostics;
 using Kiy.Server.Data;
 using Npgsql;
@@ -70,6 +71,7 @@ public static partial class AdminApi
             if (p != null) p.Name = clean;
             Session s = lobby.SessionOf(id);
             if (s != null) await services.GetRequiredService<Shop>().SendProfile(s);
+            else lobby.PushElsewhere(id, "profile");   // online on another server
             return Results.Ok(new { ok = true, name = clean });
         });
 
@@ -89,7 +91,8 @@ public static partial class AdminApi
         {
             Session s = lobby.SessionOf(id);
             if (s != null) { s.Error("kicked"); _ = Task.Delay(300).ContinueWith(_ => s.Kick()); }
-            return Results.Ok(new { ok = true, wasOnline = s != null });
+            bool elsewhere = s == null && lobby.PushElsewhere(id, "kick", "kicked");
+            return Results.Ok(new { ok = true, wasOnline = s != null || elsewhere });
         });
 
         // ------------------------------------------------------------ money
@@ -200,19 +203,52 @@ public static partial class AdminApi
             });
         });
 
-        g.MapGet("/dailyshot", async (Db db, int? days) =>
+        g.MapGet("/dailyshot", async (Db db, DailyShots shots, Progression rules, int? days) =>
         {
             await using var c = await db.Open();
-            await using var cmd = new NpgsqlCommand("""
-                SELECT day, count(*), sum(attempts), count(*) FILTER (WHERE solved) FROM daily_shots
-                WHERE day > (extract(epoch FROM now()) / 86400)::int - $1 GROUP BY day ORDER BY day
-                """, c);
-            cmd.Parameters.AddWithValue(Math.Clamp(days ?? 14, 1, 90));
-            var rows = new List<object>();
-            await using var r = await cmd.ExecuteReaderAsync();
-            while (await r.ReadAsync())
-                rows.Add(new { day = DateTime.UnixEpoch.AddDays(r.GetInt32(0)).ToString("yyyy-MM-dd"), players = r.GetInt64(1), attempts = r.GetInt64(2), solved = r.GetInt64(3) });
-            return Results.Ok(new { days = rows });
+            // per day and table: players who tried, tries, solves; a day's row adds the tables up (players counted once)
+            var perDay = new SortedDictionary<int, (long players, long attempts, long solved, Dictionary<string, object> games)>();
+            await using (var cmd = new NpgsqlCommand("""
+                SELECT day, count(DISTINCT player_id), sum(attempts), count(*) FILTER (WHERE solved) FROM daily_shots
+                WHERE day > (extract(epoch FROM now()) / 86400)::int - $1 GROUP BY day
+                """, c))
+            {
+                cmd.Parameters.AddWithValue(Math.Clamp(days ?? 14, 1, 90));
+                await using var r = await cmd.ExecuteReaderAsync();
+                while (await r.ReadAsync()) perDay[r.GetInt32(0)] = (r.GetInt64(1), r.GetInt64(2), r.GetInt64(3), new Dictionary<string, object>());
+            }
+            await using (var cmd = new NpgsqlCommand("""
+                SELECT day, game, count(*), sum(attempts), count(*) FILTER (WHERE solved) FROM daily_shots
+                WHERE day > (extract(epoch FROM now()) / 86400)::int - $1 GROUP BY day, game
+                """, c))
+            {
+                cmd.Parameters.AddWithValue(Math.Clamp(days ?? 14, 1, 90));
+                await using var r = await cmd.ExecuteReaderAsync();
+                while (await r.ReadAsync())
+                    if (perDay.TryGetValue(r.GetInt32(0), out var d))
+                        d.games[r.GetString(1)] = new { players = r.GetInt64(2), attempts = r.GetInt64(3), solved = r.GetInt64(4) };
+            }
+            var rows = perDay.Select(kv => new
+            {
+                day = DateTime.UnixEpoch.AddDays(kv.Key).ToString("yyyy-MM-dd"),
+                players = kv.Value.players, attempts = kv.Value.attempts, solved = kv.Value.solved, games = kv.Value.games,
+            }).ToList();
+
+            // today's puzzles: what each table asks, how forgiving it is, how long it took to make
+            int today = shots.Today;
+            var puzzles = new List<object>();
+            foreach (GameMode game in Games.All)
+            {
+                DailyPuzzle p = await shots.PuzzleAsync(today, game);
+                DailyShotGame cfg = rules.DailyShot.Game(Games.Name(game));
+                puzzles.Add(new
+                {
+                    game = Games.Name(game), kind = DailyShots.KindName(p.Kind), target = p.Target, pocket = p.Pocket, via = p.Via,
+                    solutions = p.Solutions, grid = DailyPuzzle.Grid, difficulty = p.Difficulty, band = p.Band,
+                    attempts = cfg.attempts, chalk = cfg.chalk, ms = shots.MadeIn(today, game),
+                });
+            }
+            return Results.Ok(new { days = rows, today = DateTime.UnixEpoch.AddDays(today).ToString("yyyy-MM-dd"), puzzles });
         });
 
         // ------------------------------------------------------------ clubs
@@ -354,6 +390,7 @@ public static partial class AdminApi
         }
         Session s = lobby.SessionOf(id);
         if (s != null) await services.GetRequiredService<Shop>().SendProfile(s);
+        else lobby.PushElsewhere(id, "profile");   // online on another server
     }
 
     /// <summary>Who a push goes to: one player, a segment, or everyone (null).</summary>

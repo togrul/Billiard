@@ -18,6 +18,7 @@ builder.Services.AddSingleton<Db>();
 builder.Services.AddSingleton<Economy>();
 builder.Services.AddSingleton<Progression>();
 builder.Services.AddSingleton<Progress>();
+builder.Services.AddSingleton<Kiy.Server.Cluster.IBackplane>(sp => Kiy.Server.Cluster.Backplane.Create(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>()));
 builder.Services.AddSingleton<Accounts>();
 builder.Services.AddSingleton<Wallet>();
 builder.Services.AddSingleton<ResultQueue>();
@@ -50,6 +51,7 @@ builder.Services.AddKiyLimits(builder.Configuration);
 var app = builder.Build();
 if (app.Configuration.GetValue("Database:Migrate", true)) await app.Services.GetRequiredService<Db>().Migrate();
 app.UseKiyLimits();
+Kiy.Server.Cluster.ClusterPushes.Wire(app.Services);
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
 
 app.MapAdmin();

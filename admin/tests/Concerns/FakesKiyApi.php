@@ -101,7 +101,15 @@ trait FakesKiyApi
             'kiy.test/admin/season' => Http::response(['season' => 3, 'name' => 'Xəzər gecəsi', 'secondsLeft' => 173499, 'levels' => 20, 'passPlayers' => 40, 'premium' => 10, 'premiumPlus' => 2]),
             'kiy.test/admin/dailyshot*' => Http::response(['days' => [
                 ['day' => '2026-11-27', 'players' => 40, 'attempts' => 95, 'solved' => 12],
-                ['day' => '2026-11-28', 'players' => 50, 'attempts' => 120, 'solved' => 20],
+                ['day' => '2026-11-28', 'players' => 50, 'attempts' => 120, 'solved' => 20, 'games' => [
+                    '8ball' => ['players' => 30, 'attempts' => 70, 'solved' => 12],
+                    'snooker' => ['players' => 20, 'attempts' => 50, 'solved' => 8],
+                ]],
+            ], 'today' => '2026-11-28', 'puzzles' => [
+                ['game' => '8ball', 'kind' => 'pot', 'target' => 3, 'pocket' => 4, 'via' => -1, 'solutions' => 21, 'grid' => 39, 'difficulty' => 2, 'band' => 3, 'attempts' => 3, 'chalk' => 150, 'ms' => 180],
+                ['game' => '9ball', 'kind' => 'combination', 'target' => 9, 'pocket' => 0, 'via' => 2, 'solutions' => 7, 'grid' => 39, 'difficulty' => 3, 'band' => 3, 'attempts' => 3, 'chalk' => 150, 'ms' => 1210],
+                ['game' => 'pyramid', 'kind' => 'svoyak', 'target' => 0, 'pocket' => 1, 'via' => -1, 'solutions' => 17, 'grid' => 39, 'difficulty' => 2, 'band' => 3, 'attempts' => 4, 'chalk' => 170, 'ms' => 1964],
+                ['game' => 'snooker', 'kind' => 'escape', 'target' => 1, 'pocket' => -1, 'via' => 18, 'solutions' => 14, 'grid' => 39, 'difficulty' => 2, 'band' => 3, 'attempts' => 3, 'chalk' => 170, 'ms' => 3370],
             ]]),
             'kiy.test/admin/clubs/1/members/*' => Http::response(['ok' => true]),
             'kiy.test/admin/clubs/1' => Http::response($this->clubFixture()),

@@ -306,7 +306,7 @@ public sealed class Social
             {
                 string id = rd.GetString(0);
                 ids.Add(id);
-                list.Add(new PersonDto { name = rd.GetString(1), rating = rd.GetInt32(2), online = _lobby.SessionOf(id) != null, me = id == playerId });
+                list.Add(new PersonDto { name = rd.GetString(1), rating = rd.GetInt32(2), online = _lobby.IsOnline(id), me = id == playerId });
             }
         }
         var faces = await Inventory.Faces(c, _econ, ids, ct);

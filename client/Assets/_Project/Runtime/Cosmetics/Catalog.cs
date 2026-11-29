@@ -291,15 +291,14 @@ namespace Kiy
             return word + (vowels.IndexOf(word[word.Length - 1]) >= 0 ? "y" : "") + suffix;
         }
 
-        /// <summary>The picture of an item drawn in the design's style (tools/design/art.mjs).</summary>
+        /// <summary>The picture of an item drawn in the design's style (tools/design/art.mjs); a placeholder while it downloads.</summary>
         public static Texture2D Art(string id)
         {
-            string path = "DesignArt/" + id.Replace('.', '-');
-            return RemoteArt.Get(path) ?? Resources.Load<Texture2D>(path);
+            return ArtLoader.LoadOrPlaceholder("DesignArt/" + id.Replace('.', '-'));
         }
 
         /// <summary>The item on its stage, as on the designer's card (cosmetics.mjs).</summary>
-        public static Texture2D Card(string id) { return RemoteArt.Get("DesignArt/card-" + id) ?? Resources.Load<Texture2D>("DesignArt/card-" + id) ?? Art(id); }
+        public static Texture2D Card(string id) { return ArtLoader.LoadOrPlaceholder("DesignArt/card-" + id) ?? Art(id); }
 
         /// <summary>What kind of thing an item is, by its type (or by its slot, for the old callers).</summary>
         public static string SlotName(string typeOrSlot)

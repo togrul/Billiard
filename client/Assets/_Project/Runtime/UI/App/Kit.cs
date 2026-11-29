@@ -57,7 +57,7 @@ namespace Kiy
             return l;
         }
 
-        public static Texture2D Art(string kit) { return Resources.Load<Texture2D>("DesignArt/kit-" + kit); }
+        public static Texture2D Art(string kit) { return ArtLoader.Load("DesignArt/kit-" + kit); }
 
         /// <summary>A design piece as a nine-slice background (the pictures are drawn at 3x).</summary>
         public static void Sliced(VisualElement e, string kit, float radius)

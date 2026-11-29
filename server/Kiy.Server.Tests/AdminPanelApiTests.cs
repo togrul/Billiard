@@ -66,7 +66,7 @@ public class AdminPanelApiTests
         Assert.Equal(replay.Split('\n').Count(l => l.StartsWith("s ")), row.GetProperty("shots").GetInt32());
 
         using JsonDocument detail = await Json(admin, "/admin/matches/m1");
-        Assert.StartsWith(Replay.Header3, detail.RootElement.GetProperty("replayText").GetString());
+        Assert.StartsWith(Replay.Header5, detail.RootElement.GetProperty("replayText").GetString());
 
         using JsonDocument rp = await Json(admin, "/admin/matches/m1/replay");
         JsonElement root = rp.RootElement;
@@ -260,6 +260,46 @@ public class AdminPanelApiTests
     }
 
     [Fact]
+    public async Task A_config_that_loads_but_would_play_wrong_is_refused_by_name()
+    {
+        string dir = ConfigCopy();
+        try
+        {
+            using var host = new TestHost(configDir: dir);
+            HttpClient admin = host.Admin();
+            string prog = await File.ReadAllTextAsync(Path.Combine(dir, "progression.json"));
+            string econ = await File.ReadAllTextAsync(Path.Combine(dir, "economy.json"));
+
+            async Task<string> Refused(string name, string text, Action<System.Text.Json.Nodes.JsonObject> edit)
+            {
+                var root = System.Text.Json.Nodes.JsonNode.Parse(text)!.AsObject();
+                edit(root);
+                return await Error(await admin.PutAsJsonAsync("/admin/config/" + name, new { json = root.ToJsonString() }));
+            }
+
+            // a typo in a reward item would otherwise pay 500 chalk without a word
+            Assert.Contains("unknown item cue_yoxdur", await Refused("progression", prog, r => r["pass"]!["premium"]![0]!["item"] = "cue_yoxdur"));
+            Assert.Contains("unknown game", await Refused("progression", prog, r => r["tournaments"]!["dailyCup"]!["games"]![0] = "darts"));
+            Assert.Contains("power of two", await Refused("progression", prog, r => r["tournaments"]!["quickCup"]!["size"] = 6));
+            Assert.Contains("past the last level", await Refused("progression", prog, r => r["pass"]!["levels"] = 10));
+            Assert.Contains("quest kind", await Refused("progression", prog, r => r["quests"]!["pool"]![0]!["kind"] = "jump"));
+            Assert.Contains("dailyShot unknown game", await Refused("progression", prog, r => r["dailyShot"]!["games"]!["darts"] = new System.Text.Json.Nodes.JsonObject { ["attempts"] = 3, ["chalk"] = 10 }));
+            Assert.Contains("attempts 1-10", await Refused("progression", prog, r => r["dailyShot"]!["games"]!["pyramid"]!["attempts"] = 0));
+            Assert.Contains("difficultyMult", await Refused("progression", prog, r => r["dailyShot"]!["difficultyMult"] = new System.Text.Json.Nodes.JsonArray(1.0, 1.5)));
+            Assert.Contains("unknown league", await Refused("progression", prog, r => r["seasonEnd"]!["rewards"]!["wood"] = new System.Text.Json.Nodes.JsonObject { ["chalk"] = 1 }));
+            Assert.Contains("one product", await Refused("economy", econ, r => r["goldPacks"]![1]!["product"] = r["goldPacks"]![0]!["product"]!.GetValue<string>()));
+            Assert.Contains("rating 0", await Refused("economy", econ, r => r["leagues"]![0]!["from"] = 50));
+
+            // nothing was written; the unchanged files still save
+            Assert.Equal(prog, await File.ReadAllTextAsync(Path.Combine(dir, "progression.json")));
+            Assert.Equal(econ, await File.ReadAllTextAsync(Path.Combine(dir, "economy.json")));
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/admin/config/progression", new { json = prog })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/admin/config/economy", new { json = econ })).StatusCode);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public async Task Ledger_leaderboards_tournaments_clubs_push_and_system_are_readable()
     {
         using var host = new TestHost();
@@ -295,7 +335,14 @@ public class AdminPanelApiTests
             Assert.True(s.RootElement.GetProperty("season").GetInt32() >= 1);
         await Sql(host, "INSERT INTO daily_shots (player_id, day, attempts, solved) VALUES ('cm-a', (extract(epoch FROM now()) / 86400)::int, 2, true)");
         using (JsonDocument ds = await Json(admin, "/admin/dailyshot?days=3"))
+        {
             Assert.Equal(1, ds.RootElement.GetProperty("days")[0].GetProperty("solved").GetInt64());
+            Assert.Equal(1, ds.RootElement.GetProperty("days")[0].GetProperty("games").GetProperty("8ball").GetProperty("solved").GetInt64());
+            JsonElement puzzles = ds.RootElement.GetProperty("puzzles");
+            Assert.Equal(4, puzzles.GetArrayLength());
+            Assert.Equal("snooker", puzzles[3].GetProperty("game").GetString());
+            Assert.True(puzzles[1].GetProperty("solutions").GetInt32() >= DailyPuzzle.MinSolutions);
+        }
 
         // clubs
         await a.Send(new Msg { t = "club_create", name = "Gəncə Kiyləri" });

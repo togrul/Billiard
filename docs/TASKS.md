@@ -10,7 +10,7 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Testlər: .NET (xUnit) və Unity EditMode eyni hash-ləri verir
 - [x] Unity: stol fizika cədvəlindən qurulur, 16 top, kiy, nişan xətti, güc/vint/incə nişan, səs
 - [ ] Real Android cihazında sınaq (APK: `make android`)
-- [x] Fizika sazlaması (29.11.2026): luza ağızları 7 futluq stolun ölçüsünə gətirildi (künc ~116 mm = 2 top, yan ~124 mm), tam güc 9 → 10.5 m/s (güclü həvəskar qırışı); qırışda orta düşən top 0.52 → 0.89, quru qırış 57% → 38%. Ağ topun düşməsi mərkəzdən 15%, yandan (30 sm) 12%: ağ top sıx düzülüşdən geri qayıdır (fiziki); 5 fərqli toqquşma həlli sınandı (`make sim`), heç biri bunu düzəltmədən qırışı pozmadı
+- [x] Fizika sazlaması (29.11.2026): luza ağızları 7 futluq stolun ölçüsünə gətirildi (künc ~116 mm = 2 top, yan ~124 mm), tam güc 9 → 10.5 m/s (güclü həvəskar qırışı); qırışda orta düşən top 0.52 → 0.89, quru qırış 57% → 38%. Ağ topun düşməsi mərkəzdən 15%, yandan (30 sm) 12%: ağ top sıx düzülüşdən geri qayıdır (fiziki); 5 fərqli toqquşma həlli sınandı (`make sim`), heç biri bunu düzəltmədən qırışı pozmadı. Araşdırma (29.11): toqquşma fizikası düzgündür (Hertz modeli ilə yoxlandı); səbəb ideal, həmişə eyni düzülüş və nişan xətası idi. İndi 8 və 9-topda masa serverin toxumu ilə bir az boş düzülür (`Rack.Loosen`, replay v5): oyunçunun qırışında ağ top 0.4% (yandan 5.7%), düşən 0.92, quru 37%. [ ] 9-top qırışı ~1.8 top salır, çox səxavətli ola bilər
 - [ ] 5-10 nəfərlə "zərbə hissi" sınağı, davam qərarı
 
 ## M1: Core tam
@@ -22,7 +22,7 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Təkrar (replay): `Kiy.Core.Replay` (mətn formatı `kiy-replay 1`, zərbə/vaxt/təslim), oxuyub yenidən oynayır və dəyişdirilmiş zərbəni hash ilə tapır; server hər matçı `matches` cədvəlinə yazır, `replay` mesajı ilə verir
 - [x] Fiziki sabitlər `shared/config/physics.json`-da; `PhysicsParams.Pool()` onun kompilyasiya olunmuş surətidir (telefon və server fərqli fayl yükləyə bilməsin), test ikisinin eyni olduğunu yoxlayır
 - [x] 8-top qaydaları tamamlandı (29.11): qırış baş xəttin arxasından (ağ topu sürüşdürmək, 9-top da), qırışda heç nə düşməyibsə ən azı 4 top borta çatmalıdır (`Foul.BadBreak` → rəqibə top əldə), 8 üçün luza elan edilir (nişan aldığın luza özü seçilir, başqasına toxunmaq olar; server elansız zərbəni `call_pocket` ilə qaytarır; başqa luzaya düşən 8 = məğlubiyyət, `eight_pocket`); `Shot.Call`, replay v3 (köhnə v1/v2 oxunur)
-- [ ] Faul sonrası əldə top hələ də hər yerə qoyulur (WPA-da da belədir); qırışda ağ top düşəndə də
+- [x] Əldə top zonaları rəsmi qaydalarla (29.11): 8-top qırış faulundan sonra yalnız baş xəttin arxası (xəttin arxasındakı topa birbaşa vurmaq faul, `Foul.Kitchen`), digər faullarda hər yer; 9-top hər yer; piramida qırışı evdən (sonra əldə top yoxdur); snuker D; server yoxlayır (`bad_cue_position`), replay v4/v5 (v1–v3 köhnə qaydalarla oxunur); test HandZoneTests, HandZoneServerTests
 
 ## M2: Onlayn duel
 - [x] Server `server/Kiy.Server` (.NET 8, ASP.NET Core, WebSocket `/ws`, `/health`); mesaj formatı `Kiy.Core.Msg` (JSON)
@@ -36,11 +36,11 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Müştəri: ana ekran (onlayn duel, dostla oyna, məşq), axtarış, kod pəncərəsi, onlayn matç, taymer halqası, nəticə + reytinq dəyişikliyi
 - [x] Testlər: 8 server testi real WebSocket müştəriləri ilə (tam oyun, növbə, vaxt, qopma, bot, dost kodu, reytinq pəncərəsi)
 - [x] Hesablar və reytinq PostgreSQL-də (M3-də edildi)
-- [ ] Bir server üçündür; bir neçə server üçün növbə və otaq indeksi Redis-ə keçməlidir (yumşaq buraxılış üçün lazım deyil)
+- [x] Bir neçə server (ADR 0004): `IBackplane` (yaddaşda standart, `Redis:Connection` verilsə Redis), Lua ilə atomik cütləşdirmə, otaq bir serverdə + oturum relay, yayım/konfiq/admin bütün serverlərə, ürək döyüntüsü ilə ölü server təmizlənir; test BackplaneTests, ClusterTests. [ ] Kuboklar və Qran-pri finalı hələ hər serverdə ayrıdır; real çox-hostlu quraşdırma sınanmayıb
 - [x] Sorğu limiti (29.11, `Limits.cs`): ünvan başına dəqiqədə 30 qoşulma, 600 admin, 120 mağaza bildirişi (Caddy arxasında X-Forwarded-For); hər bağlantıda saniyədə 20 mesaj (60 partlayış), bazaya yazan mesajlar dəqiqədə 30; davam edən daşqın bağlantını bağlayır; test RateLimitTests
 - [ ] Google/Apple ilə hesab bağlama, hesab silmə (M3)
 - [ ] Real telefonda iki cihazla sınaq; mobil şəbəkədə gecikmə ölçülməyib
-- [ ] TLS (wss://) və domen: prod-dan əvvəl
+- [x] TLS (wss://): Caddy sertifikatı özü alır (infra/docker-compose.yml); domen sənin addımındır
 
 ## M3: İqtisadiyyat və mağaza
 - [x] `shared/config/economy.json` (başlanğıc balans, matç mükafatları, qızıl paketləri) və `catalog.json` (17 kosmetik əşya: 8 kiy, 5 stol, 4 top dəsti)
@@ -57,7 +57,7 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [ ] Real mağaza alışı heç sınanmayıb (Play Console / App Store Connect məhsulları yoxdur); Android build-i IAP 5 ilə yığılmayıb
 - [x] Hesab silmə düyməsi (Ayarlar, iki toxunuş) və ad dəyişmə (profildə ada toxun; server `rename`, `bad_name`)
 - [ ] Google/Apple ilə hesab bağlama
-- [ ] Profil otağı (3D vitrin) və kiy ustalığı: M4-ə keçdi
+- [x] Profil otağı və kiy ustalığı (M4, sonra 29.11 ustalıq səviyyələri)
 - [x] Kosmetika sənəti dizaynerin kolleksiya paketindən (`docs/design/kiy-cosmetics-handoff`) götürülür; 3D kiy və stol üçün ayrıca rəssam modeli hələ yoxdur (bir model + dəri)
 
 ## Dizayn təhvili (docs/design/kiy-design-handoff) — 28.11.2026
@@ -88,7 +88,7 @@ Tam plan: [GAME_PLAN.md](GAME_PLAN.md). Bu fayl yalnız "nə bitib, nə qalıb" 
 - [x] Dillər: AZ (mənbə), EN, RU, TR (`Runtime/UI/Loc.cs`, `Resources/Locale/*.json`, 577 açar); Ayarlar → Dil dövr edir, sistem dilindən başlayır
 - [x] Şəklə bişirilmiş qızılı sözlər ("duel", "Qələbə", "Həftəsonu Qran-prisi") başqa dildə gizlənir, yerinə tərcümə yazılır (`Screens.BakedWords`)
 - [ ] Tərcümələr doğma danışanla yoxlanmayıb
-- [ ] Baked şəkillər 21 MB (ASTC sıxılmadan əvvəl); real cihazda yaddaş/FPS ölçülməyib
+- [x] Tətbiqin ölçüsü: mağaza şəkilləri (DesignArt, AnimatedArt, Felts, digər daş dəstləri, Table3D ağacları, kiy dəriləri) `RemoteArt`-a köçdü, telefon lazım olanda serverdən yükləyir (`ArtLoader`: yer tutucu + solğun keçid, oflayn keş); ekran şəkilləri təkrarsız (`Design/_shared`); təxmini tekstura həcmi 174 → 46 MB; `make content`, `make content-size`; animasiyalı avatarlar da serverdən. [ ] Real cihazda ölçü, yaddaş/FPS ölçülməyib
 - [x] Server kosmetika (97 əşya, 6 paket; COSMETICS.md §4): 18 slotlu `loadout` (profil, `match_start`/`spectate_start` `oppLoadout`), `equip` + `slot` (emote1..4, boşaltma), paket alışı mütənasib qiymətlə (atomik, tiraj, `follows`, tədbir pəncərəsi, `Game:OpenEvents`), emosiya paketi, kolleksiya aurası, matçda `emote` (10 san), başlanğıc paketi IAP (hesaba bir dəfə), miqrasiya 6 (köhnə id-lər), Qran-pri "Qızıl Dövr" nömrəli; `Inventory.cs`, test CosmeticsTests. Mövsüm sonu prosesi yoxdur: `name_mevsum_ustasi` hələ verilmir
 
 ## M2-M7
@@ -100,9 +100,9 @@ GAME_PLAN.md, bölmə 5.
 - [x] Matçda: kiy dizaynerin rəsmi ilə (CueSkins), stol (mahud, bort materialı, luza halqası, nişanlar, naxış/emblem), daş dəstinin finişi (neon halqalar işıqlanır, metal, lak), nişan xəttinin üslubu (nöqtə/ip/seqment/parıltı; uzunluq dəyişmir), luza effektləri (8), qırış izi (6, güc ≥70%), emosiyalar (düymə + balon, 10 san), qələbə effekti (4; rəqibə qısa variant) — hamısı vuran oyunçunun öz loadout-u ilə
 - [x] VS və lobbi/profil: avatar çərçivəsi (mifik fırlanır), ad lövhəsi (rəng, parıltı, titul), profil otağı dekoru (divar, işıq, döşəmə, rəf), kolleksiya aurası
 - [x] Tərcümələr: 251 yeni açar (EN/RU/TR); əşya adları EN-də handoff-un `name.en`-i ilə
-- [ ] Addressables/CDN (COSMETICS §5): hələ hamısı Resources-dadır (~şəkillər tətbiqdə); real cihazda yaddaş və 60 FPS ölçülməyib
+- [x] Addressables əvəzinə serverdən şəkillər (`ArtLoader` + `RemoteArt`, yuxarıya bax); simulyatorda mağaza, keçə və animasiyalı avatar serverdən yüklənir
 - [ ] Unity-də render edilən önizləmələrin etalonla avtomatik tutuşdurulması (§6) yoxdur; mağaza şəkli dizaynerin öz rəsmidir
-- [ ] Mövsüm sonu prosesi (`name_mevsum_ustasi`), Novruz tədbirinin tarixləri `economy.json`-da təxminidir (2027-03-17…24)
+- [x] Mövsüm sonu prosesi (SeasonCloser, `name_mevsum_ustasi`). [ ] Novruz tədbirinin tarixləri `economy.json`-da təxminidir (2027-03-17…24)
 
 ## Kamera (28.11.2026)
 - [x] Matçda 3 baxış (`CameraRig.cs`, stolun sağ yuxarı küncündəki düymə): Yuxarıdan, Bucaq (oyunçunun tərəfindən 56°), Kiy arxası (ağ daşın arxasından nişan xətti boyunca; barmağı yana çəkmək nişanı fırladır). Seçim yadda qalır (`kiy.view`)
@@ -123,14 +123,14 @@ GAME_PLAN.md, bölmə 5.
 - [x] Bort kvadrat künclü, top kölgələri sağa-aşağı
 - [x] HUD: monoqram + ad, 7 kiçik top (qalanlar/boş halqalar), kartın altında vaxt xətti, hesab (toxunanda menyu: çıxış/təslim), sağda güc zolağı, aşağıda növbə sətri (saniyələr qızılı), emosiya düyməsi, vint topu
 - [x] Dəqiq nişan: dizaynda çarx yoxdur, stolun kənarındakı döşəmədə barmağı sürüşdürmək kiyi yavaş döndürür
-- [ ] Bitki yarpağının bortun üstünə düşən ucu itir (şəkil stolun altındadır)
+- [x] Bitki yarpağının ucu (29.11: room.py LEAF)
 
 ## Kosmetika paketi 3D (kiy-cosmetics-handoff3d, 28.11.2026)
 - [x] Paketin yeni hissələri (`renders/`, `scene3d/`, COSMETICS.md §9) `docs/design/kiy-cosmetics-handoff`-a qoyulub; kataloq dəyişməyib
 - [x] Stolun materialları dizaynerin three.js mənbəyindən (`scene3d/table.html` CFG): `tools/design/table3d.py` teksturaları (qoz, palıd, ağ palıd, qırmızı ağac, abanoz, mərmər, mahud + normal) `Resources/Table3D`-yə gətirir, künc bəzəyini canvas-dakı kimi çəkir; `Looks.Table` mahudu CFG-nin 3D rəngi ilə, bortu öz ağacı ilə, luza halqasını, nişanları, qızılı xətti oradakı dəyərlərlə qurur
 - [x] Nişan xətti `scene.html`-dəki kimi: nazik ağ xətt, nazik ghost halqa, hədəf topun yolu ağ qırıq xətt, ağ topun yolu qızılı nöqtələr
 - [x] Xəta: matç şəkli ekranın ölçüsü bilinməmiş yaradılır və dartılırdı (stol dizayndakından ensiz görünürdü); indi ekran ölçüsündədir
-- [ ] Lampanın sol-yuxarıdakı işıq ləkəsi (scene.html spot) yoxdur: layihədə əlavə işıqlar söndürülüb
+- [x] Lampanın işıq ləkəsi (29.11: TableBuilder LampPool)
 
 ## Animasiyalı avatar və çərçivələr (28.11.2026)
 - [x] Dizayn: `docs/design/kiy-animated/Animasiyali.html` (8 avatar şəkli, 5 çərçivə, studiya ekranı); hər animasiya 2 san-lik döngüdür
@@ -169,10 +169,12 @@ GAME_PLAN.md, bölmə 5.
 - [x] Serverdən şəkillər (CDN əvəzi): `/content/manifest.json` + `/content/<yol>` (`Content.cs`), telefon çatışmayan/dəyişən şəkilləri yükləyir və diskdə saxlayır (`RemoteArt.cs`), kataloq da serverdən gəlir (yalnız fərqlidirsə, `catalog` + hash); admin "LiveOps → Məzmun" (yüklə/sil); test ContentTests. Animasiyalı avatarlar hələ yalnız tətbiqin içindən
 - [x] Hər oyunun öz reytinqi (`game_ratings`, miqrasiya 13): növbə, Elo, matç sonu, `hello/profile` `ratings`; Liqa ekranında oyun tabları (8-top / 9-top / Piramida / Snuker) və həmin oyunun cədvəli; Oyna ekranında "Snuker · reytinq 1016"; admin oyunçu səhifəsində hər oyunun reytinqi; test Each_game_has_its_own_rating_and_leaderboard
 - [x] Turnirlər hər oyunda: sürətli kubok seçilən oyunda toplanır (hər oyuna ayrıca), Günün kuboku həftənin gününə görə növbələşir, Qran-pri həftəsonları növbə ilə (yalnız həmin oyunun matçları xal verir); `progression.json` `dailyCup.games`, `grandPrix.games`; test GrandPrixTests
-- [ ] Günün zərbəsi 8-top stolunda qalır (həndəsə tapmacası; digər stollar üçün generator yoxdur)
+- [x] Günün zərbəsi bütün stollarda: `DailyPuzzle` (9-top kombinasiya/karambol, piramida sifarişli luza/svoyak, snuker qırmızı/rəng/snukerdən çıxış), oyunun öz qaydaları ilə yoxlanır, həftə ərzində çətinlik artır; stol üzrə cəhd və Təbaşir (`progression.json dailyShot.games`), dörd stol bonusu, ortaq seriya (miqrasiya 16); admin-də bugünkü tapmacalar və stol üzrə ayarlar; ekranda stol seçimi (simulyatorda yoxlanıb)
 - [x] Mövsüm sonu (`SeasonCloser`, miqrasiya 14): ayın 1-də ən azı 5 reytinqli 8-top matçı oynayanlara liqaya görə mükafat + kubok, Qrossmeysterə "Mövsüm ustası" lövhəsi, sonra bütün reytinqlər 1000-ə doğru yarıyadək; admin Mövsüm səhifəsində bağlanmış mövsümlər; test SeasonTests
 - [x] Kiy ustalığı: qələbələr taxılan kiyə yazılır (`cue_mastery`), 5 səviyyə (10/30/75/150/300) hərəsi bir dəfə Təbaşir verir, kiyin dibində qızılı halqalar (4-dən parlayır) hər iki oyunçuya görünür, əşya səhifəsində "Səviyyə 2 · 37/75 qələbə"
 - [x] Qayda təlimi: 9-top, Piramida, Snukerin ilk oyunundan əvvəl 3 kartlıq qaydalar səhifəsi (oyunun kiçik stolu ilə), Oyna ekranında qayda sətrinə toxunanda yenidən açılır
-- [x] Zərbəni paylaşmaq: nəticə ekranında "Paylaş" (server matçın ən yaxşı zərbəni replay-dən özü tapır), link panoya köçür, `kiy://watch/<id>` oyunda zərbəni təkrar-təkrar göstərir, `/r/<id>` veb səhifəsi; "Həftənin zərbəsi" (7 gündə ən çox baxılan, admin sancağı öndə) Turnirlərdə canlı matç yoxdursa; admin "Rəqabət → Həftənin zərbəsi"; test ShareTests. Paylaşma pəncərəsi (native share) plagin tələb edir: indi link kopyalanır
+- [x] Zərbəni paylaşmaq: nəticə ekranında "Paylaş" (server matçın ən yaxşı zərbəni replay-dən özü tapır), link panoya köçür, `kiy://watch/<id>` oyunda zərbəni təkrar-təkrar göstərir, `/r/<id>` veb səhifəsi; "Həftənin zərbəsi" (7 gündə ən çox baxılan, admin sancağı öndə) Turnirlərdə canlı matç yoxdursa; admin "Rəqabət → Həftənin zərbəsi"; test ShareTests. "Paylaş" telefonun öz pəncərəsini açır (Android ACTION_SEND, iOS UIActivityViewController, plaginsiz `NativeShare`); xəta olanda link panoya köçür; şəkil paylaşma hələ yoxdur
 - [x] Tərcümələr: 43 yeni açar EN/RU/TR; bütün 1034 açar avtomatik yoxlandı (yer tutucular, qarışıq hərflər, tərcüməsiz sətirlər). Doğma danışanla yoxlama yenə sizdədir
 - [x] Bitki yarpağının ucu bortun yanında qalır (`room.py`), lampanın isti işıq ləkəsi stolun sol yuxarısında (`TableBuilder` "LampPool")
+- [x] Admin: İqtisadiyyat / İrəliləyiş və Pass / Turnir ayarları formalı səhifələri (mükafatlar, qızıl paketləri, liqalar, tapşırıqlar, Pass, kariyera, nailiyyətlər, günün zərbəsi stol üzrə, kuboklar; canlı önizləmə, əşya seçimi, dəyişiklik siyahısı ilə təsdiq); server hər yadda saxlamada konfiqi yoxlayır; xam JSON redaktoru qabaqcıl yol kimi qalır
+- [x] Studiya əşyaları oyunda yoxlanıb (stol, daş dəsti, çərçivə, ad lövhəsi): çərçivə halqası düzəldildi (avatarın iki qatı boyda çıxırdı). [ ] Luza effekti, emosiya və avatar/dekor yükləməsi oyunda gözlə yoxlanmayıb

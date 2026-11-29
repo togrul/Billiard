@@ -55,7 +55,8 @@ namespace Kiy
         public string country, city, clubName;
         public ReportInfo report;
     }
-    /// <summary>Günün zərbəsi (server DailyShotDto): today's puzzle, the tries, the streak and what a solve pays.</summary>
+    /// <summary>Günün zərbəsi (server DailyShotDto): one table's puzzle today, the tries, the streak and what a solve pays,
+    /// and every table in short (the picker on the screen).</summary>
     [Serializable]
     public sealed class DailyShotInfo
     {
@@ -65,7 +66,41 @@ namespace Kiy
         public string result;
         public long[] px = new long[0], py = new long[0];
         public bool[] on = new bool[0];
-        public bool Open { get { return !solved && attempts < maxAttempts && px.Length == 16; } }
+        public string game = "8ball";   // the table: 8ball, 9ball, pyramid, snooker
+        public string kind = "pot";     // pot, combination, carom, called_pocket, svoyak, red, colour, escape
+        public int via = -1;            // combination/carom: the lowest ball (hit it first); escape: the colour in the way
+        public int difficulty = 1;      // 1 easy .. 3 hard
+        public int solvedToday, sweepChalk, sweepReward;
+        public bool sweepPaid;
+        public DailyShotTable[] tables = new DailyShotTable[0];
+        public bool Open { get { return !solved && attempts < maxAttempts && px.Length > 0; } }
+        public Kiy.Core.GameMode Game { get { return Kiy.Core.Games.Parse(game); } }
+
+        public Kiy.Core.PuzzleKind Kind
+        {
+            get
+            {
+                switch (kind)
+                {
+                    case "combination": return Kiy.Core.PuzzleKind.Combination;
+                    case "carom": return Kiy.Core.PuzzleKind.Carom;
+                    case "called_pocket": return Kiy.Core.PuzzleKind.CalledPocket;
+                    case "svoyak": return Kiy.Core.PuzzleKind.Svoyak;
+                    case "red": return Kiy.Core.PuzzleKind.Red;
+                    case "colour": return Kiy.Core.PuzzleKind.Colour;
+                    case "escape": return Kiy.Core.PuzzleKind.Escape;
+                    default: return Kiy.Core.PuzzleKind.Pot;
+                }
+            }
+        }
+    }
+    /// <summary>One table's puzzle of the day in the picker.</summary>
+    [Serializable]
+    public sealed class DailyShotTable
+    {
+        public string game, kind;
+        public int attempts, maxAttempts, difficulty, chalk;
+        public bool solved;
     }
     [Serializable] public sealed class LeaderRow { public int rank, rating; public string name, avatar, frame, handle; public bool me; }
     /// <summary>Someone's profile room as a visitor sees it (server VisitDto).</summary>
@@ -153,7 +188,13 @@ namespace Kiy
             if (Changed != null) Changed();
         }
 
-        public static DailyShotInfo DShot;
+        public static DailyShotInfo DShot;   // the puzzle of the table picked on the screen (DShotGame)
+        /// <summary>The table picked on the Günün zərbəsi screen, remembered between launches ("8ball" at first).</summary>
+        public static string DShotGame
+        {
+            get { string g = UnityEngine.PlayerPrefs.GetString("kiy.dshot", "8ball"); return string.IsNullOrEmpty(g) ? "8ball" : g; }
+            set { UnityEngine.PlayerPrefs.SetString("kiy.dshot", value ?? "8ball"); }
+        }
         public static string[] CupNames;
         public static int[] CupPlaces;
         public static int CupRound, CupSize = 8, CupPlace;

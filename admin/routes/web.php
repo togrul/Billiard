@@ -20,10 +20,14 @@ Route::get('/admin/kiy-art/{name}', function (string $name) {
         }
     }
     $dir = (string) config('services.kiy.art_dir');
-    foreach (['png' => 'image/png', 'jpg' => 'image/jpeg'] as $ext => $type) {
-        $file = $dir.'/'.$name.'.'.$ext;
-        if (is_file($file)) {
-            return response()->file($file, ['Content-Type' => $type] + $headers);
+    // store items' pictures the app does not carry live next to Resources, in RemoteArt (tools/content.py)
+    $remote = dirname($dir, 2).'/RemoteArt/'.basename($dir);
+    foreach ([$dir, $remote] as $folder) {
+        foreach (['png' => 'image/png', 'jpg' => 'image/jpeg'] as $ext => $type) {
+            $file = $folder.'/'.$name.'.'.$ext;
+            if (is_file($file)) {
+                return response()->file($file, ['Content-Type' => $type] + $headers);
+            }
         }
     }
     abort(404);

@@ -42,9 +42,27 @@ services:
       Push__AppleSandbox: "false"
       Push__GoogleServiceAccountPath: /secrets/firebase.json
       Push__GoogleProjectId: ${KIY_FIREBASE_PROJECT:-}
+      # several game servers (docs/adr/0004-several-servers.md): empty = one server, everything in memory (the default).
+      # With the "cluster" profile: KIY_REDIS=redis:6379, then `--scale server=N`; each replica names itself after its hostname.
+      Redis__Connection: ${KIY_REDIS:-}
     volumes:
       - ./secrets:/secrets:ro
       - content:/content
+      # several servers: the admin panel's config edits must reach every replica; uncomment so they share one config folder
+      # (an empty named volume takes the image's /app/config files on first use; later image updates do not overwrite it)
+      # - config:/app/config
+
+  # Shared state of several game servers (queues, friend codes, presence, room directory, messages between servers).
+  # Off unless started with: docker compose --profile cluster up -d --scale server=2. Nothing in it needs a backup.
+  redis:
+    image: redis:7-alpine
+    profiles: ["cluster"]
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
 
   # pg_dump every few hours to the "backups" volume (and optionally off-site): infra/backup/backup.sh
   backup:
@@ -76,6 +94,7 @@ services:
       - caddy:/data
 
 volumes:
+  config:
   pgdata:
   caddy:
   backups:

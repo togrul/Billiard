@@ -98,7 +98,7 @@ Pictures for an item go through `/admin/content` (`DesignArt/card-<id>`, `Design
 Raw config files (economy, catalog, progression):
 - `GET /admin/config` → `{files:[{name, modifiedAt, size}]}`
 - `GET /admin/config/{name}` → `{name, json, modifiedAt, history:[{stamp, size}]}` (`json` is the file text)
-- `PUT /admin/config/{name}` `{json}` → `{ok}` or `400 {error}`: validated by loading it exactly as the server does at start; a copy of the old file goes to `history` (`<config>/.history`, last 50); the running server switches to it at once and every phone online gets the new prices (message `prices`)
+- `PUT /admin/config/{name}` `{json}` → `{ok}` or `400 {error}`: validated by loading it exactly as the server does at start, then by the save-only checks (`Economy.CheckForAdmin`, `Progression.CheckAgainst`: reward items must exist in the catalog, game names must be known, cup sizes powers of two, pass rewards within its levels, one prize per place, quest kinds and achievement stats the server counts, season-end rewards only for existing leagues, daily-shot tables only for known games with 1–10 tries and three difficulty multipliers, gold-pack products distinct, the lowest league at rating 0; these run on every save and restore, never at start, so an old file never stops the server); a copy of the old file goes to `history` (`<config>/.history`, last 50); the running server switches to it at once and every phone online gets the new prices (message `prices`)
 - `POST /admin/config/{name}/restore` `{stamp}` → `{ok}`
 
 ## Competition and social
@@ -106,7 +106,7 @@ Raw config files (economy, catalog, progression):
 - `GET /admin/grandprix?weekend=` → `{weekend, current, weekends:[…recent], top:[{playerId, name, points, matches}], paid, finalists}`
 - `GET /admin/trophies?page=` → `{page, rows:[{playerId, name, kind, place, label, createdAt}]}`
 - `GET /admin/season` → `{season, name, secondsLeft, levels, passPlayers, premium, premiumPlus}`
-- `GET /admin/dailyshot?days=14` → `{days:[{day, players, attempts, solved}]}`
+- `GET /admin/dailyshot?days=14` → `{days:[{day, players, attempts, solved, games:{8ball|9ball|pyramid|snooker:{players, attempts, solved}}}], today, puzzles:[{game, kind, target, pocket, via, solutions, grid, difficulty, band, attempts, chalk, ms}]}` (players: distinct per day; puzzles: today's per table, ms = time to make, -1 not yet made)
 - `GET /admin/clubs?q=&page=` → `{page, clubs:[{id, name, code, owner:{id,name}|null, members, createdAt}]}`
 - `GET /admin/clubs/{id}` → `{club, members:[{id, name, rating, joinedAt}]}`
 - `DELETE /admin/clubs/{id}/members/{playerId}` → `{ok}` (the owner passes to the longest member; an empty club closes)

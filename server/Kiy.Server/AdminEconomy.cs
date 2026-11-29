@@ -154,7 +154,13 @@ public static partial class AdminApi
             Directory.CreateDirectory(tmp);
             foreach (string n in ConfigNames) File.Copy(ConfigPath(econ, n), Path.Combine(tmp, n + ".json"));
             foreach (var (name, json) in files) await File.WriteAllTextAsync(Path.Combine(tmp, name + ".json"), json);
-            try { Economy.FromDir(tmp); Progression.FromDir(tmp); }
+            // then the checks loading alone does not make (an unknown reward item, a cup that cannot be drawn, ...)
+            try
+            {
+                Economy candidate = Economy.FromDir(tmp);
+                candidate.CheckForAdmin();
+                Progression.FromDir(tmp).CheckAgainst(candidate);
+            }
             catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or NullReferenceException or ArgumentException)
             { return e.Message; }
 
@@ -171,9 +177,8 @@ public static partial class AdminApi
             }
             econ.Reload();
             prog.Reload();
-            // phones online get a changed catalog (new items, names, looks) at once; then the prices on top of it
-            if (files.ContainsKey("catalog")) lobby.Broadcast(new Kiy.Core.Msg { t = "catalog", code = econ.CatalogHash, data = econ.CatalogJson });
-            lobby.Broadcast(new Kiy.Core.Msg { t = "prices", data = econ.PricesJson() });
+            // phones online get a changed catalog (new items, names, looks) at once, then the prices; other servers reload first
+            lobby.ConfigChanged(files.ContainsKey("catalog"));
             return null;
         }
         finally

@@ -35,8 +35,8 @@ namespace Kiy
         {
             TableSpec table = Games.Table(r.Mode);
             PhysicsParams p = Games.Physics(r.Mode);
-            balls = Games.Rack(r.Mode, table, p);
-            rules = Games.NewRules(r.Mode);
+            balls = r.NewRack(table, p);
+            rules = r.NewRules();
             if (stroke < 0 || stroke >= r.Entries.Count || r.Entries[stroke].Kind != ReplayStep.Shot) return false;
             for (int i = 0; i < stroke; i++)
             {
@@ -139,8 +139,8 @@ namespace Kiy
         void OnShared(Msg m)
         {
             string url = (RemoteArt.HttpBase(_net.Url) ?? "") + m.data;
-            GUIUtility.systemCopyBuffer = url;
-            _ui.Toast(Loc.T("Link kopyalandı: göndər, dostun oyunda baxsın"), Notice.Kind.Info, 3f);
+            if (!NativeShare.Share(Loc.T("Kiy-də bu zərbəyə bax"), url))
+                _ui.Toast(Loc.T("Link kopyalandı: göndər, dostun oyunda baxsın"), Notice.Kind.Info, 3f);
             Track("share", "game=" + Games.Name(_game));
         }
 

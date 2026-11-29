@@ -378,6 +378,14 @@ class KiyApi
         return $this->get('/admin/config/'.self::seg($name));
     }
 
+    /** The file as the server has it right now (not the copy read earlier in this request): a settings page saves onto it. */
+    public function configFileNow(string $name): array
+    {
+        unset($this->memo['/admin/config/'.self::seg($name).'?']);
+
+        return $this->configFile($name);
+    }
+
     /** @param  string  $json  the whole file text */
     public function saveConfigFile(string $name, string $json): array
     {
