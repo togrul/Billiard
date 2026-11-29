@@ -36,7 +36,7 @@ namespace Kiy
             TableSpec table = Games.Table(r.Mode);
             PhysicsParams p = Games.Physics(r.Mode);
             balls = Games.Rack(r.Mode, table, p);
-            rules = Games.NewRules(r.Mode);
+            rules = r.NewRules();
             if (stroke < 0 || stroke >= r.Entries.Count || r.Entries[stroke].Kind != ReplayStep.Shot) return false;
             for (int i = 0; i < stroke; i++)
             {

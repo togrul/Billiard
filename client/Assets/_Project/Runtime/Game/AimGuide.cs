@@ -33,7 +33,7 @@ namespace Kiy
         public int Called = -1;
         /// <summary>The pocket the object ball is heading for on the current aim (-1 none), from the last rebuild.</summary>
         public int Predicted { get; private set; } = -1;
-        /// <summary>The break from behind the head string: where the line is (NaN: no line).</summary>
+        /// <summary>Ball in hand behind the head string (the break, 8-ball after a break foul): where the line is (NaN: no line).</summary>
         public float KitchenLine = float.NaN;
 
         // the line's style (kiy-cosmetics-handoff §3.6): colour, pattern and glow only; length, width and the ghost ball never change
@@ -145,9 +145,11 @@ namespace Kiy
             }
             if (!float.IsNaN(KitchenLine))
             {
-                // the head string, dashed across the bed
-                _kit.Tint = new Color32(255, 255, 255, 110);
+                // the kitchen (where the cue ball may go) faintly lit, then the head string dashed across the bed
                 float half = spec.HalfWidth.ToFloat();
+                _kit.Tint = new Color32(255, 255, 255, 18);
+                Bar(new Vector2(0f, -spec.HalfLength.ToFloat()), new Vector2(0f, KitchenLine), radius * 0.04f, half * 2f);
+                _kit.Tint = new Color32(255, 255, 255, 110);
                 for (float x = -half; x < half; x += 0.03f)
                     Bar(new Vector2(x, KitchenLine), new Vector2(Mathf.Min(x + 0.016f, half), KitchenLine), radius * 0.05f, LineWidth * 0.8f);
             }

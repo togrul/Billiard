@@ -4147,6 +4147,18 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} игроков · плей-офф"
+  },
+  {
+   "k": "Top əldə: ağ topu baş xəttin arxasına qoy",
+   "v": "Шар с руки: за линией разбоя"
+  },
+  {
+   "k": "Qırış · rəngli daşı xəttin arxasında sürüşdür",
+   "v": "Разбой · биток с руки из дома"
+  },
+  {
+   "k": "Faul: xəttin arxasındakı topa birbaşa vurdu",
+   "v": "Фол: прямой удар по шару за линией"
   }
  ]
 }

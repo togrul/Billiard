@@ -63,7 +63,7 @@ public sealed class Shares
         TableSpec table = Games.Table(replay.Mode);
         PhysicsParams p = Games.Physics(replay.Mode);
         Ball[] balls = Games.Rack(replay.Mode, table, p);
-        Rules rules = Games.NewRules(replay.Mode);
+        Rules rules = replay.NewRules();
         int best = -1, bestPotted = 0;
         for (int i = 0; i < replay.Entries.Count && rules.Winner < 0; i++)
         {

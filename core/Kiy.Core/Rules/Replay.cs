@@ -29,14 +29,28 @@ namespace Kiy.Core
     /// Written now, every game: header "kiy-replay 3 &lt;game&gt;", strokes carry the struck ball and the call
     /// (1 + the pocket called for the 8, 0 none):
     ///   s by ball call angle power spinX spinY [cueX cueY] hash
+    /// Header "kiy-replay 4 &lt;game&gt;" has the same lines as 3; it marks matches played with the placement zones
+    /// (8-ball: ball in hand behind the head string after a foul on the break). Versions 1-3 play back with the
+    /// rules they were played under (<see cref="Rules.LegacyHand"/>).
     ///   t by                                           (the shot clock ran out)
     ///   r by                                           (resigned)
     /// </summary>
     public sealed class Replay
     {
-        public const string Header = "kiy-replay 1", Header2 = "kiy-replay 2", Header3 = "kiy-replay 3";
+        public const string Header = "kiy-replay 1", Header2 = "kiy-replay 2", Header3 = "kiy-replay 3", Header4 = "kiy-replay 4";
+        public const int CurrentVersion = 4;
         public readonly List<ReplayEntry> Entries = new List<ReplayEntry>();
         public GameMode Mode;
+        /// <summary>The format the replay was read from (1-4); a new one is <see cref="CurrentVersion"/>.</summary>
+        public int Version = CurrentVersion;
+
+        /// <summary>The rules to play this replay back with: those of its version.</summary>
+        public Rules NewRules()
+        {
+            Rules rules = Games.NewRules(Mode);
+            rules.LegacyHand = Version < 4;
+            return rules;
+        }
 
         public Replay() { }
 
@@ -57,7 +71,7 @@ namespace Kiy.Core
 
         public string Write()
         {
-            var sb = new StringBuilder(Header3 + " " + Games.Name(Mode)).Append('\n');
+            var sb = new StringBuilder(Header4 + " " + Games.Name(Mode)).Append('\n');
             CultureInfo c = CultureInfo.InvariantCulture;
             foreach (ReplayEntry e in Entries)
             {
@@ -84,10 +98,12 @@ namespace Kiy.Core
             if (text == null) throw new FormatException("empty replay");
             string[] lines = text.Replace("\r", "").Split('\n');
             string head = lines.Length > 0 ? lines[0].Trim() : "";
-            bool v3 = head.StartsWith(Header3 + " ", StringComparison.Ordinal);
+            bool v4 = head.StartsWith(Header4 + " ", StringComparison.Ordinal);
+            bool v3 = v4 || head.StartsWith(Header3 + " ", StringComparison.Ordinal);
             bool v2 = v3 || head.StartsWith(Header2 + " ", StringComparison.Ordinal);
             if (head != Header && !v2) throw new FormatException("not a kiy replay");
             var r = new Replay(v2 ? Games.Parse(head.Substring(Header2.Length + 1).Trim()) : GameMode.EightBall);
+            r.Version = v4 ? 4 : v3 ? 3 : v2 ? 2 : 1;
             CultureInfo c = CultureInfo.InvariantCulture;
             for (int i = 1; i < lines.Length; i++)
             {
@@ -121,7 +137,7 @@ namespace Kiy.Core
             TableSpec table = Games.Table(Mode);
             PhysicsParams p = Games.Physics(Mode);
             Ball[] balls = Games.Rack(Mode, table, p);
-            Rules rules = Games.NewRules(Mode);
+            Rules rules = NewRules();
             int mismatch = -1;
             for (int i = 0; i < Entries.Count && rules.Winner < 0; i++)
             {

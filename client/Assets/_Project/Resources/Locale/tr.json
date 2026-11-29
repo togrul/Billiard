@@ -4147,6 +4147,18 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} kişi · eleme"
+  },
+  {
+   "k": "Top əldə: ağ topu baş xəttin arxasına qoy",
+   "v": "Top elde: baş çizgisinin gerisine koy"
+  },
+  {
+   "k": "Qırış · rəngli daşı xəttin arxasında sürüşdür",
+   "v": "Kırış · renkli topu çizginin gerisinde kaydır"
+  },
+  {
+   "k": "Faul: xəttin arxasındakı topa birbaşa vurdu",
+   "v": "Faul: çizginin gerisindeki topa doğrudan vurdu"
   }
  ]
 }
