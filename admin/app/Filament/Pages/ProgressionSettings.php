@@ -154,6 +154,12 @@ class ProgressionSettings extends Page
             'dailyShot' => self::dailyShotForm($shot),
             'mastery' => array_map(fn ($w, $c) => ['wins' => (int) $w, 'chalk' => (int) $c], $mastery['levels'] ?? [], array_pad($mastery['chalk'] ?? [], count($mastery['levels'] ?? []), 0)),
             'clubs' => ['maxMembers' => (int) (ConfigJson::section($json, 'clubs')['maxMembers'] ?? 30)],
+            'newPlayers' => [
+                'matches' => (int) (ConfigJson::section($json, 'newPlayers')['matches'] ?? 3),
+                'botLevel' => (string) (ConfigJson::section($json, 'newPlayers')['botLevel'] ?? 0),
+            ],
+            'tour' => array_map(fn ($v) => ConfigJson::row($v, ['id', 'unlockStars', 'chalk', 'threeStarChalk', 'item']) + ['chalk' => 0, 'threeStarChalk' => 0, 'item' => null, 'unlockStars' => 0],
+                self::rows(ConfigJson::section($json, 'tour')['venues'] ?? [])),
         ];
     }
 
@@ -277,6 +283,15 @@ class ProgressionSettings extends Page
             'levels' => array_map(fn ($x) => $int($x['wins']), $m), 'chalk' => array_map(fn ($x) => $int($x['chalk']), $m),
         ]);
         $json['clubs'] = array_replace(ConfigJson::section($json, 'clubs'), ['maxMembers' => $int($s['clubs']['maxMembers'] ?? 30)]);
+        $json['newPlayers'] = array_replace(ConfigJson::section($json, 'newPlayers'), [
+            'matches' => $int($s['newPlayers']['matches'] ?? 3), 'botLevel' => $int($s['newPlayers']['botLevel'] ?? 0),
+        ]);
+        if (isset($json['tour']) || self::rows($s['tour'] ?? []) !== []) {
+            $json['tour'] = array_replace(ConfigJson::section($json, 'tour'), ['venues' => array_map(fn ($v) => ConfigJson::entry($v, array_filter([
+                'id' => (string) $v['id'], 'unlockStars' => $int($v['unlockStars']), 'chalk' => $int($v['chalk'] ?? 0),
+                'threeStarChalk' => $int($v['threeStarChalk'] ?? 0), 'item' => filled($v['item'] ?? null) ? (string) $v['item'] : null,
+            ], fn ($x) => $x !== null)), self::rows($s['tour'] ?? []))]);
+        }
 
         return $json;
     }
@@ -332,6 +347,13 @@ class ProgressionSettings extends Page
         if ((float) $d['diff0'] > (float) $d['diff1'] || (float) $d['diff1'] > (float) $d['diff2']) {
             $out[] = 'Günün zərbəsi: çətin gün asandan az verməməlidir (Asan ≤ Orta ≤ Çətin).';
         }
+        $stars = array_map(fn ($v) => (int) $v['unlockStars'], self::rows($s['tour'] ?? []));
+        if ($stars !== [] && $stars[0] !== 0) {
+            $out[] = 'Bakı turu: birinci məkan 0 ulduzla açıq olmalıdır.';
+        }
+        if ($stars !== collect($stars)->sort()->values()->all()) {
+            $out[] = 'Bakı turu: məkanlar artan ulduz sayı ilə açılmalıdır (sonrakı məkan əvvəlkindən az ulduz istəyə bilməz).';
+        }
         $wins = array_map(fn ($m) => (int) $m['wins'], self::rows($s['mastery'] ?? []));
         if ($wins !== collect($wins)->unique()->sort()->values()->all()) {
             $out[] = 'Kiy ustalığı: hər səviyyə əvvəlkindən çox qələbə istəməlidir.';
@@ -356,6 +378,7 @@ class ProgressionSettings extends Page
                 $this->achievementsTab(),
                 $this->seasonTab($items),
                 $this->dailyShotTab(),
+                $this->tourTab($items),
                 $this->extrasTab(),
             ]),
         ]);
@@ -643,6 +666,39 @@ class ProgressionSettings extends Page
         ]);
     }
 
+    public const BOT_LEVELS = ['0' => 'Ən zəif', '1' => 'Orta', '2' => 'Güclü'];
+
+    /** Venue names (the venues themselves and their masters live in Kiy.Core TourCatalog). */
+    public const VENUES = ['baku' => 'Bakı · İçərişəhər', 'gence' => 'Gəncə', 'seki' => 'Şəki', 'lenkeran' => 'Lənkəran', 'naxcivan' => 'Naxçıvan', 'istanbul' => 'İstanbul finalı'];
+
+    /** 19 masters × 3 stars. */
+    public const TOUR_MAX_STARS = 57;
+
+    protected function tourTab(array $items): Tab
+    {
+        return Tab::make('Bakı turu')->icon('heroicon-o-map-pin')->schema([
+            Section::make('Məkanlar')
+                ->description('Botlara qarşı internetsiz karyera. Məkan bütün turda yığılan ulduz bu həddə çatanda açılır. Ustanı ilk dəfə udana Təbaşir, ilk dəfə 3 ulduzla udana əlavə Təbaşir; məkanın bütün ustalarını udana əşya bir dəfə. Məkanlar, ustalar və onların gücü (par gedişləri, müdafiə) oyunun kodundadır (TourCatalog), burada dəyişmir.')
+                ->schema([
+                    Repeater::make('tour')->hiddenLabel()
+                        ->table([
+                            TableColumn::make('Məkan'), TableColumn::make('Açılır (ulduz)')->markAsRequired()->width('9rem'),
+                            TableColumn::make(new HtmlString(F::CHALK.' Ustaya qələbə'))->width('10rem'),
+                            TableColumn::make(new HtmlString(F::CHALK.' 3 ulduz'))->width('9rem'), TableColumn::make('Məkan əşyası'),
+                        ])
+                        ->schema([
+                            Select::make('id')->options(fn () => self::VENUES + collect(self::rows($this->data['tour'] ?? []))->pluck('id', 'id')->all())->disabled()->dehydrated()->native(false),
+                            F::amount('unlockStars', null, null, self::TOUR_MAX_STARS)->required()
+                                ->validationMessages(['max' => 'Turda cəmi '.self::TOUR_MAX_STARS.' ulduz var.', 'min' => 'Mənfi ola bilməz.']),
+                            F::amount('chalk', null, null, 100_000), F::amount('threeStarChalk', null, null, 100_000),
+                            F::item('item', $items, null),
+                            Hidden::make('_extra'),
+                        ])
+                        ->addable(false)->deletable(false)->reorderable(false)->live(),
+                ]),
+        ]);
+    }
+
     protected function extrasTab(): Tab
     {
         return Tab::make('Digər')->icon('heroicon-o-adjustments-horizontal')->schema([
@@ -656,6 +712,14 @@ class ProgressionSettings extends Page
                 Section::make('Klublar')->schema([
                     F::amount('clubs.maxMembers', 'Klubda ən çox üzv', null, 500, 2)->required(),
                 ]),
+                Section::make('Yeni oyunçular')
+                    ->description('İlk matçlarında reytinqli növbə oyunçunu yalnız digər yeni oyunçularla cütləşdirir; heç kim gözləmirsə adi gözləmədən sonra zəif məşq botu gəlir (reytinq dəyişmir).')
+                    ->schema([
+                        F::amount('newPlayers.matches', 'Neçə matça qədər "yeni"', null, 50)->required()
+                            ->validationMessages(['min' => 'Mənfi ola bilməz.', 'max' => 'Ən çoxu 50 matç.'])->helperText('0 = ayrıca növbə yoxdur.'),
+                        ToggleButtons::make('newPlayers.botLevel')->label('Botun səviyyəsi')->options(self::BOT_LEVELS)->inline()->required()
+                            ->in(array_keys(self::BOT_LEVELS))->validationMessages(['in' => 'Botun səviyyəsi 0, 1 və ya 2 olmalıdır.']),
+                    ]),
             ]),
         ]);
     }

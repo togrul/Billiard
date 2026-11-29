@@ -81,6 +81,7 @@ class EconomySettings extends Page
             'packs' => array_map(fn ($p) => ConfigJson::row($p, ['product', 'gold', 'priceUsd']), self::rows($json['goldPacks'] ?? [])),
             'firstPurchaseMultiplier' => (int) ($json['firstPurchaseMultiplier'] ?? 1),
             'leagues' => array_map(fn ($l) => ConfigJson::row($l, ['id', 'name', 'roman', 'from']), self::rows($json['leagues'] ?? [])),
+            'ghost' => self::ghostForm(ConfigJson::section($json, 'ghostDuel')),
         ];
     }
 
@@ -95,6 +96,7 @@ class EconomySettings extends Page
         $json['leagues'] = array_map(fn ($l) => ConfigJson::entry($l, [
             'id' => trim((string) $l['id']), 'name' => trim((string) $l['name']), 'roman' => trim((string) ($l['roman'] ?? '')), 'from' => self::int($l['from']),
         ]), self::rows($s['leagues'] ?? []));
+        $json['ghostDuel'] = self::ghostFile($s['ghost'] ?? [], ConfigJson::section($json, 'ghostDuel'));
 
         return $json;
     }
@@ -124,6 +126,13 @@ class EconomySettings extends Page
         $ids = array_map(fn ($l) => trim((string) $l['id']), $leagues);
         if (count($ids) !== count(array_unique($ids))) {
             $out[] = 'İki liqanın kodu (id) eynidir.';
+        }
+        $g = $s['ghost'] ?? [];
+        if ((int) ($g['winChalk'] ?? 0) < (int) ($g['drawChalk'] ?? 0) || (int) ($g['drawChalk'] ?? 0) < (int) ($g['playChalk'] ?? 0)) {
+            $out[] = 'Ruh dueli: mükafatlar Qələbə ≥ Heç-heçə ≥ İştirak olmalıdır.';
+        }
+        if ((int) ($g['rivalMaxWindow'] ?? 0) < (int) ($g['rivalWindow'] ?? 0)) {
+            $out[] = 'Ruh dueli: reytinq pəncərəsinin ən genişi başlanğıcdan kiçik ola bilməz.';
         }
 
         return $out;
@@ -208,7 +217,80 @@ class EconomySettings extends Page
                         ]),
                     ]),
                 ]),
+                $this->ghostTab(),
             ]),
+        ]);
+    }
+
+    /** Server defaults (GhostDuelRules) for a file without "ghostDuel". */
+    public const GHOST = [
+        'hours' => 24, 'maxOpen' => 5, 'foulPenalty' => 2, 'thinkCapSeconds' => 60, 'winChalk' => 20, 'drawChalk' => 10, 'playChalk' => 5,
+        'rewardsPerDay' => 6, 'rivalWindow' => 150, 'rivalMaxWindow' => 400, 'rivalDays' => 30,
+    ];
+
+    /** The solo games and their stroke limit. */
+    public const GHOST_GAMES = ['8ball' => 30, '9ball' => 20];
+
+    protected static function ghostForm(array $g): array
+    {
+        $games = ConfigJson::section($g, 'games');
+        $out = [];
+        foreach (self::GHOST as $k => $d) {
+            $out[$k] = (int) ($g[$k] ?? $d);
+        }
+        foreach (self::GHOST_GAMES as $game => $d) {
+            $out['maxStrokes'][$game] = (int) ((is_array($games[$game] ?? null) ? $games[$game] : [])['maxStrokes'] ?? $d);
+        }
+
+        return $out;
+    }
+
+    /** The form onto "ghostDuel": the comment, other games and unknown keys stay. */
+    protected static function ghostFile(array $f, array $file): array
+    {
+        $games = ConfigJson::section($file, 'games');
+        foreach (self::GHOST_GAMES as $game => $d) {
+            $games[$game] = array_replace(is_array($games[$game] ?? null) ? $games[$game] : [], ['maxStrokes' => self::int($f['maxStrokes'][$game] ?? $d)]);
+        }
+        $values = ['games' => $games];
+        foreach (self::GHOST as $k => $d) {
+            $values[$k] = self::int($f[$k] ?? $d);
+        }
+
+        return array_replace($file, $values);
+    }
+
+    protected function ghostTab(): Tab
+    {
+        $n = fn (string $name, string $label, int $min, int $max, ?string $suffix = null) => F::amount('ghost.'.$name, $label, null, $max, $min)->required()
+            ->suffix($suffix)->validationMessages(['min' => $label.': ən azı '.$min.'.', 'max' => $label.': ən çoxu '.$max.'.']);
+        $c = fn (string $name, string $label) => F::chalk('ghost.'.$name, $label, 10_000)->required()
+            ->validationMessages(['min' => $label.': mənfi ola bilməz.', 'max' => $label.': ən çoxu 10 000 Təbaşir.']);
+
+        return Tab::make('Ruh dueli')->icon('heroicon-o-user-group')->schema([
+            Section::make('Mükafat')->columns(['default' => 2, 'lg' => 4])
+                ->description('Asinxron duel: hər iki oyunçu eyni düzülüşü tək təmizləyir. Mükafat yalnız kiçik Təbaşirdir (reytinq, mərc yoxdur); uduzan və hovuzdakı qaçış iştirak payını alır.')
+                ->schema([
+                    $c('winChalk', 'Qalibə'), $c('drawChalk', 'Heç-heçədə'), $c('playChalk', 'İştirak'),
+                    $n('rewardsPerDay', 'Gündə ən çox ödəniş', 0, 100),
+                ]),
+            Section::make('Qaydalar')->columns(['default' => 2, 'lg' => 4])
+                ->description('Xal: çox top > az zərbə (hər faul əlavə zərbə sayılır) > az vaxt. Çağıran əvvəl oynayır, rəqibin sonra bu qədər vaxtı var.')
+                ->schema([
+                    $n('hours', 'Cavab vaxtı', 1, 168, 'saat'),
+                    $n('maxOpen', 'Eyni anda açıq duel', 1, 50),
+                    $n('foulPenalty', 'Faul neçə zərbə sayılır', 0, 10),
+                    $n('thinkCapSeconds', 'Zərbə başına ən çox vaxt', 10, 600, 'san'),
+                    $n('maxStrokes.8ball', '8-top: ən çox zərbə', 5, 200),
+                    $n('maxStrokes.9ball', '9-top: ən çox zərbə', 5, 200),
+                ]),
+            Section::make('Təsadüfi rəqib')->columns(['default' => 2, 'lg' => 3])
+                ->description('Son günlərdə oxşar reytinqli oyunçunun saxlanmış qaçışı; tapılmasa pəncərə genişlənir.')
+                ->schema([
+                    $n('rivalWindow', 'Reytinq fərqi (başlanğıc)', 0, 2000),
+                    $n('rivalMaxWindow', 'Reytinq fərqi (ən geniş)', 0, 3000),
+                    $n('rivalDays', 'Son neçə gün', 1, 365, 'gün'),
+                ]),
         ]);
     }
 

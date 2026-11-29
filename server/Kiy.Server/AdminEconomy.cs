@@ -18,7 +18,7 @@ public static partial class AdminApi
     private sealed record ConfigBody(string json);
     private sealed record RestoreBody(string stamp);
 
-    private static readonly string[] ConfigNames = { "economy", "catalog", "progression" };
+    private static readonly string[] ConfigNames = { "economy", "catalog", "progression", "shotclock" };
     private static readonly SemaphoreSlim ConfigGate = new(1, 1);
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -99,13 +99,14 @@ public static partial class AdminApi
 
         g.MapGet("/config", (Economy econ) => Results.Ok(new
         {
-            files = ConfigNames.Select(n => new FileInfo(ConfigPath(econ, n))).Select(f => new { name = Path.GetFileNameWithoutExtension(f.Name), modifiedAt = f.LastWriteTimeUtc, size = f.Length }),
+            files = ConfigNames.Select(n => new FileInfo(ConfigPath(econ, n))).Where(f => f.Exists).Select(f => new { name = Path.GetFileNameWithoutExtension(f.Name), modifiedAt = f.LastWriteTimeUtc, size = f.Length }),
         }));
 
         g.MapGet("/config/{name}", (Economy econ, string name) =>
         {
             if (!ConfigNames.Contains(name)) return Results.NotFound();
             var f = new FileInfo(ConfigPath(econ, name));
+            if (!f.Exists) return Results.NotFound();
             return Results.Ok(new { name, json = File.ReadAllText(f.FullName), modifiedAt = f.LastWriteTimeUtc, history = History(econ, name) });
         });
 
@@ -165,7 +166,7 @@ public static partial class AdminApi
         {
             // the candidate must load together with the other two files, exactly as at start
             Directory.CreateDirectory(tmp);
-            foreach (string n in ConfigNames) File.Copy(ConfigPath(econ, n), Path.Combine(tmp, n + ".json"));
+            foreach (string n in ConfigNames.Where(n => File.Exists(ConfigPath(econ, n)))) File.Copy(ConfigPath(econ, n), Path.Combine(tmp, n + ".json"));
             foreach (var (name, json) in files) await File.WriteAllTextAsync(Path.Combine(tmp, name + ".json"), json);
             // then the checks loading alone does not make (an unknown reward item, a cup that cannot be drawn, ...)
             try
@@ -173,6 +174,7 @@ public static partial class AdminApi
                 Economy candidate = Economy.FromDir(tmp);
                 candidate.CheckForAdmin();
                 Progression.FromDir(tmp).CheckAgainst(candidate);
+                _ = new ShotClocks(tmp);   // shotclock.json: a value out of range throws FormatException
             }
             catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or NullReferenceException or ArgumentException)
             { return e.Message; }
@@ -182,7 +184,7 @@ public static partial class AdminApi
             foreach (var (name, json) in files)
             {
                 string path = ConfigPath(econ, name);
-                File.Copy(path, Path.Combine(hist, name + "-" + stamp + ".json"), true);
+                if (File.Exists(path)) File.Copy(path, Path.Combine(hist, name + "-" + stamp + ".json"), true);
                 foreach (string stale in Directory.GetFiles(hist, name + "-*.json").OrderByDescending(f => f).Skip(50)) File.Delete(stale);
                 string next = path + ".new";
                 await File.WriteAllTextAsync(next, json);

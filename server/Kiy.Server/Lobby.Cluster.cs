@@ -45,6 +45,7 @@ public sealed partial class Lobby
     /// <summary>The config files changed (admin panel): phones here get the catalog and prices; other servers reload first.</summary>
     public void ConfigChanged(bool catalog)
     {
+        ReloadClocks();
         TellConfig(catalog);
         if (_bp.Shared) _bp.Send(null, new ClusterMsg { T = "config", Flag = catalog });
     }
@@ -219,6 +220,7 @@ public sealed partial class Lobby
             case "config":
                 _econ.Reload();
                 _rules.Reload();
+                ReloadClocks();
                 TellConfig(m.Flag);
                 return;
             case "push":

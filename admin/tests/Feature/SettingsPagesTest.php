@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\EconomySettings;
 use App\Filament\Pages\ProgressionSettings;
+use App\Filament\Pages\ShotClockSettings;
 use App\Filament\Pages\TournamentSettings;
 use App\Support\ConfigJson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,7 @@ class SettingsPagesTest extends TestCase
         $this->fakeKiy([
             'kiy.test/admin/config/economy' => $file('economy'),
             'kiy.test/admin/config/progression' => $file('progression'),
+            'kiy.test/admin/config/shotclock' => $file('shotclock'),
         ]);
     }
 
@@ -116,7 +118,7 @@ class SettingsPagesTest extends TestCase
     public function test_an_unchanged_form_sends_nothing(): void
     {
         $this->fakeConfigs();
-        foreach ([EconomySettings::class, ProgressionSettings::class, TournamentSettings::class] as $page) {
+        foreach ([EconomySettings::class, ProgressionSettings::class, TournamentSettings::class, ShotClockSettings::class] as $page) {
             Livewire::test($page)->assertSet('loaded', true)->call('confirmSave')->assertHasNoErrors()
                 ->assertSet('problems', [])->assertSet('changes', [])->assertActionNotMounted('save')->assertNotified('Dəyişiklik yoxdur');
         }
@@ -314,5 +316,102 @@ class SettingsPagesTest extends TestCase
         $this->assertSame($text, ConfigJson::encode(ConfigJson::decode($text)));
         $this->assertSame(['a: 1 → 2', 'b: silinir', 'c: əlavə olunur (3)'], ConfigJson::changes(['a' => 1, 'b' => 1], ['a' => 2, 'c' => 3]));
         $this->assertSame([], ConfigJson::changes(['m' => 2.0], ['m' => 2]));
+    }
+
+    public function test_the_shot_clock_page_saves_and_round_trips(): void
+    {
+        $this->fakeConfigs();
+        $this->get('/admin/liveops/shotclock')->assertOk()->assertSee('Zərbə saatı')->assertSee('Vaxt ehtiyatı');
+        Livewire::test(ShotClockSettings::class)->assertSet('loaded', true)
+            ->assertSet('data.ranked.shotSeconds', 15)->assertSet('data.tournament.bankSeconds', 45)
+            ->set('data.ranked.shotSeconds', 18)->set('data.friend.bankSeconds', 90)
+            ->call('confirmSave')->assertHasNoErrors()->assertActionMounted('save')
+            ->callMountedAction()->assertNotified('Saxlanıldı');
+
+        $before = json_decode(self::real('shotclock'), true);
+        $after = $this->sent('shotclock');
+        $before['ranked']['shotSeconds'] = 18;
+        $before['friend']['bankSeconds'] = 90;
+        $this->assertSame($before, $after);
+    }
+
+    public function test_the_shot_clock_page_rejects_values_out_of_range(): void
+    {
+        $this->fakeConfigs();
+        Livewire::test(ShotClockSettings::class)
+            ->set('data.ranked.shotSeconds', 3)->set('data.friend.bankSeconds', 601)->set('data.tournament.lagGraceMaxMs', -1)
+            ->call('confirmSave')
+            ->assertHasErrors(['data.ranked.shotSeconds', 'data.friend.bankSeconds', 'data.tournament.lagGraceMaxMs'])
+            ->assertActionNotMounted('save');
+        Livewire::test(ShotClockSettings::class)->set('data.tournament.shotSeconds', 30)->call('confirmSave')
+            ->assertSet('problems', ['Turnir: zərbə vaxtı dostla oyundakından çox olmamalıdır (turnir ən sürətli rejimdir).']);
+        $this->assertNotSentToKiy('PUT', '/admin/config/shotclock');
+    }
+
+    public function test_ghost_duel_settings_save_and_round_trip(): void
+    {
+        $this->fakeConfigs();
+        Livewire::test(EconomySettings::class)
+            ->assertSet('data.ghost.winChalk', 20)->assertSet('data.ghost.maxStrokes.9ball', 20)
+            ->set('data.ghost.winChalk', 25)->set('data.ghost.hours', 48)->set('data.ghost.maxStrokes.8ball', 35)
+            ->call('confirmSave')->assertHasNoErrors()->assertActionMounted('save')
+            ->callMountedAction()->assertNotified('Saxlanıldı');
+
+        $before = json_decode(self::real('economy'), true);
+        $after = $this->sent('economy');
+        $before['ghostDuel']['winChalk'] = 25;
+        $before['ghostDuel']['hours'] = 48;
+        $before['ghostDuel']['games']['8ball']['maxStrokes'] = 35;
+        $this->assertSame($before, $after);
+    }
+
+    public function test_ghost_duel_rejects_bad_values(): void
+    {
+        $this->fakeConfigs();
+        Livewire::test(EconomySettings::class)->set('data.ghost.hours', 0)->set('data.ghost.maxOpen', 99)->call('confirmSave')
+            ->assertHasErrors(['data.ghost.hours', 'data.ghost.maxOpen'])->assertActionNotMounted('save');
+        Livewire::test(EconomySettings::class)->set('data.ghost.playChalk', 50)->set('data.ghost.rivalMaxWindow', 100)->call('confirmSave')
+            ->assertSet('problems', ['Ruh dueli: mükafatlar Qələbə ≥ Heç-heçə ≥ İştirak olmalıdır.', 'Ruh dueli: reytinq pəncərəsinin ən genişi başlanğıcdan kiçik ola bilməz.']);
+        $this->assertNotSentToKiy('PUT', '/admin/config/economy');
+    }
+
+    public function test_new_players_and_tour_save_and_round_trip(): void
+    {
+        $this->fakeConfigs();
+        $page = Livewire::test(ProgressionSettings::class)
+            ->assertSet('data.newPlayers.matches', 3)->assertSet('data.newPlayers.botLevel', '0');
+        $tour = $page->get('data.tour');
+        $keys = array_keys($tour);
+        $this->assertCount(6, $keys);
+        $page->set('data.newPlayers.matches', 5)->set('data.newPlayers.botLevel', '1')
+            ->set('data.tour.'.$keys[1].'.unlockStars', 7)->set('data.tour.'.$keys[5].'.chalk', 250)
+            ->call('confirmSave')->assertHasNoErrors()->assertActionMounted('save')
+            ->callMountedAction()->assertNotified('Saxlanıldı');
+
+        $before = json_decode(self::real('progression'), true);
+        $after = $this->sent('progression');
+        $before['newPlayers']['matches'] = 5;
+        $before['newPlayers']['botLevel'] = 1;
+        $before['tour']['venues'][1]['unlockStars'] = 7;
+        $before['tour']['venues'][5]['chalk'] = 250;
+        // these sections exactly (comments, other venues, key order); the rest of the file is covered by the other tests
+        $this->assertSame($before['newPlayers'], $after['newPlayers']);
+        $this->assertSame($before['tour'], $after['tour']);
+    }
+
+    public function test_new_players_and_tour_reject_bad_values(): void
+    {
+        $this->fakeConfigs();
+        $page = Livewire::test(ProgressionSettings::class);
+        $keys = array_keys($page->get('data.tour'));
+        $page->set('data.newPlayers.matches', 51)->set('data.newPlayers.botLevel', '7')->set('data.tour.'.$keys[2].'.unlockStars', 99)
+            ->call('confirmSave')
+            ->assertHasErrors(['data.newPlayers.matches', 'data.newPlayers.botLevel', 'data.tour.'.$keys[2].'.unlockStars'])
+            ->assertActionNotMounted('save');
+        $page = Livewire::test(ProgressionSettings::class);
+        $keys = array_keys($page->get('data.tour'));
+        $page->set('data.tour.'.$keys[0].'.unlockStars', 2)->set('data.tour.'.$keys[3].'.unlockStars', 5)->call('confirmSave')
+            ->assertSet('problems', ['Bakı turu: birinci məkan 0 ulduzla açıq olmalıdır.', 'Bakı turu: məkanlar artan ulduz sayı ilə açılmalıdır (sonrakı məkan əvvəlkindən az ulduz istəyə bilməz).']);
+        $this->assertNotSentToKiy('PUT', '/admin/config/progression');
     }
 }
