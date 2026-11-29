@@ -206,6 +206,24 @@ public sealed class DailyShotRules
     public double streakStep { get; set; } = 0.1;
     public double maxMult { get; set; } = 2.0;
     public string firstDay { get; set; } = "2026-04-28";
+    /// <summary>Per table ("8ball", "9ball", "pyramid", "snooker"): tries a day and the chalk of a solve.</summary>
+    public Dictionary<string, DailyShotGame> games { get; set; } = new();
+    /// <summary>Chalk multiplier by difficulty: easy, medium, hard.</summary>
+    public List<double> difficultyMult { get; set; } = new() { 1.0, 1.0, 1.0 };
+    /// <summary>Paid once a day for solving every table's puzzle.</summary>
+    public int sweepChalk { get; set; }
+
+    public DailyShotGame Game(string game) =>
+        games != null && games.TryGetValue(game, out DailyShotGame g) ? g : new DailyShotGame { attempts = DailyShot.MaxAttempts, chalk = chalk };
+
+    public double DifficultyMult(int difficulty) =>
+        difficultyMult != null && difficulty >= 1 && difficulty <= difficultyMult.Count ? difficultyMult[difficulty - 1] : 1.0;
+}
+
+public sealed class DailyShotGame
+{
+    public int attempts { get; set; } = 3;
+    public int chalk { get; set; } = 150;
 }
 
 public sealed class Progression

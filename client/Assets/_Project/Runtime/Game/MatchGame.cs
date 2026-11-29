@@ -279,11 +279,12 @@ namespace Kiy
                 case "Lobbi":
                     Screens.Lobbi(v); FillProgress(v);
                     DailyShotInfo ds = Prog.DShot;
-                    v.SetText("Yeni · 6 gün", ds == null ? Loc.T("Yeni") : ds.solved ? Loc.T("Həll olundu ✓") : ds.streak > 0 ? Loc.F("Yeni · {0} gün", ds.streak) : Loc.T("Yeni"));
+                    v.SetText("Yeni · 6 gün", ds == null ? Loc.T("Yeni") : ds.solvedToday >= 4 ? Loc.T("Həll olundu ✓")
+                        : ds.solvedToday > 0 ? Loc.F("{0}/4 həll · {1} gün", ds.solvedToday, ds.streak) : ds.streak > 0 ? Loc.F("Yeni · {0} gün", ds.streak) : Loc.T("Yeni"));
                     break;
                 case "GununZerbesi":
-                    Screens.DailyShot(v);
-                    if (_net.Status == GameClient.Link.Online) _net.Send(new Msg { t = "dshot" });
+                    Screens.DailyShot(v, PickPuzzleTable);
+                    AskPuzzle(false);
                     break;
                 case "Turnirler":
                     FillProgress(v);
@@ -1000,19 +1001,43 @@ namespace Kiy
 
         // ---------------------------------------------------------------- Günün zərbəsi
 
-        /// <summary>Today's puzzle on the 3D table: its layout, one shot, the goal as the status line.</summary>
+        double _dshotAsked = -100;
+
+        /// <summary>Asks the server for the picked table's puzzle: when the screen opens, or right away (<paramref name="now"/>) on a pick.</summary>
+        void AskPuzzle(bool now)
+        {
+            if (_net.Status != GameClient.Link.Online) return;
+            // a "dshot" answer fills the screen again: ask once a few seconds, not on every refill
+            if (!now && Prog.DShot != null && Prog.DShot.game == Prog.DShotGame && GameClient.Now - _dshotAsked < 5) return;
+            _dshotAsked = GameClient.Now;
+            _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
+        }
+
+        /// <summary>A tap on another table in the screen's row: its puzzle, kept as the pick for next time.</summary>
+        void PickPuzzleTable(string game)
+        {
+            Prog.DShotGame = game;
+            Haptics.Play(Haptics.Kind.Light);
+            AskPuzzle(true);
+        }
+
+        /// <summary>Today's puzzle of the picked table on the 3D table: its layout, one shot, the goal as the status line.</summary>
         void StartPuzzle()
         {
             DailyShotInfo d = Prog.DShot;
-            if (d == null) { if (Online()) _net.Send(new Msg { t = "dshot" }); return; }
+            if (d == null || d.px.Length == 0) { AskPuzzle(true); return; }
             if (d.solved) { _ui.Toast(Loc.T("Bugünkü tapmaca həll olunub · sabah yenisi")); return; }
             if (d.attempts >= d.maxAttempts) { _ui.Toast(Loc.T("Cəhdlər bitdi · sabah yenisi")); return; }
             if (!Online()) return;   // the server counts and checks every try
             _mode = Mode.Practice;
             _lastWasPractice = false;
             _you = 0;
-            UseGame(GameMode.EightBall);   // the puzzles are laid out on the 8-ball table
+            UseGame(d.Game);   // each table's puzzle on its own table, balls and physics
             _rules = Games.NewRules(_game);
+            // a puzzle is one stroke in the middle of a frame: no break, no ball in hand, snooker on a red (or the colour in order)
+            _rules.BreakShot = false;
+            _rules.BallInHand = false;
+            _rules.Phase = 0;
             _rng = new Rng((ulong)System.DateTime.UtcNow.Ticks);
             ResetBalls();
             Restore(d);
@@ -1021,13 +1046,18 @@ namespace Kiy
             _oppCue = Catalog.DefaultFor("cue");
             SetSeatLooks(new Dictionary<string, string>(Me.Loadout), new Dictionary<string, string>());
             _puzzle = d;
+            _striker = Rack.CueBall;
             EnterMatch(Loc.T("Tapmaca"));
             BeginTurn();
             _rules.BreakShot = false;
             _rules.BallInHand = false;
-            // the cue points at the target ball to start with
-            Vector3 toTarget = BallWorld(d.target) - BallWorld(Rack.CueBall);
-            _aim = Mathf.Atan2(toTarget.z, toTarget.x);
+            // the cue points at the ball the puzzle is about (escape: at the colour in the way) to start with
+            int look = d.Kind == PuzzleKind.Escape ? d.via : d.Kind == PuzzleKind.Svoyak ? -1 : d.Kind == PuzzleKind.Combination || d.Kind == PuzzleKind.Carom ? d.via : d.target;
+            if (look > 0 && look < _balls.Length && _balls[look].OnTable)
+            {
+                Vector3 toTarget = BallWorld(look) - BallWorld(_striker);
+                _aim = Mathf.Atan2(toTarget.z, toTarget.x);
+            }
             _hud.SetStatus(Loc.F("Cəhd {0}/{1}", d.attempts + 1, d.maxAttempts));
             _hud.Toast(Screens.DailyGoal(d, false));
         }
@@ -1045,13 +1075,14 @@ namespace Kiy
         void PuzzleShotDone()
         {
             DailyShotInfo d = _puzzle;
-            bool ok = !_balls[d.target].OnTable && _balls[d.target].Pocket == d.pocket && _balls[Rack.CueBall].OnTable;
+            // the same verdict the server gives (Kiy.Core.DailyPuzzle.Judge: the game's own rules); only the server's counts
+            bool ok = _sim != null && DailyPuzzle.Judge(_game, d.Kind, d.target, d.pocket, _spec, _p, _balls, _sim.Events, _shot);
             _sim = null;
             _phase = Phase.Over;
             _hud.SetControlsVisible(false);
             _hud.SetStatus(Loc.T(ok ? "Yoxlanılır…" : "Alınmadı"));
             if (_net.Status == GameClient.Link.Online)
-                _net.Send(new Msg { t = "dshot_try", angle = _shot.Angle, power = _shot.Power, spinX = _shot.SpinX, spinY = _shot.SpinY });
+                _net.Send(new Msg { t = "dshot_try", game = d.game, angle = _shot.Angle, power = _shot.Power, spinX = _shot.SpinX, spinY = _shot.SpinY, ball = _shot.Ball });
             else LeavePuzzle(1.5f);
         }
 
@@ -1062,7 +1093,9 @@ namespace Kiy
                 case "solved":
                     Haptics.Play(Haptics.Kind.Success);
                     _hud.SetStatus(Loc.T("Tapmaca həll olundu!"));
-                    _hud.Toast(Loc.F("+{0} Təbaşir · seriya {1} gün", d.reward, d.streak));
+                    _hud.Toast(d.sweepReward > 0
+                        ? Loc.F("Dörd stolun hamısı! +{0} Təbaşir · seriya {1} gün", d.reward, d.streak)
+                        : Loc.F("+{0} Təbaşir · seriya {1} gün", d.reward, d.streak));
                     break;
                 case "missed":
                     int left = d.maxAttempts - d.attempts;
@@ -1405,7 +1438,7 @@ namespace Kiy
                     _net.Send(new Msg { t = "shot_week" });
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
                     _net.Send(new Msg { t = "progress" });
-                    _net.Send(new Msg { t = "dshot" });
+                    _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
                     if (!_pushAsked)
                     {
                         _pushAsked = true;
@@ -1478,8 +1511,8 @@ namespace Kiy
                 case "dshot":
                     if (string.IsNullOrEmpty(m.data)) break;
                     Prog.DShot = JsonUtility.FromJson<DailyShotInfo>(m.data);
-                    // a reminder for tomorrow's puzzle (local: works without a push service)
-                    PushClient.RemindTomorrow(Loc.T("Günün zərbəsi"), Loc.T("Yeni tapmaca hazırdır · 3 cəhd"), 19);
+                    // a reminder for tomorrow's puzzles (local: works without a push service)
+                    PushClient.RemindTomorrow(Loc.T("Günün zərbəsi"), Loc.T("Dörd stolda yeni tapmacalar hazırdır"), 19);
                     if (_puzzle != null && !string.IsNullOrEmpty(Prog.DShot.result)) PuzzleResult(Prog.DShot);
                     else if (_ui.IsOn("GununZerbesi") || _ui.IsOn("Lobbi")) Fill(_ui.Current);
                     break;

@@ -106,7 +106,7 @@ Raw config files (economy, catalog, progression):
 - `GET /admin/grandprix?weekend=` → `{weekend, current, weekends:[…recent], top:[{playerId, name, points, matches}], paid, finalists}`
 - `GET /admin/trophies?page=` → `{page, rows:[{playerId, name, kind, place, label, createdAt}]}`
 - `GET /admin/season` → `{season, name, secondsLeft, levels, passPlayers, premium, premiumPlus}`
-- `GET /admin/dailyshot?days=14` → `{days:[{day, players, attempts, solved}]}`
+- `GET /admin/dailyshot?days=14` → `{days:[{day, players, attempts, solved, games:{8ball|9ball|pyramid|snooker:{players, attempts, solved}}}], today, puzzles:[{game, kind, target, pocket, via, solutions, grid, difficulty, band, attempts, chalk, ms}]}` (players: distinct per day; puzzles: today's per table, ms = time to make, -1 not yet made)
 - `GET /admin/clubs?q=&page=` → `{page, clubs:[{id, name, code, owner:{id,name}|null, members, createdAt}]}`
 - `GET /admin/clubs/{id}` → `{club, members:[{id, name, rating, joinedAt}]}`
 - `DELETE /admin/clubs/{id}/members/{playerId}` → `{ok}` (the owner passes to the longest member; an empty club closes)
