@@ -14,7 +14,7 @@ namespace Kiy
     /// a shot clock line under the one to shoot), the score between them (a tap opens the match menu), the power
     /// bar on the right, the turn line, the emote button and the spin ball at the bottom.
     /// </summary>
-    public sealed class MatchHud
+    public sealed partial class MatchHud
     {
         public const string Screen = "OyunKlub";
         public const float TurnSeconds = 30f;
@@ -187,6 +187,7 @@ namespace Kiy
             spinCaption.style.letterSpacing = 12f;
             _spin.Add(spinCaption);
             _spin.style.overflow = Overflow.Visible;
+            Hand();   // left-hand mode mirrors the controls (MatchHud.Hand.cs)
         }
 
         // ---------------------------------------------------------------- power and spin

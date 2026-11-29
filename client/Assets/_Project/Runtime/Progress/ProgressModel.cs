@@ -34,6 +34,7 @@ namespace Kiy
         public string[] questsDone = new string[0];
         public string label;                       // cup and season: what it was ("Mövsüm 3 · Platin")
         public string masteryItem; public int masteryLevel;   // match: a cue reached a new mastery level
+        public MomentInfo moment;                  // match: every bar before and after, for the result screen (MatchMoment)
     }
     [Serializable]
     public sealed class ProgressInfo
@@ -257,6 +258,8 @@ namespace Kiy
             return cue != null && Me.Mastery.TryGetValue(cue, out wins) ? MasteryLevel(wins, out next) : 0;
         }
 
+        /// <summary>Wins each cue mastery level needs (progression.json cueMastery.levels).</summary>
+        public static int[] MasteryLevels { get { Load(); return _mastery.levels ?? new int[0]; } }
         public static RoadDef Road { get { Load(); return _road; } }
         public static StreakTierDef[] StreakTiers { get { Load(); return _streak.tiers; } }
         public static LoginDayDef[] LoginDays { get { Load(); return _login.days ?? new LoginDayDef[0]; } }
