@@ -75,8 +75,9 @@ public class TourTests
         Assert.Equal(LevelResults, Enumerable.Range(0, 3).Select(i => BotMatch.Play(2, i, (ulong)(11 + i))).ToArray());
     }
 
-    // (winner, shots, fouls) of BotMatch.Play(2, level, 11 + level) at 06922ed, before BotStyle
-    private static readonly (int, int, int)[] LevelResults = { (0, 26, 4), (0, 17, 2), (0, 23, 3) };
+    // (winner, shots, fouls) of BotMatch.Play(2, level, 11 + level); retaken when pockets got their fall time and back wall
+    // (the physics changed, the styles did not)
+    private static readonly (int, int, int)[] LevelResults = { (1, 22, 4), (0, 15, 3), (0, 23, 2) };
 
     [Theory]
     [InlineData("baku-1", 1UL)]
@@ -132,20 +133,21 @@ public class TourTests
     public void A_changed_or_padded_stroke_list_is_not_the_match_that_was_played()
     {
         TourMaster master = TourCatalog.Master("baku-2");
-        TourMatch played = Play(master, 5);
-        Assert.Equal(TourMatch.PlayerSeat, played.Rules.Winner);   // the hard bot beats the second master
+        // a seed on which the hard bot beats the second master (which seed that is moves with the physics)
+        ulong seed = (ulong)Enumerable.Range(5, 30).First(s => Play(master, (ulong)s).Rules.Winner == TourMatch.PlayerSeat);
+        TourMatch played = Play(master, seed);
         var shots = played.PlayerShots.ToList();
 
         // a stroke more after the end
         var padded = shots.ToList();
         padded.Add(shots[shots.Count - 1]);
-        Assert.Equal("extra_strokes", TourMatch.Verify(master, 5, padded).Problem);
+        Assert.Equal("extra_strokes", TourMatch.Verify(master, seed, padded).Problem);
 
         // the last stroke dropped: the match does not end
-        Assert.False(TourMatch.Verify(master, 5, shots.Take(shots.Count - 1).ToList()).Valid);
+        Assert.False(TourMatch.Verify(master, seed, shots.Take(shots.Count - 1).ToList()).Valid);
 
         // another seed: another rack and other master strokes, so the same strokes do not win the same way
-        TourVerdict other = TourMatch.Verify(master, 6, shots);
+        TourVerdict other = TourMatch.Verify(master, seed + 1, shots);
         Assert.False(other.Valid && other.Winner == played.Rules.Winner && other.Stars == played.Stars && other.Strokes == played.Strokes);
 
         // a stroke nudged: the table goes elsewhere
@@ -153,7 +155,7 @@ public class TourTests
         TourShot first = nudged[0];
         first.Shot.Angle += FxTrig.FullTurn / 90;
         nudged[0] = first;
-        TourVerdict n = TourMatch.Verify(master, 5, nudged);
+        TourVerdict n = TourMatch.Verify(master, seed, nudged);
         Assert.False(n.Valid && n.Strokes == played.Strokes && n.Stars == played.Stars);
 
         // the cue ball put where it may not go
@@ -161,7 +163,7 @@ public class TourTests
         TourShot c0 = cheat[0];
         c0.PlaceCue = true; c0.CueX = 0; c0.CueY = 0;   // the middle of the table, not behind the head string
         cheat[0] = c0;
-        Assert.StartsWith("illegal_stroke", TourMatch.Verify(master, 5, cheat).Problem);
+        Assert.StartsWith("illegal_stroke", TourMatch.Verify(master, seed, cheat).Problem);
     }
 
     [Fact]

@@ -7,10 +7,11 @@ namespace Kiy.Core
         public Fx Wx, Wy, Wz;   // angular velocity; Z is up (side spin)
         public bool OnTable;
         public int Pocket;      // pocket index once dropped, otherwise -1
+        public Fx Fall;         // seconds the centre has been over a pocket's hole (falling); 0 on the table
 
         public bool IsMoving
         {
-            get { return OnTable && (Vel.X.Raw | Vel.Y.Raw | Wx.Raw | Wy.Raw | Wz.Raw) != 0; }
+            get { return OnTable && (Vel.X.Raw | Vel.Y.Raw | Wx.Raw | Wy.Raw | Wz.Raw | Fall.Raw) != 0; }
         }
     }
 

@@ -21,6 +21,15 @@ namespace Kiy.Core
         public Fx CushionFriction;
         public Fx MaxCueSpeed;        // cue ball speed at full power, m/s
         public Fx MaxTipOffset;       // how far from the centre the tip may hit, fraction of the radius
+        // Pockets. A ball whose centre is over the hole starts to fall; it is gone once it has been over the hole for
+        // PocketFallTime. Until then the pocket's back wall (ball centre at most *PocketBack from the pocket centre)
+        // throws it back with PocketBackRestitution, so a fast ball, above all one coming in at an angle, can rattle
+        // back out over the lip, while a slow one sinks before it reaches the wall (Alciatore/Jewett: slower speed,
+        // bigger pockets). A back of 0 means no wall.
+        public Fx PocketFallTime;
+        public Fx PocketBackRestitution;
+        public Fx SidePocketBack;
+        public Fx CornerPocketBack;
         public Fx Dt;                 // simulation step, seconds
         public int StepsPerSecond;
 
@@ -43,6 +52,10 @@ namespace Kiy.Core
                 CushionFriction = Fx.FromMicro(180000),
                 MaxCueSpeed = Fx.FromMicro(10500000),
                 MaxTipOffset = Fx.FromMicro(450000),
+                PocketFallTime = Fx.FromMicro(100000),
+                PocketBackRestitution = Fx.FromMicro(400000),
+                SidePocketBack = Fx.FromMicro(50000),
+                CornerPocketBack = Fx.FromMicro(0),
                 Dt = Fx.FromRatio(1, 500),
                 StepsPerSecond = 500,
             };
@@ -66,6 +79,10 @@ namespace Kiy.Core
                 CushionFriction = Fx.FromMicro(180000),
                 MaxCueSpeed = Fx.FromMicro(9000000),
                 MaxTipOffset = Fx.FromMicro(450000),
+                PocketFallTime = Fx.FromMicro(100000),
+                PocketBackRestitution = Fx.FromMicro(400000),
+                SidePocketBack = Fx.FromMicro(50000),
+                CornerPocketBack = Fx.FromMicro(0),
                 Dt = Fx.FromRatio(1, 500),
                 StepsPerSecond = 500,
             };
@@ -90,6 +107,10 @@ namespace Kiy.Core
                 CushionFriction = Fx.FromMicro(180000),
                 MaxCueSpeed = Fx.FromMicro(9000000),
                 MaxTipOffset = Fx.FromMicro(450000),
+                PocketFallTime = Fx.FromMicro(100000),
+                PocketBackRestitution = Fx.FromMicro(400000),
+                SidePocketBack = Fx.FromMicro(50000),
+                CornerPocketBack = Fx.FromMicro(0),
                 Dt = Fx.FromRatio(1, 500),
                 StepsPerSecond = 500,
             };
@@ -127,6 +148,10 @@ namespace Kiy.Core
                 CushionFriction = Fx.FromMicro(Get("cushionFriction")),
                 MaxCueSpeed = Fx.FromMicro(Get("maxCueSpeed")),
                 MaxTipOffset = Fx.FromMicro(Get("maxTipOffset")),
+                PocketFallTime = Fx.FromMicro(Get("pocketFallTime")),
+                PocketBackRestitution = Fx.FromMicro(Get("pocketBackRestitution")),
+                SidePocketBack = Fx.FromMicro(Get("sidePocketBack")),
+                CornerPocketBack = Fx.FromMicro(Get("cornerPocketBack")),
                 Dt = Fx.FromRatio(1, steps),
                 StepsPerSecond = steps,
             };
@@ -139,7 +164,9 @@ namespace Kiy.Core
                 && RollFriction.Raw == o.RollFriction.Raw && SpinDecel.Raw == o.SpinDecel.Raw && BallRestitution.Raw == o.BallRestitution.Raw
                 && BallFriction.Raw == o.BallFriction.Raw && CushionRestitution.Raw == o.CushionRestitution.Raw
                 && CushionFriction.Raw == o.CushionFriction.Raw && MaxCueSpeed.Raw == o.MaxCueSpeed.Raw
-                && MaxTipOffset.Raw == o.MaxTipOffset.Raw && Dt.Raw == o.Dt.Raw && StepsPerSecond == o.StepsPerSecond;
+                && MaxTipOffset.Raw == o.MaxTipOffset.Raw
+                && PocketFallTime.Raw == o.PocketFallTime.Raw && PocketBackRestitution.Raw == o.PocketBackRestitution.Raw
+                && SidePocketBack.Raw == o.SidePocketBack.Raw && CornerPocketBack.Raw == o.CornerPocketBack.Raw && Dt.Raw == o.Dt.Raw && StepsPerSecond == o.StepsPerSecond;
         }
     }
 }
