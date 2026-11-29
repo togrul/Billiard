@@ -86,7 +86,7 @@ namespace Kiy
             if (_map.TryGetValue(az, out v)) return v;
             // designs keep some words in capitals ("MÖVSÜM 3"): try the table's spelling of the same words
             string upper = az.ToUpperInvariant();
-            if (upper == az && _map.TryGetValue(Capitalised(az), out v)) return v.ToUpperInvariant();
+            if (upper == az && _map.TryGetValue(Capitalised(az), out v)) return v.ToLocaleUpper();
             return az;
         }
 

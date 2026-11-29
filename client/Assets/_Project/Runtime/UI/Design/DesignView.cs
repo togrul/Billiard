@@ -245,6 +245,49 @@ namespace Kiy.Design
             return true;
         }
 
+        /// <summary>
+        /// Like <see cref="SetText"/>, for a label in a fixed box (a badge, a pill): when the live text (or a translation)
+        /// is wider than the design's box, the font shrinks to fit, down to 70% of the design size.
+        /// </summary>
+        public bool FitText(string sample, string value, int nth = 0)
+        {
+            Label l = Text(sample, nth);
+            if (l == null) return false;
+            l.text = Decorate(Loc.T(value), ((DNode)l.userData).font);
+            float size = ((DNode)l.userData).font != null ? ((DNode)l.userData).font.size : 0f;
+            if (size <= 0f) return true;
+            l.style.fontSize = size;
+            if (l.userData is DNode && !_fitting.Contains(l))
+            {
+                _fitting.Add(l);
+                l.RegisterCallback<GeometryChangedEvent>(_ => Fit(l, size));
+            }
+            l.schedule.Execute(() => Fit(l, size));
+            return true;
+        }
+
+        readonly HashSet<Label> _fitting = new HashSet<Label>();
+
+        /// <summary>Shrinks <paramref name="l"/>'s font (down to 70% of <paramref name="designSize"/>) until its text fits
+        /// <paramref name="maxWidth"/> (its own box when 0); call again after the text changes.</summary>
+        public static void FitLabel(Label l, float designSize, float maxWidth = 0f)
+        {
+            Fit(l, designSize, maxWidth);
+            l.schedule.Execute(() => Fit(l, designSize, maxWidth));
+        }
+
+        static void Fit(Label l, float designSize, float maxWidth = 0f)
+        {
+            float box = maxWidth > 0f ? Mathf.Min(maxWidth, l.layout.width > 0f ? l.layout.width : maxWidth) : l.layout.width;
+            if (float.IsNaN(box) || box <= 0f) return;
+            float now = l.resolvedStyle.fontSize > 0f ? l.resolvedStyle.fontSize : designSize;
+            float need = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+            if (need <= 0f) return;
+            // the size the text would need at the design size, then clamp; only shrink, never grow past the design
+            float fit = Mathf.Clamp(designSize * box / (need * designSize / now) - 0.1f, designSize * 0.7f, designSize);
+            if (Mathf.Abs(fit - now) > 0.25f) l.style.fontSize = fit;
+        }
+
         public IEnumerable<Label> Labels { get { return _labels; } }
 
         public IEnumerable<DNode> Nodes { get { return _tree.nodes; } }

@@ -52,7 +52,7 @@ namespace Kiy
             float left = (float)(_deadlineAt - now), own = (float)(_shotEndsAt - now);
             int card = MyTurn ? 0 : 1;
             bool bank = own <= 0f && _bankSeconds > 0f;
-            if (!bank) _hud.SetClock(card, own / _shotSeconds, left, false, Mathf.CeilToInt(_bankSeconds));
+            if (!bank) _hud.SetClock(card, own / _shotSeconds, own, false, Mathf.CeilToInt(_bankSeconds));   // the shot's own seconds, the bank shown apart as +N
             else _hud.SetClock(card, left / _bankSeconds, left, true, 0);
 
             // the last five seconds: a light tap each second (only for the player who has to shoot)

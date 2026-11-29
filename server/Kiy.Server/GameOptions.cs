@@ -3,7 +3,8 @@ namespace Kiy.Server;
 /// <summary>Timings of the match service. Tests shrink them; production values are the defaults.</summary>
 public sealed class GameOptions
 {
-    public int TurnSeconds { get; set; } = 30;
+    /// <summary>0 = the shot clock and time banks of shared/config/shotclock.json; above 0 = the old fixed clock of that many seconds (older tests).</summary>
+    public int TurnSeconds { get; set; } = 0;
     public int ReconnectSeconds { get; set; } = 30;
     public double BotAfterSeconds { get; set; } = 8;       // an empty queue hands out a practice opponent after this long
     public double BotThinkSeconds { get; set; } = 2.5;

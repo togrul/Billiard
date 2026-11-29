@@ -462,7 +462,7 @@ namespace Kiy
             GpInfo gp = Prog.State.gp;
             // a finalist counts down to the live final; everyone else to the end (or the start) of the qualifier
             bool finalist = gp.finalIn >= 0;
-            v.SetText("SEÇMƏ GEDİR", (finalist ? Loc.F("Finala çıxdın · ilk {0}", gp.finalSize) : gp.open ? Loc.T("Seçmə gedir") : Loc.T("Seçmə bağlıdır")).ToLocaleUpper());
+            v.FitText("SEÇMƏ GEDİR", (finalist ? Loc.F("Finala çıxdın · ilk {0}", gp.finalSize) : gp.open ? Loc.T("Seçmə gedir") : Loc.T("Seçmə bağlıdır")).ToLocaleUpper());
             // the weekend plays one game in turn: it leads the description
             v.SetText("Ən yaxşı 10 oyunun xalı sayılır. İlk 16 nəfər", Loc.F("{0} · ən yaxşı {1} oyunun xalı sayılır.", Prog.GameName(gp.game), gp.countBest));
             v.SetText("canlı finala çıxır.", Loc.F("İlk {0} nəfər canlı finala çıxır.", gp.finalSize));

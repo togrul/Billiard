@@ -173,7 +173,7 @@ namespace Kiy
             string[] stars = { "◆", "◆◆", "◆◆◆" };
             // a LiveOps event's quest carries the event's name instead of the difficulty stars
             Label tier = string.IsNullOrEmpty(q.ev) ? Kit.Text(stars[Mathf.Clamp(index, 0, 2)], 10, Tokens.Gold, Kit.Inter(700))
-                : Kit.Text("◆ " + LiveEvents.Name(q.ev).ToUpperInvariant(), 10, Tokens.Gold, Kit.Inter(700));
+                : Kit.Text("◆ " + LiveEvents.Name(q.ev).ToLocaleUpper(), 10, Tokens.Gold, Kit.Inter(700));
             Kit.Abs(tier, 18, 16);
             card.Add(tier);
             Label text = Kit.Text(Loc.F(q.text, q.target), 16, q.claimed ? Tokens.TextMuted : Tokens.Ivory, Kit.Inter(700));

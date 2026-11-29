@@ -637,7 +637,7 @@ namespace Kiy
             Screens.AvatarPicture(box, initial, d, picture, 0.94f);
         }
 
-        static string Upper(string s) { return string.IsNullOrEmpty(s) ? "" : s.ToUpper(new System.Globalization.CultureInfo("az")); }
+        static string Upper(string s) { return string.IsNullOrEmpty(s) ? "" : s.ToLocaleUpper(); }
 
         static string Initial(string name) { return string.IsNullOrEmpty(name) ? "?" : Upper(name.Substring(0, 1)); }
 
@@ -766,7 +766,8 @@ namespace Kiy
         public void SetClock(int card, float fraction, float secondsLeft, bool bank, int bankSeconds)
         {
             fraction = Mathf.Clamp01(fraction);
-            bool warn = secondsLeft <= 5f;
+            // ruby only when the turn is really about to be lost: the bank running out, or a shot with no bank behind it
+            bool warn = secondsLeft <= 5f && (bank || bankSeconds <= 0);
             Color c = warn ? Tokens.Ruby : bank ? Tokens.Amber : Tokens.Gold;
             (card == 0 ? _leftRing : _rightRing).Set(fraction, c);
             (card == 0 ? _rightRing : _leftRing).Set(0f, c);
@@ -794,11 +795,17 @@ namespace Kiy
         {
             string t = Upper(Loc.T(text));
             _status.text = t;
+            // a long line ("TOP ƏLDƏDİR: AĞ TOPU SÜRÜŞDÜR", translations) shrinks to stay clear of the emote and phrase buttons
+            DNode sn = (DNode)_status.userData;
+            if (sn.font != null && sn.font.size > 0f) DesignView.FitLabel(_status, sn.font.size, StatusMaxWidth);
             // the gold rules either side of the status fit a short line only
             bool rules = t.Length > 0 && t.Length <= 12;
             _lineL.style.display = rules ? DisplayStyle.Flex : DisplayStyle.None;
             _lineR.style.display = rules ? DisplayStyle.Flex : DisplayStyle.None;
         }
+
+        /// <summary>The widest the centred status line may run: the gap between the screen edge and the button column.</summary>
+        const float StatusMaxWidth = 200f;
 
         public void SetShotCount(int shot) { _shot = shot; if (!_timing) ShowShot(); }
 

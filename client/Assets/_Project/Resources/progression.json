@@ -718,7 +718,16 @@
   },
   "clubs": {
     "_comment": "Player clubs: one club per player, joined with the club's 6-letter code. The owner leaving passes the club to the oldest member; the last member leaving closes it.",
-    "maxMembers": 30
+    "maxMembers": 30,
+    "feedKeep": 200,
+    "feedPage": 20
+  },
+  "referral": {
+    "_comment": "Bring a friend: a new account (created at most claimMinutes before) opened through a player's invite link records that player once. When the friend has finished 'matches' online matches against people (not practice bots), both get 'item' (a cosmetic only, never currency); the referrer at most for maxRewarded friends. Grants are idempotent.",
+    "matches": 5,
+    "maxRewarded": 10,
+    "claimMinutes": 30,
+    "item": "name_dost"
   },
   "tournaments": {
     "quickCup": {
@@ -844,6 +853,32 @@
     "difficultyMult": [1.0, 1.25, 1.5],
     "sweepChalk": 250
   },
+  "weeklyShot": {
+    "_comment": "Həftənin zərbəsi: hər həftə (B.e. 00:00 – B. 23:59 Bakı vaxtı) bir çətin tapmaca, oyun games siyahısından ISO həftə nömrəsinə görə növbə ilə (admin başqasını seçə bilər). Cəhd limitsizdir, hər cəhdi server özü oynayır. Sıra: ilk həllə qədər ən az cəhd, sonra ən tez həll. Həftə bağlananda hər həll edənə solverChalk, ilk yerlərə prizes (place: o yerdən növbəti girişin yerinə qədər; trophy, item, gold, chalk). boardSize: liderlər cədvəlində neçə sətir.",
+    "games": [
+      "9ball",
+      "snooker",
+      "pyramid",
+      "8ball"
+    ],
+    "solverChalk": 300,
+    "prizes": [
+      {
+        "place": 1,
+        "trophy": true,
+        "item": "frame_tacli"
+      },
+      {
+        "place": 2,
+        "trophy": true
+      },
+      {
+        "place": 11,
+        "chalk": 0
+      }
+    ],
+    "boardSize": 50
+  },
   "seasonEnd": {
     "_comment": "Season end (monthly, Baku time): who played at least minMatches ranked 8-ball matches in the season gets the reward of the league their 8-ball rating is in, and a trophy. Then every rating (all games) moves softReset of the way back to 1000. The Grandmaster nameplate is never sold.",
     "minMatches": 5,
@@ -862,6 +897,11 @@
     "_comment": "Wins (not friend games) with a cue equipped raise that cue's mastery: levels[i] wins reach level i+1, which pays chalk[i] once. The level shows as gold engraving rings on the cue's butt (glowing from level 4), to both players.",
     "levels": [10, 30, 75, 150, 300],
     "chalk": [100, 200, 400, 700, 1200]
+  },
+  "newPlayers": {
+    "_comment": "A player's first online matches: fewer than 'matches' played (any kind) means the ranked queue pairs them only with other new players, and when none is waiting, after the usual wait, with the weakest practice bot (level botLevel, 0 = weakest), still labelled as a practice opponent. Beating a bot never moves rating.",
+    "matches": 3,
+    "botLevel": 0
   },
   "tour": {
     "_comment": "Bakı turu: a single-player career against named bots (venues and masters in Kiy.Core TourCatalog), played offline. A venue opens once the player's stars in the whole tour reach unlockStars. Each master pays chalk the first time it is beaten and threeStarChalk the first time it is beaten with three stars; beating every master of a venue gives its item once. Paid when the phone is online and the server has replayed the match from its seed (docs/TOUR.md).",

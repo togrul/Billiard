@@ -307,16 +307,21 @@ namespace Kiy
             return chip;
         }
 
-        /// <summary>The lobby's "Ruh dueli" pill (top left, under the header): the number of duels waiting for the player.</summary>
+        /// <summary>
+        /// The lobby's "Ruh dueli" pill: the number of duels waiting for the player. It sits in the hero card's empty top
+        /// right corner, above the table art and clear of the season line on the left.
+        /// </summary>
         public static void LobbyPill(DesignView v)
         {
             VisualElement old = v.Root.Q("ghost-pill");
             if (old != null) old.RemoveFromHierarchy();
             var pill = Kit.Row();
             pill.name = "ghost-pill";
-            Kit.Abs(pill, Tokens.SpaceScreenX, 112, 150, 32);
+            const float w = 124, h = 28;
+            Kit.Abs(pill, 390 - Tokens.SpaceScreenX - 14 - w, 134, w, h);
+            pill.style.paddingLeft = 10; pill.style.paddingRight = 10;
             pill.style.justifyContent = Justify.Center;
-            Kit.Radius(pill, 16);
+            Kit.Radius(pill, h / 2f);
             Kit.Border(pill, 1, new Color(Tokens.Gold.r, Tokens.Gold.g, Tokens.Gold.b, 0.55f));
             pill.style.backgroundColor = new Color(0.067f, 0.063f, 0.067f, 0.85f);
             int n = Waiting;

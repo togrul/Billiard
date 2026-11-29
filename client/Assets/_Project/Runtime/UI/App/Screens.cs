@@ -1169,7 +1169,8 @@ namespace Kiy
         /// <summary>Capitals by the language's rules: the dotted capital İ only in Azerbaijani and Turkish.</summary>
         public static string ToLocaleUpper(this string s)
         {
-            return Loc.Lang == "az" || Loc.Lang == "tr" ? s.Replace("i", "İ").ToUpperInvariant() : s.ToUpperInvariant();
+            // the runtime's invariant upper case leaves the dotless ı as it is ("BAKı"), so both i's are mapped by hand
+            return Loc.Lang == "az" || Loc.Lang == "tr" ? s.Replace("i", "İ").Replace("ı", "I").ToUpperInvariant() : s.ToUpperInvariant();
         }
     }
 }
