@@ -52,9 +52,9 @@ namespace Kiy
                         _vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
                 }
                 if (_vibrator == null) return;
+                long ms = kind == Kind.Light ? 10 : kind == Kind.Medium ? 18 : kind == Kind.Heavy ? 30 : 24;
                 // never runs; the reference makes Unity add the VIBRATE permission to the Android manifest
                 if (ms < 0) Handheld.Vibrate();
-                long ms = kind == Kind.Light ? 10 : kind == Kind.Medium ? 18 : kind == Kind.Heavy ? 30 : 24;
                 int amp = kind == Kind.Light ? 60 : kind == Kind.Medium ? 140 : kind == Kind.Heavy ? 255 : 180;
                 using (var effect = new AndroidJavaClass("android.os.VibrationEffect"))
                 using (AndroidJavaObject e = effect.CallStatic<AndroidJavaObject>("createOneShot", ms, amp))

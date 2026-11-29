@@ -306,9 +306,16 @@ public class GameModeTests
         await a.Expect("match_end");
 
         // the 9-ball table lists who played it ranked; the 8-ball one still has everyone at 1000
-        await Task.Delay(300);   // the result writer saves the rating
-        await b.Send(new Msg { t = "leaderboard", code = "global", game = "9ball" });
-        Msg board = await b.Expect("leaderboard");
+        // the result writer saves the rating in the background: ask until it is there (a fixed wait was flaky under load)
+        Msg board = null;
+        for (int tries = 0; tries < 50; tries++)
+        {
+            await b.Send(new Msg { t = "leaderboard", code = "global", game = "9ball" });
+            board = await b.Expect("leaderboard");
+            using (var probe = JsonDocument.Parse(board.data))
+                if (probe.RootElement.GetProperty("top").GetArrayLength() == 2) break;
+            await Task.Delay(200);
+        }
         Assert.Equal("9ball", board.game);
         using (var doc = JsonDocument.Parse(board.data))
         {

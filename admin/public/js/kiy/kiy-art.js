@@ -545,13 +545,18 @@
     function frameRing(style) {
         const S = 248, c = canvas(S, S), g = c.getContext('2d');
         const cols = ringColours(style.ring), hole = Math.min(0.85, Math.max(0.35, +style.hole || 0.548));
-        const outer = S / 2 - 2, inner = outer * hole / (2 * outer / S);
+        // The game (Kit.WearFrame) scales the picture so the hole is just inside the avatar disc: the ring itself must be
+        // a band just outside the hole, like the drawn frames, not reach the picture's edge (that made it twice the avatar).
+        // The hole stands for the chosen width (StudioLooks::HOLES): thin, medium, thick bands.
+        const band = hole >= 0.6 ? 0.10 : hole <= 0.5 ? 0.28 : 0.18;
+        const inner = S / 2 * hole, outer = Math.min(S / 2 - 2, inner * (1 + band));
         const grad = g.createConicGradient ? g.createConicGradient((210 - 90) * Math.PI / 180, S / 2, S / 2) : null;
         if (grad) cols.forEach((col, i) => grad.addColorStop(i / (cols.length - 1), col));
-        g.beginPath(); g.arc(S / 2, S / 2, outer, 0, Math.PI * 2); g.arc(S / 2, S / 2, S / 2 * hole, 0, Math.PI * 2, true);
-        g.fillStyle = grad || cols[0]; g.fill('evenodd');
+        g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 6;
+        g.beginPath(); g.arc(S / 2, S / 2, outer, 0, Math.PI * 2); g.arc(S / 2, S / 2, inner, 0, Math.PI * 2, true);
+        g.fillStyle = grad || cols[0]; g.fill('evenodd'); g.restore();
         g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2;
-        g.beginPath(); g.arc(S / 2, S / 2, S / 2 * hole, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(S / 2, S / 2, inner, 0, Math.PI * 2); g.stroke();
         g.strokeStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(S / 2, S / 2, outer - 1, 0, Math.PI * 2); g.stroke();
         return c;
     }
