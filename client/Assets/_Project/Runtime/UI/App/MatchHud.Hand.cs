@@ -49,6 +49,7 @@ namespace Kiy
                 if (left) { _powerPercent.style.right = StyleKeyword.Null; _powerPercent.style.left = 34; }
                 else { _powerPercent.style.left = StyleKeyword.Null; _powerPercent.style.right = 34; }
             }
+            if (Chat != null) Chat.SetLeftHand(left);
             CloseTray();
         }
     }

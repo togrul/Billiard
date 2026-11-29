@@ -31,8 +31,19 @@ namespace Kiy
         readonly Func<int, Rect> _card;       // where a player card (0 left, 1 right) is, for the bubbles
         VisualElement _button, _tray;
         Action<string> _send;
-        bool _spectating, _muted;
+        bool _spectating, _muted, _left;
         float _readyAt;
+
+        /// <summary>The button's left edge: the design's place, or mirrored across the 390-wide frame in left-hand mode.</summary>
+        float ButtonX { get { return _left ? 390f - _spot.x - _spot.width : _spot.x; } }
+
+        /// <summary>Left-hand mode (MatchHud.ApplyHand): the button follows the emote button to the other side.</summary>
+        public void SetLeftHand(bool left)
+        {
+            _left = left;
+            Close();
+            if (_button != null) _button.style.left = ButtonX;
+        }
 
         public QuickChat(UiApp app, VisualElement root, Rect spot, Func<int, Rect> card)
         {
@@ -89,7 +100,7 @@ namespace Kiy
         {
             _button = new VisualElement { name = "phrase-button" };
             _button.style.position = Position.Absolute;
-            _button.style.left = _spot.x; _button.style.top = _spot.y; _button.style.width = _spot.width; _button.style.height = _spot.height;
+            _button.style.left = ButtonX; _button.style.top = _spot.y; _button.style.width = _spot.width; _button.style.height = _spot.height;
             _button.style.backgroundColor = new Color(0.075f, 0.075f, 0.082f, 0.78f);
             Kit.Radius(_button, _spot.width / 2f);
             Kit.Border(_button, 0.75f, new Color(Tokens.Gold.r, Tokens.Gold.g, Tokens.Gold.b, 0.35f));
@@ -107,7 +118,9 @@ namespace Kiy
             if (_tray != null) { Close(); return; }
             _tray = new VisualElement { name = "phrase-tray" };
             _tray.style.position = Position.Absolute;
-            _tray.style.right = _root.layout.width - _spot.xMax - 8;
+            // the tray opens above the button, towards the middle of the screen
+            if (_left) _tray.style.left = ButtonX - 8;
+            else _tray.style.right = _root.layout.width - _spot.xMax - 8;
             _tray.style.bottom = _root.layout.height - _spot.y + 10;
             _tray.style.width = 236;
             _tray.style.paddingLeft = 10; _tray.style.paddingRight = 10; _tray.style.paddingTop = 10; _tray.style.paddingBottom = 6;

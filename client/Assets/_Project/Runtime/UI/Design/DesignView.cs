@@ -278,7 +278,7 @@ namespace Kiy.Design
 
         static void Fit(Label l, float designSize, float maxWidth = 0f)
         {
-            float box = maxWidth > 0f ? Mathf.Min(maxWidth, l.layout.width > 0f ? l.layout.width : maxWidth) : l.layout.width;
+            float box = maxWidth > 0f ? maxWidth : l.layout.width;   // a given width wins: centred labels may be narrower or wider than their text
             if (float.IsNaN(box) || box <= 0f) return;
             float now = l.resolvedStyle.fontSize > 0f ? l.resolvedStyle.fontSize : designSize;
             float need = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;

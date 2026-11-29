@@ -321,7 +321,10 @@ namespace Kiy
                     VisualElement fill = r.Bar.Q("fill");
                     if (fill != null) fill.style.backgroundImage = new StyleBackground(Kit.Gradient(new Color(0.055f, 0.42f, 0.29f), Tokens.Emerald));
                     r.Value.style.color = Tokens.Emerald;
-                    r.Value.text = Loc.T("Hazırdır") + "  ";
+                    // the emerald tick and bar already say it is done: with a reward to show, the reward alone fits beside the title
+                    bool reward = q.chalk > 0 || q.xp > 0;
+                    r.Value.text = reward ? "" : Loc.T("Hazırdır");
+                    r.Value.style.display = reward ? DisplayStyle.None : DisplayStyle.Flex;
                     if (q.chalk > 0) r.Right.Add(Kit.Amount(q.chalk, 0, 13));
                     if (q.xp > 0) { r.Right.Add(Kit.Gap(8)); r.Right.Add(Kit.Text("+" + q.xp + " XP", 13, Tokens.GoldText, Kit.Inter(700))); }
                 }

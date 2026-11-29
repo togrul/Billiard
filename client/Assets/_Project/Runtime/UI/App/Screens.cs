@@ -324,7 +324,13 @@ namespace Kiy
                 t.style.display = won ? DisplayStyle.None : DisplayStyle.Flex;
             }
             Label sub = FirstItalic(v);
-            if (sub != null) sub.text = why;
+            if (sub != null)
+            {
+                sub.text = why;
+                // "8 nömrəli top seçilməyən luzaya düşdü · <name>" is longer than the design's line: it shrinks to the screen
+                DNode sn = sub.userData as DNode;
+                if (sn != null && sn.font != null && sn.font.size > 0f) DesignView.FitLabel(sub, sn.font.size, 390f - 2 * Tokens.SpaceScreenX);
+            }
             v.SetText("Qızıl III", l.name + " " + l.roman);
             foreach (VisualElement g in v.ByClass("lg")) { var pic = g.Q("img"); if (pic != null) pic.style.backgroundImage = new StyleBackground(Gem(l, true)); break; }
             // the rating change: the design's gold "+24" picture becomes a live number
