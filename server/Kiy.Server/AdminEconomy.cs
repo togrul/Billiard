@@ -171,9 +171,8 @@ public static partial class AdminApi
             }
             econ.Reload();
             prog.Reload();
-            // phones online get a changed catalog (new items, names, looks) at once; then the prices on top of it
-            if (files.ContainsKey("catalog")) lobby.Broadcast(new Kiy.Core.Msg { t = "catalog", code = econ.CatalogHash, data = econ.CatalogJson });
-            lobby.Broadcast(new Kiy.Core.Msg { t = "prices", data = econ.PricesJson() });
+            // phones online get a changed catalog (new items, names, looks) at once, then the prices; other servers reload first
+            lobby.ConfigChanged(files.ContainsKey("catalog"));
             return null;
         }
         finally

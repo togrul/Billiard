@@ -60,7 +60,9 @@ public sealed class TestHost : IDisposable
     /// <param name="connectionString">reuse a database (a server restart); null = a fresh one</param>
     /// <param name="configDir">a copy of shared/config the test may change (null = the repo's own, read only)</param>
     /// <param name="limits">rate limit settings ("Limits:*"); by default the tests open many connections, so the limits are raised</param>
-    public TestHost(string connectionString = null, bool allowFake = true, string configDir = null, IDictionary<string, string> limits = null)
+    /// <param name="redis">several servers (ADR 0004): "Redis:*" settings (Connection, Prefix, Instance); null = one server in memory</param>
+    public TestHost(string connectionString = null, bool allowFake = true, string configDir = null, IDictionary<string, string> limits = null,
+        IDictionary<string, string> redis = null)
     {
         ConnectionString = connectionString ?? TestDatabase.Create().GetAwaiter().GetResult();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -76,6 +78,7 @@ public sealed class TestHost : IDisposable
             b.UseSetting("Limits:HeavyPerMinute", "1000000");
             b.UseSetting("Limits:HeavyBurst", "100000");
             if (limits != null) foreach (var kv in limits) b.UseSetting("Limits:" + kv.Key, kv.Value);
+            if (redis != null) foreach (var kv in redis) b.UseSetting("Redis:" + kv.Key, kv.Value);
             b.ConfigureServices(s =>
             {
                 s.AddSingleton<TimeProvider>(Time);

@@ -70,6 +70,7 @@ public static partial class AdminApi
             if (p != null) p.Name = clean;
             Session s = lobby.SessionOf(id);
             if (s != null) await services.GetRequiredService<Shop>().SendProfile(s);
+            else lobby.PushElsewhere(id, "profile");   // online on another server
             return Results.Ok(new { ok = true, name = clean });
         });
 
@@ -89,7 +90,8 @@ public static partial class AdminApi
         {
             Session s = lobby.SessionOf(id);
             if (s != null) { s.Error("kicked"); _ = Task.Delay(300).ContinueWith(_ => s.Kick()); }
-            return Results.Ok(new { ok = true, wasOnline = s != null });
+            bool elsewhere = s == null && lobby.PushElsewhere(id, "kick", "kicked");
+            return Results.Ok(new { ok = true, wasOnline = s != null || elsewhere });
         });
 
         // ------------------------------------------------------------ money
@@ -354,6 +356,7 @@ public static partial class AdminApi
         }
         Session s = lobby.SessionOf(id);
         if (s != null) await services.GetRequiredService<Shop>().SendProfile(s);
+        else lobby.PushElsewhere(id, "profile");   // online on another server
     }
 
     /// <summary>Who a push goes to: one player, a segment, or everyone (null).</summary>

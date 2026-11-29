@@ -31,6 +31,11 @@ GAME_PLAN.md §5 M7. Kodda hazır olanlar və **sənin** etməli olduğun addım
 5. Yoxla: `curl https://<domen>/health`.
 6. Ehtiyat nüsxə: `backup` xidməti 6 saatdan bir `pg_dump` edir (`backups` volume, 14 gün + 12 həftə). Kənar nüsxə üçün (tövsiyə): Hetzner Storage Box və ya başqa SSH hədəfi, `KIY_BACKUP_RSYNC` + açar `infra/secrets/backup-ssh/id_ed25519`. Bərpa: `docker compose -f infra/docker-compose.yml stop server`, sonra `docker compose -f infra/docker-compose.yml run --rm backup /backup/restore.sh /backups/<fayl>.dump`. Ayda bir dəfə bərpanı sınaq bazasında yoxlayın.
 7. Şəkillər (`content` volume): admin paneldə "Məzmun" səhifəsindən yüklənir, telefonlar növbəti açılışda alır. Çökmələr: admin "Sistem → Çökmələr".
+8. Bir neçə oyun serveri (lazım olanda; standart: bir server, Redis yoxdur). `docs/adr/0004-several-servers.md`:
+   - `infra/.env`-ə `KIY_REDIS=redis:6379`; `docker-compose.yml`-də `server` altında `- config:/app/config` sətrini aç (admin konfiq redaktəsi bütün replikalara çatsın).
+   - `infra/Caddyfile`-da şərhdəki `dynamic a` blokunu aç (bütün replikalara paylanma; sticky session lazım deyil).
+   - `docker compose -f infra/docker-compose.yml --profile cluster up -d --build --scale server=2`.
+   - Bilinən hüdudlar: kuboklar və Qran-pri finalı hər serverdə ayrıdır, `/health` və admin "Canlı" bir serverin göstəricisidir (ADR-də).
 
 ## 4. Admin panel (`admin/`)
 `admin/README.md`: `KIY_API_URL=https://<domen>`, `KIY_API_TOKEN=<KIY_ADMIN_TOKEN>`. Panel öz kompüterində işləyir (`make admin`) və yalnız serverin Admin API-si ilə danışır (`docs/ADMIN_API.md`): göstəricilər, matçlar və təkrar (stolda zərbə-zərbə), canlı otaqlar, oyunçular (valyuta/əşya vermə, ad, reytinq, ban, çıxarma), anti-çit, kataloq və qiymətlər, tədbir pəncərələri, konfiq redaktoru (tarixçə ilə), reytinq/Qran-pri/mövsüm, klublar, push seqmentləri, audit jurnalı. Serverdə `/admin/*` yolunu Caddy-də yalnız öz IP-nə açmaq tövsiyə olunur.
