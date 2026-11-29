@@ -607,8 +607,9 @@
     }
 
     function emoteIcon(style, symbol) {
+        // round like the in-game balloon: a disc in the balloon colour, the corners stay transparent (no square)
         const c = canvas(60, 60), g = c.getContext('2d');
-        g.fillStyle = css(hex(style.bubble, [28, 28, 34])); g.fillRect(0, 0, 60, 60);
+        g.beginPath(); g.arc(30, 30, 30, 0, Math.PI * 2); g.fillStyle = css(hex(style.bubble, [28, 28, 34])); g.fill();
         const bg = String(style.iconBg || '');
         const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(bg);
         g.beginPath(); g.arc(30, 30, 26, 0, Math.PI * 2); g.fillStyle = css(hex(bg, [227, 188, 106]), a ? +a[1] : 1); g.fill();

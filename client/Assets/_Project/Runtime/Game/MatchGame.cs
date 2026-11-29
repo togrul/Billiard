@@ -1070,7 +1070,14 @@ namespace Kiy
             ApplyMyLooks();
             _myCue = Me.Equipped("cue");
             _oppCue = Catalog.DefaultFor("cue");
-            SetSeatLooks(new Dictionary<string, string>(Me.Loadout), new Dictionary<string, string>());
+            var looks = new Dictionary<string, string>(Me.Loadout);
+            // an event's puzzle is played on the event's table and balls (when it names them and the phone knows them)
+            if (!d.weekly && d.theme != null && !string.IsNullOrEmpty(d.theme.ev))
+            {
+                if (!string.IsNullOrEmpty(d.theme.table) && Catalog.Get(d.theme.table) != null) { _looks.Table(d.theme.table); looks["table"] = d.theme.table; }
+                if (!string.IsNullOrEmpty(d.theme.balls) && Catalog.Get(d.theme.balls) != null) { GameBalls(d.theme.balls); looks["balls"] = d.theme.balls; }
+            }
+            SetSeatLooks(looks, new Dictionary<string, string>());
             _puzzle = d;
             _striker = Rack.CueBall;
             EnterMatch(Loc.T("Tapmaca"));

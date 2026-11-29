@@ -67,7 +67,9 @@ namespace Kiy
         {
             DailyShotInfo d = info ?? Prog.DShot;
             foreach (int id in DsHide) v.Show(id, false);
-            v.SetText("Günün zərbəsi", Loc.T(info != null && info.weekly ? "Həftənin zərbəsi" : "Günün zərbəsi"));
+            // an open LiveOps event dresses the day's puzzle with its own title (server DailyShotDto.theme)
+            string themed = d != null ? d.ThemeTitle : null;
+            v.SetText("Günün zərbəsi", themed ?? Loc.T(info != null && info.weekly ? "Həftənin zərbəsi" : "Günün zərbəsi"));
             DsPicker(v, d, pick);
             VisualElement picker = v.Node(0) != null ? v.Node(0).Q("dshot-tables") : null;
             if (picker != null) picker.style.display = info != null && info.weekly ? DisplayStyle.None : DisplayStyle.Flex;

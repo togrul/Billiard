@@ -213,4 +213,23 @@ class CatalogEditorTest extends TestCase
         $this->assertSentToKiy('PUT', '/admin/catalog/bundles/bundle_xezer', fn (Request $r) => $r['gold'] === 2500
             && $r['bundle']['event'] === 'novruz_week' && $r['bundle']['rarity'] === 'mythic');
     }
+
+    public function test_the_studio_draws_an_emote_icon_round_with_transparent_corners(): void
+    {
+        $node = trim((string) shell_exec('command -v node'));
+        if ($node === '') {
+            $this->markTestSkipped('node is not installed');
+        }
+        // kiy-art.js runs in node with a recording canvas; the icon the game gets (DesignArt/<id>.png) is 60x60
+        $out = shell_exec(escapeshellarg($node).' '.escapeshellarg(__DIR__.'/js/emote-icon.cjs').' '.escapeshellarg(dirname(__DIR__, 2).'/public/js/kiy/kiy-art.js'));
+        $icon = json_decode((string) $out, true);
+        $this->assertIsArray($icon, (string) $out);
+        $this->assertSame([60, 60], [$icon['w'], $icon['h']]);
+        $ops = array_column($icon['ops'], 0);
+        // nothing fills the square: the balloon colour is a full disc (r 30), so the corners stay transparent
+        $this->assertNotContains('fillRect', $ops);
+        $this->assertSame(['beginPath', 'arc', 'fillStyle', 'fill'], array_slice($ops, 0, 4));
+        $this->assertSame([30, 30, 30], array_slice($icon['ops'][1], 1, 3));
+        $this->assertSame('rgb(42,30,60)', $icon['ops'][2][1]);
+    }
 }
