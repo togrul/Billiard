@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Npgsql" Version="8.*" />
+    <PackageReference Include="StackExchange.Redis" Version="2.13.17" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Store\AppleRootCA-G3.cer" LogicalName="AppleRootCA-G3.cer" />

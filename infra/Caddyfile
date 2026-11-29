@@ -2,4 +2,12 @@
 {$KIY_DOMAIN} {
 	encode gzip
 	reverse_proxy server:8787
+	# several game servers (`--scale server=N`, docs/adr/0004-several-servers.md): use every replica instead.
+	# No sticky sessions are needed: a WebSocket stays on the replica it opened on, and rooms relay between replicas.
+	# reverse_proxy {
+	# 	dynamic a server 8787 {
+	# 		refresh 5s
+	# 	}
+	# 	lb_policy least_conn
+	# }
 }

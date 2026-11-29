@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Kiy.Core;
+using Kiy.Server.Cluster;
 
 namespace Kiy.Server;
 
@@ -9,9 +10,10 @@ namespace Kiy.Server;
 /// Every game has its own quick cups and rating; the daily cup and the Grand Prix weekend each play one game in turn
 /// (progression.json "games"). One lock guards it all:
 /// a match is a few messages a minute, so this is far from a bottleneck on one server.
-/// (Running several servers needs the queue and the room index in Redis; that is M3+ work.)
+/// The queues, friend codes, presence and the room index live in an <see cref="IBackplane"/>: in this process for one server,
+/// in Redis for several (ADR 0004, Lobby.Cluster.cs). Cups, the daily cup and the Grand Prix final stay on each server.
 /// </summary>
-public sealed class Lobby
+public sealed partial class Lobby
 {
     private static readonly string[] BotNames = { "Elvin", "Nigar", "Rauf", "Leyla", "Kamran", "Aysel", "Tural", "Günel", "Murad", "Səbinə" };
     private const string Initials = "ABCÇDEFGHİKLMNOPRSŞTUVYZ";
@@ -25,8 +27,6 @@ public sealed class Lobby
     private readonly Economy _econ;
     private readonly ResultQueue _results;
     private readonly Dictionary<string, Session> _online = new();
-    private readonly List<(Session s, DateTimeOffset at, GameMode game)> _queue = new();   // only the same game pairs
-    private readonly Dictionary<string, (Session s, GameMode game)> _codes = new();      // the game is the creator's choice
     private readonly Dictionary<Player, Room> _roomOf = new();
     private readonly List<Room> _rooms = new();
     private readonly Progression _rules;
@@ -51,22 +51,31 @@ public sealed class Lobby
     private DateTimeOffset? _dailyAt;                                       // when that cup starts (set by the first registration)
     private readonly Dictionary<Session, Room> _watching = new();           // spectators
 
-    public Lobby(GameOptions o, TimeProvider time, Economy econ, Progression rules, ResultQueue results, ILogger<Lobby> log)
+    public Lobby(GameOptions o, TimeProvider time, Economy econ, Progression rules, ResultQueue results, IBackplane cluster, Accounts accounts, ILogger<Lobby> log)
     {
         _o = o; _time = time; _econ = econ; _rules = rules; _results = results; _log = log;
+        _bp = cluster; _accounts = accounts;
+        _bp.Received += OnCluster;
     }
 
-    /// <summary>Sends to everyone online (the admin panel changed prices).</summary>
+    /// <summary>Sends to everyone online, on every server (the admin panel changed something).</summary>
     public void Broadcast(Msg m)
+    {
+        BroadcastLocal(m);
+        if (_bp.Shared) _bp.Send(null, new ClusterMsg { T = "broadcast", Text = Wire.Write(m) });
+    }
+
+    private void BroadcastLocal(Msg m)
     {
         List<Session> all;
         lock (_gate) all = _online.Values.ToList();
         foreach (Session s in all) s.Send(m);
     }
 
+    /// <summary>The player's session on this server; with several servers also the relay of a player seated here (results reach them).</summary>
     public Session SessionOf(string playerId)
     {
-        lock (_gate) return _online.TryGetValue(playerId, out Session s) ? s : null;
+        lock (_gate) return _online.TryGetValue(playerId, out Session s) ? s : (_bp.Shared ? RelayOf(playerId) : null);
     }
 
     /// <summary>The account is being deleted: resign any match and forget the session.</summary>
@@ -75,6 +84,7 @@ public sealed class Lobby
         lock (_gate)
         {
             if (_roomOf.TryGetValue(s.Player, out Room room)) room.Resign(s);
+            else if (RemoteRoomOf(s) is string host) _bp.Send(host, new ClusterMsg { T = "input", Key = s.Key, Text = Wire.Write(new Msg { t = "leave" }) });
             Forget(s);
             if (_dailyRegistered.Remove(s.Player) && _dailyRegistered.Count == 0) _dailyAt = null;
             if (_online.TryGetValue(s.Player.Id, out Session cur) && cur == s) _online.Remove(s.Player.Id);
@@ -89,6 +99,8 @@ public sealed class Lobby
     {
         lock (_gate)
         {
+            _byKey[s.Key] = s;
+            if (_bp.Shared) ConnectShared(s);
             if (_online.TryGetValue(s.Player.Id, out Session old) && old != s)
             {
                 Forget(old);
@@ -99,6 +111,7 @@ public sealed class Lobby
             s.Send(new Msg { t = "hello", id = s.Player.Id, name = s.Player.Name, rating = s.Player.Rating, wins = s.Player.Wins, losses = s.Player.Losses, ratings = s.Player.AllRatings() });
             s.Send(new Msg { t = "prices", data = _econ.PricesJson() });
             if (_roomOf.TryGetValue(s.Player, out Room room)) room.Reattach(s);
+            else if (_bp.Shared && AttachRemote(s)) { }
             else if (_cupOf.TryGetValue(s.Player, out QuickCup cup)) s.Send(cup.Describe("cup"));
             else if (RunningDailyOf(s.Player) is QuickCup daily) s.Send(daily.Describe("cup"));
         }
@@ -109,7 +122,13 @@ public sealed class Lobby
         lock (_gate)
         {
             if (_online.TryGetValue(s.Player.Id, out Session cur) && cur == s) _online.Remove(s.Player.Id);
-            Forget(s);
+            try
+            {
+                Forget(s);
+                if (_bp.Shared) _bp.SetOffline(s.Player.Id, s.Key);
+            }
+            catch (Exception e) when (_bp.Shared) { _log.LogError(e, "cluster state of {Player} not cleared (Redis down?)", s.Player.Id); }
+            finally { _byKey.Remove(s.Key); }
         }
     }
 
@@ -117,9 +136,10 @@ public sealed class Lobby
     private void Forget(Session s)
     {
         StopWatching(s);
-        _queue.RemoveAll(q => q.s == s);
-        foreach (var code in _codes.Where(c => c.Value.s == s).Select(c => c.Key).ToList()) _codes.Remove(code);
+        _bp.Dequeue(s.Key);
+        _bp.RemoveCodes(s.Key);
         if (_roomOf.TryGetValue(s.Player, out Room room) && room.SeatOf(s) >= 0) room.Detach(s);
+        if (_remoteRoom.Count > 0 && _remoteRoom.Remove(s.Key, out string host)) _bp.Send(host, new ClusterMsg { T = "detach", Key = s.Key });
         LeaveWaiting(s.Player);
     }
 
@@ -128,46 +148,53 @@ public sealed class Lobby
         lock (_gate)
         {
             _roomOf.TryGetValue(s.Player, out Room room);
+            string remote = RemoteRoomOf(s);   // the server hosting this player's room, when it is another one
+            bool playing = room != null || remote != null;
+            if (remote != null && m.t is "shot" or "aim" or "emote" or "leave")
+            {
+                _bp.Send(remote, new ClusterMsg { T = "input", Key = s.Key, Text = Wire.Write(m) });
+                return;
+            }
             switch (m.t)
             {
                 case "queue":
                 {
-                    if (room != null) { s.Error("in_match"); return; }
+                    if (playing) { s.Error("in_match"); return; }
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
                     // queueing again for another game moves the player to that queue (the wait starts over)
                     GameMode game = m.Game;
-                    int at = _queue.FindIndex(q => q.s == s);
-                    if (at >= 0 && _queue[at].game != game) { _queue.RemoveAt(at); at = -1; }
-                    if (at < 0) _queue.Add((s, Now, game));
+                    _bp.Enqueue(new QueueEntry(s, game, Now, _bp.Instance));
                     s.Send(new Msg { t = "queued", game = Games.Name(game) });
                     break;
                 }
                 case "cancel":
-                    _queue.RemoveAll(q => q.s == s);
-                    foreach (var code in _codes.Where(c => c.Value.s == s).Select(c => c.Key).ToList()) _codes.Remove(code);
+                    _bp.Dequeue(s.Key);
+                    _bp.RemoveCodes(s.Key);
                     break;
                 case "friend_create":
-                    if (room != null) { s.Error("in_match"); return; }
+                    if (playing) { s.Error("in_match"); return; }
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
-                    string newCode = MakeCode();
-                    _codes[newCode] = (s, m.Game);
+                    string newCode = MakeCode(s, m.Game);
                     s.Send(new Msg { t = "friend_code", code = newCode, game = Games.Name(m.Game) });
                     break;
                 case "friend_join":
-                    if (room != null) { s.Error("in_match"); return; }
+                {
+                    if (playing) { s.Error("in_match"); return; }
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
                     string key = (m.code ?? "").Trim().ToUpperInvariant();
-                    if (!_codes.TryGetValue(key, out var invite) || invite.s == s) { s.Error("code_not_found"); return; }
-                    Session host = invite.s;
-                    _codes.Remove(key);
-                    _queue.RemoveAll(q => q.s == s || q.s == host);
-                    StartRoom(HumanSeat(host), HumanSeat(s), MatchKind.Friend, game: invite.game);   // the joiner plays the creator's game
+                    FriendCode invite = _bp.TakeCode(key, s.Key);
+                    if (invite == null) { s.Error("code_not_found"); return; }
+                    if (invite.Instance != _bp.Instance) { JoinRemote(s, invite); break; }
+                    if (!_byKey.TryGetValue(invite.Key, out Session host)) { s.Error("code_not_found"); return; }
+                    _bp.Dequeue(s.Key); _bp.Dequeue(host.Key);
+                    StartRoom(HumanSeat(host), HumanSeat(s), MatchKind.Friend, game: (GameMode)invite.Game);   // the joiner plays the creator's game
                     break;
+                }
                 case "cup_join":
-                    if (room != null) { s.Error("in_match"); return; }
+                    if (playing) { s.Error("in_match"); return; }
                     if (_cupOf.TryGetValue(s.Player, out QuickCup mine)) { s.Send(mine.Describe("cup")); return; }
                     if (RunningDailyOf(s.Player) != null) { s.Error("in_cup"); return; }
-                    _queue.RemoveAll(q => q.s == s);
+                    _bp.Dequeue(s.Key);
                     // one cup gathers per game; the player joins the one of the game they picked
                     if (!_waiting.TryGetValue(m.Game, out QuickCup gathering))
                         _waiting[m.Game] = gathering = new QuickCup(_rules.Tournaments.quickCup.size, Now) { Game = m.Game };
@@ -192,7 +219,11 @@ public sealed class Lobby
                     TellDaily(s);
                     break;
                 case "live":
-                    s.Send(new Msg { t = "live", data = JsonSerializer.Serialize(new LiveDto { rooms = LiveOrder().Select(LiveRow).ToArray() }, Progress.Json) });
+                    s.Send(new Msg { t = "live", data = JsonSerializer.Serialize(new LiveDto { rooms = _bp.Shared ? SharedLive().Select(e => e.Row).ToArray() : LiveOrder().Select(LiveRow).ToArray() }, Progress.Json) });
+                    break;
+                case "spectate" when _bp.Shared:
+                    if (playing) { s.Error("in_match"); return; }
+                    SpectateShared(s, (m.code ?? "").Trim().ToUpperInvariant());
                     break;
                 case "spectate":
                 {
@@ -226,20 +257,7 @@ public sealed class Lobby
         {
             DateTimeOffset now = Now;
             // pair people whose ratings are close enough; the accepted gap grows while they wait
-            for (int i = 0; i < _queue.Count; i++)
-            {
-                for (int j = i + 1; j < _queue.Count; j++)
-                {
-                    var a = _queue[i]; var b = _queue[j];
-                    if (a.game != b.game) continue;
-                    int gap = Math.Abs(a.s.Player.RatingFor(a.game) - b.s.Player.RatingFor(b.game));
-                    if (gap > Math.Min(Window(now - a.at), Window(now - b.at))) continue;
-                    _queue.RemoveAt(j); _queue.RemoveAt(i);
-                    StartRoom(HumanSeat(a.s), HumanSeat(b.s), MatchKind.Ranked, game: a.game);
-                    i--;
-                    break;
-                }
-            }
+            foreach (var (a, b) in _bp.Pair(now, _o.RatingWindow, _o.RatingWindowPerSecond, CurrentRating)) StartPair(a, b);
             // a waiting cup starts once it is full or has waited long enough
             foreach (QuickCup gathering in _waiting.Values.ToList())
                 if (gathering.Entries.Count > 0 && now - gathering.Opened > TimeSpan.FromSeconds(_rules.Tournaments.quickCup.fillSeconds)) StartCup(gathering);
@@ -247,13 +265,13 @@ public sealed class Lobby
             if (_dailyAt is DateTimeOffset dailyAt && now >= dailyAt) StartDaily();
             if (_gpFinal is { } gpf && now >= gpf.at) StartGrandPrixFinal();
             // nobody suitable: a practice opponent of about the same strength
-            for (int i = _queue.Count - 1; i >= 0; i--)
+            foreach (QueueEntry q in _bp.TakeWaiting(_bp.Instance, now, TimeSpan.FromSeconds(_o.BotAfterSeconds)))
             {
-                var q = _queue[i];
-                if (now - q.at < TimeSpan.FromSeconds(_o.BotAfterSeconds)) continue;
-                _queue.RemoveAt(i);
-                StartRoom(HumanSeat(q.s), Bot(q.s.Player.RatingFor(q.game)), MatchKind.Practice, game: q.game, fromRankedQueue: true);
+                if (!_byKey.TryGetValue(q.Key, out Session s)) continue;
+                GameMode game = (GameMode)q.Game;
+                StartRoom(HumanSeat(s), Bot(s.Player.RatingFor(game)), MatchKind.Practice, game: game, fromRankedQueue: true);
             }
+            if (_bp.Shared) TickShared();
             foreach (Room room in _rooms.ToList()) room.Tick();
         }
     }
@@ -381,7 +399,7 @@ public sealed class Lobby
             Session s = Online(p);
             if (s == null || cup.Full) continue;   // only those online at the start play; past the size, the latest have no seat
             // a seat in the daily cup takes the player out of the ranked queue and out of a quick cup still gathering
-            _queue.RemoveAll(q => q.s.Player == p);
+            _bp.Dequeue(s.Key);
             LeaveWaiting(p);
             cup.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
         }
@@ -429,7 +447,7 @@ public sealed class Lobby
         {
             Session s = _online.TryGetValue(id, out Session on) ? on : null;
             if (s == null || cup.Full) { GrandPrixAbsent.Enqueue((weekend, id)); continue; }
-            _queue.RemoveAll(q => q.s.Player == s.Player);
+            _bp.Dequeue(s.Key);
             LeaveWaiting(s.Player);
             cup.Entries.Add(new QuickCup.Entry { Seat = HumanSeat(s) });
         }
@@ -473,7 +491,7 @@ public sealed class Lobby
                 id = c.Id, kind = c.GrandPrix != null ? "gp_final" : c.Daily ? "daily" : "quick", size = c.Size, round = c.Round, rounds = c.Rounds, started = c.Started,
                 entries = c.Entries.Select(e => new { playerId = e.Seat.Player?.Id, name = e.Seat.Name, bot = e.Seat.IsBot, @out = e.Out, place = e.Place }).ToList(),
             }).ToList();
-            return new { online = _online.Count, queue = _queue.Count, rooms, cups };
+            return new { online = _online.Count, queue = _bp.QueueCount, rooms, cups };
         }
     }
 
@@ -489,7 +507,7 @@ public sealed class Lobby
         }
     }
 
-    public int QueueCount { get { lock (_gate) return _queue.Count; } }
+    public int QueueCount { get { lock (_gate) return _bp.QueueCount; } }
 
     private static bool IsDailyFinal(Room r) => r.Cup is { Daily: true, GrandPrix: null } && r.CupRound == r.Cup.Rounds;
 
@@ -504,6 +522,7 @@ public sealed class Lobby
     private void StopWatching(Session s)
     {
         if (_watching.Remove(s, out Room r)) r.Spectators.Remove(s);
+        if (_remoteWatch.Count > 0 && _remoteWatch.Remove(s.Key, out string host)) _bp.Send(host, new ClusterMsg { T = "unwatch", Key = s.Key });
     }
 
     private static Seat CloneBot(Seat s) => new() { Name = s.Name, Rating = s.Rating, BotLevel = s.BotLevel, Cue = s.Cue, Table = s.Table, Balls = s.Balls, Loadout = s.Loadout };
@@ -555,8 +574,6 @@ public sealed class Lobby
         }
     }
 
-    private int Window(TimeSpan waited) => _o.RatingWindow + (int)(_o.RatingWindowPerSecond * waited.TotalSeconds);
-
     private static Seat HumanSeat(Session s) => new()
     {
         Player = s.Player, Session = s, Name = s.Player.Name, Rating = s.Player.Rating,
@@ -584,6 +601,7 @@ public sealed class Lobby
             if (seat.Player != null) _roomOf[seat.Player] = room;
             if (seat.Session != null) StopWatching(seat.Session);   // playing ends watching
         }
+        if (_bp.Shared) Seated(room);
         // a friend-code duel makes the two friends (friends leaderboard)
         if (kind == MatchKind.Friend && a.Player != null && b.Player != null) _results.Friends.Writer.TryWrite((a.Player.Id, b.Player.Id));
         _log.LogInformation("room {Room}: {A} vs {B}, {Kind}, {Game}", room.Id, a.Name, b.Name, kind, Games.Name(game));
@@ -593,6 +611,7 @@ public sealed class Lobby
 
     private void OnEnd(Room room)
     {
+        if (_bp.Shared) Unseated(room);
         _rooms.Remove(room);
         foreach (Session v in room.Spectators) _watching.Remove(v);
         room.Spectators.Clear();
@@ -612,14 +631,15 @@ public sealed class Lobby
         foreach (QuickCup c in _runningCups.ToList()) StartPairs(c);
     }
 
-    private string MakeCode()
+    /// <summary>A new code for this session's duel of <paramref name="game"/> (unique on every server).</summary>
+    private string MakeCode(Session s, GameMode game)
     {
         while (true)
         {
             var chars = new char[5];
             for (int i = 0; i < chars.Length; i++) chars[i] = CodeAlphabet[RandomNumberGenerator.GetInt32(CodeAlphabet.Length)];
             string code = new(chars);
-            if (!_codes.ContainsKey(code)) return code;
+            if (_bp.AddCode(new FriendCode { Code = code, Key = s.Key, Instance = _bp.Instance, Game = (int)game, PlayerId = s.Player.Id })) return code;
         }
     }
 }
@@ -629,12 +649,18 @@ public sealed class LobbyTicker : BackgroundService
 {
     private readonly Lobby _lobby;
     private readonly GameOptions _o;
+    private readonly ILogger<LobbyTicker> _log;
 
-    public LobbyTicker(Lobby lobby, GameOptions o) { _lobby = lobby; _o = o; }
+    public LobbyTicker(Lobby lobby, GameOptions o, ILogger<LobbyTicker> log) { _lobby = lobby; _o = o; _log = log; }
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(_o.TickMs));
-        while (await timer.WaitForNextTickAsync(ct)) _lobby.Tick();
+        while (await timer.WaitForNextTickAsync(ct))
+        {
+            // with several servers a tick can fail while Redis is unreachable; the clock must keep running
+            try { _lobby.Tick(); }
+            catch (Exception e) when (e is not OperationCanceledException) { _log.LogError(e, "lobby tick failed"); }
+        }
     }
 }

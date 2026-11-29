@@ -52,7 +52,9 @@ public sealed class Accounts
     private readonly ConcurrentDictionary<string, Player> _cache = new();
     private readonly SemaphoreSlim _loginGate = new(1, 1);
 
-    public Accounts(Db db, Economy econ) { _db = db; _econ = econ; }
+    private readonly Kiy.Server.Cluster.IBackplane _cluster;
+
+    public Accounts(Db db, Economy econ, Kiy.Server.Cluster.IBackplane cluster) { _db = db; _econ = econ; _cluster = cluster; }
 
     public async Task<Player> Login(string id, string secret, string name, CancellationToken ct = default)
     {
@@ -62,12 +64,52 @@ public sealed class Accounts
         try
         {
             if (!_cache.TryGetValue(id, out Player p)) p = await Load(id, ct);
+            // several servers: the account may have played on another one since it was cached here (ADR 0004)
+            else if (_cluster.Shared || p.SecretHash == null) await Refresh(p, ct);
             if (p == null) p = await Create(id, hash, Clean(name), ct);
             if (!CryptographicOperations.FixedTimeEquals(p.SecretHash, hash)) return null;
             _cache[id] = p;
             return p;
         }
         finally { _loginGate.Release(); }
+    }
+
+    /// <summary>
+    /// A player whose socket is on another server, seated in a room here: the cached object takes the card's values
+    /// (that server's view is the newest), so a later login here finds the same object.
+    /// </summary>
+    public Player Adopt(Kiy.Server.Cluster.PlayerCard card)
+    {
+        Player p = _cache.GetOrAdd(card.Id, id => new Player { Id = id });
+        card.ApplyTo(p);
+        return p;
+    }
+
+    /// <summary>Reloads a cached player from the database (another server changed it). Null when not cached.</summary>
+    public async Task<Player> Reload(string id, CancellationToken ct = default)
+    {
+        if (!_cache.TryGetValue(id, out Player p)) return null;
+        await Refresh(p, ct);
+        return p;
+    }
+
+    /// <summary>
+    /// The cached object takes the database's values. Ratings and counts only when the database has played at least as many games:
+    /// a result still on its way to the database must not be undone.
+    /// </summary>
+    private async Task Refresh(Player p, CancellationToken ct)
+    {
+        Player fresh = await Load(p.Id, ct);
+        if (fresh == null) return;
+        p.SecretHash = fresh.SecretHash; p.Name = fresh.Name; p.Country = fresh.Country; p.City = fresh.City; p.Banned = fresh.Banned;
+        p.Loadout = fresh.Loadout; p.Cue = fresh.Cue; p.Table = fresh.Table; p.Balls = fresh.Balls;
+        foreach (var (cue, wins) in fresh.Mastery) p.Mastery[cue] = Math.Max(wins, p.Mastery.TryGetValue(cue, out int w) ? w : 0);
+        if (fresh.Wins + fresh.Losses >= p.Wins + p.Losses)
+        {
+            p.Rating = fresh.Rating; p.Wins = fresh.Wins; p.Losses = fresh.Losses;
+            p.Games.Clear();
+            foreach (var (game, g) in fresh.Games) p.Games[game] = g;
+        }
     }
 
     /// <summary>The in-memory player (logged in since the server started), or null.</summary>

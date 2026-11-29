@@ -147,7 +147,7 @@ public static partial class AdminApi
                 {
                     id = r.GetString(0), handle = r.GetString(1), name = r.GetString(2), rating = r.GetInt32(3), wins = r.GetInt32(4), losses = r.GetInt32(5),
                     createdAt = r.GetDateTime(6), bannedAt = r.IsDBNull(7) ? (DateTime?)null : r.GetDateTime(7), chalk = r.GetInt64(8), gold = r.GetInt64(9),
-                    online = lobby.SessionOf(r.GetString(0)) != null,
+                    online = lobby.IsOnline(r.GetString(0)),
                 });
             return Results.Ok(new { page = p, players = list });
         });
@@ -208,7 +208,7 @@ public static partial class AdminApi
             return Results.Ok(new
             {
                 player = head, balances, items, equipped, matches, purchases, flags, ledger, likes, games,
-                progress = prog.FirstOrDefault(), club = club.FirstOrDefault(), pass = pass.FirstOrDefault(), trophies, online = lobby.SessionOf(id) != null,
+                progress = prog.FirstOrDefault(), club = club.FirstOrDefault(), pass = pass.FirstOrDefault(), trophies, online = lobby.IsOnline(id),
             });
         });
 
@@ -225,6 +225,7 @@ public static partial class AdminApi
             await tx.CommitAsync();
             Session s = lobby.SessionOf(id);
             if (s != null) await services.GetRequiredService<Shop>().SendProfile(s);
+            else lobby.PushElsewhere(id, "profile");   // online on another server
             return Results.Ok(new { balance });
         });
 
@@ -237,6 +238,7 @@ public static partial class AdminApi
             accounts.SetBanned(id, true);
             Session s = lobby.SessionOf(id);
             if (s != null) { s.Error("banned"); _ = Task.Delay(300).ContinueWith(_ => s.Kick()); }   // the phone reads why before the socket closes
+            else lobby.PushElsewhere(id, "ban", "banned");
             return Results.Ok();
         });
 
