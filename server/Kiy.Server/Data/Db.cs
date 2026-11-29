@@ -377,6 +377,13 @@ public sealed class Db
             PRIMARY KEY (share_id, player_id)
         );
         """,
+        // 16: "Günün zərbəsi" on every table: a puzzle per game a day (every row before this was the 8-ball one)
+        """
+        ALTER TABLE daily_shots ADD COLUMN game text NOT NULL DEFAULT '8ball';
+        ALTER TABLE daily_shots DROP CONSTRAINT daily_shots_pkey;
+        ALTER TABLE daily_shots ADD PRIMARY KEY (player_id, day, game);
+        CREATE INDEX daily_shots_day ON daily_shots (day, game);
+        """,
     };
 
     /// <summary>The schema version once every migration has run.</summary>

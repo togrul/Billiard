@@ -4147,6 +4147,46 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} players · knockout"
+  },
+  {
+   "k": "Kombinasiya: ağ daş əvvəl {0} nömrəyə dəysin, o da 9-u {1} luzaya salsın.",
+   "v": "Combination: the cue ball hits the {0} first, and the {0} sends the 9 into the {1} pocket."
+  },
+  {
+   "k": "Karambol: ağ daş {0} nömrədən sürüşüb 9-u {1} luzaya salsın.",
+   "v": "Carom: the cue ball glances off the {0} and pots the 9 in the {1} pocket."
+  },
+  {
+   "k": "Sifarişli luza: {0} nömrəni {1} luzaya sal. İstənilən daşla vura bilərsən.",
+   "v": "Called pocket: pot the {0} in the {1} pocket. You may strike any ball."
+  },
+  {
+   "k": "Svoyak: vurduğun daş başqa daşa dəyib özü {0} luzaya düşsün.",
+   "v": "Svoyak: the ball you strike touches another, then drops into the {0} pocket itself."
+  },
+  {
+   "k": "Qırmızını {0} luzaya sal: əvvəl qırmızıya dəy, ağ daş masada qalsın.",
+   "v": "Pot the red in the {0} pocket: hit a red first and keep the cue ball on the table."
+  },
+  {
+   "k": "Qırmızılar bitib: {0} rəngi {1} luzaya sal.",
+   "v": "The reds are gone: pot the {0} in the {1} pocket."
+  },
+  {
+   "k": "Snukerdəsən: {0} yolu kəsir. Bortdan qırmızıya dəy, faul etmə.",
+   "v": "You're snookered: the {0} is in the way. Hit a red off a cushion without a foul."
+  },
+  {
+   "k": "{0}/4 həll · {1} gün",
+   "v": "{0}/4 solved · {1} days"
+  },
+  {
+   "k": "Dörd stolun hamısı! +{0} Təbaşir · seriya {1} gün",
+   "v": "All four tables! +{0} Chalk · {1}-day streak"
+  },
+  {
+   "k": "Dörd stolda yeni tapmacalar hazırdır",
+   "v": "New puzzles are ready on all four tables"
   }
  ]
 }

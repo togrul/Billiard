@@ -4147,6 +4147,46 @@
   {
    "k": "{0} nəfər · pley-off",
    "v": "{0} kişi · eleme"
+  },
+  {
+   "k": "Kombinasiya: ağ daş əvvəl {0} nömrəyə dəysin, o da 9-u {1} luzaya salsın.",
+   "v": "Kombinasyon: beyaz top önce {0} numaraya çarpsın, o da 9'u {1} cebe soksun."
+  },
+  {
+   "k": "Karambol: ağ daş {0} nömrədən sürüşüb 9-u {1} luzaya salsın.",
+   "v": "Karambol: beyaz top {0} numaradan sekip 9'u {1} cebe soksun."
+  },
+  {
+   "k": "Sifarişli luza: {0} nömrəni {1} luzaya sal. İstənilən daşla vura bilərsən.",
+   "v": "Söylenen cep: {0} numarayı {1} cebe sok. İstediğin topla vurabilirsin."
+  },
+  {
+   "k": "Svoyak: vurduğun daş başqa daşa dəyib özü {0} luzaya düşsün.",
+   "v": "Svoyak: vurduğun top başka bir topa değip kendisi {0} cebe düşsün."
+  },
+  {
+   "k": "Qırmızını {0} luzaya sal: əvvəl qırmızıya dəy, ağ daş masada qalsın.",
+   "v": "Kırmızıyı {0} cebe sok: önce kırmızıya değ, beyaz top masada kalsın."
+  },
+  {
+   "k": "Qırmızılar bitib: {0} rəngi {1} luzaya sal.",
+   "v": "Kırmızılar bitti: {0} topu {1} cebe sok."
+  },
+  {
+   "k": "Snukerdəsən: {0} yolu kəsir. Bortdan qırmızıya dəy, faul etmə.",
+   "v": "Snookerdasın: {0} yolu kapatıyor. Banttan kırmızıya değ, faul yapma."
+  },
+  {
+   "k": "{0}/4 həll · {1} gün",
+   "v": "{0}/4 çözüldü · {1} gün"
+  },
+  {
+   "k": "Dörd stolun hamısı! +{0} Təbaşir · seriya {1} gün",
+   "v": "Dört masanın hepsi! +{0} Tebeşir · {1} günlük seri"
+  },
+  {
+   "k": "Dörd stolda yeni tapmacalar hazırdır",
+   "v": "Dört masada yeni bulmacalar hazır"
   }
  ]
 }

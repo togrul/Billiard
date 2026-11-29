@@ -834,7 +834,15 @@
     "streakStep": 0.1,
     "maxMult": 2.0,
     "firstDay": "2026-04-28",
-    "_comment": "Günün zərbəsi: 3 cəhd; həll edən Təbaşir alır, ardıcıl günlərə görə çarpan (1 + addım × seriya, ən çox maxMult). Nömrə firstDay-dən sayılır."
+    "_comment": "Günün zərbəsi: hər stol üçün gündə bir tapmaca (8-top, 9-top, piramida, snuker), hamı üçün eyni. Hər stolun öz cəhd sayı (games.attempts) və Təbaşiri (games.chalk) var; həll edən Təbaşir × seriya çarpanı (1 + addım × seriya, ən çox maxMult) × çətinlik çarpanı (difficultyMult: asan, orta, çətin) alır. Seriya ən azı bir tapmacanı həll etdiyin ardıcıl günlərdir. Bir gündə dörd stolun hamısını həll edənə bir dəfə sweepChalk. Çətinlik həftə ərzində artır: B.e.–Ç.a. asan, Ç.–C. orta, Ş.–B. çətin. Nömrə firstDay-dən sayılır; 'chalk' köhnə müştərilər üçün 8-top dəyəridir.",
+    "games": {
+      "8ball": { "attempts": 3, "chalk": 150 },
+      "9ball": { "attempts": 3, "chalk": 150 },
+      "pyramid": { "attempts": 4, "chalk": 170 },
+      "snooker": { "attempts": 3, "chalk": 170 }
+    },
+    "difficultyMult": [1.0, 1.25, 1.5],
+    "sweepChalk": 250
   },
   "seasonEnd": {
     "_comment": "Season end (monthly, Baku time): who played at least minMatches ranked 8-ball matches in the season gets the reward of the league their 8-ball rating is in, and a trophy. Then every rating (all games) moves softReset of the way back to 1000. The Grandmaster nameplate is never sold.",

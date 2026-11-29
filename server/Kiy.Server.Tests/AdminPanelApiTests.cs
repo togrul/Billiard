@@ -295,7 +295,14 @@ public class AdminPanelApiTests
             Assert.True(s.RootElement.GetProperty("season").GetInt32() >= 1);
         await Sql(host, "INSERT INTO daily_shots (player_id, day, attempts, solved) VALUES ('cm-a', (extract(epoch FROM now()) / 86400)::int, 2, true)");
         using (JsonDocument ds = await Json(admin, "/admin/dailyshot?days=3"))
+        {
             Assert.Equal(1, ds.RootElement.GetProperty("days")[0].GetProperty("solved").GetInt64());
+            Assert.Equal(1, ds.RootElement.GetProperty("days")[0].GetProperty("games").GetProperty("8ball").GetProperty("solved").GetInt64());
+            JsonElement puzzles = ds.RootElement.GetProperty("puzzles");
+            Assert.Equal(4, puzzles.GetArrayLength());
+            Assert.Equal("snooker", puzzles[3].GetProperty("game").GetString());
+            Assert.True(puzzles[1].GetProperty("solutions").GetInt32() >= DailyPuzzle.MinSolutions);
+        }
 
         // clubs
         await a.Send(new Msg { t = "club_create", name = "Gəncə Kiyləri" });
