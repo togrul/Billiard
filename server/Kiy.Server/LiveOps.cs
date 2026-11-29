@@ -86,6 +86,35 @@ public static class LiveOps
         return list;
     }
 
+    // ---------------------------------------------------------------- the daily puzzle's theme
+
+    /// <summary>What an event puts on "Günün zərbəsi" for a day: id, theme, title (four languages), table and ball set.</summary>
+    public sealed class PuzzleThemeDto
+    {
+        public string ev, theme, title, titleEn, titleRu, titleTr, table, balls;
+    }
+
+    /// <summary>
+    /// The theme of a Baku day's puzzles: the earliest global event open at that day's noon (one puzzle for everyone, so
+    /// only global events count, like the daily cup), preferring one that defines a <see cref="EventPuzzle"/>. Its title
+    /// falls back to the event's name. Null when no event is open. Only the dress changes; the layout stays the day's.
+    /// </summary>
+    public static PuzzleThemeDto PuzzleTheme(Economy econ, DateTimeOffset noon)
+    {
+        EventWindow w = null; string id = null;
+        foreach (var (k, e) in econ.Events.Where(e => e.Value.Global && Covers(e.Value, noon))
+                     .OrderBy(e => e.Value.puzzle == null).ThenBy(e => e.Value.from).ThenBy(e => e.Key, StringComparer.Ordinal))
+        { w = e; id = k; break; }
+        if (w == null) return null;
+        EventPuzzle p = w.puzzle ?? new EventPuzzle();
+        return new PuzzleThemeDto
+        {
+            ev = id, theme = w.theme,
+            title = p.title ?? w.name ?? id, titleEn = p.titleEn ?? w.nameEn, titleRu = p.titleRu ?? w.nameRu, titleTr = p.titleTr ?? w.nameTr,
+            table = p.table, balls = p.balls,
+        };
+    }
+
     // ---------------------------------------------------------------- the daily cup
 
     private static EventWindow CupEvent(Economy econ, DateTimeOffset at, Func<EventWindow, bool> sets) =>
@@ -138,6 +167,12 @@ public static class LiveOps
             if (w.cupGame != null && !GameNames.Contains(w.cupGame)) Fail(id + " cupGame " + w.cupGame + " is not a game");
             if (w.cupHour is < 0 or > 23 || w.cupMinute is < 0 or > 59) Fail(id + " cup time");
             if (!w.Global && (w.cupGame != null || w.cupHour != null)) Fail(id + ": the daily cup is one for everyone, only a global event can change it");
+            if (w.puzzle != null)
+            {
+                if (!w.Global) Fail(id + ": the daily puzzle is one for everyone, only a global event can dress it");
+                if (w.puzzle.table != null && !(econ.Items.TryGetValue(w.puzzle.table, out CatalogItem t) && t.slot == "table")) Fail(id + " puzzle table " + w.puzzle.table + " is not a table");
+                if (w.puzzle.balls != null && !(econ.Items.TryGetValue(w.puzzle.balls, out CatalogItem b) && b.slot == "balls")) Fail(id + " puzzle balls " + w.puzzle.balls + " is not a ball set");
+            }
         }
     }
 

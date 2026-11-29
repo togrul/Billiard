@@ -77,7 +77,18 @@ namespace Kiy
         public int solvedToday, sweepChalk, sweepReward;
         public bool sweepPaid;
         public DailyShotTable[] tables = new DailyShotTable[0];
-        [NonSerialized] public bool weekly;   // the phone's own: this is Həftənin zərbəsi (Weekly.AsPuzzle), not a daily table
+        public DailyShotTheme theme;   // an open event's dress (title, table, ball set); empty ev on an ordinary day
+        [NonSerialized] public bool weekly;
+        /// <summary>The event's title in the phone's language, or null when no event dresses the puzzle.</summary>
+        public string ThemeTitle
+        {
+            get
+            {
+                if (theme == null || string.IsNullOrEmpty(theme.ev) || weekly) return null;
+                string t = Loc.Lang == "en" ? theme.titleEn : Loc.Lang == "ru" ? theme.titleRu : Loc.Lang == "tr" ? theme.titleTr : theme.title;
+                return string.IsNullOrEmpty(t) ? theme.title : t;
+            }
+        }   // the phone's own: this is Həftənin zərbəsi (Weekly.AsPuzzle), not a daily table
         public bool Open { get { return !solved && attempts < maxAttempts && px.Length > 0; } }
         public Kiy.Core.GameMode Game { get { return Kiy.Core.Games.Parse(game); } }
 
@@ -98,6 +109,12 @@ namespace Kiy
                 }
             }
         }
+    }
+    /// <summary>The LiveOps event that dresses today's puzzles (server LiveOps.PuzzleThemeDto); table/balls: catalog ids or empty.</summary>
+    [Serializable]
+    public sealed class DailyShotTheme
+    {
+        public string ev, theme, title, titleEn, titleRu, titleTr, table, balls;
     }
     /// <summary>One table's puzzle of the day in the picker.</summary>
     [Serializable]

@@ -505,6 +505,13 @@
       "nameTr": "Kış Akşamı",
       "theme": "İlk qar, isti lampa işığı, qoz və gümüş",
       "tone": "calm",
+      "puzzle": {
+        "title": "Qış axşamının zərbəsi",
+        "titleEn": "Winter Evening Shot",
+        "titleRu": "Удар зимнего вечера",
+        "titleTr": "Kış Akşamı Vuruşu",
+        "table": "table_qa26_qar"
+      },
       "quests": [
         {
           "kind": "play",

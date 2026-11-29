@@ -130,6 +130,42 @@ public class LiveOpsCalendarTests
     }
 
     [Fact]
+    public void The_daily_puzzle_wears_the_open_events_theme_and_only_a_global_event_may_dress_it()
+    {
+        // Qış axşamı defines a puzzle dress: its title and snow table; the layout itself is not touched
+        LiveOps.PuzzleThemeDto t = LiveOps.PuzzleTheme(Econ, At(2026, 12, 10));
+        Assert.NotNull(t);
+        Assert.Equal("qis_axsami", t.ev);
+        Assert.Equal("Qış axşamının zərbəsi", t.title);
+        Assert.Equal("Winter Evening Shot", t.titleEn);
+        Assert.Equal("table_qa26_qar", t.table);
+        Assert.Null(t.balls);
+        // an event without a dress still names the day (its own name), table and balls stay the player's
+        LiveOps.PuzzleThemeDto ny = LiveOps.PuzzleTheme(Econ, At(2026, 12, 28));
+        Assert.NotNull(ny);
+        Assert.Equal(Econ.Events[ny.ev].name, ny.title);
+        Assert.Null(ny.table);
+        // an ordinary day: no theme
+        Assert.Null(LiveOps.PuzzleTheme(Econ, At(2026, 11, 20)));
+
+        string dir = Path.Combine(Path.GetTempPath(), "kiy-cal-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            foreach (string n in new[] { "economy", "catalog", "progression" }) File.Copy(Path.Combine(Economy.FindConfigDir(), n + ".json"), Path.Combine(dir, n + ".json"));
+            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "economy.json")))!.AsObject();
+            root["events"]!["qis_axsami"]!["puzzle"]!["table"] = "balls_kosmos";
+            File.WriteAllText(Path.Combine(dir, "economy.json"), root.ToJsonString());
+            Assert.Throws<InvalidOperationException>(() => Economy.FromDir(dir));
+            root["events"]!["qis_axsami"]!["puzzle"]!["table"] = "table_qa26_qar";
+            root["events"]!["qis_axsami"]!["countries"] = new System.Text.Json.Nodes.JsonArray("AZ");
+            File.WriteAllText(Path.Combine(dir, "economy.json"), root.ToJsonString());
+            Assert.Throws<InvalidOperationException>(() => Economy.FromDir(dir));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public void The_check_refuses_a_festive_event_in_ramadan_and_two_cup_changes_at_once()
     {
         string dir = Path.Combine(Path.GetTempPath(), "kiy-cal-test-" + Guid.NewGuid().ToString("N"));

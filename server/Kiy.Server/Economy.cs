@@ -79,8 +79,25 @@ public sealed class EventWindow
     /// <summary>The daily cup's start (Baku time) on the event's days, e.g. after iftar; global events only.</summary>
     public int? cupHour { get; set; }
     public int? cupMinute { get; set; }
+    /// <summary>"Günün zərbəsi" on the event's days (global events only): a themed title, table and ball set; optional.</summary>
+    public EventPuzzle puzzle { get; set; }
 
     [JsonIgnore] public bool Global => countries == null || countries.Count == 0;
+}
+
+/// <summary>
+/// An event's dress for the daily puzzles: a title in four languages (empty = the event's name), and the catalog ids of a
+/// table and a ball set the puzzle screen shows instead of the player's own. The layout itself never changes (it comes from
+/// the day and the game alone, Kiy.Core.DailyPuzzle), so an event cannot make anyone's puzzle easier or harder.
+/// </summary>
+public sealed class EventPuzzle
+{
+    public string title { get; set; }
+    public string titleEn { get; set; }
+    public string titleRu { get; set; }
+    public string titleTr { get; set; }
+    public string table { get; set; }
+    public string balls { get; set; }
 }
 
 public sealed class GoldPack

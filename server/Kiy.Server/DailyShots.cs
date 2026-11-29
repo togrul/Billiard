@@ -35,6 +35,7 @@ public sealed class DailyShotDto
     public bool sweepPaid;
     public int sweepReward;        // the sweep bonus this try paid (also inside reward)
     public DailyShotTableDto[] tables = Array.Empty<DailyShotTableDto>();
+    public LiveOps.PuzzleThemeDto theme;   // the open event's dress (title, table, ball set); null on an ordinary day
 }
 
 /// <summary>
@@ -56,7 +57,9 @@ public sealed class DailyShots
     private readonly ConcurrentDictionary<(int, GameMode), Lazy<Task<DailyPuzzle>>> _puzzles = new();
     private readonly ConcurrentDictionary<(int, GameMode), long> _millis = new();
 
-    public DailyShots(Db db, Progression rules, TimeProvider time, ILogger<DailyShots> log) { _db = db; _rules = rules; _time = time; _log = log; }
+    private readonly Economy _econ;
+
+    public DailyShots(Db db, Progression rules, Economy econ, TimeProvider time, ILogger<DailyShots> log) { _db = db; _rules = rules; _econ = econ; _time = time; _log = log; }
 
     /// <summary>Today, as days since 1970-01-01 in the game's own time zone (the day changes at the same hour as quests).</summary>
     public int Today => (int)Math.Floor((_time.GetUtcNow() + TimeSpan.FromHours(_rules.UtcOffsetHours)).ToUnixTimeSeconds() / 86400.0);
@@ -139,6 +142,8 @@ public sealed class DailyShots
             px = puzzle.Balls.Select(b => b.Pos.X.Raw).ToArray(), py = puzzle.Balls.Select(b => b.Pos.Y.Raw).ToArray(),
             on = puzzle.Balls.Select(b => b.OnTable).ToArray(), result = "", sweepChalk = r.sweepChalk,
         };
+        // an open event dresses the puzzle (title, table, ball set); the layout stays the day's own
+        dto.theme = LiveOps.PuzzleTheme(_econ, DateTimeOffset.FromUnixTimeSeconds(day * 86400L + 12 * 3600L - (long)(_rules.UtcOffsetHours * 3600)));
         var next = _time.GetUtcNow() + TimeSpan.FromHours(_rules.UtcOffsetHours);
         dto.secondsLeft = (int)(86400 - (next.ToUnixTimeSeconds() % 86400));
         var rows = new Dictionary<string, (int attempts, bool solved)>();

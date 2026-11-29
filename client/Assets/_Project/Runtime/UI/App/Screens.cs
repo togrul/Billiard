@@ -803,6 +803,45 @@ namespace Kiy
             v.SetText("Azərbaycanca", Loc.LangName);
             Toggle(v, "Zərbədə yaxınlaşma", zoom);
             Toggle(v, "Vibrasiya", vibrate);
+            HideMessagesRow(v);
+        }
+
+        /// <summary>
+        /// "Rəqib mesajlarını gizlət" (QuickChat.HideAll, the same kiy.hideOpp the match tray switches): the design has no
+        /// row for it, so the Vibrasiya row is copied as a fourth row of the OYUN card, the card's picture grows by one
+        /// row (sliced so the rounded corners keep their shape) and the groups below move down, closing their gaps a little.
+        /// </summary>
+        public static void HideMessagesRow(DesignView v)
+        {
+            if (v.Root.Q("hide-opp") != null) return;
+            VisualElement card = v.Node(9);
+            if (card == null || v.Node(15) == null) return;
+            const float Row = 46f;
+            VisualElement row = v.Clone(15, card, 0f, 92f);
+            if (row == null) return;
+            row.name = "hide-opp";
+            Label l = DesignView.CopyText(row, "Vibrasiya");
+            if (l != null) { l.text = Loc.T("Rəqib mesajlarını gizlət"); l.style.width = 220; }
+            card.style.height = card.style.height.value.value + Row;
+            VisualElement pic = card.Q("img");
+            if (pic != null)
+            {
+                pic.style.height = pic.style.height.value.value + Row;
+                pic.style.unitySliceTop = 40; pic.style.unitySliceBottom = 40;
+                pic.style.unitySliceLeft = 40; pic.style.unitySliceRight = 40;
+            }
+            // SƏS +46, HESAB +40, the legal card +34, the version line +30: each gap between groups gives up 6px
+            int[] ids = { 28, 30, 45, 47, 80, 89 };
+            float[] dy = { Row, Row, Row - 6, Row - 6, Row - 12, Row - 16 };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                VisualElement e = v.Node(ids[i]);
+                if (e != null) e.style.translate = new Translate(0, dy[i]);
+            }
+            VisualElement tg = row.Q(className: "d-tg");
+            Switch(tg, QuickChat.HideAll);
+            row.pickingMode = PickingMode.Position;
+            row.RegisterCallback<ClickEvent>(ev => { QuickChat.HideAll = !QuickChat.HideAll; Switch(tg, QuickChat.HideAll); });
         }
 
         /// <summary>The design draws the switches on; off is the same switch, dimmed and grey (HANDOFF §5.8).</summary>
@@ -813,6 +852,12 @@ namespace Kiy
             VisualElement r = l.parent;
             while (r != null && r.Q(className: "d-tg") == null) r = r.parent;
             VisualElement tg = r != null ? r.Q(className: "d-tg") : null;
+            Switch(tg, on);
+        }
+
+        /// <summary>Paints one designed switch on (the design's green picture) or off (grey track, knob left).</summary>
+        public static void Switch(VisualElement tg, bool on)
+        {
             if (tg == null) return;
             // on: the design's green switch; off: a quiet grey track with the knob on the left (iOS-like)
             VisualElement pic = tg.Q("img");
