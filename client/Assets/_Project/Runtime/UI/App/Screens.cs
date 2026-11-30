@@ -822,6 +822,18 @@ namespace Kiy
             row.name = "hide-opp";
             Label l = DesignView.CopyText(row, "Vibrasiya");
             if (l != null) { l.text = Loc.T("Rəqib mesajlarını gizlət"); l.style.width = 220; }
+            // the copied Vibrasiya phone becomes a chat bubble struck through (kit-ic-chat-off, tools/design/art.mjs): the
+            // picture is cut at the svg's whole 15px box, so it fills that box rather than the phone's trimmed rectangle
+            VisualElement svg = null;
+            VisualElement ic = row.Q(className: "d-ic");
+            if (ic != null) foreach (VisualElement c in ic.Children()) if (c.name != "img") { svg = c; break; }
+            VisualElement glyph = svg?.Q("img");
+            Texture2D chatOff = Kit.Art("ic-chat-off");
+            if (glyph != null && chatOff != null)
+            {
+                glyph.style.left = 0; glyph.style.top = 0; glyph.style.width = svg.style.width; glyph.style.height = svg.style.height;
+                glyph.style.backgroundImage = new StyleBackground(chatOff);
+            }
             card.style.height = card.style.height.value.value + Row;
             VisualElement pic = card.Q("img");
             if (pic != null)
