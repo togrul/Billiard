@@ -71,6 +71,40 @@ public class ProgressionTests
         Assert.Equal("2026-11-27", rules.GrandPrixWindow(new DateTimeOffset(2026, 11, 28, 10, 0, 0, TimeSpan.Zero)).weekend);
     }
 
+    [Fact]
+    public void Club_week_prizes_are_small_chalk_below_the_tournament_places_and_a_small_share_of_a_free_week()
+    {
+        using var host = new TestHost();
+        var rules = host.Get<Progression>();
+        var econ = host.Get<Economy>();
+        List<PlacePrize> club = rules.ClubWeek.prizes.OrderBy(p => p.place).ToList();
+        Assert.NotEmpty(club);
+        Assert.Equal(1, club[0].place);
+        // chalk only, falling by place, and a bounded table (the last entry pays nothing)
+        Assert.All(club, p => Assert.True(p.gold == 0 && !p.trophy && p.item == null && p.chalk >= 0));
+        for (int i = 1; i < club.Count; i++) Assert.True(club[i].chalk <= club[i - 1].chalk, "club prizes must not grow with the place");
+        Assert.Equal(0, club[^1].chalk);
+        int top = club[0].chalk;
+        Assert.True(top > 0);
+
+        // never above the smallest chalk place of the Grand Prix (17-100) or the daily cup's quarter-finalists (5-8);
+        // every Grand Prix place above that pays gold, so it stays ahead too
+        var gp = rules.Tournaments.grandPrix.prizes;
+        Assert.True(top <= gp.Where(p => p.chalk > 0).Min(p => p.chalk));
+        Assert.True(Progression.PrizeFor(gp, 16).gold > 0);
+        Assert.True(top <= Progression.PrizeFor(rules.Tournaments.dailyCup.prizes, 5).chalk);
+
+        // an active free player's week (login week, 3 average quests a day, a quarter of the free Pass, 8 matches a day
+        // at half wins with the first win's bonus, one daily shot a day at the medium multiplier): the best club place
+        // is at most 8% of it
+        double quests = Enumerable.Range(0, 3).Sum(t => rules.Quests.pool.Where(q => q.tier == t).Average(q => q.chalk));
+        double matches = 4 * econ.Rewards.rankedWin + 4 * econ.Rewards.rankedLoss + econ.Rewards.firstWinOfDay;
+        double shot = rules.DailyShot.games["8ball"].chalk * rules.DailyShot.difficultyMult[1];
+        double week = rules.Login.days.Sum(d => d.chalk) + 7 * (quests + matches + shot) + rules.Pass.free.Sum(r => r.chalk) / 4.0;
+        Assert.InRange(week, 8000, 14000);   // the estimate itself: if this moves, re-read docs/PROGRESSION.md "Klub həftəlik liqası"
+        Assert.True(top <= 0.08 * week, $"club 1st {top} vs a free week {week:0}");
+    }
+
     // ---------------------------------------------------------------- through the server
 
     [Fact]
