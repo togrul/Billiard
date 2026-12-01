@@ -154,6 +154,59 @@ class CatalogEditorTest extends TestCase
             && $r['item']['pack'] === 'emote_pack_1' && $r['item']['free'] === false && $r['gold'] === 90);
     }
 
+    public function test_a_table_glow_of_two_colours_opens_and_saves_unchanged(): void
+    {
+        $terras = ['id' => 'table_yg27_terras', 'type' => 'table', 'slot' => 'table', 'name' => 'Terras', 'nameEn' => 'Terrace', 'rarity' => 'legendary',
+            'acquisition' => 'bundle_only', 'isDefault' => false, 'free' => false, 'earnOnly' => false, 'bundleOnly' => true, 'pack' => '',
+            'limited' => 0, 'numbered' => false, 'tags' => ['liveops:yay_gecesi'], 'requires' => [], 'felt' => '#1A1838', 'rail' => 'black_neon_edge',
+            'pocketRing' => 'neon', 'diamonds' => 'cyan_magenta', 'feltPattern' => 'neon_cushion_glow', 'emblem' => '', 'glow' => '#3EE6FF,#FF4FD8'];
+        $this->fakeKiy(['kiy.test/admin/catalog/items/table_yg27_terras' => fn (Request $r) => $r->method() === 'GET'
+            ? Http::response(['item' => $terras, 'style' => ['id' => 'table_yg27_terras'], 'chalk' => 0, 'gold' => 0])
+            : Http::response(['ok' => true])]);
+
+        // both colours fill their own field, and saving writes them back as they were
+        Livewire::withQueryParams(['item' => 'table_yg27_terras'])->test(ItemStudio::class)
+            ->assertSet('data.glowOn', true)->assertSet('data.look.glow', '#3EE6FF')->assertSet('data.glow2', '#FF4FD8')
+            ->call('saveItem')->assertHasNoErrors()->assertReturned('table_yg27_terras');
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/table_yg27_terras', fn (Request $r) => $r['item']['glow'] === '#3EE6FF,#FF4FD8'
+            && $r['item']['bundleOnly'] === true && $r['item']['felt'] === '#1A1838' && ! array_key_exists('glow2', $r['item']));
+
+        // without the second colour the glow is one colour again
+        Livewire::withQueryParams(['item' => 'table_yg27_terras'])->test(ItemStudio::class)
+            ->set('data.glow2', null)
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/table_yg27_terras', fn (Request $r) => $r['item']['glow'] === '#3EE6FF');
+
+        // a wrong second colour is refused in Azerbaijani
+        Livewire::withQueryParams(['item' => 'table_yg27_terras'])->test(ItemStudio::class)
+            ->set('data.glow2', 'çəhrayı')
+            ->call('saveItem')->assertHasErrors(['data.glow2' => '«İkinci parıltı rəngi» sahəsində düzgün HEX rəng kodu olmalıdır (məs. #3EE6FF).']);
+    }
+
+    public function test_a_new_table_with_one_or_two_glow_colours(): void
+    {
+        $this->fakeKiy();
+        $table = fn (string $name, ?string $second) => Livewire::test(ItemStudio::class)
+            ->set('data.type', 'table')->set('data.name', $name)->set('data.rarity', 'epic')
+            ->set('data.look', ['felt' => '#14102E', 'rail' => 'black_neon_edge', 'pocketRing' => 'neon', 'diamonds' => 'cyan_magenta', 'feltPattern' => '', 'emblem' => '', 'glow' => '#3EE6FF'])
+            ->set('data.glowOn', true)->set('data.glow2', $second)
+            ->set('data.sale', 'shop_gold')->set('data.price', 900)
+            ->call('saveItem')->assertHasNoErrors();
+        $table('Tək neon', null);
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/table_tek_neon', fn (Request $r) => $r['item']['glow'] === '#3EE6FF');
+        $table('Cüt neon', '#FF4FD8');
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/table_cut_neon', fn (Request $r) => $r['item']['glow'] === '#3EE6FF,#FF4FD8');
+
+        // a cue's glow stays one colour: the game reads it as one
+        Livewire::test(ItemStudio::class)
+            ->set('data.type', 'cue')->set('data.name', 'Neon kiy')->set('data.rarity', 'epic')
+            ->set('data.look', ['forearm' => '#1A1440', 'wrap' => '#0B0B12', 'butt' => '#1A1440', 'accent' => '#3EE6FF', 'shaft' => 'carbon', 'joint' => 'silver', 'pattern' => '', 'glow' => '#3EE6FF'])
+            ->set('data.glowOn', true)->set('data.glow2', '#FF4FD8')
+            ->set('data.sale', 'shop_gold')->set('data.price', 900)
+            ->call('saveItem')->assertHasNoErrors();
+        $this->assertSentToKiy('PUT', '/admin/catalog/items/cue_neon_kiy', fn (Request $r) => $r['item']['glow'] === '#3EE6FF');
+    }
+
     public function test_the_catalog_opens_the_studio_and_shows_pictures(): void
     {
         $this->fakeKiy();
