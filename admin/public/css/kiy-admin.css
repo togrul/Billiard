@@ -1033,3 +1033,63 @@ html.kiy-nav-enter .fi-main .fi-page-content { animation: kiy-page-in .42s cubic
     html.kiy-nav-enter .fi-main *, .fi-main { animation: none !important; transition: none; }
     html.kiy-nav-pending .fi-main { filter: none; }
 }
+
+/* ====================== shadcn Pagination ======================
+ * shadcn/ui <Pagination>: no group frame, 4px gaps, ghost 36px buttons (rounded-md), the current page as an
+ * outline button with shadow-xs, "‹ Əvvəlki" / "Növbəti ›" as ghost buttons with text, ellipsis as plain "…".
+ * Overrides Filament's ringed button group and the older bordered-button rules above. */
+.fi-pagination .fi-pagination-items {
+    display: flex; align-items: center; gap: 4px; padding: 0; margin: 0;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; --tw-ring-shadow: 0 0 #0000; --tw-shadow: 0 0 #0000;
+}
+.fi-pagination .fi-pagination-item { border: 0 !important; list-style: none; }
+.fi-pagination .fi-pagination-item-btn,
+.fi-pagination .fi-pagination-item:first-of-type .fi-pagination-item-btn,
+.fi-pagination .fi-pagination-item:last-of-type .fi-pagination-item-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 6px;
+    border: 1px solid transparent; background: transparent; box-shadow: none; overflow: visible;
+    font-size: 14px; line-height: 20px; font-weight: 500; color: #09090b;
+    transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.fi-pagination .fi-pagination-item-btn .fi-pagination-item-label { padding: 0; font-size: 14px; font-weight: 500; color: inherit; }
+.fi-pagination .fi-pagination-item-btn .fi-icon { width: 16px; height: 16px; color: currentColor; }
+.fi-pagination .fi-pagination-item-btn:enabled:not(.fi-disabled):hover { background: #f4f4f5; color: #09090b; }
+.fi-pagination .fi-pagination-item-btn:enabled:not(.fi-disabled):hover .fi-icon { color: currentColor; }
+.fi-pagination .fi-pagination-item-btn:focus-visible { outline: none; border-color: #a1a1aa; box-shadow: 0 0 0 3px rgb(161 161 170 / .5); }
+
+/* current page: shadcn "outline" */
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background: #fff; border-color: #e4e4e7; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+}
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-label { color: #09090b; font-weight: 500; }
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn:hover { background: #f4f4f5; }
+
+/* ellipsis */
+.fi-pagination .fi-pagination-item.fi-disabled .fi-pagination-item-btn { min-width: 36px; padding: 0; color: #71717a; cursor: default; }
+.fi-pagination .fi-pagination-item.fi-disabled .fi-pagination-item-label { color: #71717a; }
+
+/* previous / next with text (shadcn shows the words from sm up) */
+.fi-pagination .fi-pagination-item:is([rel="prev"], [rel="next"]) .fi-pagination-item-btn { padding: 0 10px; }
+.fi-pagination .fi-pagination-item[rel="prev"] .fi-pagination-item-btn { padding-left: 8px; }
+.fi-pagination .fi-pagination-item[rel="next"] .fi-pagination-item-btn { padding-right: 8px; }
+.fi-pagination .fi-pagination-item[rel="prev"] .fi-pagination-item-btn::after { content: "Əvvəlki"; }
+.fi-pagination .fi-pagination-item[rel="next"] .fi-pagination-item-btn::before { content: "Növbəti"; }
+.fi-pagination .fi-pagination-item[rel="first"] .fi-pagination-item-btn,
+.fi-pagination .fi-pagination-item[rel="last"] .fi-pagination-item-btn { padding: 0; }
+@media (max-width: 639px) {
+    .fi-pagination .fi-pagination-item:is([rel="prev"], [rel="next"]) .fi-pagination-item-btn { padding: 0; }
+    .fi-pagination .fi-pagination-item[rel="prev"] .fi-pagination-item-btn::after,
+    .fi-pagination .fi-pagination-item[rel="next"] .fi-pagination-item-btn::before { content: none; }
+}
+/* simple paginator's previous/next buttons (outside the list) follow the same ghost look */
+.fi-pagination :is(.fi-pagination-previous-btn, .fi-pagination-next-btn).fi-btn {
+    height: 36px; border-radius: 6px; border-color: transparent; background: transparent; box-shadow: none; color: #09090b;
+}
+.fi-pagination :is(.fi-pagination-previous-btn, .fi-pagination-next-btn).fi-btn:hover { background: #f4f4f5; }
+/* Filament shows separate previous/next buttons only in a narrow table (container < 28rem) and hides them with a
+   layered @md:hidden; our unlayered .fi-btn display beat that, so they showed next to the page list. Restore it. */
+@container (min-width: 28rem) {
+    .fi-pagination:not(.fi-simple) :is(.fi-pagination-previous-btn, .fi-pagination-next-btn) { display: none !important; }
+}
+.fi-pagination .fi-pagination-overview { white-space: nowrap; }
