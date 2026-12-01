@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\ArrayPages;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Filament\Concerns\CallsKiyApi;
 use App\Services\KiyApiException;
 use BackedEnum;
@@ -57,13 +59,14 @@ class Flags extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (?array $filters): array {
+            ->records(function (?array $filters, int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $status = ($filters['status']['value'] ?? null) ?: 'open';
                 $rows = $this->tryKiy(fn ($api) => $api->flags($status)['flags'] ?? [], []);
 
-                return array_map(fn (array $r) => $r + ['__key' => (string) $r['id']], $rows);
+                return ArrayPages::page(array_map(fn (array $r) => $r + ['__key' => (string) $r['id']], $rows), $page, $recordsPerPage);
             })
-            ->paginated(false)
+            ->paginated(ArrayPages::OPTIONS)
+            ->defaultPaginationPageOption(25)
             ->filters([
                 SelectFilter::make('status')->label('Status')->options(self::STATUSES)->default('open')->selectablePlaceholder(false),
             ])

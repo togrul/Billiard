@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\ArrayPages;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Filament\Concerns\CallsKiyApi;
 use App\Services\KiyApiException;
 use BackedEnum;
@@ -59,12 +61,13 @@ class Content extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (): array {
+            ->records(function (int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $files = $this->tryKiy(fn ($api) => $api->content()['files'] ?? [], []);
 
-                return array_map(fn (array $f) => $f + ['__key' => $f['path']], $files);
+                return ArrayPages::page(array_map(fn (array $f) => $f + ['__key' => $f['path']], $files), $page, $recordsPerPage);
             })
-            ->paginated(false)
+            ->paginated(ArrayPages::OPTIONS)
+            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('path')->label('Yol')->weight('bold')->copyable()->searchable(),
                 TextColumn::make('size')->label('Ölçü')->alignEnd()

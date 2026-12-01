@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\ArrayPages;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Filament\Concerns\CallsKiyApi;
 use App\Services\KiyApiException;
 use App\Support\CatalogForms;
@@ -131,14 +133,16 @@ class Bundles extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (): array {
+            ->records(function (int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $out = [];
                 foreach ($this->tryKiy(fn ($api) => $api->catalog()['bundles'] ?? [], []) as $b) {
                     $out[$b['id']] = $b + ['__key' => $b['id']];
                 }
 
-                return $out;
+                return ArrayPages::page($out, $page, $recordsPerPage);
             })
+            ->paginated(ArrayPages::OPTIONS)
+            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('name')->label('Paket')->weight('bold')->description(fn (array $record) => $record['id']),
                 TextColumn::make('rarity')->label('Nadirlik')->badge()->color(fn (?string $state) => Catalog::RARITY_COLORS[$state] ?? 'gray'),

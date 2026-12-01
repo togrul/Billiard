@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\ArrayPages;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Filament\Concerns\CallsKiyApi;
 use App\Services\KiyApiException;
 use BackedEnum;
@@ -46,13 +48,14 @@ class Shares extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (?array $filters): array {
+            ->records(function (?array $filters, int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $days = (int) (($filters['days']['value'] ?? null) ?: 7);
                 $rows = $this->tryKiy(fn ($api) => $api->shares($days)['shares'] ?? [], []);
 
-                return array_map(fn (array $r) => $r + ['__key' => $r['id']], $rows);
+                return ArrayPages::page(array_map(fn (array $r) => $r + ['__key' => $r['id']], $rows), $page, $recordsPerPage);
             })
-            ->paginated(false)
+            ->paginated(ArrayPages::OPTIONS)
+            ->defaultPaginationPageOption(25)
             ->filters([
                 SelectFilter::make('days')->label('Dövr')->options(['7' => 'Son 7 gün', '30' => 'Son 30 gün', '90' => 'Son 90 gün'])->default('7')->selectablePlaceholder(false),
             ])

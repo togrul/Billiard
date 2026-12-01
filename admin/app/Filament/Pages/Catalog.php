@@ -17,6 +17,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use App\Support\ArrayPages;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use UnitEnum;
@@ -118,15 +119,11 @@ class Catalog extends Page implements HasTable, RendersCompactHtml
                 }
 
                 // custom data is not paged by Filament itself: without this every item was rendered on one page
-                $total = count($out);
-                $perPage = $recordsPerPage === 'all' ? max(1, $total) : max(1, (int) $recordsPerPage);
-                $page = max(1, (int) $page);
-
-                return new LengthAwarePaginator(array_slice($out, ($page - 1) * $perPage, $perPage, preserve_keys: true), $total, $perPage, $page);
+                return ArrayPages::page($out, $page, $recordsPerPage);
             })
             ->searchable()
             ->searchPlaceholder('Əşya adı və ya ID')
-            ->paginated([25, 50, 100, 'all'])
+            ->paginated(ArrayPages::OPTIONS)
             ->defaultPaginationPageOption(25)
             ->filters([
                 SelectFilter::make('slot')->label('Yer (slot)')->options(fn () => $this->distinct('slot')),

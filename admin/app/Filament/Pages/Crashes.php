@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\ArrayPages;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Filament\Concerns\CallsKiyApi;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -50,13 +52,14 @@ class Crashes extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (?array $filters): array {
+            ->records(function (?array $filters, int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $days = (int) (($filters['days']['value'] ?? null) ?: 7);
                 $rows = $this->tryKiy(fn ($api) => $api->crashes($days)['crashes'] ?? [], []);
 
-                return array_map(fn (array $r) => $r + ['__key' => $r['fingerprint']], $rows);
+                return ArrayPages::page(array_map(fn (array $r) => $r + ['__key' => $r['fingerprint']], $rows), $page, $recordsPerPage);
             })
-            ->paginated(false)
+            ->paginated(ArrayPages::OPTIONS)
+            ->defaultPaginationPageOption(25)
             ->filters([
                 SelectFilter::make('days')->label('Dövr')->options(self::DAYS)->default('7')->selectablePlaceholder(false),
             ])

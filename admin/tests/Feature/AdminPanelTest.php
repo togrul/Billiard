@@ -196,6 +196,22 @@ class AdminPanelTest extends TestCase
         $this->assertSentWithToken('GET', '/admin/flags', fn (Request $r) => $r['status'] === 'confirmed');
     }
 
+    public function test_list_pages_of_in_memory_rows_are_paged(): void
+    {
+        $files = [];
+        for ($i = 1; $i <= 30; $i++) {
+            $files[] = ['path' => sprintf('DesignArt/card-x%02d.png', $i), 'size' => 1000, 'modified' => '2026-12-01T00:00:00Z'];
+        }
+        Http::fake(['kiy.test/admin/content' => Http::response(['files' => $files])]);
+        $this->fakeApi();
+
+        Livewire::test(\App\Filament\Pages\Content::class)
+            ->assertCountTableRecords(30)
+            ->assertSee('card-x01.png')
+            ->assertSee('card-x25.png')
+            ->assertDontSee('card-x26.png');
+    }
+
     public function test_purchases_and_events_render(): void
     {
         $this->fakeApi();
