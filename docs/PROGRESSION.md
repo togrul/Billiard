@@ -51,6 +51,29 @@ Lokal sınaq üçün: `dotnet run --project server/Kiy.Server -- --Store:AllowFa
 - **Dostlar:** dost kodu ilə duel başlayanda iki oyunçu avtomatik dost olur (qarşılıqlı, `friendships`). `friends` ad, reytinq və onlayn olub-olmamağı verir; id və sirr getmir.
 - **Klublar:** ad 3–20 simvol, böyük-kiçik hərfə baxmadan unikal; 6 hərflik kodla (dost kodunun əlifbası) qoşulurlar; oyunçu yalnız bir klubda; ən çox 30 üzv (`clubs.maxMembers`). Sahib çıxanda klub ən köhnə üzvə keçir, son üzv çıxanda klub silinir. Hesab silinəndə üzvlük də gedir.
 
+## Klub həftəlik liqası: mükafatlar
+
+Həftə (B.e. 00:00 – B. 23:59 Bakı) bağlananda `ClubWeekCloser` klubları xala görə sıralayır və yerin mükafatını klubun **hər üzvünə** eyni verir (`progression.json clubWeek.prizes`). Yalnız Təbaşir: konfiq yoxlaması qızıl və kubok qəbul etmir (klub üzvü olmaq üçün heç nə ödənmir, qızıl isə alınan valyutadır; kubok fərdi turnirlərindir). Kosmetika mümkündür, amma hələ klub əşyası yoxdur.
+
+| Yer | Təbaşir (hər üzvə) |
+|---|---|
+| 1 | 500 |
+| 2 | 400 |
+| 3 | 300 |
+| 4–10 | 200 |
+| 11–25 | 100 |
+| 26+ | yalnız lent sətri |
+
+Necə seçildi (rəqəmlər konfiqdən):
+- **Aktiv pulsuz oyunçunun həftəsi ≈ 9 800 Təbaşir:** giriş həftəsi 1 050 (+30 Qızıl); 3 tapşırıq/gün orta 632 → 4 420; gündə 8 reytinqli matç, yarısı qələbə (4·40 + 4·10 + günün ilk qələbəsi 60 = 260) → 1 820; Günün zərbəsi 1 stol orta çətinlikdə (150·1.25) → 1 310; pulsuz Pass 4 950/ay → ~1 240. Seriya, nailiyyət, Həftənin zərbəsi (həll edənə 300), Ruh dueli (gündə ≤ 6 ödəniş, ≤ 120) sayılmır, yəni həftə bundan çoxdur.
+- **1-ci yer 500 = bu həftənin ~5%-i:** təxminən bir günün tapşırıqları; arxasınca getməyə dəyər, amma klub mükafatı fərdi oyunu əvəz etmir.
+- **Turnirlərin üst yerlərindən aşağıda:** Qran-pri 1–3 əşya + 300/200/100 Qızıl, 4–16 100 Qızıl, 17–100 500 Təbaşir; Günün kuboku 1–4 Qızıl (150/60/30), 5–8 500 Təbaşir; Sürətli kubok 1–2 Qızıl. Klubun 1-ci yeri Təbaşirdə ən aşağı adlı turnir yerinə (500) bərabərdir, heç vaxt üstündə deyil, qızıl isə yoxdur. Həftənin zərbəsinin 1-ci yeri (kubok + `frame_tacli`) də öndədir.
+- **Pilləli, sonlu:** 2–3-cü yer 400/300 (podium hissi), 4–10 200 (lövhədə görünən 10 klub), 11–25 100 (Həftənin zərbəsini həll etməkdən az, iştirak üçün). 26-dan aşağı heç nə: çoxlu kiçik klub açıb paylamaq qazanc vermir.
+- **İnflyasiya:** ən yaxşı klub 30 × 500 = 15 000 Təbaşir/həftə paylayır; ilk 25 klubun hamısı dolu olsa ~150 000/həftə, yəni ~15 aktiv oyunçunun öz həftəlik qazancı qədər.
+- **Bilinən boşluq:** mükafat bağlanma anındakı üzvlərədir, xal gətirib-gətirməməsindən asılı deyil. 30 nəfərlik hədd və kiçik məbləğ bazar axşamı güclü kluba qoşulmanı az cəlbedici edir; lazım olsa, sonra "bu həftə ən azı 1 qələbə" şərti əlavə oluna bilər (üzv başına xal hələ yazılmır).
+
+Yoxlama: `ProgressionTests.Club_week_prizes_are_small_chalk_below_the_tournament_places_and_a_small_share_of_a_free_week` (yalnız Təbaşir, yerlə azalır, son giriş 0; 1-ci yer ≤ Qran-pri 17–100 və Günün kuboku 5–8, Qran-pri 16-cı yer qızıl verir; 1-ci yer ≤ yuxarıdakı pulsuz həftənin 8%-i, həftə təxmini 8 000–14 000 aralığında). Ayrıca balans simulyatoru (GAME_PLAN-dakı 30 günlük test) hələ yoxdur.
+
 ## Hələ yoxdur
 
 Avatar çərçivəsi, emosiya, luza effekti kimi kosmetik növlər (Pass-da yalnız Təbaşir, Qızıl və mövcud əşya növləri var). Klubun öz söhbəti və klub turniri. Günün kubokunun yazılışlarını bazada saxlamaq.

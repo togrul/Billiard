@@ -54,6 +54,13 @@ try {
     ['av-plain', '<div class="av plain" style="--d:64px;box-shadow:none"><span style="--bg:#2A2A32"></span></div>'],
     ['hex', '<span class="lg goldl" style="display:block;--w:62px"></span>'],
     ['hex-dim', '<span class="lg silver" style="display:block;--w:62px;filter:saturate(.2) brightness(.55)"></span>'],
+    // Ayarlar "Rəqib mesajlarını gizlət" (a row the design does not have): a chat bubble struck through, drawn like the
+    // design's other settings icons (.ic svg: 15px box, 24 viewBox, stroke 2, round caps, gold #F0CE83); the mask opens
+    // a gap in the bubble along the slash. Cut at the 15px box, so it replaces the svg's picture one to one.
+    ['ic-chat-off', `<svg viewBox="0 0 24 24" fill="none" stroke="#F0CE83" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:15px;height:15px">
+      <defs><mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 3l18 18" stroke="#000" stroke-width="5"/></mask></defs>
+      <path mask="url(#gap)" d="M7 16H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-5 4z"/>
+      <path d="M3 3l18 18"/></svg>`],
   ].map(([id, html]) => ({ id: 'kit.' + id, slot: 'kit', html }));
   for (const item of [...gems, ...minis, ...kit]) {
     const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file://${CSS}"><style>${FONT_CSS()}

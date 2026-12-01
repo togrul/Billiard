@@ -211,7 +211,7 @@ public class CommunityTests
     {
         using var host = new TestHost();
         var rules = host.Get<Progression>();
-        Assert.Empty(rules.ClubWeek.prizes);   // shipped config: no rewards
+        Assert.NotEmpty(rules.ClubWeek.prizes);   // shipped config pays chalk (ProgressionTests checks its balance); this test sets its own
         rules.ClubWeek.winPoints = new() { ["ranked"] = 3, ["cup"] = 2 };
         rules.ClubWeek.prizes = new() { new PlacePrize { place = 1, chalk = 40 }, new PlacePrize { place = 2 } };
         foreach (var (id, name) in new[] { ("cw-a", "Ali"), ("cw-b", "Banu"), ("cw-c", "Cavid"), ("cw-d", "Dilan") })

@@ -888,7 +888,15 @@
       "cup": 2
     },
     "minPoints": 1,
-    "prizes": [],
+    "_prizes": "Təbaşir hər üzvə, yalnız yerə görə (qızıl, kubok yoxdur). 1-ci yer Qran-prinin 17–100 və Günün kubokunun 5–8 yerlərindən (500) yuxarı deyil, aktiv pulsuz oyunçunun həftəlik ~10 000 Təbaşirinin ~5%-i; 26-cı yerdən sonra yalnız lent sətri. Hesablama: docs/PROGRESSION.md.",
+    "prizes": [
+      { "place": 1, "chalk": 500 },
+      { "place": 2, "chalk": 400 },
+      { "place": 3, "chalk": 300 },
+      { "place": 4, "chalk": 200 },
+      { "place": 11, "chalk": 100 },
+      { "place": 26, "chalk": 0 }
+    ],
     "boardSize": 10
   },
   "seasonEnd": {
