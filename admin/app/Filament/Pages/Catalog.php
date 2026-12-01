@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\CallsKiyApi;
+use App\Support\RendersCompactHtml;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -16,6 +17,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -24,7 +26,7 @@ use UnitEnum;
  * making and changing items (looks, names in four languages, card text, pictures), hiding and removing them (AdminCatalog.cs);
  * bundles on the Paketlər page. The API has no paging or search for the catalog, so both happen here.
  */
-class Catalog extends Page implements HasTable
+class Catalog extends Page implements HasTable, RendersCompactHtml
 {
     use CallsKiyApi;
     use InteractsWithTable;
@@ -86,7 +88,7 @@ class Catalog extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(function (?string $search, ?array $filters, ?string $sortColumn, ?string $sortDirection): array {
+            ->records(function (?string $search, ?array $filters, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage): LengthAwarePaginator {
                 $items = $this->tryKiy(fn ($api) => $api->catalog()['items'] ?? [], []);
                 foreach (['slot', 'type', 'rarity'] as $f) {
                     $v = $filters[$f]['value'] ?? null;
@@ -115,12 +117,17 @@ class Catalog extends Page implements HasTable
                     $out[$it['id']] = $it + ['__key' => $it['id']];
                 }
 
-                return $out;
+                // custom data is not paged by Filament itself: without this every item was rendered on one page
+                $total = count($out);
+                $perPage = $recordsPerPage === 'all' ? max(1, $total) : max(1, (int) $recordsPerPage);
+                $page = max(1, (int) $page);
+
+                return new LengthAwarePaginator(array_slice($out, ($page - 1) * $perPage, $perPage, preserve_keys: true), $total, $perPage, $page);
             })
             ->searchable()
             ->searchPlaceholder('Əşya adı və ya ID')
             ->paginated([25, 50, 100, 'all'])
-            ->defaultPaginationPageOption(50)
+            ->defaultPaginationPageOption(25)
             ->filters([
                 SelectFilter::make('slot')->label('Yer (slot)')->options(fn () => $this->distinct('slot')),
                 SelectFilter::make('type')->label('Növ')->options(fn () => $this->distinct('type')),

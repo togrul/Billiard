@@ -302,6 +302,23 @@ class SettingsPagesTest extends TestCase
         $this->assertSame('balls_xezer (kataloqda yoxdur)', $options['Kataloqda yoxdur']['balls_xezer']);
     }
 
+    public function test_item_pickers_fetch_their_list_on_open_instead_of_inlining_it(): void
+    {
+        $this->fakeConfigs();
+        $html = $this->get('/admin/liveops/progression')->assertOk()->getContent();
+        // no picker carries the catalog in its Alpine state: an item nobody has chosen is nowhere in the page
+        $this->assertStringNotContainsString('Gecə mavisi', $html);
+        $this->assertStringContainsString('hasDynamicOptions: true', $html);
+        // a chosen item still shows its label straight away
+        $this->assertStringContainsString("initialOptionLabel: 'balls_xezer (kataloqda yoxdur)'", $html);
+
+        // the list the dropdown fetches is the same grouped list as before
+        $options = ['Kiy' => ['cue_dragon' => 'Əjdaha · Əfsanəvi'], 'Stol' => ['table_blue' => 'Gecə mavisi · Nadir']];
+        $picker = \App\Support\SettingsForms::item('item', $options);
+        $this->assertTrue($picker->hasDynamicOptions());
+        $this->assertSame($options, $picker->getOptions());
+    }
+
     public function test_settings_pages_explain_a_server_that_is_down(): void
     {
         $this->fakeKiyDown();

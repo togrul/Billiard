@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\EditsConfigFile;
 use App\Support\ConfigJson;
+use App\Support\RendersCompactHtml;
 use App\Support\SettingsForms as F;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -32,7 +33,7 @@ use UnitEnum;
  * bonus, the daily quest pool, the Club Pass, the career road, achievements, the season end and the small extras.
  * Everything pays fixed amounts or named items; premium is bought with gold and opens a known list (docs/adr/0003).
  */
-class ProgressionSettings extends Page
+class ProgressionSettings extends Page implements RendersCompactHtml
 {
     use EditsConfigFile;
 

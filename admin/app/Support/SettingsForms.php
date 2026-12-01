@@ -38,10 +38,17 @@ final class SettingsForms
         return $icon ? $f->prefix(new HtmlString($icon)) : $f;
     }
 
-    /** A catalog item, chosen by name (grouped by type), never typed as an id. */
+    /**
+     * A catalog item, chosen by name (grouped by type), never typed as an id.
+     *
+     * The options are handed over as a closure: Filament then treats them as dynamic and fetches the list
+     * (getOptionsForJs) when the dropdown opens instead of inlining every catalog item into each picker's Alpine state.
+     * A table of pass levels or rewards has dozens of pickers, and the inlined lists made those pages megabytes big.
+     * The selected item's label is still rendered on the server, from the same list.
+     */
     public static function item(string $name, array $options, ?string $label = 'Əşya', string $none = 'yoxdur'): Select
     {
-        return Select::make($name)->label($label)->options($options)->searchable()->placeholder($none)->live();
+        return Select::make($name)->label($label)->options(fn (): array => $options)->searchable()->placeholder($none)->live();
     }
 
     /**

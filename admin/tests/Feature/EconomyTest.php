@@ -50,6 +50,27 @@ class EconomyTest extends TestCase
             ->assertCanSeeTableRecords(['cue_oak', 'cue_dragon', 'table_blue', 'aim_klassik'], inOrder: true);
     }
 
+    public function test_catalog_is_paged_25_items_at_a_time(): void
+    {
+        $items = [];
+        for ($i = 1; $i <= 30; $i++) {
+            $items[] = ['id' => sprintf('cue_n%02d', $i), 'name' => sprintf('Kiy %02d', $i), 'slot' => 'cue', 'type' => 'cue', 'rarity' => 'common',
+                'chalk' => 100, 'gold' => 0, 'limited' => 0, 'sold' => 0, 'owners' => 0, 'free' => false, 'isDefault' => false];
+        }
+        $this->fakeKiy(['kiy.test/admin/catalog' => Http::response(['items' => $items] + $this->catalogFixture())]);
+
+        $first = array_map(fn ($n) => sprintf('cue_n%02d', $n), range(1, 25));
+        $rest = ['cue_n26', 'cue_n30'];
+        Livewire::test(Catalog::class)
+            ->assertCanSeeTableRecords($first)->assertCanNotSeeTableRecords($rest)
+            ->call('gotoPage', 2)
+            ->assertCanSeeTableRecords($rest)->assertCanNotSeeTableRecords(['cue_n01'])
+            ->set('tableRecordsPerPage', 'all')
+            ->assertCanSeeTableRecords([...$first, ...$rest]);
+        // search still runs over the whole catalog, not just the page
+        Livewire::test(Catalog::class)->searchTable('Kiy 30')->assertCanSeeTableRecords(['cue_n30']);
+    }
+
     public function test_price_edit_posts_new_price(): void
     {
         $this->fakeKiy();
