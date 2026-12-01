@@ -203,11 +203,23 @@
         return node;
     }
 
+    // A copy of the card without Alpine/Livewire attributes, hidden parts kept hidden: stripping x-show/x-cloak would
+    // otherwise reveal hidden field hints, errors and helpers, the copy would grow and its footer would be cut off.
+    function snapshot(win) {
+        const copy = win.cloneNode(true);
+        const src = win.querySelectorAll('*');
+        const dst = copy.querySelectorAll('*');
+        for (let i = 0; i < src.length && i < dst.length; i++) {
+            if (src[i].getClientRects().length === 0 && getComputedStyle(src[i]).display === 'none') dst[i].style.display = 'none';
+        }
+        return copy;
+    }
+
     function remember(win) {
         if (!win || reduced()) return;
         const modal = win.closest('.fi-modal');
         const livewire = win.closest('[wire\\:id]');
-        pending = { win, modal, livewireId: livewire ? livewire.getAttribute('wire:id') : null, at: Date.now(), rect: win.getBoundingClientRect(), copy: win.cloneNode(true) };
+        pending = { win, modal, livewireId: livewire ? livewire.getAttribute('wire:id') : null, at: Date.now(), rect: win.getBoundingClientRect(), copy: snapshot(win) };
     }
 
     document.addEventListener('submit', (e) => {
@@ -229,10 +241,11 @@
         const live = p.win.isConnected && p.win.offsetParent !== null ? p.win : null;
         const rect = live ? live.getBoundingClientRect() : p.rect;
         if (!rect.width) return;
-        const card = stripLive((live || p.copy).cloneNode(true));
+        const card = stripLive(live ? snapshot(live) : p.copy.cloneNode(true));
         card.classList.remove('fi-transition-enter', 'fi-transition-enter-start', 'fi-transition-enter-end', 'fi-transition-leave', 'fi-transition-leave-start', 'fi-transition-leave-end');
         card.classList.add('bui-ghost-card');
-        Object.assign(card.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', display: '' });
+        // same place and width; the height follows the content (never clip the footer), kept on screen
+        Object.assign(card.style, { left: rect.left + 'px', top: Math.max(8, rect.top) + 'px', width: rect.width + 'px', height: 'auto', minHeight: rect.height + 'px', maxHeight: 'calc(100vh - 16px)', display: '' });
         const buttons = [...card.querySelectorAll('.fi-modal-footer-actions .fi-btn')];
         const submit = buttons.reverse().find((b) => !b.classList.contains('fi-color-gray')) || buttons[0];
         if (submit) {
