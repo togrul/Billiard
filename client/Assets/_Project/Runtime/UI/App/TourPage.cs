@@ -224,13 +224,16 @@ namespace Kiy
             card.Add(head);
             string[] why = { "Qələbə", "Faulsuz", Loc.F("{0} gedişə qədər", m.ParVisits) };
             bool[] got = { won, won && noFoul, won && par };
+            // three equal columns across the card, each star over its label in the column's middle
+            const float col = 350f / 3f;
             for (int i = 0; i < 3; i++)
             {
                 var star = new StarMark(got[i], got[i] ? Tokens.Gold : Tokens.TextMuted2);
-                Kit.Abs(star, 28 + i * 110, 34, 28, 28);
+                Kit.Abs(star, i * col + (col - 28f) / 2f, 34, 28, 28);
                 card.Add(star);
                 Label l = Kit.Text(i < 2 ? Loc.T(why[i]) : why[i], 10, got[i] ? Tokens.Ivory2 : Tokens.TextMuted2, Kit.Inter(600), TextAnchor.MiddleCenter);
-                Kit.Abs(l, i * 110, 66, 84, 14);
+                Kit.Abs(l, i * col + 4f, 66, col - 8f, 14);
+                DesignView.FitLabel(l, 10);
                 card.Add(l);
                 if (got[i]) Tween.Pop(star, 420f, 200f + i * 160f);
             }

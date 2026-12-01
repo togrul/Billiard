@@ -4,7 +4,12 @@ using UnityEngine.UIElements;
 
 namespace Kiy
 {
-    /// <summary>The long aim line switch: a small pill under the camera button, only in offline practice against the bot.</summary>
+    /// <summary>
+    /// The long aim line switch: a small pill in the row of the exit and camera buttons, just left of the camera
+    /// button, only in offline practice against the bot. That row is above the table in every view (under the camera
+    /// button it covered the top right pocket in "Yuxarıdan"); the controls that swap sides in left-hand mode are
+    /// all at the bottom, so it stays here in both hands.
+    /// </summary>
     public sealed partial class MatchGame
     {
         VisualElement _longAimPill;
@@ -25,6 +30,9 @@ namespace Kiy
             if (!pill) { if (_longAimPill != null) _longAimPill.style.display = DisplayStyle.None; return; }
             if (_longAimPill == null || _longAimPill.panel == null) BuildLongAimPill();
             _longAimPill.style.display = DisplayStyle.Flex;
+            // beside the camera button, whose width follows its label (Bucaq, Kiy arxası, Yuxarıdan)
+            Rect? view = _hud.ViewRect;
+            _longAimPill.style.right = 14 + (view.HasValue ? view.Value.width + 8 : 0);
             bool on = LongAim.Enabled;
             _longAimLabel.text = Loc.T(on ? "Uzun xətt: açıq" : "Uzun xətt: bağlı");
             _longAimLabel.style.color = on ? (StyleColor)Tokens.GoldText : new Color(1f, 1f, 1f, 0.7f);
@@ -32,11 +40,11 @@ namespace Kiy
 
         void BuildLongAimPill()
         {
-            // the same round glass as the camera button above it (MatchHud.SetViewButton)
+            // the same round glass as the camera button beside it (MatchHud.SetViewButton)
             _longAimPill = new VisualElement { name = "long-aim" };
             _longAimPill.style.position = Position.Absolute;
-            _longAimPill.style.right = 14; _longAimPill.style.top = 170; _longAimPill.style.height = 34;
-            _longAimPill.style.paddingLeft = 14; _longAimPill.style.paddingRight = 14;
+            _longAimPill.style.right = 14; _longAimPill.style.top = 128; _longAimPill.style.height = 34;
+            _longAimPill.style.paddingLeft = 12; _longAimPill.style.paddingRight = 12;
             _longAimPill.style.flexDirection = FlexDirection.Row; _longAimPill.style.alignItems = Align.Center;
             _longAimPill.style.backgroundColor = new Color(0.075f, 0.075f, 0.082f, 0.78f);
             Kit.Radius(_longAimPill, 17);
@@ -53,6 +61,13 @@ namespace Kiy
                 RefreshAim();
             });
             _ui.Layer.Add(_longAimPill);
+        }
+
+        /// <summary>A press on the switch: its own tap, not the start of an aim.</summary>
+        bool OverLongAimPill(Vector2 screen)
+        {
+            return _longAimPill != null && _longAimPill.panel != null && _longAimPill.resolvedStyle.display != DisplayStyle.None
+                && _ui.Over(_longAimPill, screen, 4);
         }
     }
 }

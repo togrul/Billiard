@@ -544,6 +544,103 @@ namespace Kiy
             return e.slot == "pocket" || e.slot == "trail" || e.slot == "victory" || e.slot == "room_light" || e.slot == "room_floor" || e.slot == "room_shelf";
         }
 
+        /// <summary>
+        /// The cue's mastery ladder. The design draws 4 sample stops (0/50/150/300: Baza, Həkk, Parıltı, Aura); the real
+        /// ladder is the base plus progression.json cueMastery.levels (10/30/75/150/300), 6 stops. The 4 design stops
+        /// show a window of them around the player's level (the reached one before the next, then the next goals), each
+        /// stop wearing the design's own three looks: reached (gold disc), next (gold ring), locked (grey ring); the
+        /// track fills to the wins so far.
+        /// </summary>
+        static void MasteryLadder(DesignView v, int wins)
+        {
+            string[] samples = { "0", "50", "150", "300" }, names = { "Baza", "Həkk", "Parıltı", "Aura" };
+            var circles = new VisualElement[4];
+            var stopNodes = new DNode[4];
+            var digits = new Label[4];
+            for (int i = 0; i < 4; i++)
+            {
+                digits[i] = v.Text(samples[i]);
+                stopNodes[i] = digits[i] != null ? v.Data(((DNode)digits[i].userData).parent) : null;
+                circles[i] = stopNodes[i] != null ? v.Node(stopNodes[i].id) : null;
+                if (circles[i] == null || v.Text(names[i]) == null) return;   // the design changed: leave it as drawn
+            }
+            int[] levels = Prog.MasteryLevels;
+            var stops = new List<int> { 0 };
+            stops.AddRange(levels);
+            int next;
+            int level = Prog.MasteryLevel(wins, out next);
+            int first = Mathf.Clamp(level - 1, 0, Mathf.Max(0, stops.Count - 4));
+
+            // the design's looks, from its own drawing: stop 1 reached, stop 2 next, stop 3 locked
+            DNode[] looks = { stopNodes[0], stopNodes[1], stopNodes[2] };
+            string[] colors = { ((DNode)digits[0].userData).font.color, ((DNode)digits[1].userData).font.color, ((DNode)digits[2].userData).font.color };
+            for (int i = 0; i < 4; i++)
+            {
+                int at = first + i;
+                bool here = at < stops.Count;
+                VisualElement slot = v.Node(stopNodes[i].parent);
+                if (slot != null) slot.style.visibility = here ? Visibility.Visible : Visibility.Hidden;
+                if (!here) continue;
+                int look = at <= level ? 0 : at == level + 1 ? 1 : 2;
+                VisualElement img = circles[i].Q("img");
+                Texture2D tex = DesignTexture(v, looks[look].img);
+                if (img != null && tex != null && looks[look].imgRect != null && looks[look].imgRect.w > 0f)
+                {
+                    // each look keeps its own picture box (the reached disc's glow reaches past the disc)
+                    DRect r = looks[look].imgRect;
+                    img.style.backgroundImage = new StyleBackground(tex);
+                    img.style.left = r.x - looks[look].x; img.style.top = r.y - looks[look].y;
+                    img.style.width = r.w; img.style.height = r.h;
+                }
+                digits[i].text = stops[at].ToString();
+                digits[i].style.color = CssColor.Parse(colors[look]);
+                // the sample's box fits "0" or "300": the real number sits in the middle of the whole disc
+                CenterIn(v, digits[i], stopNodes[i]);
+                DesignView.FitLabel(digits[i], ((DNode)digits[i].userData).font.size, stopNodes[i].w - 6f);
+                Label name = v.Text(names[i]);
+                CenterIn(v, name, v.Data(stopNodes[i].parent));
+                v.FitText(names[i], at == 0 ? "Baza" : Loc.F("Səviyyə {0}", at));
+            }
+
+            // the gold track: from the first stop to the wins so far (a stop is one step of the track)
+            DNode firstStop = stopNodes[0], lastStop = stopNodes[3];
+            DNode slotNode = v.Data(firstStop.parent);
+            int row = slotNode != null ? slotNode.parent : -1;
+            DNode fill = v.Find(n => n.parent == row && n.h <= 3 && n.bake == "own");
+            VisualElement bar = fill != null ? v.Node(fill.id) : null;
+            if (bar == null) return;
+            float step = (lastStop.x - firstStop.x) / 3f;
+            float done = level - first;
+            if (level < stops.Count - 1)
+            {
+                int from = stops[level], to = stops[level + 1];
+                done += Mathf.Clamp01((wins - from) / (float)Mathf.Max(1, to - from));
+            }
+            float width = Mathf.Clamp(done, 0f, 3f) * step;
+            bar.style.display = width > 0.5f ? DisplayStyle.Flex : DisplayStyle.None;
+            bar.style.width = width;
+            // the baked gold line has its glow round it: its picture grows with the line
+            VisualElement line = bar.Q("img");
+            if (line != null && fill.imgRect != null && fill.imgRect.w > 0f) line.style.width = width + (fill.imgRect.w - fill.w);
+        }
+
+        /// <summary>A design label spread over a whole box (its sample text's own box is only as wide as the sample), centred.</summary>
+        static void CenterIn(DesignView v, Label l, DNode box)
+        {
+            DNode parent = v.Data(((DNode)l.userData).parent);
+            if (box == null || parent == null) return;
+            l.style.left = box.x - parent.x;
+            l.style.width = box.w;
+            l.style.unityTextAlign = TextAnchor.MiddleCenter;
+        }
+
+        static Texture2D DesignTexture(DesignView v, string img)
+        {
+            if (string.IsNullOrEmpty(img)) return null;
+            string file = System.IO.Path.GetFileNameWithoutExtension(img);
+            return Resources.Load<Texture2D>("Design/" + v.Screen + "/" + file) ?? Resources.Load<Texture2D>("Design/_shared/" + file);
+        }
+
         public static void Item(DesignView v, CatalogEntry item, bool owned, bool equipped, int serial, bool confirming)
         {
             v.SetText("Xəzər Gecəsi", item.Name);
@@ -595,6 +692,12 @@ namespace Kiy
             // the mastery ladder (Baza → Həkk → Parıltı → Aura) is the cue's: a nameplate, table or frame has no mastery
             VisualElement ladder = v.Around("USTALIQ · QƏLƏBƏLƏRLƏ AÇILIR", "card");
             if (ladder != null) ladder.style.display = item.type == "cue" ? DisplayStyle.Flex : DisplayStyle.None;
+            if (item.type == "cue")
+            {
+                int ladderWins = 0;
+                if (owned) Me.Mastery.TryGetValue(item.id, out ladderWins);
+                MasteryLadder(v, ladderWins);
+            }
             VisualElement cue = v.ByClass("cue").Count > 0 ? v.ByClass("cue")[0] : null;
             if (cue != null)
             {

@@ -312,6 +312,19 @@ namespace Kiy
             Track("ghost_watch", "game=" + Games.Name(r.Mode));
         }
 
+        /// <summary>
+        /// X on the match screen in a Ruh duel: back to the duel page it came from, not the lobby. A watched run can be
+        /// left at any moment (nothing is sent); my own run only between strokes, as any practice table.
+        /// </summary>
+        bool GhostMenuPressed()
+        {
+            if (_ghostReplay == null && _ghostRun == null) return false;
+            if (_ghostReplay == null && (_phase == Phase.Rolling || _phase == Phase.Striking)) return true;
+            GoHome();
+            GhostPages.Open();
+            return true;
+        }
+
         void GhostNextLater(long ms)
         {
             int token = _ghostToken;

@@ -2108,6 +2108,7 @@ namespace Kiy
                     return;
                 }
                 if (zone == HudZone.View) { _drag = Drag.None; return; }   // the button handles its own tap
+                if (OverLongAimPill(pos)) { _drag = Drag.None; return; }   // the long line switch too
                 if (zone == HudZone.Emote) { _drag = Drag.None; _hud.EmotePressed(pos); return; }
                 // a double tap on the table: back to the whole table
                 if (_hud.OverTable(pos))
@@ -2269,6 +2270,7 @@ namespace Kiy
             if (_watch != null) { EndWatch(); return; }
             if (_spectating) { StopSpectating(); return; }
             if (_tryOn != null) { if (_phase != Phase.Rolling && _phase != Phase.Striking) EndTryOn(); return; }
+            if (GhostMenuPressed()) return;
             if (_mode == Mode.Practice || _phase == Phase.Over) { if (_phase != Phase.Rolling && _phase != Phase.Striking) GoHome(); return; }
             StorePages.Ask(Loc.T("Təslim olursan?"), Loc.T("Matç rəqibin qələbəsi ilə bitəcək və reytinq xalı itiriləcək."),
                 Loc.T("Təslim ol"), true, () => { if (_phase != Phase.Over) _net.Send(new Msg { t = "leave" }); });
