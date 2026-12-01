@@ -86,7 +86,7 @@ namespace Kiy
             bubble.pickingMode = PickingMode.Ignore;
             bubble.style.position = Position.Absolute;
             Rect c = _card(card);
-            bubble.style.top = c.yMax + 46;   // under the emote bubble's place, so both can show at once
+            bubble.style.top = c.yMax + 52;   // under the emote bubble's place, so both can show at once, and clear of the exit button
             if (card == 0) bubble.style.left = c.x + 4; else bubble.style.right = _root.layout.width - c.xMax + 4;
             _root.Add(bubble);
             Tween.Pop(bubble, 360, 0, 0.7f);

@@ -205,9 +205,13 @@ namespace Kiy
                 place.style.width = 30;
                 row.Add(place);
                 Label n = Kit.Text(r.name, 15, r.mine ? Tokens.GoldText : Tokens.Ivory, Kit.Inter(700));
-                n.style.flexGrow = 1;
+                n.style.flexGrow = 1; n.style.flexShrink = 1;
+                // a long club name ends in "…" and leaves room for the points
+                n.style.overflow = Overflow.Hidden; n.style.textOverflow = TextOverflow.Ellipsis;
                 row.Add(n);
-                row.Add(Kit.Text(Screens.Num(r.points), 15, Tokens.Ivory, Kit.Inter(700)));
+                Label pts = Kit.Text(Screens.Num(r.points), 15, Tokens.Ivory, Kit.Inter(700));
+                pts.style.flexShrink = 0; pts.style.marginLeft = 10;
+                row.Add(pts);
                 body.Add(row);
             }
         }

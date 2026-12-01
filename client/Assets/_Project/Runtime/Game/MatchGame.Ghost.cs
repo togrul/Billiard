@@ -302,6 +302,8 @@ namespace Kiy
             SetSeatLooks(new Dictionary<string, string>(Me.Loadout), new Dictionary<string, string>(Me.Loadout));
             EnterMatch(m.name ?? "");
             _hud.SetControlsVisible(false);
+            _hud.SetEmotes(null, null);      // a watched run has nobody to talk to: no emotes, phrases as for a spectator
+            _hud.Chat.Begin(true, null);
             _ghostReplay = r;
             _ghostStep = 0;
             _phase = Phase.Waiting;
@@ -339,6 +341,7 @@ namespace Kiy
             _power = _shot.Power / 1000f;
             _spin = new Vector2(_shot.SpinX, _shot.SpinY) / 1000f;
             _hud.SetStatus(Loc.F("Zərbə {0}", solo.Strokes + 1));
+            _hud.SetShotCount(solo.Strokes + 1);   // the line under the table counts the watched strokes too
             _phase = Phase.Striking;
             _strikeClock = -0.5f;
         }

@@ -509,10 +509,7 @@ namespace Kiy
             int price = Catalog.BundlePrice(b, out ownsAll);
             var card = Frame(Width, Catalog.RarityColor(b.rarity), false);
             card.style.marginTop = 12;
-            Texture2D tex = Catalog.Card(b.id);
-            VisualElement hero = Kit.Picture(tex, Width - 16, tex != null ? (Width - 16) * tex.height / tex.width : 140);
-            Kit.Radius(hero, 12);
-            card.Add(hero);
+            card.Add(BundlePicture(b, Width - 16, 140));
             var head = Kit.Row();
             head.style.marginTop = 10; head.style.justifyContent = Justify.SpaceBetween;
             head.Add(Kit.Text(b.Name, 20, Tokens.Ivory, Kit.Serif()));
@@ -578,10 +575,8 @@ namespace Kiy
             {
                 if (page.panel == null && body.childCount > 0) return;
                 body.Clear();
-                Texture2D tex = Catalog.Card(b.id);
-                VisualElement hero = Kit.Picture(tex, Width, tex != null ? Width * tex.height / tex.width : 150);
+                VisualElement hero = BundlePicture(b, Width, 150);
                 hero.style.marginTop = 4;
-                Kit.Radius(hero, 16);
                 body.Add(hero);
                 var tags = Kit.Row();
                 tags.style.marginTop = 12;
@@ -671,10 +666,40 @@ namespace Kiy
         /// <summary>A bundle's picture for the confirmation.</summary>
         static VisualElement BundleArt(BundleEntry b)
         {
-            VisualElement pic = Kit.Picture(Catalog.Card(b.id), 220, 112);
+            Texture2D tex = Catalog.Card(b.id);
+            if (tex == null) return BundlePicture(b, 220, 112);
+            VisualElement pic = Kit.Picture(tex, 220, 112);
             Cover(pic);
             Kit.Radius(pic, 12);
             return pic;
+        }
+
+        /// <summary>
+        /// A bundle's picture: its own card art, or, when it has none (the LiveOps event packs), the cards of its first
+        /// items side by side, so the pack never shows an empty frame.
+        /// </summary>
+        static VisualElement BundlePicture(BundleEntry b, float width, float height)
+        {
+            Texture2D tex = Catalog.Card(b.id);
+            if (tex != null || b.items == null || b.items.Length == 0)
+            {
+                VisualElement hero = Kit.Picture(tex, width, tex != null ? width * tex.height / tex.width : height);
+                Kit.Radius(hero, 12);
+                return hero;
+            }
+            var row = Kit.Row();
+            row.style.width = width; row.style.height = height;
+            row.style.justifyContent = Justify.SpaceBetween;
+            int n = Mathf.Min(3, b.items.Length);
+            const float gap = 6f;
+            for (int i = 0; i < n; i++)
+            {
+                VisualElement pic = Kit.Picture(Catalog.Card(b.items[i]), (width - gap * (n - 1)) / n, height);
+                Cover(pic);
+                Kit.Radius(pic, 12);
+                row.Add(pic);
+            }
+            return row;
         }
 
         // ---------------------------------------------------------------- what you wear

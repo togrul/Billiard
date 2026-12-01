@@ -271,6 +271,9 @@ namespace Kiy
             if (danger)
             {
                 Kit.Border(ok, 1, new Color(Tokens.Ruby.r, Tokens.Ruby.g, Tokens.Ruby.b, 0.6f));
+                // the border follows the pill: no sliced "dark" picture under it (its own outline showed through), a radius instead
+                ok.style.backgroundImage = new StyleBackground((Texture2D)null);
+                Kit.Radius(ok, 25);
                 ok.style.backgroundColor = new Color(Tokens.Ruby.r, Tokens.Ruby.g, Tokens.Ruby.b, 0.16f);
                 Label l = ok.Q<Label>("label");
                 if (l != null) l.style.color = Tokens.Ruby;

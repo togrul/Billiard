@@ -92,7 +92,8 @@ namespace Kiy
             _info.style.left = -60; _info.style.width = infoRow.w + 120;
             _info.style.unityTextAlign = TextAnchor.MiddleCenter;
             _info.enableRichText = true;
-            _status.style.left = -70; _status.style.width = ((DNode)_status.userData).w + 140;
+            _statusWidth = ((DNode)_status.userData).w + 140;
+            _status.style.left = StatusLeft; _status.style.width = _statusWidth;
             _status.style.unityTextAlign = TextAnchor.MiddleCenter;
 
             // spin ball and emote button
@@ -797,7 +798,21 @@ namespace Kiy
             _status.text = t;
             // a long line ("TOP ƏLDƏDİR: AĞ TOPU SÜRÜŞDÜR", translations) shrinks to stay clear of the emote and phrase buttons
             DNode sn = (DNode)_status.userData;
-            if (sn.font != null && sn.font.size > 0f) DesignView.FitLabel(_status, sn.font.size, StatusMaxWidth);
+            _status.style.whiteSpace = WhiteSpace.NoWrap;
+            _status.style.left = StatusLeft; _status.style.width = _statusWidth;
+            if (sn.font != null && sn.font.size > 0f)
+            {
+                DesignView.FitLabel(_status, sn.font.size, StatusMaxWidth);
+                // too long even at the smallest size ("QIRIŞ · RƏNGLİ DAŞI XƏTTİN ARXASINDA SÜRÜŞDÜR"): two lines in the same column
+                float now = _status.resolvedStyle.fontSize > 0f ? _status.resolvedStyle.fontSize : sn.font.size;
+                float need = t.Length > 0 ? _status.MeasureTextSize(t, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x : 0f;
+                if (need * sn.font.size * 0.7f / now > StatusMaxWidth)
+                {
+                    _status.style.whiteSpace = WhiteSpace.Normal;
+                    _status.style.width = StatusMaxWidth;
+                    _status.style.left = StatusLeft + (_statusWidth - StatusMaxWidth) / 2f;
+                }
+            }
             // the gold rules either side of the status fit a short line only
             bool rules = t.Length > 0 && t.Length <= 12;
             _lineL.style.display = rules ? DisplayStyle.Flex : DisplayStyle.None;
@@ -806,6 +821,8 @@ namespace Kiy
 
         /// <summary>The widest the centred status line may run: the gap between the screen edge and the button column.</summary>
         const float StatusMaxWidth = 200f;
+        const float StatusLeft = -70f;   // the status label runs 70 past each side of its design box, centred
+        float _statusWidth;
 
         public void SetShotCount(int shot) { _shot = shot; if (!_timing) ShowShot(); }
 

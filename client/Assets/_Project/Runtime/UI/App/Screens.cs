@@ -424,6 +424,14 @@ namespace Kiy
             Offer(v, targets, "Gecə", "Bənövşəsi", "cue", "epic", day, "480");
             Offer(v, targets, "Gecə mavisi", "stol", "table", "rare", day, "3 200");
             Offer(v, targets, "Saray daşları", null, "balls", "legendary", day, "1 100");
+            // their countdown: to the next UTC day, when the offers change (the design's "14:22:05" stood still)
+            Label offersClock = v.Text("14:22:05");
+            if (offersClock != null)
+            {
+                System.Func<string> left = () => Prog.Clock((int)(System.DateTime.UtcNow.Date.AddDays(1) - System.DateTime.UtcNow).TotalSeconds);
+                offersClock.text = left();
+                Once(offersClock, "ticking", () => offersClock.schedule.Execute(() => offersClock.text = left()).Every(1000));
+            }
             // the starter club: a real-money bundle, once per account
             BundleEntry starter = null;
             foreach (BundleEntry b in Catalog.Bundles) if (b.availability == "once_per_account" && !b.hidden) starter = b;
@@ -584,6 +592,9 @@ namespace Kiy
                 tallest = Mathf.Max(tallest, height);
             }
             GrowSpecs(v, tallest - 16f);
+            // the mastery ladder (Baza → Həkk → Parıltı → Aura) is the cue's: a nameplate, table or frame has no mastery
+            VisualElement ladder = v.Around("USTALIQ · QƏLƏBƏLƏRLƏ AÇILIR", "card");
+            if (ladder != null) ladder.style.display = item.type == "cue" ? DisplayStyle.Flex : DisplayStyle.None;
             VisualElement cue = v.ByClass("cue").Count > 0 ? v.ByClass("cue")[0] : null;
             if (cue != null)
             {
