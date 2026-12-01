@@ -271,7 +271,7 @@ namespace Kiy
             return chip;
         }
 
-        static TextField Field(string placeholder, string value, int max)
+        public static TextField Field(string placeholder, string value, int max)
         {
             var f = new TextField { value = value ?? "", maxLength = max };
             f.textEdition.placeholder = placeholder;

@@ -5067,6 +5067,30 @@
   {
    "k": "Bu həftə hələ xal yoxdur: üzvlərin qələbələri klubuna xal gətirir",
    "v": "No points this week yet: members' wins score for the club"
+  },
+  {
+   "k": "Dəvət kodun var?",
+   "v": "Have an invite code?"
+  },
+  {
+   "k": "Dostun səni dəvət edibsə, onun dəvət səhifəsindəki 12 simvollu kodu yaz: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi.",
+   "v": "If a friend invited you, type the 12-character code from their invite page: after 5 online matches you both get the «Dost» nameplate."
+  },
+  {
+   "k": "Dəvət kodu 12 simvoldur",
+   "v": "The invite code has 12 characters"
+  },
+  {
+   "k": "Bu kod tapılmadı: dəvət səhifəsindəki kodu yoxla",
+   "v": "Code not found: check the code on the invite page"
+  },
+  {
+   "k": "Öz dəvət kodunu yaza bilməzsən",
+   "v": "You can't use your own invite code"
+  },
+  {
+   "k": "Bu hesab artıq dəvət kodu qəbul etmir",
+   "v": "This account can no longer take an invite code"
   }
  ]
 }

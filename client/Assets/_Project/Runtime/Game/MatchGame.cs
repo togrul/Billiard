@@ -133,6 +133,7 @@ namespace Kiy
             // kiy://watch/<id> links open a shared stroke (at start, or while running)
             Application.deepLinkActivated += OnDeepLink;
             if (!string.IsNullOrEmpty(Application.absoluteURL)) OnDeepLink(Application.absoluteURL);
+            InstallReferrer.Start();   // Android: a friend's invite that came through Google Play (MatchGame.Social)
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -1385,6 +1386,7 @@ namespace Kiy
             PumpNetwork();
             CrashReporter.Flush(_net);
             TickWatch();
+            TickReferral();
             if (_ui.IsOn(MatchHud.Screen)) HandleInput();
             if (_coach != Coach.None && _phase == Phase.Aiming) TickTutorial();
             _ui.Tick(Time.deltaTime);
@@ -1477,6 +1479,7 @@ namespace Kiy
                     if (_pendingWatch != null) { _net.Send(new Msg { t = "watch", code = _pendingWatch }); _pendingWatch = null; }
                     GhostOnline();
                     FlushInvite();   // an invite link that came before the connection did
+                    AskReferralStatus();   // a new account without one may be offered "Dəvət kodun var?"
                     _net.Send(new Msg { t = "progress" });
                     _net.Send(new Msg { t = "vip" });
                     _net.Send(new Msg { t = "dshot", game = Prog.DShotGame });
@@ -1611,7 +1614,7 @@ namespace Kiy
                 case "emote":
                     if (_ui.IsOn(MatchHud.Screen)) _hud.ShowEmote(m.by == (_spectating ? 0 : _you) ? 0 : 1, m.code);
                     break;
-                case "phrase": case "invite": case "referral": case "club_feed": HandleSocial(m); break;
+                case "phrase": case "invite": case "referral": case "referral_status": case "club_feed": HandleSocial(m); break;
                 case "aim":
                     if (_mode != Mode.Online || _phase != Phase.Aiming || MyTurn) break;
                     OpponentAimed();

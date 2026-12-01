@@ -723,10 +723,10 @@
     "feedPage": 20
   },
   "referral": {
-    "_comment": "Bring a friend: a new account (created at most claimMinutes before) opened through a player's invite link records that player once. When the friend has finished 'matches' online matches against people (not practice bots), both get 'item' (a cosmetic only, never currency); the referrer at most for maxRewarded friends. Grants are idempotent.",
+    "_comment": "Bring a friend: a new account (created at most claimDays before) records its inviter once — from the invite link, from Google Play's install referrer after a store install, or from the code typed on first launch (iOS). Never oneself, never an inviter younger than the account. When the friend has finished 'matches' online matches against people (not practice bots) after that, both get 'item' (a cosmetic only, never currency); the referrer at most for maxRewarded friends. Grants are idempotent.",
     "matches": 5,
     "maxRewarded": 10,
-    "claimMinutes": 30,
+    "claimDays": 7,
     "item": "name_dost"
   },
   "tournaments": {

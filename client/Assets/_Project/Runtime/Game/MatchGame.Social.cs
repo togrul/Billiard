@@ -1,6 +1,7 @@
 using System;
 using Kiy.Core;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Kiy
 {
@@ -36,7 +37,13 @@ namespace Kiy
                     OnInvite(m);
                     break;
                 case "referral":
+                    _referralAsked = _referralTyped = false;
+                    ReferralSettled = true;
                     _ui.Toast(Loc.T("Dəvət qəbul olundu: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi"), Notice.Kind.Info, 3.5f);
+                    break;
+                case "referral_status":
+                    if (m.code == "closed") ReferralSettled = true;
+                    else if (m.code == "open" && PlayerPrefs.GetInt(ReferralOfferedPref, 0) != 1) _referralOffer = true;
                     break;
                 case "club_feed":
                     ClubFeedView.OnMessage(m);
@@ -49,13 +56,81 @@ namespace Kiy
         {
             switch (error)
             {
-                case "referral_closed": case "no_player" when _referralAsked: _referralAsked = false; return true;   // an old account: nothing to say
+                case "referral_closed": case "referral_self": case "no_player" when _referralAsked || _referralTyped:
+                {
+                    // from a link or the install referrer: an old account, nothing to say; typed by hand: say why
+                    bool typed = _referralTyped;
+                    _referralAsked = _referralTyped = false;
+                    if (error == "referral_closed") ReferralSettled = true;
+                    if (!typed) return true;
+                    if (error == "no_player") { _ui.Toast(Loc.T("Bu kod tapılmadı: dəvət səhifəsindəki kodu yoxla")); _referralOffer = true; }
+                    else if (error == "referral_self") _ui.Toast(Loc.T("Öz dəvət kodunu yaza bilməzsən"));
+                    else _ui.Toast(Loc.T("Bu hesab artıq dəvət kodu qəbul etmir"));
+                    return true;
+                }
                 case "bad_phrase": _ui.Toast(Loc.T("Bu ifadə yoxdur")); return true;
                 default: return false;
             }
         }
 
-        bool _referralAsked;
+        bool _referralAsked;        // a referral from a link or the install referrer is on its way to the server
+        bool _referralTyped;        // one typed into "Dəvət kodun var?" is
+        bool _referralOffer;        // the server says this account can still record an inviter: offer the code entry in the lobby
+        bool _referralStatusAsked;  // once per run
+
+        const string ReferralDonePref = "kiy.ref.done";      // 1 = recorded, or the account can no longer record one: never ask
+        const string ReferralOfferedPref = "kiy.ref.offered"; // 1 = "Dəvət kodun var?" came up by itself once already
+
+        static bool ReferralSettled
+        {
+            get { return PlayerPrefs.GetInt(ReferralDonePref, 0) == 1; }
+            set { if (value) { PlayerPrefs.SetInt(ReferralDonePref, 1); PlayerPrefs.Save(); } }
+        }
+
+        /// <summary>Every frame: a referral from Google Play's install referrer, and the lobby's code offer when it may come up.</summary>
+        void TickReferral()
+        {
+            string handle = InstallReferrer.Poll();
+            if (handle != null && !ReferralSettled)
+            {
+                _pendingReferral = handle;
+                if (_net.Status == GameClient.Link.Online) FlushInvite();
+            }
+            // the offer: in the lobby, after the first lesson, once nothing else (a link, the referrer) brings the inviter
+            if (!_referralOffer || _phase != Phase.Home || !_ui.IsOn("Lobbi") || !TutorialDone) return;
+            if (InstallReferrer.Pending || _pendingReferral != null || _referralAsked || _referralTyped) return;
+            _referralOffer = false;
+            OfferReferralCode();
+        }
+
+        /// <summary>On hello: whether this account may still record an inviter (the answer may bring the lobby's offer).</summary>
+        void AskReferralStatus()
+        {
+            if (_referralStatusAsked || ReferralSettled) return;
+            _referralStatusAsked = true;
+            _net.Send(new Msg { t = "referral_status" });
+        }
+
+        /// <summary>
+        /// "Dəvət kodun var?": for an install that came through a store without the link's help (iOS has no install referrer),
+        /// the code the friend's invite page shows is typed here. Optional, offered once by itself; the clipboard is not read.
+        /// </summary>
+        void OfferReferralCode()
+        {
+            PlayerPrefs.SetInt(ReferralOfferedPref, 1);
+            PlayerPrefs.Save();
+            TextField field = SocialPages.Field("A1B2 C3D4 E5F6", "", 16);
+            StorePages.Ask(Loc.T("Dəvət kodun var?"),
+                Loc.T("Dostun səni dəvət edibsə, onun dəvət səhifəsindəki 12 simvollu kodu yaz: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi."),
+                Loc.T("Təsdiqlə"), false, () =>
+                {
+                    string code = (field.value ?? "").Replace(" ", "").Replace("-", "").Trim();
+                    if (code.Length != 12) { _ui.Toast(Loc.T("Dəvət kodu 12 simvoldur")); _referralOffer = true; return; }
+                    if (!Online()) { _referralOffer = true; return; }
+                    _referralTyped = true;
+                    _net.Send(new Msg { t = "referral", code = code });
+                }, field);
+        }
 
         /// <summary>kiy://invite/&lt;code&gt;?ref=&lt;handle&gt; (from a friend's link). True when the link was an invite.</summary>
         bool OnInviteLink(string url)
@@ -84,6 +159,7 @@ namespace Kiy
             if (_pendingReferral != null)
             {
                 _referralAsked = true;
+                _referralOffer = false;   // the inviter is on its way: no need to ask for a code
                 _net.Send(new Msg { t = "referral", code = _pendingReferral });
                 _pendingReferral = null;
             }

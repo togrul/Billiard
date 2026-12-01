@@ -1,5 +1,9 @@
-// Kiy's share sheet (Runtime/Platform/NativeShare.cs): only a manifest and a resource, no code.
-// The FileProvider class comes from androidx.core, which Unity's unityLibrary already depends on.
+// Kiy's Android glue, no Java code of its own:
+// - the share sheet (Runtime/Platform/NativeShare.cs): a manifest and a resource. The FileProvider class comes from
+//   androidx.core, which Unity's unityLibrary already depends on.
+// - Google Play's install referrer (Runtime/Platform/InstallReferrer.cs): a friend's invite survives the store install.
+//   Gradle fetches the library from Google's Maven repository at build time; C# calls it through JNI, so
+//   proguard-rules.pro keeps its classes for minified release builds.
 plugins {
     id 'com.android.library'
 }
@@ -13,5 +17,10 @@ android {
 
     defaultConfig {
         minSdkVersion 26
+        consumerProguardFiles 'proguard-rules.pro'
     }
+}
+
+dependencies {
+    implementation 'com.android.installreferrer:installreferrer:2.2'
 }
