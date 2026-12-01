@@ -1,4 +1,7 @@
 # One entry point for humans and Claude Code.  `make help`
+# the dev server's Admin API token: the one the admin panel uses (admin/.env KIY_API_TOKEN); override with ADMIN_TOKEN=...
+ADMIN_TOKEN ?= $(shell sed -n 's/^KIY_API_TOKEN=//p' admin/.env 2>/dev/null)
+
 .PHONY: help design cosmetics content content-size design-check art-check server db server-test core-test sim golden balls unity-all unity-scene unity-test shots android ios ios-sim android-release ios-release verify
 
 help:          ## list targets
@@ -33,8 +36,8 @@ design-check:  ## draw every screen in Unity and compare with the design → log
 art-check:     ## draw every store item's in-game look in Unity, compare with its designer picture → logs/art/compare/*.png, logs/art/summary.md (exit 1 on a mismatch)
 	./tools/unity.sh art
 	python3 tools/design/art_check.py
-server:        ## match server on ws://0.0.0.0:8787/ws, local database "kiy", fake store on (development only)
-	dotnet run --project server/Kiy.Server -- --Store:AllowFake=true
+server:        ## match server on ws://0.0.0.0:8787/ws, local database "kiy", fake store on (development only); Admin API token from admin/.env KIY_API_TOKEN
+	dotnet run --project server/Kiy.Server -- --Store:AllowFake=true $(if $(ADMIN_TOKEN),--Admin:Token=$(ADMIN_TOKEN))
 admin:         ## admin panel (Laravel + Filament) on http://localhost:8000/admin; talks only to the server's Admin API (admin/README.md)
 	cd admin && php artisan serve --port=8000
 db:            ## create the local database "kiy" (PostgreSQL 16 on localhost)
