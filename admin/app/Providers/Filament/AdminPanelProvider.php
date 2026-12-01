@@ -5,11 +5,11 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Dashboard;
 use App\Http\Controllers\KiyProxyController;
 use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\FontProviders\LocalFontProvider;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -39,6 +39,9 @@ class AdminPanelProvider extends PanelProvider
             // SPA navigation: pages swap without a full reload, linked pages prefetch on hover (loader + transition: public/js/kiy/page-transition.js)
             ->spa(hasPrefetching: true)
             ->sidebarWidth('16rem')
+            // Beautiful UI Sidebar Nav collapse: 16rem ↔ 52px icon rail (motion in public/css/kiy-bui.css)
+            ->sidebarCollapsibleOnDesktop()
+            ->collapsedSidebarWidth('3.25rem')
             ->collapsibleNavigationGroups(false)
             ->darkMode(false)
             ->defaultThemeMode(ThemeMode::Light)

@@ -18,7 +18,28 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
 php artisan make:filament-user      # ad, e-poçt, parol soruşur
+npm ci && npm run build             # bildirişlər (Sonner) üçün React adası → public/build
 ```
+
+**Deploy addımı:** `public/build` git-də yoxdur (`.gitignore`), ona görə hər deploy-da `admin/` qovluğunda `npm ci && npm run build`
+işə salınmalıdır. Build olmadan panel açılmır (Vite manifesti tapılmır). Testlər build tələb etmir (`withoutVite()`).
+
+### Görünüş: Beautiful UI komponentləri
+
+Panelin bəzi hissələri [Beautiful UI](https://www.beautifului.dev) komponentlərindən köçürülüb (MIT, © 2026 Shane Levine; lisenziya qeydi hər faylın başında):
+
+- **Təsdiq pəncərələri** (`->requiresConfirmation()`) Recommendation Card kimi görünür: başlıq (`"Fel: Ad"` başlığında ad çip olur),
+  izahda rəqəm / fayl / "geri qaytarılmır" dəyər həbləri, solda risk göstəricisi (təhlükəli əməliyyat qırmızı), sağda həb düymələr;
+  təsdiqdən sonra kart bir anlıq "Təsdiqləndi" vəziyyətində qalıb sönür. Görünüş `resources/views/vendor/filament-actions/action-modal.blade.php`
+  (Filament görünüşünün üzərindən yazılıb — Filament yenilənəndə müqayisə edin) və `app/Support/Bui.php`.
+- **Sihirbaz addımları** (Əşya studiyası) Approval Card addımları kimi: fırlanan "2 / 4" sayğacı, addım yuxarı/aşağı sürüşür.
+- **Menyu**: GlideMenu (üzərinə gələndə vurğu bəndlər arasında sürüşür), aktiv bənd, yığılan menyu (16rem ↔ 52px).
+- **İcmal**: Insight Cards — səhifələnən kartlar, qrafik üzərində siçanı gəzdirəndə / sürüşdürəndə həmin günün dəyəri; ox düymələri ilə də.
+- **Bildirişlər**: bütün Filament bildirişləri [Sonner](https://sonner.emilkowal.ski) ilə göstərilir (`resources/js/toasts.jsx`,
+  `resources/views/vendor/filament-notifications/notifications.blade.php`).
+
+Fayllar: `public/css/kiy-bui.css`, `public/js/kiy/bui.js` (hər ikisi `resources/views/filament/styles.blade.php`-dən yüklənir).
+Hərəkətlər `prefers-reduced-motion` açıq olanda söndürülür.
 
 `.env`-də:
 
@@ -50,7 +71,7 @@ Sonra `http://localhost:8000/admin`. Herd ilə: `admin/` qovluğunu Herd-ə əla
 
 Menyu qrupları: **Oyun**, **Oyunçular**, **İqtisadiyyat**, **LiveOps**, **Rəqabət**, **Sistem**. Hər səhifə yalnız Admin API ilə işləyir (`docs/ADMIN_API.md`).
 
-- **İcmal** (`/admin`): KPI kartları və 14 günlük DAU / gəlir qrafikləri (`/admin/kpis`); server sağlamlığı: versiya, iş vaxtı, yaddaş, baza ölçüsü, push və mağaza açarları (`/admin/system`); canlı saylar, hər 5 saniyə (`/admin/live`); son admin əməliyyatları (`/admin/audit`). Sağlamlıq, canlı və audit kartları səhifə açıldıqdan sonra ayrıca yüklənir.
+- **İcmal** (`/admin`): KPI kartları və "Müşahidələr" kartları: DAU / yeni oyunçular, gəlir / alışlar, matçlar / sessiyalar (14 gün, qrafik üzərində gəzdirəndə günün dəyəri), oyun növləri (`/admin/kpis`); server sağlamlığı: versiya, iş vaxtı, yaddaş, baza ölçüsü, push və mağaza açarları (`/admin/system`); canlı saylar, hər 5 saniyə (`/admin/live`); son admin əməliyyatları (`/admin/audit`). Sağlamlıq, canlı və audit kartları səhifə açıldıqdan sonra ayrıca yüklənir.
 - **Oyun → Matçlar**: matç ID, oyunçu ID, handle və ya ad üzrə axtarış, növ filtri, 50-lik səhifələr (`/admin/matches`). Matç səhifəsi: oyunçular, nəticə, oyunçu statistikası, xam replay mətni və **replay pleyeri**.
 - **Replay pleyeri**: server matçı öz fizikası ilə yenidən hesablayır (`/admin/matches/{id}/replay`), panel masanı yuxarıdan çəkir: mahud, bortlar (serverin `cushions` seqmentləri ilə, cib ağızları daxil), ciblər, 8-top rəngləri (9–15 zolaqlı, 8 qara, ağ top), nömrələr. Oynat/pauza, əvvəlki/növbəti zərbə, bütün matç boyu sürüşdürmə, 0.5×/1×/2×/4× sürət, top izləri, masanı çevirmək (üfüqi/şaquli). Zərbədən əvvəlki kadrda nişan xətti və kiy; zərbə paneli: kim vurdu, bucaq, güc zolağı, fırlanma nöqtəsi, salınan toplar (0 = ağ top da düşdü), faul, növbə, qruplar, ilk toxunuş, əldə top. Sağda klikləyib keçilən zərbə siyahısı. Klaviatura: boşluq, ← →. `valid: false` olanda `mismatchAt` addımından etibarən xəbərdarlıq göstərilir.
 - **Oyun → Canlı**: otaqlar və kuboklar, hər 3 saniyə yenilənir (`/admin/live`). Otağa basanda canlı masa: brauzer hər saniyə otağı soruşur (`/admin/live/{id}`) və eyni çəkici ilə göstərir; otaq bitəndə "Otaq tapılmadı".

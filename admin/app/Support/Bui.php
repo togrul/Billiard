@@ -1,0 +1,121 @@
+<?php
+
+/*
+ * Parts ported from Beautiful UI (https://www.beautifului.dev): EntityChip, ValuePill, the RecommendationCard meter.
+ * MIT License, Copyright (c) 2026 Shane Levine.
+ */
+
+namespace App\Support;
+
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
+
+/**
+ * Markup helpers for the Beautiful UI look of confirmation modals (resources/views/vendor/filament-actions/action-modal.blade.php):
+ * a heading "Verb: Name" gets the name as an entity chip, numbers / files / irreversibility in the description become value pills.
+ * Every piece of text is escaped first; the helpers only add their own spans around escaped text.
+ */
+class Bui
+{
+    /** Monogram colours, picked by a hash of the name so one name keeps its colour. */
+    private const MONO = ['#e08a3c', '#275df5', '#0e9f6e', '#b8325e', '#7c3aed', '#0891b2', '#52525b'];
+
+    public static function entityChip(string $name): string
+    {
+        $name = trim($name);
+        $initial = mb_strtoupper(mb_substr(preg_replace('/^[^\pL\pN]+/u', '', $name) ?: $name, 0, 1));
+        $color = self::MONO[abs(crc32($name)) % count(self::MONO)];
+
+        return '<span class="bui-chip"><span class="bui-mono" style="background:'.$color.'" aria-hidden="true">'.e($initial).'</span>'
+            .'<span class="bui-chip-name">'.e($name).'</span></span>';
+    }
+
+    public static function valuePill(string $text, string $tone = 'neutral'): string
+    {
+        return '<span class="bui-pill bui-pill-'.$tone.'">'.e($text).'</span>';
+    }
+
+    /**
+     * "Klubu bağla: Qartallar" → "Klubu bağla" + chip, "Silinsin? Mavi kiy" → "Silinsin?" + chip. Other headings stay as they are.
+     */
+    public static function heading(mixed $heading): mixed
+    {
+        if (! is_string($heading) || $heading === '') {
+            return $heading;
+        }
+        if (preg_match('/^(.{2,60}?)(:|\?)\s+(.{1,48})$/u', $heading, $m) && ! preg_match('/[:?]/u', $m[3])) {
+            $lead = $m[1].($m[2] === '?' ? '?' : '');
+
+            return new HtmlString('<span class="bui-title-lead">'.e($lead).'</span> '.self::entityChip($m[3]));
+        }
+
+        return $heading;
+    }
+
+    /**
+     * Value pills inside a plain description: amounts and ranges ("100 təbaşir", "0–4000", "$4.99"), config files ("economy.json"),
+     * and "geri qaytarılmır" (red). Htmlable descriptions are left alone.
+     */
+    public static function description(mixed $text): mixed
+    {
+        if (! is_string($text) || $text === '') {
+            return $text;
+        }
+
+        $units = 'təbaşir|qızıl|simvol|tədbir|gün|saat|dəqiqə|saniyə|oyunçu|əşya|ədəd|dəfə|USD|AZN';
+        $pattern = '/(?<json>\b[\w-]+\.json\b)'
+            .'|(?<irrev>[Bb]u geri qaytarılmır|geri qaytarılmır)'
+            .'|(?<num>(?<![\pL\pN])\$?\d[\d  ,.]*(?:\s?[–-]\s?\d[\d  ,.]*)?(?:\s(?:'.$units.'))?(?![\pL\pN]))/u';
+
+        $out = '';
+        $pos = 0;
+        if (! preg_match_all($pattern, $text, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            return $text;
+        }
+        foreach ($all as $m) {
+            [$match, $at] = $m[0];
+            $value = rtrim($match, ' .,');
+            $out .= e(substr($text, $pos, $at - $pos));
+            if (($m['json'][1] ?? -1) >= 0) {
+                $out .= self::valuePill($value, 'accent');
+            } elseif (($m['irrev'][1] ?? -1) >= 0) {
+                $out .= self::valuePill($value, 'red');
+            } else {
+                $out .= self::valuePill($value);
+            }
+            $out .= e(substr($match, strlen($value)));
+            $pos = $at + strlen($match);
+        }
+        $out .= e(substr($text, $pos));
+
+        return new HtmlString($out);
+    }
+
+    /** The meter tone and label of a confirmation (RecommendationCard: three bars, coloured up to the signal). */
+    public static function confirmTone(mixed $color): string
+    {
+        return match ($color) {
+            'danger' => 'danger',
+            'warning' => 'warning',
+            'success' => 'success',
+            default => 'review',
+        };
+    }
+
+    public static function meter(string $tone): Htmlable
+    {
+        [$signal, $label] = match ($tone) {
+            'danger' => [3, 'Təhlükəli əməliyyat'],
+            'warning' => [2, 'Diqqətlə yoxlayın'],
+            'success' => [3, 'Təhlükəsiz'],
+            default => [2, 'Təsdiq gözləyir'],
+        };
+        $bars = '';
+        for ($i = 0; $i < 3; $i++) {
+            $bars .= '<span class="bui-meter-bar'.($i < $signal ? ' is-on' : '').'"></span>';
+        }
+
+        return new HtmlString('<span class="bui-meter" data-tone="'.$tone.'"><span class="bui-meter-bars" aria-hidden="true">'.$bars.'</span>'
+            .'<span class="bui-meter-label">'.e($label).'</span></span>');
+    }
+}

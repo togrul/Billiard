@@ -1,0 +1,462 @@
+/*
+ * Kiy Admin — Beautiful UI components ported to Filament (Blade + Alpine + CSS).
+ *
+ * Ported from Beautiful UI — https://www.beautifului.dev
+ * MIT License, Copyright (c) 2026 Shane Levine.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+ * documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
+ * notice and this permission notice shall be included in all copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+ *
+ * Sources: foundation.css (light tokens only), atoms/Button, EntityChip, ValuePill, primitives/GlideMenu,
+ * RecommendationCard, ApprovalCard, SidebarNav + sidebar-nav.css, InsightCards.
+ * House rules kept over the original: Satoshi AZ, no weight below 500, no tabular-nums, no monospace.
+ * Loaded after kiy-admin.css (resources/views/filament/styles.blade.php); motion lives in public/js/kiy/bui.js.
+ *
+ *   1. tokens          4. wizard → approval card steps   7. insight cards
+ *   2. atoms           5. sidebar → sidebar nav          8. reduced motion
+ *   3. confirmations   6. dashboard number cards
+ */
+
+/* ============================================================ 1. tokens (Beautiful UI light theme) */
+:root {
+    --bui-page: oklch(0.985 0.001 286.376);
+    --bui-canvas: oklch(0.961 0.002 247.84);
+    --bui-surface: oklch(1 0 0);
+    --bui-inset: oklch(0.979 0.002 247.839);
+    --bui-hover: oklch(0.97 0.002 247.839);
+    --bui-hover-2: oklch(0.933 0.003 247.86);
+
+    --bui-ink: oklch(0.247 0.006 258.361);
+    --bui-ink-2: oklch(0.506 0.01 264.477);
+    --bui-ink-3: oklch(0.695 0.009 264.505);
+
+    --bui-line: oklch(0.946 0.003 264.542);
+    --bui-line-strong: oklch(0.912 0.005 258.326);
+    --bui-field: oklch(0.961 0.001 286.375);
+
+    --bui-accent: oklch(0.626 0.205 254.947);
+    --bui-accent-ink: oklch(0.556 0.187 255.617);
+    --bui-accent-tint: oklch(0.96 0.019 252.878);
+    --bui-green: oklch(0.603 0.155 150.883);
+    --bui-green-tint: oklch(0.958 0.017 159.118);
+    --bui-orange: oklch(0.689 0.179 49.902);
+    --bui-orange-tint: oklch(0.964 0.021 67.581);
+    --bui-red: oklch(0.621 0.192 23.042);
+    --bui-red-tint: oklch(0.956 0.017 17.462);
+
+    --bui-tooltip-bg: oklch(0.272 0.008 264.435);
+    --bui-tooltip-fg: oklch(0.976 0.002 247.839);
+
+    /* shadow-plugin's smooth layered stacks (approximated), under Beautiful UI's solid hairline ring */
+    --bui-shadow-xs: 0 1px 1px oklch(0 0 0 / .03), 0 1px 2px oklch(0 0 0 / .04);
+    --bui-shadow-sm: 0 1px 1px oklch(0 0 0 / .02), 0 2px 4px oklch(0 0 0 / .03), 0 4px 8px oklch(0 0 0 / .03);
+    --bui-shadow-md: 0 1px 2px oklch(0 0 0 / .03), 0 4px 8px oklch(0 0 0 / .04), 0 8px 16px oklch(0 0 0 / .04);
+    --bui-shadow-lg: 0 2px 4px oklch(0 0 0 / .03), 0 8px 16px oklch(0 0 0 / .05), 0 16px 32px oklch(0 0 0 / .06), 0 32px 64px oklch(0 0 0 / .06);
+    --bui-shadow-hairline: 0 0 0 1px var(--bui-line);
+    --bui-shadow-btn: 0 0 0 1px var(--bui-line-strong), var(--bui-shadow-xs);
+    --bui-shadow-card: 0 0 0 1px var(--bui-line), var(--bui-shadow-sm);
+    --bui-shadow-raised: 0 0 0 1px var(--bui-line), var(--bui-shadow-md);
+    --bui-shadow-overlay: 0 0 0 1px var(--bui-line), var(--bui-shadow-lg);
+    --bui-filled: inset 0 1px 0 rgba(255, 255, 255, .14);
+
+    --bui-r-chip: 6px;
+    --bui-r-control: 8px;
+    --bui-r-card: 10px;
+    --bui-r-window: 14px;
+
+    --bui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --bui-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --bui-ease-link: cubic-bezier(0.16, 1, 0.3, 1);
+    --bui-slide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bui-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bui-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bui-pop-in { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+
+/* ============================================================ 2. atoms */
+/* EntityChip: monogram + name in a soft field pill */
+.bui-chip {
+    display: inline-flex; align-items: center; gap: 4px; margin: 0 2px; padding: 1px 6px 1px 3px;
+    border-radius: 999px; background: var(--bui-field); box-shadow: var(--bui-shadow-hairline);
+    vertical-align: middle; line-height: 16px; max-width: 100%;
+}
+.bui-mono {
+    display: flex; width: 16px; height: 16px; flex: 0 0 16px; align-items: center; justify-content: center;
+    border-radius: 999px; color: #fff; font-size: 9px; font-weight: 600; line-height: 1;
+}
+.bui-chip-name { font-size: 12px; font-weight: 500; color: var(--bui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ValuePill: a plain value set off in prose */
+.bui-pill {
+    display: inline-flex; align-items: center; margin: 0 2px; padding: 0 6px; border-radius: 999px;
+    vertical-align: middle; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap;
+    background: var(--bui-field); color: var(--bui-ink-2); box-shadow: var(--bui-shadow-hairline);
+}
+.bui-pill-green { background: var(--bui-green-tint); color: var(--bui-green); box-shadow: 0 0 0 1px color-mix(in oklch, var(--bui-green) 28%, transparent); }
+.bui-pill-orange { background: var(--bui-orange-tint); color: var(--bui-orange); box-shadow: 0 0 0 1px color-mix(in oklch, var(--bui-orange) 28%, transparent); }
+.bui-pill-red { background: var(--bui-red-tint); color: var(--bui-red); box-shadow: 0 0 0 1px color-mix(in oklch, var(--bui-red) 28%, transparent); }
+.bui-pill-accent { background: var(--bui-accent-tint); color: var(--bui-accent-ink); box-shadow: 0 0 0 1px color-mix(in oklch, var(--bui-accent) 28%, transparent); }
+
+/* Button (size sm: the canonical 27px action pill). Applied to Filament's .fi-btn where these components appear. */
+.bui-btn,
+.fi-modal-window.bui-confirm .fi-modal-footer .fi-btn,
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-footer .fi-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 27px; min-height: 27px; padding: 0 12px; border: 0; border-radius: 999px;
+    font-size: 12.5px; line-height: 1; font-weight: 500; letter-spacing: -0.01em;
+    background: var(--bui-surface); color: var(--bui-ink); box-shadow: var(--bui-shadow-btn);
+    transition: transform 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out, box-shadow 150ms ease-out;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+}
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn :is(.fi-btn-label, span) { font-weight: 500; font-size: inherit; line-height: inherit; }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn .fi-icon { width: 14px; height: 14px; }
+.bui-btn:active:not(:disabled),
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.96); }
+.bui-btn:disabled,
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn:is(:disabled, [aria-disabled="true"], .fi-disabled) { opacity: .5; pointer-events: none; }
+
+/* secondary (gray): surface + crisp ring */
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-gray:not(.fi-outlined),
+.bui-btn-secondary { background: var(--bui-surface); color: var(--bui-ink); box-shadow: var(--bui-shadow-btn); }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-gray:not(.fi-outlined):hover,
+.bui-btn-secondary:hover { background: var(--bui-inset); }
+/* accent (primary colour) */
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-primary:not(.fi-outlined),
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-info:not(.fi-outlined),
+.bui-btn-accent { background: var(--bui-accent); color: #fff; box-shadow: var(--bui-filled); }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn:is(.fi-color-primary, .fi-color-info):not(.fi-outlined):hover,
+.bui-btn-accent:hover { background: var(--bui-accent-ink); }
+/* danger keeps its red */
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-danger:not(.fi-outlined),
+.bui-btn-danger { background: var(--bui-red); color: #fff; box-shadow: var(--bui-filled); }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-danger:not(.fi-outlined):hover,
+.bui-btn-danger:hover { background: color-mix(in oklch, var(--bui-red) 88%, black); }
+/* success / warning: filled, like the "Accepted" state */
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-success:not(.fi-outlined),
+.bui-btn-success { background: var(--bui-green); color: #fff; box-shadow: var(--bui-filled); }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn.fi-color-warning:not(.fi-outlined) { background: var(--bui-orange); color: #fff; box-shadow: var(--bui-filled); }
+:is(.fi-modal-window.bui-confirm .fi-modal-footer, .fi-sc-wizard.bui-wizard .fi-sc-wizard-footer) .fi-btn:is(.fi-color-success, .fi-color-warning):not(.fi-outlined):hover { filter: brightness(.95); }
+/* ghost: the Approval Card's quiet "Skip" */
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-footer .fi-btn.fi-color-gray:not(.fi-outlined),
+.bui-btn-ghost { background: var(--bui-hover-2); color: var(--bui-ink); box-shadow: none; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-footer .fi-btn.fi-color-gray:not(.fi-outlined):hover,
+.bui-btn-ghost:hover { background: var(--bui-line-strong); }
+:is(.fi-modal-window.bui-confirm, .fi-sc-wizard.bui-wizard) .fi-btn:focus-visible { outline: 2px solid var(--bui-accent); outline-offset: 2px; }
+
+/* the RecommendationCard confidence meter */
+.bui-meter { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.bui-meter-bars { display: flex; align-items: flex-end; gap: 2px; }
+.bui-meter-bar { width: 4px; height: 10px; border-radius: 999px; background: var(--bui-line-strong); transition: background-color 300ms; }
+.bui-meter[data-tone="review"] .bui-meter-bar.is-on,
+.bui-meter[data-tone="warning"] .bui-meter-bar.is-on { background: var(--bui-orange); }
+.bui-meter[data-tone="danger"] .bui-meter-bar.is-on { background: var(--bui-red); }
+.bui-meter[data-tone="success"] .bui-meter-bar.is-on { background: var(--bui-green); }
+.bui-meter-label { font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--bui-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ============================================================ 3. confirmations → Recommendation Card */
+.fi-modal-close-overlay:has(+ .fi-modal-window-ctn .bui-confirm) { background: oklch(0.247 0.006 258.361 / .28); }
+:is(.fi-modal, .bui-ghost-layer) .fi-modal-window.bui-confirm {
+    border: 0; border-radius: var(--bui-r-card); background: var(--bui-surface);
+    box-shadow: var(--bui-shadow-overlay); overflow: hidden; padding: 0; color: var(--bui-ink); text-align: start;
+}
+:is(.fi-modal, .bui-ghost-layer) .fi-modal-window.bui-confirm:not(.fi-modal-window-has-content) { max-width: 23.75rem; }
+:is(.fi-modal, .bui-ghost-layer) .fi-modal-window.bui-confirm.fi-modal-window-has-content { max-width: 28rem; }
+
+/* enter: Approval Card fade-up (380ms, strong ease-out); leave: quick fade + slight scale */
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-enter { transition: opacity 380ms var(--bui-ease-out), translate 380ms var(--bui-ease-out), scale 380ms var(--bui-ease-out); }
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-leave { transition: opacity 150ms ease, translate 150ms ease, scale 150ms ease; }
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-enter-start { opacity: 0; translate: 0 8px; scale: 1; }
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-leave-end { opacity: 0; translate: 0 0; scale: .98; }
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm:is(.fi-transition-enter-end, .fi-transition-leave-start) { opacity: 1; translate: 0 0; scale: 1; }
+
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-header { padding: 12px 12px 0; display: block; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-heading {
+    margin: 0; padding-right: 28px; font-size: 14px; line-height: 20px; font-weight: 500;
+    color: var(--bui-ink); letter-spacing: -0.01em; text-align: start; text-wrap: balance;
+}
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-heading .bui-chip { margin-left: 4px; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-description {
+    margin-top: 6px; min-height: 48px; font-size: 13px; line-height: 1.625; font-weight: 500;
+    color: var(--bui-ink-2); text-align: start; text-wrap: pretty;
+    animation: bui-fade-in 180ms ease-out both;
+}
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-close-btn {
+    position: absolute; top: 10px; right: 10px; inset-inline-end: 10px; width: 28px; height: 28px; margin: 0;
+    border-radius: var(--bui-r-control); color: var(--bui-ink-3); transition: background-color 100ms, color 100ms;
+}
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-close-btn:hover { background: var(--bui-hover); color: var(--bui-ink); }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-close-btn .fi-icon { width: 14px; height: 14px; }
+
+/* a form inside a confirmation sits in its own section, like the card's drawer */
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-content { padding: 10px 12px 12px; margin-top: 10px; border-top: 1px solid var(--bui-line); gap: 12px; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-footer { padding: 10px; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .bui-confirm-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .bui-confirm-footer .fi-modal-footer-actions { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; margin-right: -2px; }
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-content + .fi-modal-footer,
+:is(.fi-modal, .bui-ghost-layer) .bui-confirm .fi-modal-header + .fi-modal-footer { margin-top: 0; }
+@media (max-width: 420px) {
+    .fi-modal .bui-confirm .bui-confirm-footer { flex-wrap: wrap; }
+}
+
+/* "confirmed" ghost (bui.js): the closed card holds its place, its button turns into the accepted state, then it fades */
+.bui-ghost-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.bui-ghost-overlay { position: absolute; inset: 0; background: oklch(0.247 0.006 258.361 / .28); transition: opacity 300ms ease; }
+.bui-ghost-card { position: absolute; margin: 0 !important; display: flex; flex-direction: column; box-sizing: border-box; pointer-events: none; transition: opacity 200ms ease, transform 200ms var(--bui-ease-out); }
+.bui-ghost-layer.is-leaving .bui-ghost-overlay { opacity: 0; }
+.bui-ghost-layer.is-leaving .bui-ghost-card { opacity: 0; transform: scale(.98); }
+.bui-ghost-card .bui-accepted-btn {
+    background: var(--bui-green) !important; color: #fff !important; box-shadow: var(--bui-filled) !important;
+    animation: bui-pop-in 260ms var(--bui-ease-out) both;
+}
+.bui-ghost-card[data-bui-confirm="danger"] .bui-accepted-btn { background: var(--bui-red) !important; }
+.bui-accepted-btn .bui-check {
+    display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center;
+    border-radius: 999px; background: rgba(255, 255, 255, .22);
+}
+
+/* ============================================================ 4. wizard → Approval Card steps */
+.fi-sc-wizard.bui-wizard.fi-contained {
+    border: 0; border-radius: var(--bui-r-card); background: var(--bui-surface); box-shadow: var(--bui-shadow-card);
+    overflow: hidden;
+}
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header {
+    display: flex; flex-wrap: nowrap; gap: 2px; padding: 8px; margin: 0; overflow-x: auto; position: relative;
+    border-bottom: 1px solid var(--bui-line); scrollbar-width: none;
+}
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header::-webkit-scrollbar { display: none; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step { display: flex; flex: 0 0 auto; position: relative; z-index: 1; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-separator { display: none; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-btn {
+    display: flex; align-items: center; gap: 6px; height: auto; padding: 6px 10px 6px 6px;
+    border-radius: var(--bui-r-control); background: transparent; transition: background-color 100ms, transform 150ms ease-out;
+}
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-btn:active:not(:disabled) { transform: scale(.98); }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-btn { background: var(--bui-hover); }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header:hover .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-btn { background: transparent; }
+/* step marker: the Approval Card radio (ring → ink disc with a canvas dot; done → ink with a check) */
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-icon-ctn {
+    width: 18px; height: 18px; flex: 0 0 18px; border: 0 !important; border-radius: 999px;
+    background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--bui-line-strong);
+    transition: background-color 200ms, box-shadow 200ms;
+}
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-icon-ctn .fi-icon { width: 11px; height: 11px; color: var(--bui-ink-3) !important; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-number { font-size: 10px; line-height: 1; font-weight: 600; color: var(--bui-ink-3) !important; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-icon-ctn,
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step.fi-completed .fi-sc-wizard-header-step-icon-ctn { background: var(--bui-ink) !important; box-shadow: none; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step:is(.fi-active, .fi-completed) .fi-sc-wizard-header-step-icon-ctn :is(.fi-icon, .fi-sc-wizard-header-step-number) { color: var(--bui-canvas) !important; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-text { display: grid; justify-items: start; max-width: 14rem; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-label { font-size: 13px; line-height: 16px; font-weight: 500; color: var(--bui-ink-2) !important; transition: color 200ms; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step:is(.fi-active, .fi-completed) .fi-sc-wizard-header-step-label { color: var(--bui-ink) !important; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-header-step-description { font-size: 11.5px; line-height: 14px; font-weight: 500; color: var(--bui-ink-3); }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-step.fi-active { margin-top: 0; padding: 12px; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-step.bui-step-in { animation: bui-step-in 360ms var(--bui-slide) both; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-step.bui-step-in.bui-step-back { animation-name: bui-step-in-back; }
+@keyframes bui-step-in { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: none; } }
+@keyframes bui-step-in-back { from { opacity: 0; transform: translate3d(0, -26px, 0); } to { opacity: 1; transform: none; } }
+.fi-sc-wizard.bui-wizard.bui-resizing { transition: height 360ms var(--bui-slide); overflow: hidden; }
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-footer {
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px; margin: 0;
+    border-top: 1px solid var(--bui-line);
+}
+.fi-sc-wizard.bui-wizard .fi-sc-wizard-footer > .bui-steps-nav { margin-right: auto; }
+/* step nav: chevrons + rolling counter */
+.bui-steps-nav { display: flex; align-items: center; gap: 4px; color: var(--bui-ink-3); }
+.bui-steps-nav button {
+    display: flex; width: 18px; height: 18px; align-items: center; justify-content: center; padding: 0; border: 0;
+    border-radius: 5px; background: transparent; color: inherit; transition: color 100ms;
+}
+.bui-steps-nav button:not(:disabled):hover { color: var(--bui-ink); }
+.bui-steps-nav button:disabled { opacity: .3; cursor: default; }
+.bui-steps-count { display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; letter-spacing: -0.1px; line-height: 1; color: var(--bui-ink-3); }
+/* RollingDigits: each changed character rolls (350ms) */
+.bui-roll { display: inline-block; position: relative; overflow: hidden; height: 1em; line-height: 1em; vertical-align: -0.05em; }
+.bui-roll > span { display: flex; flex-direction: column; transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1); }
+.bui-roll > span > span { height: 1em; line-height: 1em; }
+
+/* ============================================================ 5. sidebar → Sidebar Nav */
+.fi-sidebar { --bui-sb-copy: 180ms; --bui-sb-ease: cubic-bezier(0.16, 1, 0.3, 1); }
+.fi-sidebar .fi-sidebar-group-items { position: relative; row-gap: 1px; }
+.fi-sidebar .fi-sidebar-group-label { font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--bui-ink-3); }
+.fi-sidebar .fi-sidebar-item { position: relative; z-index: 1; }
+.fi-sidebar .fi-sidebar-item-btn {
+    height: 32px; min-height: 32px; padding: 0 8px; gap: 6px; border-radius: 8px; background: transparent;
+    transition: background-color 150ms, color 150ms, transform 150ms;
+}
+.fi-sidebar .fi-sidebar-item-btn:hover { background: transparent; }
+.fi-sidebar .fi-sidebar-item-btn:active { transform: scale(.98); }
+.fi-sidebar .fi-sidebar-item-icon { width: 18px; height: 18px; color: var(--bui-ink-2); }
+.fi-sidebar .fi-sidebar-item-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--bui-ink-2); }
+.fi-sidebar .fi-sidebar-item-btn:hover :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) { color: var(--bui-ink-2); }
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--bui-hover-2); }
+.fi-sidebar .fi-sidebar-item.fi-active :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) { color: var(--bui-ink); font-weight: 500; }
+/* GlideMenu: while the pointer is in a group, the gliding layer is the only highlight */
+.fi-sidebar .bui-glide.is-gliding .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: transparent; }
+.bui-glide-highlight {
+    position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; pointer-events: none;
+    border-radius: 7px; background: var(--bui-hover-2); opacity: 0;
+    transition: top 220ms cubic-bezier(0.23, 1, 0.32, 1), height 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease;
+}
+.bui-glide-highlight.is-instant { transition: opacity 150ms ease; }
+.fi-sidebar .fi-sidebar-item-btn:focus-visible { outline: 2px solid var(--bui-accent); outline-offset: -2px; }
+
+/* collapse: 16rem ↔ 52px rail, 280ms; copy fades and slides 8px left in 180ms; icons keep their x */
+@media (min-width: 1024px) {
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar { transition: width 280ms var(--bui-sb-ease); }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-main-ctn { transition: margin 280ms var(--bui-sb-ease), width 280ms var(--bui-sb-ease); }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav { padding-inline: 8px; }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups { max-width: none; }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn { width: 36px; padding: 0 9px; justify-content: flex-start; }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .bui-glide-highlight { right: auto; width: 36px; }
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group { border-top: 1px solid var(--bui-line); padding-top: 6px; }
+}
+.fi-sidebar .fi-sidebar-item-label.fi-transition-enter,
+.fi-sidebar .fi-sidebar-group-btn.fi-transition-enter,
+.fi-sidebar .fi-sidebar-header-logo-ctn { transition: opacity var(--bui-sb-copy) ease-out, transform var(--bui-sb-copy) var(--bui-sb-ease); }
+.fi-sidebar :is(.fi-sidebar-item-label, .fi-sidebar-group-btn).fi-transition-enter-start { opacity: 0; transform: translateX(-8px); }
+.fi-sidebar :is(.fi-sidebar-item-label, .fi-sidebar-group-btn).fi-transition-enter-end { opacity: 1; transform: none; }
+.fi-sidebar :is(.fi-sidebar-close-collapse-sidebar-btn, .fi-sidebar-open-collapse-sidebar-btn) {
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; color: var(--bui-ink-3);
+    transition: opacity 180ms ease-out, background-color 150ms, color 150ms;
+}
+.fi-sidebar :is(.fi-sidebar-close-collapse-sidebar-btn, .fi-sidebar-open-collapse-sidebar-btn):hover { background: var(--bui-hover-2); color: var(--bui-ink); }
+.fi-sidebar :is(.fi-sidebar-close-collapse-sidebar-btn, .fi-sidebar-open-collapse-sidebar-btn) .fi-icon { width: 18px; height: 18px; }
+.fi-sidebar .fi-sidebar-header:has(.fi-sidebar-close-collapse-sidebar-btn) { gap: 4px; }
+.fi-sidebar .fi-sidebar-header .fi-sidebar-close-collapse-sidebar-btn { order: 2; margin-left: auto; }
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header { justify-content: center; padding: 0 8px; }
+.fi-sidebar:not(.fi-sidebar-open) .kiy-sidebar-foot { margin-inline: 8px; }
+.fi-sidebar:not(.fi-sidebar-open) .kiy-sidebar-user { justify-content: center; padding: 8px 0; }
+.fi-sidebar:not(.fi-sidebar-open) .kiy-sidebar-user :is(.kiy-user-text, form) { display: none; }
+
+/* ============================================================ 6. dashboard number cards (Insight Cards' card) */
+.fi-wi-stats-overview-stat {
+    border: 0; border-radius: var(--bui-r-card); background: var(--bui-surface); box-shadow: var(--bui-shadow-card);
+    padding: 12px; transition: box-shadow 150ms ease-out, transform 150ms ease-out;
+}
+a.fi-wi-stats-overview-stat:hover { box-shadow: var(--bui-shadow-raised); }
+a.fi-wi-stats-overview-stat:active { transform: scale(.99); }
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--bui-ink-2); }
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value { margin-top: 4px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--bui-ink); }
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description { font-size: 11.5px; line-height: 15px; font-weight: 500; color: var(--bui-ink-3); }
+.fi-wi-stats-overview-stat-description.fi-color-success { color: var(--bui-green); }
+.fi-wi-stats-overview-stat-description.fi-color-danger { color: var(--bui-red); }
+.fi-wi-stats-overview-stat-description.fi-color-warning { color: var(--bui-orange); }
+
+/* ============================================================ 7. insight cards */
+.bui-insights { width: 100%; }
+/* on the two-column dashboard the insight cards sit beside health + live, which stack in the other column */
+@media (min-width: 1024px) { .fi-wi-widget:has(.bui-insights) { grid-row: span 2; } }
+.bui-insights-head { display: flex; align-items: center; justify-content: space-between; }
+.bui-insights-title { display: flex; align-items: baseline; gap: 6px; }
+.bui-insights-title b { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--bui-ink); }
+.bui-insights-title span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--bui-ink-3); }
+.bui-insights-pager { display: flex; align-items: center; gap: 2px; }
+.bui-icon-btn {
+    display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; padding: 0; border: 0;
+    border-radius: 6px; background: transparent; color: var(--bui-ink-3);
+    transition: background-color 100ms, color 100ms, transform 100ms;
+}
+.bui-icon-btn:hover { background: var(--bui-hover); color: var(--bui-ink); }
+.bui-icon-btn:active { transform: scale(.96); }
+.bui-insights-dots { display: flex; gap: 4px; margin-right: 6px; }
+.bui-insights-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--bui-line-strong); transition: background-color 200ms, width 250ms var(--bui-ease-link); }
+.bui-insights-dots button[aria-current="true"] { width: 14px; background: var(--bui-ink-2); }
+.bui-insights-page { transition: opacity 250ms ease, filter 250ms ease; }
+.bui-insights-page.is-out { opacity: 0; filter: blur(4px); transition-duration: 120ms; }
+.bui-insights-prose { margin: 6px 0 0; font-size: 12.5px; line-height: 1.625; font-weight: 500; color: var(--bui-ink-2); text-wrap: pretty; }
+.bui-insights-prose strong { font-weight: 600; color: var(--bui-ink); }
+.bui-entity { display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline; font-weight: 500; color: var(--bui-ink); }
+.bui-entity i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
+.bui-delta-red { color: var(--bui-red); font-weight: 600; }
+.bui-delta-green { color: var(--bui-green); font-weight: 600; }
+.bui-insight-card { margin-top: 8px; min-height: 278px; padding: 12px; border-radius: var(--bui-r-card); background: var(--bui-surface); box-shadow: var(--bui-shadow-hairline); }
+.bui-legend { display: flex; align-items: flex-start; gap: 16px; }
+.bui-legend > div { flex: 1; min-width: 0; }
+.bui-legend-name { display: flex; align-items: center; gap: 6px; font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--bui-ink-2); }
+.bui-legend-name i { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+.bui-big { display: block; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--bui-ink); }
+.bui-big-20 { font-size: 20px; line-height: 28px; }
+.bui-sub { font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--bui-ink-3); }
+.bui-chart-box { margin-top: 8px; overflow: hidden; border-radius: var(--bui-r-control); background: var(--bui-inset); box-shadow: var(--bui-shadow-hairline); }
+.bui-chart-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--bui-line); }
+.bui-chart-bar > span:first-child { font-size: 11px; line-height: 16px; font-weight: 500; color: var(--bui-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bui-tag { border-radius: 999px; background: var(--bui-field); padding: 2px 8px; font-size: 10.5px; line-height: 14px; font-weight: 500; color: var(--bui-ink-2); white-space: nowrap; }
+.bui-seg { display: flex; border-radius: 999px; background: var(--bui-field); padding: 2px; }
+.bui-seg button {
+    border: 0; border-radius: 999px; padding: 2px 8px; background: transparent; font-size: 10.5px; line-height: 14px; font-weight: 500;
+    color: var(--bui-ink-3); transition: background-color 150ms, color 150ms, box-shadow 150ms, transform 150ms;
+}
+.bui-seg button:hover { color: var(--bui-ink-2); }
+.bui-seg button:active { transform: scale(.96); }
+.bui-seg button[aria-pressed="true"] { background: var(--bui-surface); color: var(--bui-ink); box-shadow: var(--bui-shadow-btn); }
+/* the chart stage: SVG line, cursor and tooltip (Liveline look, drawn by bui.js) */
+.bui-chart-stage { position: relative; height: 166px; overflow: hidden; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.bui-chart-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bui-chart-stage .bui-grid line { stroke: var(--bui-line); stroke-width: 1; }
+.bui-chart-stage .bui-axis { font-size: 10px; font-weight: 500; fill: var(--bui-ink-3); }
+.bui-chart-cursor { position: absolute; z-index: 4; top: 0; bottom: 0; width: 1px; background: var(--bui-ink); opacity: .26; pointer-events: none; }
+.bui-chart-tip-anchor { position: absolute; z-index: 5; top: 8px; transform: translateX(-50%); pointer-events: none; }
+.bui-chart-tip {
+    display: flex; align-items: center; gap: 12px; padding: 5px 9px; border-radius: 8px;
+    border: 1px solid oklch(0.356 0.007 264.474); color: var(--bui-tooltip-fg); background: var(--bui-tooltip-bg);
+    box-shadow: var(--bui-shadow-overlay); font-size: 11.5px; line-height: 15px; font-weight: 500; white-space: nowrap;
+    animation: bui-fade-in 120ms ease-out both;
+}
+.bui-chart-tip-item { display: inline-flex; align-items: center; gap: 6px; }
+.bui-chart-tip-item i { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; }
+.bui-chart-tip-day { color: oklch(0.731 0.008 260.731); }
+.bui-chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--bui-ink-3); }
+.bui-alloc { margin-top: 12px; display: flex; height: 36px; gap: 2px; overflow: hidden; border-radius: 999px; background: var(--bui-field); padding: 2px; }
+.bui-alloc button {
+    position: relative; height: 100%; min-width: 6px; overflow: hidden; border: 0; padding: 0; border-radius: 999px;
+    transition: opacity 300ms var(--bui-ease-link), transform 300ms var(--bui-ease-link), box-shadow 300ms var(--bui-ease-link);
+}
+.bui-alloc button:active { transform: scale(.98); }
+.bui-alloc button > i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: rgba(255, 255, 255, .2); width: 0; opacity: 0; transition: width 500ms var(--bui-ease-link), opacity 500ms var(--bui-ease-link); }
+.bui-alloc button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.bui-alloc button[aria-pressed="true"] > i { width: calc(100% - 8px); opacity: 1; }
+.bui-alloc-legend { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bui-alloc-legend button {
+    display: flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 2px 6px; background: transparent;
+    font-size: 11px; line-height: 14px; font-weight: 500; color: var(--bui-ink-2); transition: background-color 150ms, color 150ms, transform 150ms;
+}
+.bui-alloc-legend button:hover { background: var(--bui-hover); color: var(--bui-ink); }
+.bui-alloc-legend button:active { transform: scale(.96); }
+.bui-alloc-legend button[aria-pressed="true"] { background: var(--bui-field); color: var(--bui-ink); }
+.bui-alloc-legend i { width: 6px; height: 6px; border-radius: 999px; }
+.bui-note { margin-top: 12px; min-height: 64px; border-radius: var(--bui-r-control); background: var(--bui-inset); box-shadow: var(--bui-shadow-hairline); padding: 8px 10px; }
+.bui-note b { display: block; font-size: 11.5px; line-height: 16px; font-weight: 500; }
+.bui-note span { display: block; margin-top: 4px; font-size: 11px; line-height: 1.6; font-weight: 500; color: var(--bui-ink-3); }
+.bui-insights-pill {
+    margin-top: 8px; display: inline-flex; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--bui-surface);
+    font-size: 12px; line-height: 16px; font-weight: 500; color: var(--bui-ink); box-shadow: var(--bui-shadow-btn);
+    transition: background-color 100ms, transform 150ms ease-out; text-decoration: none;
+}
+.bui-insights-pill:hover { background: var(--bui-hover); }
+.bui-insights-pill:active { transform: scale(.96); }
+.bui-insights-wrap { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .bui-insights-wrap.has-side { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+
+/* ============================================================ Sonner (resources/js/toasts.jsx): house font and weights */
+#kiy-toaster [data-sonner-toaster] { --font: inherit; font-family: 'Satoshi AZ', ui-sans-serif, system-ui, sans-serif; }
+#kiy-toaster [data-sonner-toast] [data-title] { font-weight: 600; }
+#kiy-toaster [data-sonner-toast] [data-description] { font-weight: 500; }
+#kiy-toaster [data-sonner-toast] :is([data-button], [data-cancel]) { font-weight: 500; }
+/* Filament's own notification cards are not used (the bridge renders hidden data nodes) */
+.fi-no.kiy-no-bridge { display: none !important; }
+
+/* ============================================================ 8. reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm:is(.fi-transition-enter, .fi-transition-leave),
+    .bui-glide-highlight, .bui-roll > span, .bui-insights-page, .bui-alloc button, .bui-alloc button > i,
+    .fi-sidebar, .fi-main-ctn, .fi-sidebar *, .fi-sc-wizard.bui-wizard.bui-resizing {
+        transition-duration: 0.01ms !important;
+    }
+    .fi-sc-wizard.bui-wizard .fi-sc-wizard-step.bui-step-in,
+    .fi-modal .bui-confirm .fi-modal-description,
+    .bui-chart-tip, .bui-ghost-card .bui-accepted-btn { animation: none !important; }
+    .fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-enter-start { translate: 0 0; }
+}

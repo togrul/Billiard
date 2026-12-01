@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Content;
 use App\Filament\Pages\Flags;
 use App\Filament\Pages\Players;
 use App\Filament\Pages\PlayerView;
@@ -94,8 +95,9 @@ class AdminPanelTest extends TestCase
             ->assertSee('4,321')
             ->assertSee('$123.45')
             ->assertSee('41.2% / 15.0%')
-            ->assertSee('DAU və yeni oyunçular')
-            ->assertSee('Gəlir (USD)');
+            ->assertSee('Müşahidələr')        // insight cards: DAU vs new players, revenue, matches, game mix
+            ->assertSee('Yeni oyunçular')
+            ->assertSee('Oyun növləri');
 
         $this->assertSentWithToken('GET', '/admin/kpis', fn (Request $r) => $r['days'] == 14);
     }
@@ -205,7 +207,7 @@ class AdminPanelTest extends TestCase
         Http::fake(['kiy.test/admin/content' => Http::response(['files' => $files])]);
         $this->fakeApi();
 
-        Livewire::test(\App\Filament\Pages\Content::class)
+        Livewire::test(Content::class)
             ->assertCountTableRecords(30)
             ->assertSee('card-x01.png')
             ->assertSee('card-x25.png')
