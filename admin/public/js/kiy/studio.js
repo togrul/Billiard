@@ -22,7 +22,11 @@
         d = d || {};
         const type = d.type, look = Object.assign({}, d.look || {}), style = {};
         if (Array.isArray(look.palette) === false && look.palette && typeof look.palette === 'object') look.palette = Object.values(look.palette);
-        if (type === 'cue' || type === 'table') look.glow = d.glowOn ? (look.glow || '') : '';
+        if (type === 'cue' || type === 'table') {
+            // a table's glow may be two colours, "#3EE6FF,#FF4FD8" (StudioLooks::joinGlow)
+            const first = (look.glow || '').trim(), second = type === 'table' ? (d.glow2 || '').trim() : '';
+            look.glow = d.glowOn ? (first && second ? first + ',' + second : first) : '';
+        }
         if (type === 'avatar_frame') {
             const r = [d.ring0 || '#FCE9B6', d.ring1 || '#94672A', d.ring2 || '#E3BC6A', d.ring3 || '#5E401A'];
             style.ring = `conic-gradient(from 210deg,${r.join(',')},${r[0]})`;

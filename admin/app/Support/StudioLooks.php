@@ -72,7 +72,7 @@ class StudioLooks
 
     /** Everything a template fills in (copied from the chosen item). */
     public const LOOK_KEYS = [
-        'look', 'glowOn', 'ring0', 'ring1', 'ring2', 'ring3', 'ringWidth', 'npColor', 'npGradient', 'npFont', 'npWeight', 'npItalic',
+        'look', 'glowOn', 'glow2', 'ring0', 'ring1', 'ring2', 'ring3', 'ringWidth', 'npColor', 'npGradient', 'npFont', 'npWeight', 'npItalic',
         'npGlow', 'npGlowColor', 'npTitle', 'npTitleColor', 'emSymbol', 'emBubble', 'emText', 'emIconBg', 'emIcon',
     ];
 
@@ -192,7 +192,32 @@ class StudioLooks
 
     protected static function colour(string $name, string $label): ColorPicker
     {
-        return ColorPicker::make($name)->label($label)->hex()->live(debounce: 250)->regex('/^#[0-9A-Fa-f]{6}$/');
+        return ColorPicker::make($name)->label($label)->hex()->live(debounce: 250)->regex(self::HEX)
+            ->validationMessages(['regex' => '«'.$label.'» sahəsində düzgün HEX rəng kodu olmalıdır (məs. #3EE6FF).']);
+    }
+
+    private const HEX = '/^#[0-9A-Fa-f]{6}$/';
+
+    /**
+     * A table's glow may be two colours, "#3EE6FF,#FF4FD8" (the design's "emissive:" tag: the neon tables' cyan and
+     * magenta). The form keeps the first in look.glow and the second in glow2.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    public static function splitGlow(?string $glow): array
+    {
+        $parts = array_values(array_filter(array_map('trim', explode(',', (string) $glow)), fn ($c) => $c !== ''));
+
+        return [$parts[0] ?? '', $parts[1] ?? null];
+    }
+
+    /** The form's two glow colours → catalog.json's glow ("#A" or "#A,#B"). */
+    public static function joinGlow(?string $first, ?string $second): string
+    {
+        $first = trim((string) $first);
+        $second = trim((string) $second);
+
+        return $first !== '' && $second !== '' ? $first.','.$second : $first;
     }
 
     protected static function preset(string $name, string $label, array $options, \Closure $apply): ToggleButtons
@@ -236,8 +261,10 @@ class StudioLooks
                 ToggleButtons::make('look.diamonds')->label('Nişanlar (bortda)')->inline()->options(self::SIGHTS)->live(),
                 Select::make('look.feltPattern')->label('Çuxada naxış')->options(self::FELT_PATTERNS)->live()->native(false),
                 Select::make('look.emblem')->label('Mərkəzdə emblem')->options(self::EMBLEMS)->live()->native(false),
-                Toggle::make('glowOn')->label('Stolun ətrafında parıltı')->live(),
+                Toggle::make('glowOn')->label('Stolun ətrafında parıltı')->live()->columnSpanFull(),
                 self::colour('look.glow', 'Parıltının rəngi')->visible(fn (Get $get) => (bool) $get('glowOn')),
+                self::colour('glow2', 'İkinci parıltı rəngi')->nullable()->visible(fn (Get $get) => (bool) $get('glowOn'))
+                    ->helperText('İstəyə görə: neon stollar kimi iki rəngli parıltı (məs. mavi + çəhrayı). Boş qalsa, parıltı tək rəngdir.'),
             ]),
         ];
     }
@@ -358,6 +385,10 @@ class StudioLooks
         $rings = KiyColours::hexes($style['ring'] ?? '');
         $hole = (float) ($style['hole'] ?? 0.548);
         $glowCol = KiyColours::first($style['shadow'] ?? '');
+        [$glow, $glow2] = self::splitGlow($look['glow'] ?? '');
+        if (array_key_exists('glow', $look)) {
+            $look['glow'] = $glow;
+        }
 
         return [
             'id' => $item['id'] ?? null, 'type' => $item['type'] ?? null, 'slot' => $item['slot'] ?? null, 'name' => $item['name'] ?? '',
@@ -366,7 +397,7 @@ class StudioLooks
             'sale' => $sale, 'price' => $gold ?: ($chalk ?: null),
             'limitedOn' => ($item['limited'] ?? 0) > 0, 'limited' => ($item['limited'] ?? 0) ?: null, 'hidden' => (bool) ($item['hidden'] ?? false),
             'tags' => $item['tags'] ?? [],
-            'look' => $look, 'glowOn' => filled($look['glow'] ?? ''),
+            'look' => $look, 'glowOn' => filled($look['glow'] ?? ''), 'glow2' => $glow2,
             'ring0' => $rings[0] ?? '#FCE9B6', 'ring1' => $rings[1] ?? '#94672A', 'ring2' => $rings[2] ?? '#E3BC6A', 'ring3' => $rings[3] ?? '#5E401A',
             'ringWidth' => $hole >= 0.6 ? 'thin' : ($hole <= 0.5 ? 'thick' : 'medium'),
             'npGradient' => (bool) ($style['gradient'] ?? false), 'npColor' => KiyColours::hex($style['color'] ?? '', '#F5EDDE'),
@@ -432,7 +463,9 @@ class StudioLooks
             $item[$k] = is_array($v) ? array_values(array_map(fn ($c) => (string) $c, $v)) : (string) ($v ?? '');
         }
         if (in_array($type, ['cue', 'table'], true)) {
-            $item['glow'] = ($data['glowOn'] ?? false) ? (string) ($data['look']['glow'] ?? '') : '';
+            // only a table's glow may be two colours: the game reads a cue's glow as one colour
+            $second = $type === 'table' ? ($data['glow2'] ?? null) : null;
+            $item['glow'] = ($data['glowOn'] ?? false) ? self::joinGlow($data['look']['glow'] ?? '', $second) : '';
         }
 
         return $item;

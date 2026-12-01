@@ -392,7 +392,13 @@
         const T = [[80, 40], [640, 40], [670, 355], [50, 355]];
         const inset = (p, k) => { const cx = 360, cy = 197; return [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]; };
         function poly(pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
-        if (look.glow) { g.save(); g.shadowColor = css(hex(look.glow), 0.8); g.shadowBlur = 40; poly(T); g.fillStyle = css(rail); g.fill(); g.restore(); }
+        // the glow round the table: one colour, or two ("#3EE6FF,#FF4FD8") lit from the left and the right
+        const glows = String(look.glow || '').split(',').map(c => c.trim()).filter(Boolean).slice(0, 2);
+        glows.forEach((c, i) => {
+            g.save(); g.shadowColor = css(hex(c), 0.8); g.shadowBlur = 40;
+            if (glows.length > 1) g.shadowOffsetX = i ? 14 : -14;
+            poly(T); g.fillStyle = css(rail); g.fill(); g.restore();
+        });
         poly(T);
         const rg = g.createLinearGradient(0, 40, 0, 355);
         rg.addColorStop(0, css(lighter(rail, 0.18))); rg.addColorStop(1, css(darker(rail, 0.25)));
