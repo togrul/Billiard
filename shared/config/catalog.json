@@ -2520,7 +2520,6 @@
       "glow": ""
     },
     {
-      "id": "cue_qa26_kamin",
       "type": "cue",
       "slot": "cue",
       "name": "Kamin",
@@ -2547,10 +2546,10 @@
       "shaft": "maple",
       "joint": "gold",
       "pattern": "pinstripe",
-      "glow": ""
+      "glow": "",
+      "id": "cue_qa26_kamin"
     },
     {
-      "id": "table_qa26_qar",
       "type": "table",
       "slot": "table",
       "name": "Qar dənəsi",
@@ -2576,10 +2575,10 @@
       "diamonds": "pearl",
       "feltPattern": "soft_waves",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_qa26_qar"
     },
     {
-      "id": "frame_qa26_saxta",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Şaxta",
@@ -2598,10 +2597,10 @@
       "tags": [
         "liveops:qis_axsami"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_qa26_saxta"
     },
     {
-      "id": "cue_yi27_sam",
       "type": "cue",
       "slot": "cue",
       "name": "Şam ağacı",
@@ -2628,10 +2627,10 @@
       "shaft": "maple",
       "joint": "gold",
       "pattern": "engraved_gold",
-      "glow": ""
+      "glow": "",
+      "id": "cue_yi27_sam"
     },
     {
-      "id": "victory_yi27_fisheng",
       "type": "victory_effect",
       "slot": "victory",
       "name": "Gecə yarısı",
@@ -2651,10 +2650,10 @@
         "liveops:yeni_il"
       ],
       "requires": [],
-      "primary": "#FCE9B6"
+      "primary": "#FCE9B6",
+      "id": "victory_yi27_fisheng"
     },
     {
-      "id": "name_yi27_2027",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "2027 · Yeni il",
@@ -2673,10 +2672,10 @@
       "tags": [
         "liveops:yeni_il"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_yi27_2027"
     },
     {
-      "id": "frame_hm26_ucreng",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Üçrəngli",
@@ -2695,10 +2694,10 @@
       "tags": [
         "liveops:hemreylik"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_hm26_ucreng"
     },
     {
-      "id": "name_hm26_hemreylik",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "Həmrəylik · Bir millət",
@@ -2717,10 +2716,10 @@
       "tags": [
         "liveops:hemreylik"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_hm26_hemreylik"
     },
     {
-      "id": "table_qd27_buz",
       "type": "table",
       "slot": "table",
       "name": "Buz",
@@ -2746,10 +2745,10 @@
       "diamonds": "pearl",
       "feltPattern": "",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_qd27_buz"
     },
     {
-      "id": "balls_qd27_buz",
       "type": "ball_set",
       "slot": "balls",
       "name": "Buz kristalı",
@@ -2782,10 +2781,10 @@
       "eight": "#14283C",
       "finish": "glass_core",
       "eightNumber": "",
-      "body": ""
+      "body": "",
+      "id": "balls_qd27_buz"
     },
     {
-      "id": "cue_ka27_palid",
       "type": "cue",
       "slot": "cue",
       "name": "Palıd",
@@ -2812,10 +2811,10 @@
       "shaft": "maple",
       "joint": "gold",
       "pattern": "points",
-      "glow": ""
+      "glow": "",
+      "id": "cue_ka27_palid"
     },
     {
-      "id": "table_ka27_klub",
       "type": "table",
       "slot": "table",
       "name": "Köhnə klub",
@@ -2841,10 +2840,10 @@
       "diamonds": "pearl",
       "feltPattern": "",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_ka27_klub"
     },
     {
-      "id": "cue_rm27_fener",
       "type": "cue",
       "slot": "cue",
       "name": "Fənər",
@@ -2871,10 +2870,10 @@
       "shaft": "maple",
       "joint": "gold",
       "pattern": "engraved_gold",
-      "glow": ""
+      "glow": "",
+      "id": "cue_rm27_fener"
     },
     {
-      "id": "table_rm27_iftar",
       "type": "table",
       "slot": "table",
       "name": "İftar süfrəsi",
@@ -2900,10 +2899,10 @@
       "diamonds": "gold",
       "feltPattern": "",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_rm27_iftar"
     },
     {
-      "id": "frame_rm27_hilal",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Hilal",
@@ -2922,10 +2921,10 @@
       "tags": [
         "liveops:ramazan"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_rm27_hilal"
     },
     {
-      "id": "name_rm27_axsam",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "Axşam · Səbirli",
@@ -2944,10 +2943,10 @@
       "tags": [
         "liveops:ramazan"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_rm27_axsam"
     },
     {
-      "id": "frame_rb27_bayram",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Bayram",
@@ -2966,10 +2965,10 @@
       "tags": [
         "liveops:ramazan_bayrami"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_rb27_bayram"
     },
     {
-      "id": "pocket_rb27_sekerbura",
       "type": "pocket_effect",
       "slot": "pocket",
       "name": "Şəkərbura",
@@ -2989,10 +2988,10 @@
         "liveops:ramazan_bayrami"
       ],
       "requires": [],
-      "primary": "#F0CE83"
+      "primary": "#F0CE83",
+      "id": "pocket_rb27_sekerbura"
     },
     {
-      "id": "cue_bg27_benovse",
       "type": "cue",
       "slot": "cue",
       "name": "Bənövşə",
@@ -3019,10 +3018,10 @@
       "shaft": "maple",
       "joint": "silver",
       "pattern": "",
-      "glow": ""
+      "glow": "",
+      "id": "cue_bg27_benovse"
     },
     {
-      "id": "pocket_bg27_cicek",
       "type": "pocket_effect",
       "slot": "pocket",
       "name": "Çiçək",
@@ -3042,10 +3041,10 @@
         "liveops:bahar_gelir"
       ],
       "requires": [],
-      "primary": "#F7B2D9"
+      "primary": "#F7B2D9",
+      "id": "pocket_bg27_cicek"
     },
     {
-      "id": "frame_nv27_tonqal",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Tonqal",
@@ -3064,10 +3063,10 @@
       "tags": [
         "liveops:novruz_week"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_nv27_tonqal"
     },
     {
-      "id": "name_nv27_xonca",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "Xonça · Bahar",
@@ -3086,10 +3085,10 @@
       "tags": [
         "liveops:novruz_week"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_nv27_xonca"
     },
     {
-      "id": "table_bk27_cemen",
       "type": "table",
       "slot": "table",
       "name": "Çəmən",
@@ -3115,10 +3114,10 @@
       "diamonds": "pearl",
       "feltPattern": "",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_bk27_cemen"
     },
     {
-      "id": "balls_bk27_bahar",
       "type": "ball_set",
       "slot": "balls",
       "name": "Bahar",
@@ -3151,10 +3150,10 @@
       "eight": "#2E3A2A",
       "finish": "satin",
       "eightNumber": "",
-      "body": ""
+      "body": "",
+      "id": "balls_bk27_bahar"
     },
     {
-      "id": "cue_ll27_lale",
       "type": "cue",
       "slot": "cue",
       "name": "Lalə",
@@ -3181,10 +3180,10 @@
       "shaft": "maple",
       "joint": "gold",
       "pattern": "",
-      "glow": ""
+      "glow": "",
+      "id": "cue_ll27_lale"
     },
     {
-      "id": "frame_ll27_lecek",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Ləçək",
@@ -3203,10 +3202,10 @@
       "tags": [
         "liveops:lale"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_ll27_lecek"
     },
     {
-      "id": "balls_cb27_ucurtma",
       "type": "ball_set",
       "slot": "balls",
       "name": "Uçurtma",
@@ -3239,10 +3238,10 @@
       "eight": "#1A1A2E",
       "finish": "gloss",
       "eightNumber": "",
-      "body": ""
+      "body": "",
+      "id": "balls_cb27_ucurtma"
     },
     {
-      "id": "name_cb27_23nisan",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "23 Nisan · Çocuk",
@@ -3261,10 +3260,10 @@
       "tags": [
         "liveops:cocuk_bayrami"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_cb27_23nisan"
     },
     {
-      "id": "table_sh27_zal",
       "type": "table",
       "slot": "table",
       "name": "Snuker zalı",
@@ -3290,10 +3289,10 @@
       "diamonds": "pearl",
       "feltPattern": "",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_sh27_zal"
     },
     {
-      "id": "cue_sh27_ustad",
       "type": "cue",
       "slot": "cue",
       "name": "Ustad",
@@ -3320,10 +3319,10 @@
       "shaft": "maple",
       "joint": "silver",
       "pattern": "ivory_points",
-      "glow": ""
+      "glow": "",
+      "id": "cue_sh27_ustad"
     },
     {
-      "id": "cue_zb27_sarmasiq",
       "type": "cue",
       "slot": "cue",
       "name": "Sarmaşıq",
@@ -3350,10 +3349,10 @@
       "shaft": "maple",
       "joint": "emerald_ring",
       "pattern": "",
-      "glow": ""
+      "glow": "",
+      "id": "cue_zb27_sarmasiq"
     },
     {
-      "id": "table_zb27_bag",
       "type": "table",
       "slot": "table",
       "name": "Gecə bağı",
@@ -3379,10 +3378,10 @@
       "diamonds": "pearl",
       "feltPattern": "soft_waves",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_zb27_bag"
     },
     {
-      "id": "frame_qb27_bereket",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Bərəkət",
@@ -3401,10 +3400,10 @@
       "tags": [
         "liveops:qurban_bayrami"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_qb27_bereket"
     },
     {
-      "id": "name_qb27_bayram",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "Bayram · Paylaşan",
@@ -3423,10 +3422,10 @@
       "tags": [
         "liveops:qurban_bayrami"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_qb27_bayram"
     },
     {
-      "id": "frame_gs27_19mayis",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Gençlik",
@@ -3445,10 +3444,10 @@
       "tags": [
         "liveops:genclik_19mayis"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_gs27_19mayis"
     },
     {
-      "id": "name_mg27_1918",
       "type": "nameplate",
       "slot": "nameplate",
       "name": "1918 · Müstəqil",
@@ -3467,10 +3466,10 @@
       "tags": [
         "liveops:musteqillik_gunu"
       ],
-      "requires": []
+      "requires": [],
+      "id": "name_mg27_1918"
     },
     {
-      "id": "cue_yg27_isiq",
       "type": "cue",
       "slot": "cue",
       "name": "Şəhər işığı",
@@ -3497,7 +3496,8 @@
       "shaft": "carbon",
       "joint": "silver",
       "pattern": "neon_lines_cyan_magenta",
-      "glow": "#3EE6FF"
+      "glow": "#3EE6FF",
+      "id": "cue_yg27_isiq"
     },
     {
       "id": "table_yg27_terras",
@@ -3529,7 +3529,6 @@
       "glow": "#3EE6FF,#FF4FD8"
     },
     {
-      "id": "trail_yg27_ulduz",
       "type": "break_trail",
       "slot": "trail",
       "name": "Ulduz axını",
@@ -3549,10 +3548,10 @@
         "liveops:yay_gecesi"
       ],
       "requires": [],
-      "primary": "#3EE6FF"
+      "primary": "#3EE6FF",
+      "id": "trail_yg27_ulduz"
     },
     {
-      "id": "table_xs27_qum",
       "type": "table",
       "slot": "table",
       "name": "Sahil qumu",
@@ -3578,10 +3577,10 @@
       "diamonds": "pearl",
       "feltPattern": "soft_waves",
       "emblem": "",
-      "glow": ""
+      "glow": "",
+      "id": "table_xs27_qum"
     },
     {
-      "id": "balls_xs27_deniz",
       "type": "ball_set",
       "slot": "balls",
       "name": "Dəniz",
@@ -3614,10 +3613,10 @@
       "eight": "#0B1E30",
       "finish": "gloss",
       "eightNumber": "",
-      "body": ""
+      "body": "",
+      "id": "balls_xs27_deniz"
     },
     {
-      "id": "frame_xs27_dalga",
       "type": "avatar_frame",
       "slot": "frame",
       "name": "Dalğa",
@@ -3636,7 +3635,8 @@
       "tags": [
         "liveops:xezer_sahili"
       ],
-      "requires": []
+      "requires": [],
+      "id": "frame_xs27_dalga"
     },
     {
       "id": "table_icerisheher",
@@ -4882,7 +4882,7 @@
     {
       "id": "frame_qa26_saxta",
       "ring": "conic-gradient(from 210deg,#F4FAFF,#5A7A96,#CFE3F5,#2A3E52,#F4FAFF)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "bundle_qa26",
@@ -4897,7 +4897,7 @@
       "shadow": "none",
       "gradient": true,
       "title": "2027",
-      "titleColor": "rgb(227, 188, 106)"
+      "titleColor": "#E3BC6A"
     },
     {
       "id": "bundle_yi27",
@@ -4906,18 +4906,18 @@
     {
       "id": "frame_hm26_ucreng",
       "ring": "conic-gradient(from 210deg,#00B5E2,#EF3340,#509E2F,#0A3A4A,#00B5E2)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "name_hm26_hemreylik",
-      "color": "rgb(245, 237, 222)",
+      "color": "#F5EDDE",
       "font": "Inter",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "Bir millət",
-      "titleColor": "rgb(0, 181, 226)"
+      "titleColor": "#00B5E2"
     },
     {
       "id": "bundle_hm26",
@@ -4934,18 +4934,18 @@
     {
       "id": "frame_rm27_hilal",
       "ring": "conic-gradient(from 210deg,#FCE9B6,#1E2447,#E3BC6A,#0E1022,#FCE9B6)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "name_rm27_axsam",
-      "color": "rgb(240, 220, 180)",
+      "color": "#F0DCB4",
       "font": "\"Playfair Display\", Georgia, serif",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "Səbirli",
-      "titleColor": "rgb(232, 178, 90)"
+      "titleColor": "#E8B25A"
     },
     {
       "id": "bundle_rm27",
@@ -4954,7 +4954,7 @@
     {
       "id": "frame_rb27_bayram",
       "ring": "conic-gradient(from 210deg,#FCE9B6,#0E6B4B,#E3BC6A,#063A29,#FCE9B6)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "bundle_rb27",
@@ -4967,18 +4967,18 @@
     {
       "id": "frame_nv27_tonqal",
       "ring": "conic-gradient(from 210deg,#FFE29A,#B8401A,#FFB24A,#5A1A0A,#FFE29A)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "name_nv27_xonca",
-      "color": "rgb(255, 226, 154)",
+      "color": "#FFE29A",
       "font": "\"Playfair Display\", Georgia, serif",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "Xonça",
-      "titleColor": "rgb(46, 90, 42)"
+      "titleColor": "#2E5A2A"
     },
     {
       "id": "bundle_nv27",
@@ -4991,7 +4991,7 @@
     {
       "id": "frame_ll27_lecek",
       "ring": "conic-gradient(from 210deg,#FFD0D6,#B3122E,#F0776D,#1F3A1A,#FFD0D6)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "bundle_ll27",
@@ -4999,14 +4999,14 @@
     },
     {
       "id": "name_cb27_23nisan",
-      "color": "rgb(255, 255, 255)",
+      "color": "#FFFFFF",
       "font": "Inter",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "23 Nisan",
-      "titleColor": "rgb(227, 10, 23)"
+      "titleColor": "#E30A17"
     },
     {
       "id": "bundle_cb27",
@@ -5023,18 +5023,18 @@
     {
       "id": "frame_qb27_bereket",
       "ring": "conic-gradient(from 210deg,#FFFFFF,#94672A,#F4ECD8,#5E401A,#FFFFFF)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "name_qb27_bayram",
-      "color": "rgb(255, 255, 255)",
+      "color": "#FFFFFF",
       "font": "\"Playfair Display\", Georgia, serif",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "Paylaşan",
-      "titleColor": "rgb(227, 188, 106)"
+      "titleColor": "#E3BC6A"
     },
     {
       "id": "bundle_qb27",
@@ -5043,7 +5043,7 @@
     {
       "id": "frame_gs27_19mayis",
       "ring": "conic-gradient(from 210deg,#FFFFFF,#E30A17,#FFD0D0,#7A0610,#FFFFFF)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "bundle_gs27",
@@ -5051,14 +5051,14 @@
     },
     {
       "id": "name_mg27_1918",
-      "color": "rgb(245, 237, 222)",
+      "color": "#F5EDDE",
       "font": "\"Playfair Display\", Georgia, serif",
       "weight": "700",
       "italic": false,
       "shadow": "none",
       "gradient": false,
       "title": "1918",
-      "titleColor": "rgb(239, 51, 64)"
+      "titleColor": "#EF3340"
     },
     {
       "id": "bundle_mg27",
@@ -5071,7 +5071,7 @@
     {
       "id": "frame_xs27_dalga",
       "ring": "conic-gradient(from 210deg,#D9F2FF,#1E5A9A,#7FC8E8,#0B2E4A,#D9F2FF)",
-      "hole": 0.5483870967741935
+      "hole": 0.548
     },
     {
       "id": "bundle_xs27",
@@ -5210,6 +5210,149 @@
       "gradient": false,
       "title": "VIP · Lalə",
       "titleColor": "rgb(232, 90, 106)"
+    },
+    {
+      "id": "cue_qa26_kamin",
+      "specs": [
+        "Naxış|İncə zolaqlar",
+        "Birləşmə|Qızıl"
+      ]
+    },
+    {
+      "id": "table_qa26_qar",
+      "specs": [
+        "Bort|Qoz",
+        "Luza|Xrom"
+      ]
+    },
+    {
+      "id": "cue_yi27_sam",
+      "specs": [
+        "Naxış|Qızıl həkk",
+        "Birləşmə|Qızıl"
+      ]
+    },
+    {
+      "id": "table_qd27_buz",
+      "specs": [
+        "Bort|Ağ palıd",
+        "Luza|Xrom"
+      ]
+    },
+    {
+      "id": "balls_qd27_buz",
+      "specs": [
+        "Səth|Şüşə"
+      ]
+    },
+    {
+      "id": "cue_ka27_palid",
+      "specs": [
+        "Naxış|Klassik uclar",
+        "Birləşmə|Qızıl"
+      ]
+    },
+    {
+      "id": "table_ka27_klub",
+      "specs": [
+        "Bort|Qoz, pirinc haşiyə",
+        "Luza|Pirinc"
+      ]
+    },
+    {
+      "id": "cue_rm27_fener",
+      "specs": [
+        "Naxış|Qızıl həkk",
+        "Birləşmə|Qızıl"
+      ]
+    },
+    {
+      "id": "table_rm27_iftar",
+      "specs": [
+        "Bort|Abanoz",
+        "Luza|Pirinc"
+      ]
+    },
+    {
+      "id": "cue_bg27_benovse",
+      "specs": [
+        "Naxış|Naxışsız",
+        "Birləşmə|Gümüş"
+      ]
+    },
+    {
+      "id": "table_bk27_cemen",
+      "specs": [
+        "Bort|Açıq palıd",
+        "Luza|Pirinc"
+      ]
+    },
+    {
+      "id": "balls_bk27_bahar",
+      "specs": [
+        "Səth|Tutqun (atlaz)"
+      ]
+    },
+    {
+      "id": "cue_ll27_lale",
+      "specs": [
+        "Naxış|Naxışsız",
+        "Birləşmə|Qızıl"
+      ]
+    },
+    {
+      "id": "balls_cb27_ucurtma",
+      "specs": [
+        "Səth|Parlaq"
+      ]
+    },
+    {
+      "id": "table_sh27_zal",
+      "specs": [
+        "Bort|Qırmızı ağac",
+        "Luza|Pirinc"
+      ]
+    },
+    {
+      "id": "cue_sh27_ustad",
+      "specs": [
+        "Naxış|Fil sümüyü uclar",
+        "Birləşmə|Gümüş"
+      ]
+    },
+    {
+      "id": "cue_zb27_sarmasiq",
+      "specs": [
+        "Naxış|Naxışsız",
+        "Birləşmə|Gümüş + zümrüd halqa"
+      ]
+    },
+    {
+      "id": "table_zb27_bag",
+      "specs": [
+        "Bort|Abanoz",
+        "Luza|Qızılgül"
+      ]
+    },
+    {
+      "id": "cue_yg27_isiq",
+      "specs": [
+        "Naxış|Neon xətlər",
+        "Birləşmə|Gümüş"
+      ]
+    },
+    {
+      "id": "table_xs27_qum",
+      "specs": [
+        "Bort|Ağ palıd",
+        "Luza|Xrom"
+      ]
+    },
+    {
+      "id": "balls_xs27_deniz",
+      "specs": [
+        "Səth|Parlaq"
+      ]
     }
   ]
 }
