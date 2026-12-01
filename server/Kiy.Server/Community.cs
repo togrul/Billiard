@@ -10,7 +10,7 @@ public sealed class ReferralRules
 {
     public int matches { get; set; } = 5;        // online matches the friend finishes before both are rewarded
     public int maxRewarded { get; set; } = 10;   // friends a referrer is rewarded for, at most
-    public int claimMinutes { get; set; } = 30;  // an account older than this is not "new": a link cannot claim it
+    public int claimDays { get; set; } = 7;      // an account older than this is not "new": no invite (link, install referrer, typed code) claims it
     public string item { get; set; } = "name_dost";
 }
 
@@ -107,13 +107,16 @@ public static class ClubFeed
 /// <summary>
 /// Bring a friend and the club feed, over the socket:
 /// "invite" (code = the player's friend code, may be empty) → invite(data = InviteDto: the kiy:// link and the https page);
-/// "referral" (code = the inviter's handle) → referral(code = "ok") or error(referral_closed | no_player) — only a new account
-/// (created at most claimMinutes ago, no match finished) is recorded, once, and never as its own referrer;
+/// "referral" (code = the inviter's handle, from a kiy:// link, the Play install referrer or typed by hand) → referral(code = "ok")
+/// or error(referral_closed | referral_self | no_player) — only a new account (created at most referral.claimDays ago) is
+/// recorded, once, never as its own referrer and never by an account younger than itself (see Claim);
+/// "referral_status" → referral_status(code = "open" | "closed"): whether this account can still record an inviter (while it is
+/// open the phone offers "Dəvət kodun var?", for installs that came through a store without a link: iOS);
 /// "club_feed" (code = the last id seen, empty = the newest) → club_feed(data = ClubFeedDto).
 /// </summary>
 public sealed class Community
 {
-    public static readonly HashSet<string> Messages = new() { "invite", "referral", "club_feed" };
+    public static readonly HashSet<string> Messages = new() { "invite", "referral", "referral_status", "club_feed" };
 
     private readonly Db _db;
     private readonly Progression _rules;
@@ -134,6 +137,9 @@ public sealed class Community
                 else s.Send(new Msg { t = "referral", code = "ok" });
                 break;
             }
+            case "referral_status":
+                s.Send(new Msg { t = "referral_status", code = await CanClaim(s.Player.Id, ct) ? "open" : "closed" });
+                break;
             case "club_feed":
             {
                 long.TryParse(m.code, out long before);
@@ -165,11 +171,52 @@ public sealed class Community
         return code.Length == 5 && code.All(ch => Lobby.CodeAlphabet.Contains(ch)) ? code : "";
     }
 
-    /// <summary>Records who invited this new account. Returns an error code, or null when recorded.</summary>
+    /// <summary>
+    /// A handle as people type it from the invite page ("A1B2 C3D4 E5F6"): case, spaces and dashes do not matter, and the
+    /// letters that look like hex digits (o → 0, i / l → 1) are read as them. Null when it is not 12 hex digits.
+    /// </summary>
+    public static string CleanHandle(string text)
+    {
+        var sb = new System.Text.StringBuilder(12);
+        foreach (char raw in text ?? "")
+        {
+            char ch = char.ToLowerInvariant(raw);
+            if (ch is ' ' or '-' or '.' or '·') continue;
+            if (ch == 'o') ch = '0';
+            else if (ch is 'i' or 'l') ch = '1';
+            if (!(ch is >= '0' and <= '9' or >= 'a' and <= 'f') || sb.Length == 12) return null;
+            sb.Append(ch);
+        }
+        return sb.Length == 12 ? sb.ToString() : null;
+    }
+
+    /// <summary>The handle as the invite page shows it, easy to read out and type: "A1B2 C3D4 E5F6".</summary>
+    public static string ShowHandle(string handle) =>
+        handle.Length == 12 ? (handle[..4] + " " + handle[4..8] + " " + handle[8..]).ToUpperInvariant() : handle.ToUpperInvariant();
+
+    /// <summary>Whether this account can still record an inviter: within claimDays of its creation and none recorded yet.</summary>
+    public async Task<bool> CanClaim(string playerId, CancellationToken ct = default)
+    {
+        await using var c = await _db.Open(ct);
+        await using var cmd = new NpgsqlCommand("""
+            SELECT EXISTS (SELECT 1 FROM players p WHERE p.id = $1 AND p.created_at > now() - make_interval(days => $2)
+                           AND NOT EXISTS (SELECT 1 FROM referrals f WHERE f.player_id = p.id))
+            """, c);
+        cmd.Parameters.AddWithValue(playerId); cmd.Parameters.AddWithValue(Math.Max(1, _rules.Referral.claimDays));
+        return (bool)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+
+    /// <summary>
+    /// Records who invited this new account. Returns an error code, or null when recorded. The rules are the same whichever
+    /// way the handle came (a kiy:// link, the Play install referrer after a store install, typed from the invite page):
+    /// once per account (the table's key), within claimDays of this account's creation, never oneself, and the inviter's
+    /// account must be older than this one (two fresh accounts cannot invite each other). Matches finished before the claim
+    /// do not count towards the reward: the count starts at 0 here.
+    /// </summary>
     public async Task<string> Claim(string playerId, string handle, CancellationToken ct = default)
     {
-        handle = (handle ?? "").Trim().ToLowerInvariant();
-        if (handle.Length != 12) return "no_player";
+        handle = CleanHandle(handle);
+        if (handle == null) return "no_player";
         await using var c = await _db.Open(ct);
         string referrer;
         await using (var cmd = new NpgsqlCommand("SELECT id FROM players WHERE substr(md5(id), 1, 12) = $1 LIMIT 1", c))
@@ -178,17 +225,16 @@ public sealed class Community
             referrer = await cmd.ExecuteScalarAsync(ct) as string;
         }
         if (referrer == null) return "no_player";
-        if (referrer == playerId) return "referral_closed";
-        // new: made a moment ago (the link opened the game on its first start) and not one match finished
+        if (referrer == playerId) return "referral_self";
         await using var ins = new NpgsqlCommand("""
             INSERT INTO referrals (player_id, referrer_id)
-            SELECT p.id, $2 FROM players p
-            WHERE p.id = $1 AND p.created_at > now() - make_interval(mins => $3)
-              AND NOT EXISTS (SELECT 1 FROM progress g WHERE g.player_id = p.id AND g.matches > 0)
-              AND p.wins + p.losses = 0
+            SELECT p.id, r.id FROM players p, players r
+            WHERE p.id = $1 AND r.id = $2
+              AND p.created_at > now() - make_interval(days => $3)
+              AND r.created_at < p.created_at
             ON CONFLICT DO NOTHING
             """, c);
-        ins.Parameters.AddWithValue(playerId); ins.Parameters.AddWithValue(referrer); ins.Parameters.AddWithValue(Math.Max(1, _rules.Referral.claimMinutes));
+        ins.Parameters.AddWithValue(playerId); ins.Parameters.AddWithValue(referrer); ins.Parameters.AddWithValue(Math.Max(1, _rules.Referral.claimDays));
         return await ins.ExecuteNonQueryAsync(ct) == 1 ? null : "referral_closed";
     }
 
@@ -233,23 +279,81 @@ public sealed class Community
         if (payReferrer) await Inventory.GrantOne(c, tx, econ, referrer, item, "referral", ct);
     }
 
-    /// <summary>The https fallback of an invite: opens the game at the invite, or says where to get it.</summary>
+    /// <summary>The Play Store page of the game carrying the inviter: Google Play hands "kiy_ref=&lt;handle&gt;" to the app
+    /// after the install (Install Referrer API, client InstallReferrer.cs), so the referral survives the store.</summary>
+    public static string PlayLink(string package, string handle) =>
+        "https://play.google.com/store/apps/details?id=" + Uri.EscapeDataString(package) + "&referrer=" + Uri.EscapeDataString("kiy_ref=" + handle);
+
+    // the invite page's words: az (default), tr, ru, en — picked from Accept-Language only
+    private static readonly Dictionary<string, string[]> PageText = new()
+    {
+        // title, line, friend code, open in game, get it, invite code, copy, copied, how-to (iOS: typed in the game)
+        ["az"] = new[] { "Dost dueli", "Səni Kiy-də bilyard oynamağa çağırırlar.", "Duel kodu", "Oyunda aç", "Oyunu yüklə", "Dəvət kodun", "Köçür", "Köçürüldü",
+                         "Oyunu yüklədikdən sonra ilk açılışda «Dəvət kodun var?» soruşulanda bu kodu yaz: 5 onlayn matçdan sonra ikinizə də «Dost» ad lövhəsi." },
+        ["tr"] = new[] { "Arkadaş düellosu", "Seni Kiy'de bilardo oynamaya çağırıyorlar.", "Düello kodu", "Oyunda aç", "Oyunu indir", "Davet kodun", "Kopyala", "Kopyalandı",
+                         "Oyunu indirdikten sonra ilk açılışta «Davet kodun var mı?» sorulunca bu kodu yaz: 5 online maçtan sonra ikinize de «Dost» isim plakası." },
+        ["ru"] = new[] { "Дружеская дуэль", "Тебя зовут сыграть в бильярд в Kiy.", "Код дуэли", "Открыть в игре", "Скачать игру", "Твой код приглашения", "Копировать", "Скопировано",
+                         "После установки при первом запуске на вопрос «Есть код приглашения?» введи этот код: после 5 онлайн-матчей вы оба получите табличку «Dost»." },
+        ["en"] = new[] { "Friend duel", "You're invited to play billiards in Kiy.", "Duel code", "Open in the game", "Get the game", "Your invite code", "Copy", "Copied",
+                         "After installing, when the game first asks \"Have an invite code?\", type this code: after 5 online matches you both get the \"Dost\" nameplate." },
+    };
+
+    private static string PageLang(HttpContext ctx)
+    {
+        foreach (string part in ctx.Request.Headers.AcceptLanguage.ToString().Split(','))
+        {
+            string tag = part.Trim();
+            if (tag.Length < 2) continue;
+            string lang = tag[..2].ToLowerInvariant();
+            if (PageText.ContainsKey(lang)) return lang;
+        }
+        return "az";
+    }
+
+    /// <summary>
+    /// The https fallback of an invite: opens the game at the invite, or says where to get it. The store links carry the
+    /// inviter where a store allows it (Google Play's referrer); for iOS the page shows the inviter's code, big and with a
+    /// copy button, to type into the game's "Dəvət kodun var?" (nothing is read from the clipboard by the game, no device is
+    /// matched by its address). Invite:AppStoreUrl (empty = no App Store button yet) and Store:Google:PackageName set the links.
+    /// </summary>
     public static void Map(WebApplication app)
     {
+        string appStore = app.Configuration["Invite:AppStoreUrl"] ?? "";
+        string package = app.Configuration["Store:Google:PackageName"] ?? "com.kiy.game";
         app.MapGet("/i/{handle}", (HttpContext ctx, string handle) =>
         {
             handle = (handle ?? "").Trim().ToLowerInvariant();
             if (handle.Length != 12 || !handle.All(ch => ch is >= '0' and <= '9' or >= 'a' and <= 'f')) return Results.NotFound();
             string code = CleanCode(ctx.Request.Query["c"].ToString());
             string link = "kiy://invite/" + code + "?ref=" + handle;
+            string lang = PageLang(ctx);
+            string[] w = PageText[lang];
+            string shown = ShowHandle(handle);
+            string play = System.Net.WebUtility.HtmlEncode(PlayLink(package, handle));
+            string ios = appStore.StartsWith("https://", StringComparison.Ordinal)
+                ? "<a class=\"line\" href=\"" + System.Net.WebUtility.HtmlEncode(appStore) + "\">App Store</a>" : "";
             string html = $$"""
-                <!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-                <title>Kiy · dost dueli</title><meta property="og:title" content="Kiy-də mənimlə oyna">
+                <!doctype html><html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+                <title>Kiy · {{w[0]}}</title><meta property="og:title" content="Kiy · {{w[0]}}">
                 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c0b0c;color:#f3ead8;font:16px/1.5 -apple-system,Inter,sans-serif}
-                main{max-width:340px;padding:24px;text-align:center}h1{font:600 28px Georgia,serif;margin:0 0 8px}p{color:#b9ad97;margin:0 0 24px}
-                b{color:#e3bc6a;letter-spacing:4px}
-                a{display:block;padding:14px;border-radius:14px;background:linear-gradient(#fce9b6,#d9a84f);color:#241703;font-weight:700;text-decoration:none}</style></head>
-                <body><main><h1>Dost dueli</h1><p>Səni Kiy-də bilyard oynamağa çağırırlar.{{(code.Length > 0 ? " Kod: <b>" + code + "</b>" : "")}}</p><a href="{{link}}">Oyunda aç</a></main></body></html>
+                main{max-width:340px;padding:24px;text-align:center}h1{font:600 28px Georgia,serif;margin:0 0 8px}p{color:#b9ad97;margin:0 0 20px}
+                b{color:#e3bc6a;letter-spacing:4px}small{display:block;color:#b9ad97;font-size:13px;margin:22px 0 6px}
+                a,button{display:block;width:100%;box-sizing:border-box;padding:14px;margin:0 0 10px;border-radius:14px;border:0;background:linear-gradient(#fce9b6,#d9a84f);color:#241703;font:700 16px -apple-system,Inter,sans-serif;text-decoration:none;cursor:pointer}
+                .line{background:none;border:1px solid #6b5a3a;color:#f3ead8}
+                #ref{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:3px;color:#e3bc6a;margin:0 0 10px;user-select:all;-webkit-user-select:all}
+                .note{font-size:13px;margin:6px 0 0}</style></head>
+                <body><main><h1>{{w[0]}}</h1><p>{{w[1]}}{{(code.Length > 0 ? " " + w[2] + ": <b>" + code + "</b>" : "")}}</p>
+                <a href="{{link}}">{{w[3]}}</a>
+                <small>{{w[4]}}</small><a class="line" href="{{play}}">Google Play</a>{{ios}}
+                <small>{{w[5]}}</small><div id="ref">{{shown}}</div>
+                <button class="line" id="copy" type="button">{{w[6]}}</button>
+                <p class="note">{{w[8]}}</p></main>
+                <script>document.getElementById('copy').onclick=function(){var b=this,t='{{shown}}';
+                function ok(){b.textContent='{{w[7]}}';}
+                if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){});}
+                else{var r=document.createRange();r.selectNodeContents(document.getElementById('ref'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok();}catch(e){} }
+                };</script>
+                </body></html>
                 """;
             return Results.Content(html, "text/html; charset=utf-8");
         }).RequireRateLimiting(Limits.Store);

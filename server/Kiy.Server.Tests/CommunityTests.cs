@@ -96,7 +96,107 @@ public class CommunityTests
         using HttpClient http = host.Admin(false);
         string page = await http.GetStringAsync(inv.web);
         Assert.Contains("kiy://invite/" + code + "?ref=" + handle, page);
+        // the store install keeps the inviter: Google Play's referrer carries it, the code is shown to type in on iOS
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(Community.PlayLink("com.kiy.game", handle)), page);
+        Assert.Contains("&amp;referrer=kiy_ref%3D" + handle, page);
+        Assert.Contains(Community.ShowHandle(handle), page);
+        Assert.Equal(14, Community.ShowHandle(handle).Length);
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await http.GetAsync("/i/not-a-handle")).StatusCode);
+        // the page speaks the browser's language when it is one of the game's
+        var ru = new HttpRequestMessage(HttpMethod.Get, inv.web);
+        ru.Headers.AcceptLanguage.ParseAdd("ru-RU,ru;q=0.9");
+        Assert.Contains("lang=\"ru\"", await (await http.SendAsync(ru)).Content.ReadAsStringAsync());
+    }
+
+    // ---------------------------------------------------------------- deferred invite: after a store install
+
+    [Fact]
+    public async Task A_typed_or_install_referrer_code_is_accepted_once_in_any_spelling()
+    {
+        using var host = new TestHost();
+        var (a, _) = await host.Ready("dev-a", "Ali");
+        var (b, _) = await host.Ready("dev-b", "Banu");
+        var (e, _) = await host.Ready("dev-e", "Elnur");
+        await using var _a = a; await using var _b = b; await using var _e = e;
+        string handleA = Social.Handle("dev-a");
+
+        // a new account is offered the code entry; it types the code as the invite page shows it
+        Assert.Equal("open", (await Ask(b, new Msg { t = "referral_status" }, "referral_status")).code);
+        Assert.Equal("ok", (await Ask(b, new Msg { t = "referral", code = " " + Community.ShowHandle(handleA).ToLowerInvariant() + " " }, "referral")).code);
+        Assert.Equal("closed", (await Ask(b, new Msg { t = "referral_status" }, "referral_status")).code);
+        // once: neither the same code again nor another inviter's
+        Assert.Equal("referral_closed", (await Ask(b, new Msg { t = "referral", code = handleA }, "error")).error);
+        Assert.Equal("referral_closed", (await Ask(b, new Msg { t = "referral", code = Social.Handle("dev-e") }, "error")).error);
+        Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM referrals WHERE player_id = 'dev-b'"));
+        Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM referrals WHERE player_id = 'dev-b' AND referrer_id = 'dev-a'"));
+
+        // misreadable letters and dashes are forgiven; anything that is not a handle is "no player"
+        Assert.Equal(handleA, Community.CleanHandle(handleA.ToUpperInvariant().Insert(4, "-").Insert(9, "-").Replace('0', 'O').Replace('1', 'l')));
+        Assert.Null(Community.CleanHandle(handleA + "0"));
+        Assert.Null(Community.CleanHandle("kiy_ref=" + handleA));
+        Assert.Equal("no_player", (await Ask(e, new Msg { t = "referral", code = "zzzz zzzz zzzz" }, "error")).error);
+    }
+
+    [Fact]
+    public async Task A_referral_closes_after_the_claim_window()
+    {
+        using var host = new TestHost();
+        var (a, _) = await host.Ready("dev-a", "Ali");
+        var (b, _) = await host.Ready("dev-b", "Banu");
+        var (c, _) = await host.Ready("dev-c", "Cem");
+        await using var _a = a; await using var _b = b; await using var _c = c;
+        string handleA = Social.Handle("dev-a");
+        Assert.Equal(7, host.Get<Progression>().Referral.claimDays);
+        await Scalar(host, "UPDATE players SET created_at = now() - interval '30 days' WHERE id = 'dev-a' RETURNING 1");
+
+        // a day before the window ends: still open
+        await Scalar(host, "UPDATE players SET created_at = now() - interval '6 days' WHERE id = 'dev-b' RETURNING 1");
+        Assert.Equal("open", (await Ask(b, new Msg { t = "referral_status" }, "referral_status")).code);
+        Assert.Equal("ok", (await Ask(b, new Msg { t = "referral", code = handleA }, "referral")).code);
+
+        // past it: closed, and the claim is refused
+        await Scalar(host, "UPDATE players SET created_at = now() - interval '7 days 1 hour' WHERE id = 'dev-c' RETURNING 1");
+        Assert.Equal("closed", (await Ask(c, new Msg { t = "referral_status" }, "referral_status")).code);
+        Assert.Equal("referral_closed", (await Ask(c, new Msg { t = "referral", code = handleA }, "error")).error);
+        Assert.Equal(0, await Scalar(host, "SELECT count(*) FROM referrals WHERE player_id = 'dev-c'"));
+    }
+
+    [Fact]
+    public async Task A_player_cannot_refer_themselves_nor_be_referred_by_a_younger_account()
+    {
+        using var host = new TestHost();
+        var (a, _) = await host.Ready("dev-a", "Ali");
+        var (b, _) = await host.Ready("dev-b", "Banu");
+        await using var _a = a; await using var _b = b;
+        Assert.Equal("referral_self", (await Ask(a, new Msg { t = "referral", code = Social.Handle("dev-a") }, "error")).error);
+        Assert.Equal("referral_self", (await Ask(a, new Msg { t = "referral", code = Community.ShowHandle(Social.Handle("dev-a")) }, "error")).error);
+        // two fresh accounts cannot pay each other: the inviter must be the older one
+        Assert.Equal("referral_closed", (await Ask(a, new Msg { t = "referral", code = Social.Handle("dev-b") }, "error")).error);
+        Assert.Equal("ok", (await Ask(b, new Msg { t = "referral", code = Social.Handle("dev-a") }, "referral")).code);
+        Assert.Equal("open", (await Ask(a, new Msg { t = "referral_status" }, "referral_status")).code);   // nothing recorded for a
+        Assert.Equal(0, await Scalar(host, "SELECT count(*) FROM referrals WHERE player_id = 'dev-a'"));
+    }
+
+    [Fact]
+    public async Task A_deferred_referral_pays_its_reward_once()
+    {
+        using var host = new TestHost();
+        var (a, _) = await host.Ready("dev-a", "Ali");
+        var (b, _) = await host.Ready("dev-b", "Banu");
+        await using var _a = a; await using var _b = b;
+        // the code arrives after the install (typed, or from the Play install referrer) — same path, same reward
+        Assert.Equal("ok", (await Ask(b, new Msg { t = "referral", code = Community.ShowHandle(Social.Handle("dev-a")) }, "referral")).code);
+        Player pb = await Player(host, "dev-b");
+        for (int i = 0; i < 5; i++) await Played(host, pb, "dm" + i, "dev-x");
+        for (int i = 0; i < 5; i++) await Played(host, pb, "dm" + i, "dev-x");   // the same matches reported again
+        for (int i = 5; i < 9; i++) await Played(host, pb, "dm" + i, "dev-x");   // and more matches after the reward
+        Assert.Equal("referral_closed", (await Ask(b, new Msg { t = "referral", code = Social.Handle("dev-a") }, "error")).error);
+
+        Assert.Equal(1, await Owns(host, "dev-b", "name_dost"));
+        Assert.Equal(1, await Owns(host, "dev-a", "name_dost"));
+        Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM referrals WHERE done_at IS NOT NULL AND referrer_paid"));
+        Assert.Equal(5, await Scalar(host, "SELECT matches FROM referrals WHERE player_id = 'dev-b'"));
+        Assert.Equal(0, await Scalar(host, "SELECT count(*) FROM ledger WHERE reason LIKE '%referral%'"));   // a cosmetic: no currency moves
     }
 
     [Fact]
@@ -108,21 +208,23 @@ public class CommunityTests
         await using var _a = a; await using var _b = b;
         string handleA = Social.Handle("dev-a");
 
-        Assert.Equal("referral_closed", (await Ask(a, new Msg { t = "referral", code = handleA }, "error")).error);   // not oneself
+        Assert.Equal("referral_self", (await Ask(a, new Msg { t = "referral", code = handleA }, "error")).error);   // not oneself
         Assert.Equal("no_player", (await Ask(b, new Msg { t = "referral", code = "000000000000" }, "error")).error);
         Assert.Equal("ok", (await Ask(b, new Msg { t = "referral", code = handleA }, "referral")).code);
         Assert.Equal("referral_closed", (await Ask(b, new Msg { t = "referral", code = handleA }, "error", "referral")).error);   // once
         Assert.Equal(1, await Scalar(host, "SELECT count(*) FROM referrals"));
 
-        // an account that is not new cannot be claimed: older than the window, or with a match behind it
+        // an account older than the window (referral.claimDays) cannot be claimed
         var (c, _) = await host.Ready("dev-c", "Cem");
         await using var _c = c;
-        await Scalar(host, "UPDATE players SET created_at = now() - interval '2 hours' WHERE id = 'dev-c' RETURNING 1");
+        await Scalar(host, "UPDATE players SET created_at = now() - interval '8 days' WHERE id = 'dev-c' RETURNING 1");
         Assert.Equal("referral_closed", (await Ask(c, new Msg { t = "referral", code = handleA }, "error")).error);
+        // a new account that already played (an iOS player types the code after the tutorial and a match): it counts from now
         var (d, _) = await host.Ready("dev-d", "Dan");
         await using var _d = d;
         await Played(host, await Player(host, "dev-d"), "rd0", "dev-a");
-        Assert.Equal("referral_closed", (await Ask(d, new Msg { t = "referral", code = handleA }, "error")).error);
+        Assert.Equal("ok", (await Ask(d, new Msg { t = "referral", code = handleA }, "referral")).code);
+        Assert.Equal(0, await Scalar(host, "SELECT matches FROM referrals WHERE player_id = 'dev-d'"));
 
         Player pb = await Player(host, "dev-b");
         // practice against a bot does not count; the same match reported twice counts once
