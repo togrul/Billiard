@@ -49,10 +49,10 @@
                                 <div class="kiy-row-gap"><x-kiy.game game="8ball" /> {{ number_format($p['rating']) }}</div>
                                 @foreach ($profile['games'] ?? [] as $g)
                                     <div class="kiy-row-gap"><x-kiy.game :game="$g['game']" /> {{ number_format($g['rating']) }}
-                                        <span class="kiy-muted">· {{ $g['wins'] }}/{{ $g['losses'] }}</span></div>
+                                        <span class="kiy-muted">·</span> {{ \App\Support\Bui::record($g['wins'] ?? 0, $g['losses'] ?? 0, count: 8) }}</div>
                                 @endforeach
                             </dd>
-                            <dt>Qələbə / məğlubiyyət</dt><dd>{{ $p['wins'] }} / {{ $p['losses'] }}</dd>
+                            <dt>Qələbə / məğlubiyyət</dt><dd>{{ \App\Support\Bui::record($p['wins'] ?? 0, $p['losses'] ?? 0) }}</dd>
                             <dt>Yer</dt><dd>{{ trim(($p['city'] ?? '').', '.($p['country'] ?? ''), ', ') ?: '—' }}</dd>
                             <dt>Qeydiyyat</dt><dd>{{ $fmt($p['createdAt']) }}</dd>
                             <dt>Bəyənmə</dt><dd>{{ $profile['likes'] ?? 0 }}</dd>

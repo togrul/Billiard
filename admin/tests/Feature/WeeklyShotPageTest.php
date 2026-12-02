@@ -27,7 +27,7 @@ class WeeklyShotPageTest extends TestCase
         $this->get('/admin/weeklyshot')->assertOk()
             ->assertSee('Həftənin zərbəsi')->assertSee('Aysel')->assertSee('frame_tacli')
             ->assertSee('15.0%')->assertSee('5.1')                 // 12 of 80 solved; 410 tries / 80 players
-            ->assertSee('Kombinasiya: ən kiçikdən 9-a')->assertSee('7/39 zərbə işləyir')
+            ->assertSee('Kombinasiya: ən kiçikdən 9-a')->assertSee('7 / 39 zərbə işləyir')
             ->assertSee('2026-11-16')->assertSee('25.0%')          // the week before: 16 of 64
             ->assertSee('Tapmacanın düzülüşü', false);
         $this->assertSentToKiy('GET', '/admin/weeklyshot', fn (Request $r) => $this->query($r) === []);

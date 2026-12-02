@@ -65,7 +65,7 @@ class CompetitionClubsPushAuditTest extends TestCase
         $this->fakeKiy();
         $this->get('/admin/dailyshot')->assertOk()->assertSee('40.0%')->assertSee('2.4')->assertSeeLivewire(DailyShotChart::class)
             ->assertSee('Bugünkü tapmacalar')->assertSee('Svoyak: vurulan daş özü düşür')->assertSee('Snukerdən çıx')
-            ->assertSee('7/39 zərbə')->assertSee('12 / 30');
+            ->assertSee('7 / 39 zərbə')->assertSee('12 / 30');
         Livewire::test(DailyShot::class)->set('days', 30);
         $this->assertSentToKiy('GET', '/admin/dailyshot', fn (Request $r) => $this->query($r)['days'] === '30');
         Livewire::test(DailyShotChart::class, ['days' => 7])->assertOk();

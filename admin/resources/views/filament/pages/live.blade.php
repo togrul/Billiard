@@ -55,7 +55,8 @@
                                 <span class="kiy-muted">· {{ $cup['size'] ?? count($cup['entries'] ?? []) }} oyunçu · {{ $cup['id'] }}</span>
                             </div>
                             @if ($cup['started'] ?? false)
-                                <x-filament::badge color="success">Raund {{ $cup['round'] ?? 0 }} / {{ $cup['rounds'] ?? '?' }}</x-filament::badge>
+                                {{-- one tick a round --}}
+                                {{ \App\Support\Bui::ticks($cup['round'] ?? 0, $cup['rounds'] ?? 0, 'Raund '.($cup['round'] ?? 0).' / '.($cup['rounds'] ?? '?'), count: max(1, min(12, (int) ($cup['rounds'] ?? 1)))) }}
                             @else
                                 <x-filament::badge color="warning">Yığılır</x-filament::badge>
                             @endif

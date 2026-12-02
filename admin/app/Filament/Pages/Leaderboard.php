@@ -59,7 +59,7 @@ class Leaderboard extends Page implements HasTable
                     ->color(fn ($state) => $state <= 3 ? 'primary' : 'gray'),
                 TextColumn::make('name')->label('Oyunçu')->weight('bold'),
                 TextColumn::make('rating')->alignEnd()->label('Reytinq')->numeric()->color('primary'),
-                TextColumn::make('record')->label('Q / M')->state(fn (array $record) => ($record['wins'] ?? 0).' / '.($record['losses'] ?? 0)),
+                TextColumn::make('record')->label('Q / M')->state(fn (array $record) => \App\Support\Bui::record($record['wins'] ?? 0, $record['losses'] ?? 0)),
                 TextColumn::make('place')->label('Yer')
                     ->state(fn (array $record) => trim(($record['city'] ?? '').', '.($record['country'] ?? ''), ', ') ?: null)->placeholder('—'),
             ])

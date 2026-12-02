@@ -23,8 +23,8 @@
                             <div class="kiy-label"><x-kiy.game :game="$p['game'] ?? '8ball'" /></div>
                             <div class="kiy-value" style="font-size:1rem">{{ \App\Filament\Pages\DailyShot::KINDS[$p['kind'] ?? 'pot'] ?? ($p['kind'] ?? '—') }}</div>
                             <div class="kiy-muted" style="font-size:.8rem">
+                                <div style="margin: 4px 0">{{ \App\Support\Bui::of($p['solutions'] ?? 0, $p['grid'] ?? 39, ($p['solutions'] ?? 0).' / '.($p['grid'] ?? 39).' zərbə') }}</div>
                                 {{ \App\Filament\Pages\DailyShot::DIFFICULTY[$p['difficulty'] ?? 0] ?? '—' }}
-                                · {{ $p['solutions'] ?? 0 }}/{{ $p['grid'] ?? 39 }} zərbə
                                 · {{ $p['attempts'] ?? 0 }} cəhd · {{ number_format($p['chalk'] ?? 0) }} Təbaşir
                                 @if (($p['ms'] ?? -1) >= 0) · {{ number_format($p['ms']) }} ms @endif
                             </div>
@@ -55,7 +55,7 @@
                                 <td>{{ $pl > 0 ? number_format(($r['attempts'] ?? 0) / $pl, 1) : '—' }}</td>
                                 @foreach (\App\Filament\Pages\DailyShot::GAMES as $g)
                                     @php($x = $games[$g] ?? null)
-                                    <td>{{ $x ? number_format($x['solved'] ?? 0).' / '.number_format($x['players'] ?? 0) : '—' }}</td>
+                                    <td>{{ $x ? \App\Support\Bui::of($x['solved'] ?? 0, $x['players'] ?? 0) : '—' }}</td>
                                 @endforeach
                             </tr>
                         @empty

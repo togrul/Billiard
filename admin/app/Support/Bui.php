@@ -133,10 +133,11 @@ class Bui
      */
     public static function ticks(float|int|null $value, float|int $max = 100, ?string $text = null, string $tone = 'auto', string $size = 'sm', ?int $count = null): Htmlable
     {
-        if ($value === null || $max <= 0) {
+        if ($value === null || ($max <= 0 && $text === null)) {
             return new HtmlString('<span class="bui-ticks-empty">—</span>');
         }
-        $fraction = max(0.0, min(1.0, $value / $max));
+        // nothing to measure yet (0 / 0): an empty track with its text, so the column keeps one shape
+        $fraction = $max > 0 ? max(0.0, min(1.0, $value / $max)) : 0.0;
         $count ??= $size === 'lg' ? 48 : 12;
         $on = (int) round($fraction * $count);
         if ($fraction > 0 && $on === 0) {
@@ -149,8 +150,33 @@ class Bui
         }
         $label = $text ?? (round($fraction * 100).'%');
 
+        $max = max($max, 0);
+
         return new HtmlString('<span class="bui-ticks bui-ticks-'.e($size).'" data-tone="'.e($tone).'" role="meter" aria-valuemin="0" aria-valuemax="'.e((string) $max)
             .'" aria-valuenow="'.e((string) $value).'" aria-label="'.e($label).'"><span class="bui-ticks-track" aria-hidden="true">'.$ticks.'</span>'
             .'<span class="bui-ticks-text">'.e($label).'</span></span>');
+    }
+
+    /** "x of y" as a tick bar with the "x / y" text kept as people read it (e.g. wins of all games, seats taken). */
+    public static function of(float|int|null $part, float|int|null $whole, ?string $text = null, int $count = 12): Htmlable
+    {
+        $part = (float) ($part ?? 0);
+        $whole = (float) ($whole ?? 0);
+
+        return self::ticks($part, $whole, $text ?? (self::num($part).' / '.self::num($whole)), count: $count);
+    }
+
+    /** Wins out of games, written "wins / losses" as the tables have always shown it. */
+    public static function record(int|float|null $wins, int|float|null $losses, int $count = 12): Htmlable
+    {
+        $w = (int) ($wins ?? 0);
+        $l = (int) ($losses ?? 0);
+
+        return self::ticks($w, $w + $l, number_format($w).' / '.number_format($l), count: $count);
+    }
+
+    private static function num(float $n): string
+    {
+        return number_format($n, fmod($n, 1.0) === 0.0 ? 0 : 1);
     }
 }

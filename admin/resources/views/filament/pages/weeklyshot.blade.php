@@ -57,7 +57,8 @@
                     <x-kiy.puzzle :p="$p" :width="150" />
                     <div class="kiy-muted" style="font-size:.85rem; line-height:1.6">
                         <div><strong>{{ $Daily::KINDS[$p['kind'] ?? 'pot'] ?? ($p['kind'] ?? '—') }}</strong></div>
-                        <div>{{ $Daily::DIFFICULTY[$p['difficulty'] ?? 0] ?? '—' }} · {{ $p['solutions'] ?? 0 }}/{{ $p['grid'] ?? 39 }} zərbə işləyir</div>
+                        <div>{{ $Daily::DIFFICULTY[$p['difficulty'] ?? 0] ?? '—' }} </div>
+                        <div>{{ \App\Support\Bui::of($p['solutions'] ?? 0, $p['grid'] ?? 39, ($p['solutions'] ?? 0).' / '.($p['grid'] ?? 39).' zərbə işləyir') }}</div>
                         <div>Toxum {{ $p['seed'] ?? '—' }} · {{ \App\Filament\Pages\WeeklyShot::SOURCES[$d['source'] ?? 'auto'] ?? ($d['source'] ?? '') }}</div>
                         @if (count($d['spread'] ?? []))
                             <div style="margin-top:.5rem"><strong>Neçə cəhddə həll edilib</strong></div>
@@ -122,7 +123,8 @@
                     <x-kiy.puzzle :p="$q" :width="150" />
                     <div class="kiy-muted" style="font-size:.85rem; line-height:1.6">
                         <div><strong>{{ $Daily::KINDS[$q['kind'] ?? 'pot'] ?? ($q['kind'] ?? '—') }}</strong></div>
-                        <div>{{ $Daily::DIFFICULTY[$q['difficulty'] ?? 0] ?? '—' }} · {{ $q['solutions'] ?? 0 }}/{{ $q['grid'] ?? 39 }} zərbə işləyir · toxum {{ $q['seed'] ?? '' }}</div>
+                        <div>{{ $Daily::DIFFICULTY[$q['difficulty'] ?? 0] ?? '—' }} · toxum {{ $q['seed'] ?? '' }}</div>
+                        <div>{{ \App\Support\Bui::of($q['solutions'] ?? 0, $q['grid'] ?? 39, ($q['solutions'] ?? 0).' / '.($q['grid'] ?? 39).' zərbə işləyir') }}</div>
                         <div style="margin-top:.75rem">{{ $this->saveAction }}</div>
                     </div>
                 </div>

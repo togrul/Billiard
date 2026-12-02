@@ -76,7 +76,7 @@ class Players extends Page implements HasTable
                     ->copyable()->color('gray'),
                 TextColumn::make('rating')->alignEnd()->label('Reytinq')->numeric(),
                 TextColumn::make('record')->label('Q / M')
-                    ->state(fn (array $record) => $record['wins'].' / '.$record['losses']),
+                    ->state(fn (array $record) => \App\Support\Bui::record($record['wins'] ?? 0, $record['losses'] ?? 0)),
                 TextColumn::make('chalk')->alignEnd()->label('Təbaşir')->numeric(),
                 TextColumn::make('gold')->alignEnd()->label('Qızıl')->numeric()->color('primary'),
                 TextColumn::make('status')->label('Status')->badge()
