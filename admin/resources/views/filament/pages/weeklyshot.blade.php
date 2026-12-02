@@ -26,7 +26,7 @@
             <div class="kiy-stat"><div class="kiy-label">Stol</div><div class="kiy-value"><x-kiy.game :game="$p['game'] ?? '8ball'" /></div></div>
             <div class="kiy-stat"><div class="kiy-label">Cəhd edən</div><div class="kiy-value">{{ number_format($d['players'] ?? 0) }}</div></div>
             <div class="kiy-stat"><div class="kiy-label">Həll edən</div><div class="kiy-value kiy-pos">{{ number_format($d['solvers'] ?? 0) }}</div></div>
-            <div class="kiy-stat"><div class="kiy-label">Həll faizi</div><div class="kiy-value">{{ ($d['players'] ?? 0) > 0 ? \App\Support\Bui::ticks(100 * ($d['solveRate'] ?? 0), 100, number_format(100 * ($d['solveRate'] ?? 0), 1).'%', size: 'lg', count: 24) : '—' }}</div></div>
+            <div class="kiy-stat"><div class="kiy-label">Həll faizi</div>@if (($d['players'] ?? 0) > 0){{ \App\Support\Bui::statOf($d['solvers'] ?? 0, $d['players'], 'həll etdi', 'Həll faizi '.number_format(100 * ($d['solveRate'] ?? 0), 1).'%') }}@else<div class="kiy-value">—</div>@endif</div>
             <div class="kiy-stat"><div class="kiy-label">Oyunçuya cəhd</div><div class="kiy-value">{{ ($d['players'] ?? 0) > 0 ? number_format(($d['attempts'] ?? 0) / $d['players'], 1) : '—' }}</div></div>
             <div class="kiy-stat"><div class="kiy-label">Mükafatlar</div><div class="kiy-value">@if ($d['paid'] ?? null)<span class="kiy-pos">verilib</span>@else<span class="kiy-muted">{{ $current ? 'həftə gedir' : 'verilməyib' }}</span>@endif</div></div>
         </div>

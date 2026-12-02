@@ -483,3 +483,14 @@ a.fi-wi-stats-overview-stat:active { transform: scale(.99); }
 .bui-ticks-empty { color: var(--bui-ink-3, #a1a1aa); }
 @keyframes bui-tick-in { from { transform: scaleY(.25); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bui-ticks-track > i.is-on { animation: none; } }
+/* a row bar never pushes its cell or card wider: the track gives way, the text keeps its width */
+.bui-ticks { max-width: 100%; min-width: 0; }
+.bui-ticks-sm .bui-ticks-track { min-width: 0; overflow: hidden; flex: 0 1 auto; }
+.bui-ticks-sm .bui-ticks-text { flex: none; }
+/* a stat card's "x / y" (Bui::statOf): value on top, full-width bar, caption under it */
+.bui-stat-of { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bui-stat-of-value { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--bui-ink, #09090b); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bui-stat-of-sep { color: var(--bui-ink-3, #a1a1aa); font-weight: 500; }
+.bui-stat-of-caption { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--bui-ink-2, #71717a); }
+.bui-ticks-bare .bui-ticks-text { display: none; } /* the value is already above; the meter keeps its aria-label */
+.bui-ticks-bare .bui-ticks-track { height: 16px; }

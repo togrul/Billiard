@@ -166,6 +166,25 @@ class Bui
         return self::ticks($part, $whole, $text ?? (self::num($part).' / '.self::num($whole)), count: $count);
     }
 
+    /**
+     * A stat card's "x / y": the value large on top ("7 / 12 used"), a full-width tick bar under it, an optional caption
+     * below ("5 free on the Team plan"). For cards (.kiy-stat); a row bar would not fit a narrow card.
+     */
+    public static function statOf(float|int|null $part, float|int|null $whole, ?string $unit = null, ?string $caption = null, string $tone = 'auto', ?string $value = null, ?string $of = null): Htmlable
+    {
+        $part = (float) ($part ?? 0);
+        $whole = (float) ($whole ?? 0);
+        $value ??= self::num($part);
+        $of ??= self::num($whole);
+        $bar = self::ticks($part, $whole, $value.' / '.$of.($unit ? ' '.$unit : ''), $tone, 'lg', 36);
+
+        return new HtmlString('<div class="bui-stat-of">'
+            .'<div class="bui-stat-of-value">'.e($value).' <span class="bui-stat-of-sep">/</span> '.e($of).($unit ? ' '.e($unit) : '').'</div>'
+            .str_replace('bui-ticks bui-ticks-lg', 'bui-ticks bui-ticks-lg bui-ticks-bare', $bar->toHtml())
+            .($caption ? '<div class="bui-stat-of-caption">'.e($caption).'</div>' : '')
+            .'</div>');
+    }
+
     /** Wins out of games, written "wins / losses" as the tables have always shown it. */
     public static function record(int|float|null $wins, int|float|null $losses, int $count = 12): Htmlable
     {

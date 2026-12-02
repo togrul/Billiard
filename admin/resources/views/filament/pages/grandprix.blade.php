@@ -20,7 +20,7 @@
         <div class="kiy-stats">
             <div class="kiy-stat"><div class="kiy-label">Həftəsonu</div><div class="kiy-value">{{ $gp['weekend'] ?? '—' }}</div></div>
             <div class="kiy-stat"><div class="kiy-label">Status</div><div class="kiy-value">{{ ($gp['current'] ?? null) === ($gp['weekend'] ?? '') ? 'Gedir' : 'Bitib' }}</div></div>
-            <div class="kiy-stat"><div class="kiy-label">Final</div><div class="kiy-value">{{ isset($gp['finalSize']) ? \App\Support\Bui::of(count($finalists), $gp['finalSize'], count: min(16, max(4, (int) $gp['finalSize']))) : count($finalists) }}</div></div>
+            <div class="kiy-stat"><div class="kiy-label">Final</div>@if (isset($gp['finalSize'])){{ \App\Support\Bui::statOf(count($finalists), $gp['finalSize'], 'finalçı', max(0, $gp['finalSize'] - count($finalists)).' yer boşdur') }}@else<div class="kiy-value">{{ count($finalists) }}</div>@endif</div>
             <div class="kiy-stat"><div class="kiy-label">Mükafatlar</div><div class="kiy-value">@if ($gp['paid'] ?? false)<span class="kiy-pos">ödənib</span>@else<span class="kiy-muted">ödənməyib</span>@endif</div></div>
             @if (filled($gp['closesAt'] ?? null))
                 <div class="kiy-stat"><div class="kiy-label">Bağlanır</div><div class="kiy-value" style="font-size:1rem">{{ \App\Support\Fmt::dt($gp['closesAt']) }}</div></div>
