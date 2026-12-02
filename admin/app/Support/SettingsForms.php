@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
@@ -21,6 +22,56 @@ final class SettingsForms
 
     public const GOLD = '<i class="kiy-coin" aria-hidden="true"></i>';
 
+    /** Keys of the preview blocks the fields built inside {@see self::previews()} redraw; null = outside, a full render. */
+    private static ?array $previews = null;
+
+    /**
+     * Builds part of a long settings form whose live fields only feed the preview blocks next to them (summaries, strips,
+     * ladders). After such a field changes, Filament redraws just those blocks instead of the whole form: on İrəliləyiş
+     * every amount used to send the whole form back (2.2 MB, ~1 s, a 260 ms freeze). With no keys nothing is redrawn
+     * (the typed value is already on screen). The preview blocks need a ->key() matching $keys.
+     *
+     * Not for fields that change the form's shape or other fields (afterStateUpdated with $set, a repeater's row count,
+     * an item label): give those ->partiallyRenderComponentsAfterStateUpdated([]) so they keep the full render.
+     * Do not redraw whole tabs or repeaters instead: a partial redraw of rows with searchable selects makes each select
+     * ask for its label with a key the server no longer has, and each of those asks returns the whole form (measured).
+     *
+     * @template T
+     *
+     * @param  list<string>  $keys
+     * @param  \Closure(): T  $build
+     * @return T
+     */
+    public static function previews(array $keys, \Closure $build): mixed
+    {
+        $outer = self::$previews;
+        self::$previews = $keys;
+        try {
+            return $build();
+        } finally {
+            self::$previews = $outer;
+        }
+    }
+
+    /**
+     * A live field: inside {@see self::previews()} it redraws only the preview blocks.
+     *
+     * @template T of Field
+     *
+     * @param  T  $field
+     * @return T
+     */
+    public static function light(Field $field): Field
+    {
+        if (self::$previews === null) {
+            return $field;
+        }
+
+        return self::$previews === []
+            ? $field->skipRenderAfterStateUpdated()
+            : $field->partiallyRenderComponentsAfterStateUpdated(array_map(fn (string $k) => '/form.'.$k, self::$previews));
+    }
+
     public static function chalk(string $name, ?string $label = 'Təbaşir', int $max = 1_000_000): TextInput
     {
         return self::amount($name, $label, self::CHALK, $max);
@@ -33,7 +84,7 @@ final class SettingsForms
 
     public static function amount(string $name, ?string $label, ?string $icon = null, int $max = 1_000_000, int $min = 0): TextInput
     {
-        $f = TextInput::make($name)->label($label)->integer()->minValue($min)->maxValue($max)->default(0)->live(onBlur: true);
+        $f = self::light(TextInput::make($name)->label($label)->integer()->minValue($min)->maxValue($max)->default(0)->live(onBlur: true));
 
         return $icon ? $f->prefix(new HtmlString($icon)) : $f;
     }
@@ -48,7 +99,7 @@ final class SettingsForms
      */
     public static function item(string $name, array $options, ?string $label = 'Əşya', string $none = 'yoxdur'): Select
     {
-        return Select::make($name)->label($label)->options(fn (): array => $options)->searchable()->placeholder($none)->live();
+        return self::light(Select::make($name)->label($label)->options(fn (): array => $options)->searchable()->placeholder($none)->live());
     }
 
     /**
@@ -93,7 +144,7 @@ final class SettingsForms
             self::item('item', $itemOptions, null),
         ];
         if ($trophy) {
-            $fields[] = Toggle::make('trophy')->label('Kubok')->hiddenLabel()->inline(false)->live();
+            $fields[] = self::light(Toggle::make('trophy')->label('Kubok')->hiddenLabel()->inline(false)->live());
         }
         $fields[] = Hidden::make('_extra');
 
@@ -123,7 +174,7 @@ final class SettingsForms
         return Repeater::make($name)->hiddenLabel()
             ->table(array_merge([TableColumn::make('Yerdən')->markAsRequired()->width('6.5rem')], self::rewardColumns(trophy: true)))
             ->schema(array_merge([
-                TextInput::make('place')->integer()->required()->minValue(1)->maxValue($maxPlace ?? 100_000)->live(onBlur: true),
+                self::light(TextInput::make('place')->integer()->required()->minValue(1)->maxValue($maxPlace ?? 100_000)->live(onBlur: true)),
             ], self::rewardFields($itemOptions, trophy: true)))
             ->addActionLabel('Yer əlavə et')->reorderable(false)->defaultItems(0)->live();
     }

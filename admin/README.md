@@ -24,6 +24,21 @@ npm ci && npm run build             # bildirişlər (Sonner) üçün React adas�
 **Deploy addımı:** `public/build` git-də yoxdur (`.gitignore`), ona görə hər deploy-da `admin/` qovluğunda `npm ci && npm run build`
 işə salınmalıdır. Build olmadan panel açılmır (Vite manifesti tapılmır). Testlər build tələb etmir (`withoutVite()`).
 
+### Production
+
+`deploy/release.sh` (serverdə, `admin/` içində, kod yeniləndikdən sonra): `composer install --no-dev`, `npm ci && npm run build`,
+`public/hot`-u silir, `migrate --force`, `php artisan optimize` (config, route, event, view keşi) və `php artisan filament:optimize`
+(Filament komponentləri və Blade ikonları). `.env`-də `APP_ENV=production` və `APP_DEBUG=false` olmalıdır, yoxsa skript dayanır.
+Sonra php-fpm yenidən yüklənir. OPcache açıq olmalıdır. `.env` dəyişəndə `php artisan optimize` yenidən işə salınır, çünki config keşdədir.
+
+Veb-server nümunəsi `deploy/nginx.conf.example`-dadır:
+- gzip;
+- `/build`, `/css`, `/js` üçün bir illik `immutable` keş: panel bu faylları `?v=<fayl vaxtı>` ilə yükləyir, Vite faylları hash-lidir;
+- şriftlər üçün 30 günlük keş.
+
+Lokal qeyd: Herd-də hər PHP sorğusu ~120 ms əlavə vaxt aparır (SPX, dump-loader, `pcre.jit=0`). Boş PHP faylı da bu qədər çəkir,
+ona görə panelin sürətini lokalda yox, production ayarları ilə ölçün.
+
 ### Görünüş: Beautiful UI komponentləri
 
 Panelin bəzi hissələri [Beautiful UI](https://www.beautifului.dev) komponentlərindən köçürülüb (MIT, © 2026 Shane Levine; lisenziya qeydi hər faylın başında):

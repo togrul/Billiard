@@ -135,46 +135,46 @@ class TournamentSettings extends Page
 
         return $schema->statePath('data')->components([
             Tabs::make('tournaments')->persistTabInQueryString()->tabs([
-                Tab::make('Sürətli kubok')->icon('heroicon-o-bolt')->schema([
+                F::previews(['quickLadder'], fn () => Tab::make('Sürətli kubok')->icon('heroicon-o-bolt')->schema([
                     Grid::make(['default' => 1, 'lg' => 5])->schema([
                         Grid::make(1)->columnSpan(['lg' => 3])->schema([
                             Section::make('Qayda')->columns(2)
                                 ->description('İstənilən vaxt açılan, tək məğlubiyyətlə çıxılan kubok. Boş yerlər gözləmədən sonra məşq rəqibləri ilə dolur.')
                                 ->schema([
-                                    ToggleButtons::make('quick.size')->label('Oyunçu sayı')->options(['4' => '4', '8' => '8', '16' => '16'])->inline()->required()->live(),
+                                    F::light(ToggleButtons::make('quick.size')->label('Oyunçu sayı')->options(['4' => '4', '8' => '8', '16' => '16'])->inline()->required()->live()),
                                     F::amount('quick.fillSeconds', 'Neçə saniyə gözləsin', null, 600, 5)->suffix('san')->required(),
                                 ]),
                             Section::make('Mükafatlar')->description('Hər sətir öz yerindən növbəti sətrin yerinə qədər ödəyir (məs. 3 və 5 yazılıbsa 3–4-cü yerlər eyni alır).')
                                 ->schema([F::prizes('quick.prizes', $items, 16)]),
                         ]),
-                        View::make('filament.pages.partials.settings.prize-ladder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                        View::make('filament.pages.partials.settings.prize-ladder')->key('quickLadder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
                             'title' => 'Sürətli kubok', 'prizes' => self::rows($get('quick.prizes')), 'size' => (int) $get('quick.size'), 'info' => fn ($id) => $this->itemInfo($id),
                         ]),
                     ]),
-                ]),
-                Tab::make('Günün kuboku')->icon('heroicon-o-calendar')->schema([
+                ])),
+                F::previews(['dailyLadder'], fn () => Tab::make('Günün kuboku')->icon('heroicon-o-calendar')->schema([
                     Grid::make(['default' => 1, 'lg' => 5])->schema([
                         Grid::make(1)->columnSpan(['lg' => 3])->schema([
                             Section::make('Qayda')->columns(['default' => 1, 'md' => 3])
                                 ->description('Hər gün eyni saatda (Bakı vaxtı) başlayan pulsuz kubok. Oyunçular başlayana qədər yazılır; başlanğıcda onlayn olanlar oturur, boş yerlər məşq rəqibləridir.')
                                 ->schema([
-                                    ToggleButtons::make('daily.size')->label('Oyunçu sayı')->options(['8' => '8', '16' => '16', '32' => '32', '64' => '64'])->inline()->required()->live()->columnSpanFull(),
-                                    Select::make('daily.hour')->label('Saat')->options(array_combine(range(0, 23), array_map(fn ($h) => sprintf('%02d', $h), range(0, 23))))->required()->native(false)->live(),
-                                    Select::make('daily.minute')->label('Dəqiqə')->options([0 => '00', 15 => '15', 30 => '30', 45 => '45'])->required()->native(false)->live(),
+                                    F::light(ToggleButtons::make('daily.size')->label('Oyunçu sayı')->options(['8' => '8', '16' => '16', '32' => '32', '64' => '64'])->inline()->required()->live()->columnSpanFull()),
+                                    F::light(Select::make('daily.hour')->label('Saat')->options(array_combine(range(0, 23), array_map(fn ($h) => sprintf('%02d', $h), range(0, 23))))->required()->native(false)->live()),
+                                    F::light(Select::make('daily.minute')->label('Dəqiqə')->options([0 => '00', 15 => '15', 30 => '30', 45 => '45'])->required()->native(false)->live()),
                                 ]),
                             Section::make('Həftənin oyunları')->description('Hər gün kubok hansı oyunla keçirilir.')->columns(['default' => 2, 'md' => 4])
-                                ->schema(array_map(fn ($i) => Select::make('daily.games.'.$i)->label(self::WEEKDAYS[$i])->options($games)->required()->native(false)->live(), range(0, 6))),
+                                ->schema(array_map(fn ($i) => F::light(Select::make('daily.games.'.$i)->label(self::WEEKDAYS[$i])->options($games)->required()->native(false)->live()), range(0, 6))),
                             Section::make('Mükafatlar')->description('Hər sətir öz yerindən növbəti sətrin yerinə qədər ödəyir (3–4, 5–8, 9–16 …).')
                                 ->schema([F::prizes('daily.prizes', $items, 64)]),
                         ]),
-                        View::make('filament.pages.partials.settings.prize-ladder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                        View::make('filament.pages.partials.settings.prize-ladder')->key('dailyLadder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
                             'title' => 'Günün kuboku · '.sprintf('%02d:%02d', (int) $get('daily.hour'), (int) $get('daily.minute')).' Bakı',
                             'prizes' => self::rows($get('daily.prizes')), 'size' => (int) $get('daily.size'), 'info' => fn ($id) => $this->itemInfo($id),
                             'week' => array_map(fn ($i) => [self::WEEKDAYS[$i], $get('daily.games.'.$i)], range(0, 6)),
                         ]),
                     ]),
-                ]),
-                Tab::make('Grand Prix')->icon('heroicon-o-star')->schema([
+                ])),
+                F::previews(['gpRotation', 'gpLadder'], fn () => Tab::make('Grand Prix')->icon('heroicon-o-star')->schema([
                     Grid::make(['default' => 1, 'lg' => 5])->schema([
                         Grid::make(1)->columnSpan(['lg' => 3])->schema([
                             Section::make('Seçmə mərhələ')->columns(['default' => 2, 'md' => 3])
@@ -188,29 +188,29 @@ class TournamentSettings extends Page
                                 ]),
                             Section::make('Final')->columns(2)->description('Seçmənin ən yaxşıları bağlanandan sonra canlı final oynayır; finaldakı yer mükafatı müəyyən edir.')
                                 ->schema([
-                                    ToggleButtons::make('gp.finalSize')->label('Finalçı sayı')->options(['0' => 'Final yoxdur', '4' => '4', '8' => '8', '16' => '16', '32' => '32'])->inline()->required()->live(),
+                                    F::light(ToggleButtons::make('gp.finalSize')->label('Finalçı sayı')->options(['0' => 'Final yoxdur', '4' => '4', '8' => '8', '16' => '16', '32' => '32'])->inline()->required()->live()),
                                     F::amount('gp.finalDelayMinutes', 'Seçmədən neçə dəqiqə sonra', null, 600)->suffix('dəq')->required(),
                                 ]),
                             Section::make('Oyun növbəsi')->description('Həftəsonları bu siyahını növbə ilə gəzir (ISO həftə nömrəsinə görə). Sağda növbəti həftəsonları görünür.')
                                 ->schema([
-                                    Repeater::make('gp.games')->hiddenLabel()->simple(Select::make('game')->options($games)->required()->native(false)->live())
+                                    Repeater::make('gp.games')->hiddenLabel()->simple(F::light(Select::make('game')->options($games)->required()->native(false)->live()))
                                         ->addActionLabel('Oyun əlavə et')->reorderable()->defaultItems(0)->minItems(1)->live(),
                                 ]),
                             Section::make('Mükafatlar')->description('Seçmədə (və ya finalda) tutulan yerə görə. Son sətir "bu yerdən aşağı hamı" deməkdir.')
                                 ->schema([F::prizes('gp.prizes', $items)]),
                         ]),
                         Grid::make(1)->columnSpan(['lg' => 2])->schema([
-                            View::make('filament.pages.partials.settings.gp-rotation')->viewData(fn (Get $get) => [
+                            View::make('filament.pages.partials.settings.gp-rotation')->key('gpRotation')->viewData(fn (Get $get) => [
                                 'weekends' => self::nextWeekends(self::gameList($get('gp.games')), 8),
                                 'points' => (int) $get('gp.win') + 5 * (int) $get('gp.perPot') + 3 * (int) $get('gp.perStreak'),
                                 'countBest' => (int) $get('gp.countBest'),
                             ]),
-                            View::make('filament.pages.partials.settings.prize-ladder')->viewData(fn (Get $get) => [
+                            View::make('filament.pages.partials.settings.prize-ladder')->key('gpLadder')->viewData(fn (Get $get) => [
                                 'title' => 'Grand Prix', 'prizes' => self::rows($get('gp.prizes')), 'size' => null, 'info' => fn ($id) => $this->itemInfo($id),
                             ]),
                         ]),
                     ]),
-                ]),
+                ])),
             ]),
         ]);
     }

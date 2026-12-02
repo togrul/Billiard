@@ -1,4 +1,7 @@
 <x-filament-panels::page>
+    @assets
+        @include('filament.partials.scripts', ['scripts' => ['table']])
+    @endassets
     @php
         $m = $detail['match'] ?? null;
         $fmt = fn ($at) => \App\Support\Fmt::dt($at);

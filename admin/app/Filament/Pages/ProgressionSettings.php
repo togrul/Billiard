@@ -387,7 +387,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
 
     protected function xpTab(): Tab
     {
-        return Tab::make('Təcrübə və seriya')->icon('heroicon-o-bolt')->schema([
+        return F::previews(['streakPreview', 'roadPreview'], fn () => Tab::make('Təcrübə və seriya')->icon('heroicon-o-bolt')->schema([
             Section::make('Matçdan təcrübə (XP)')->description('XP karyera yolunu və Klub Pass-ı irəlilədir. "Hər salınan daş" matçın XP-sinə əlavə olunur.')
                 ->columns(['default' => 2, 'lg' => 4])
                 ->schema(collect(self::XP)->map(fn ($l, $k) => F::amount('xp.'.$k, $l, null, 10_000)->suffix('XP'))->values()->all()),
@@ -400,22 +400,22 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                                 TableColumn::make(new HtmlString(F::GOLD.' Bir dəfə qızıl')), TableColumn::make('Adı')])
                             ->schema([
                                 F::amount('at', null, null, 100, 1)->required(),
-                                TextInput::make('mult')->numeric()->required()->minValue(1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true),
+                                F::light(TextInput::make('mult')->numeric()->required()->minValue(1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true)),
                                 F::gold('gold', null, 10_000),
-                                TextInput::make('name')->maxLength(30)->live(onBlur: true),
+                                F::light(TextInput::make('name')->maxLength(30)->live(onBlur: true)),
                                 Hidden::make('_extra'),
                             ])
                             ->addActionLabel('Pillə əlavə et')->reorderable(false)->defaultItems(0)->live(),
                     ]),
-                View::make('filament.pages.partials.settings.streak-preview')->columnSpan(['lg' => 2])
+                View::make('filament.pages.partials.settings.streak-preview')->key('streakPreview')->columnSpan(['lg' => 2])
                     ->viewData(fn (Get $get) => ['tiers' => self::rows($get('streak')), 'win' => (int) $get('xp.rankedWin')]),
             ]),
-        ]);
+        ]));
     }
 
     protected function loginTab(): Tab
     {
-        return Tab::make('Gündəlik giriş')->icon('heroicon-o-calendar-days')->schema([
+        return F::previews(['loginStrip'], fn () => Tab::make('Gündəlik giriş')->icon('heroicon-o-calendar-days')->schema([
             Grid::make(['default' => 1, 'lg' => 5])->schema([
                 Section::make('Hər gün girişə hədiyyə')->columnSpan(['lg' => 2])
                     ->description('Bakı vaxtı ilə günün ilk girişində verilir. Ardıcıl günlər həftə boyu irəliləyir, sonuncudan sonra yenidən 1-ci gün. Bir gün buraxsa 1-ci gündən başlayır.')
@@ -425,15 +425,15 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                             ->schema([F::chalk('chalk', null, 100_000), F::gold('gold', null, 10_000), Hidden::make('_extra')])
                             ->minItems(1)->maxItems(31)->addActionLabel('Gün əlavə et')->reorderable()->defaultItems(0)->live(),
                     ]),
-                View::make('filament.pages.partials.settings.login-strip')->columnSpan(['lg' => 3])
+                View::make('filament.pages.partials.settings.login-strip')->key('loginStrip')->columnSpan(['lg' => 3])
                     ->viewData(fn (Get $get) => ['days' => self::rows($get('login'))]),
             ]),
-        ]);
+        ]));
     }
 
     protected function questsTab(): Tab
     {
-        return Tab::make('Tapşırıqlar')->icon('heroicon-o-clipboard-document-check')->schema([
+        return F::previews(['questsPreview'], fn () => Tab::make('Tapşırıqlar')->icon('heroicon-o-clipboard-document-check')->schema([
             Section::make('Gündəlik tapşırıq hovuzu')
                 ->description('Hər oyunçu gündə üç tapşırıq alır: asan, orta və çətin səviyyədən biri (oyunçuya və günə görə sabit seçilir). Bakı vaxtı ilə gecə yarısı yenilənir; bitən tapşırığın mükafatını oyunçu özü götürür. Mətndə {0} hədəf rəqəmi ilə əvəz olunur.')
                 ->schema([
@@ -459,8 +459,8 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ->itemLabel(fn (array $state) => (self::TIERS[(string) ($state['tier'] ?? '')] ?? '').' · '.str_replace('{0}', (string) ($state['target'] ?? ''), (string) ($state['text'] ?? '')))
                         ->collapsible()->addActionLabel('Tapşırıq əlavə et')->reorderable(false)->defaultItems(0)->live(),
                 ]),
-            View::make('filament.pages.partials.settings.quests-preview')->viewData(fn (Get $get) => ['quests' => self::rows($get('quests'))]),
-        ]);
+            View::make('filament.pages.partials.settings.quests-preview')->key('questsPreview')->viewData(fn (Get $get) => ['quests' => self::rows($get('quests'))]),
+        ]));
     }
 
     protected static function defaultQuestText(string $kind): string
@@ -472,25 +472,26 @@ class ProgressionSettings extends Page implements RendersCompactHtml
 
     protected function passTab(array $items): Tab
     {
-        return Tab::make('Klub Pass')->icon('heroicon-o-ticket')->schema([
+        return F::previews(['passSummary', 'passTrack'], fn () => Tab::make('Klub Pass')->icon('heroicon-o-ticket')->schema([
             Grid::make(['default' => 1, 'lg' => 3])->schema([
                 Section::make('Mövsüm')->columnSpan(['lg' => 2])->columns(['default' => 2, 'md' => 3])
                     ->description('Hər təqvim ayı bir mövsümdür. Pass XP = matç XP + tapşırıq XP. Hər səviyyənin pulsuz və premium mükafatı var; premium qızılla açılır, içində təsadüf yoxdur.')
                     ->schema([
                         F::amount('pass.levels', 'Səviyyə sayı', null, 100, 1)->required()
+                            ->partiallyRenderComponentsAfterStateUpdated([]) // changes the rows: full render
                             ->afterStateUpdated(fn ($state, Set $set, Get $get) => $set('pass.track', self::resizeTrack(self::rows($get('pass.track')), (int) $state))),
                         F::amount('pass.xpPerLevel', 'Hər səviyyəyə XP', null, 100_000, 1)->required()->suffix('XP'),
                         F::amount('pass.plusLevels', 'Premium+ neçə səviyyə keçirir', null, 100)->required(),
                         F::gold('pass.premiumGold', 'Premium qiyməti', 100_000)->required()->minValue(1),
                         F::gold('pass.premiumPlusGold', 'Premium+ qiyməti', 100_000)->required()->minValue(1),
-                        TagsInput::make('pass.names')->label('Mövsüm adları (növbə ilə)')->reorderable()->columnSpanFull()->live()
+                        F::light(TagsInput::make('pass.names')->label('Mövsüm adları (növbə ilə)')->reorderable()->columnSpanFull()->live())
                             ->helperText('Mövsümlər bu adları növbə ilə alır; siyahı bitəndə əvvəldən başlayır.'),
                     ]),
-                View::make('filament.pages.partials.settings.pass-summary')->viewData(fn (Get $get) => [
+                View::make('filament.pages.partials.settings.pass-summary')->key('passSummary')->viewData(fn (Get $get) => [
                     'p' => $get('pass') ?? [], 'track' => self::rows($get('pass.track')), 'info' => fn ($id) => $this->itemInfo($id),
                 ]),
             ]),
-            View::make('filament.pages.partials.settings.pass-track')->viewData(fn (Get $get) => [
+            View::make('filament.pages.partials.settings.pass-track')->key('passTrack')->viewData(fn (Get $get) => [
                 'track' => self::rows($get('pass.track')), 'info' => fn ($id) => $this->itemInfo($id),
             ]),
             Section::make('Səviyyələrin mükafatları')->collapsible()
@@ -509,7 +510,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ])
                         ->addable(false)->deletable(false)->reorderable(false)->live(),
                 ]),
-        ]);
+        ]));
     }
 
     /** The pass rows for a new level count: kept from the top, empty ones added at the end. */
@@ -530,7 +531,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
 
     protected function roadTab(array $items): Tab
     {
-        return Tab::make('Karyera yolu')->icon('heroicon-o-map')->schema([
+        return F::previews(['roadPreview'], fn () => Tab::make('Karyera yolu')->icon('heroicon-o-map')->schema([
             Grid::make(['default' => 1, 'lg' => 3])->schema([
                 Section::make('Səviyyələr')->columnSpan(['lg' => 2])->columns(['default' => 2, 'md' => 3])
                     ->description('Yol heç vaxt sıfırlanmır. n → n+1 keçid "başlanğıc + addım × (n−1)" XP istəyir. Xüsusi mükafatı olmayan hər səviyyə "təbaşir bazası + səviyyə × artım" verir.')
@@ -541,7 +542,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         F::chalk('road.chalkBase', 'Təbaşir bazası', 100_000)->required(),
                         F::chalk('road.chalkPerLevel', 'Səviyyə başına təbaşir', 10_000)->required(),
                     ]),
-                View::make('filament.pages.partials.settings.road-preview')->viewData(fn (Get $get) => ['r' => $get('road') ?? [], 'perMatch' => (int) $get('xp.rankedWin')]),
+                View::make('filament.pages.partials.settings.road-preview')->key('roadPreview')->viewData(fn (Get $get) => ['r' => $get('road') ?? [], 'perMatch' => (int) $get('xp.rankedWin')]),
             ]),
             Grid::make(['default' => 1, 'lg' => 2])->schema([
                 Section::make('Mərhələlər')->description('Yolun adı bu səviyyədən etibarən (məs. 20-dən "Peşəkar"). Birincisi 1-dən.')->schema([
@@ -549,7 +550,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ->table([TableColumn::make('Səviyyədən')->markAsRequired(), TableColumn::make('Adı')->markAsRequired(), TableColumn::make('Kod')->markAsRequired()])
                         ->schema([
                             F::amount('from', null, null, 500, 1)->required(),
-                            TextInput::make('name')->required()->maxLength(30)->live(onBlur: true),
+                            F::light(TextInput::make('name')->required()->maxLength(30)->live(onBlur: true)),
                             TextInput::make('id')->required()->maxLength(30)->regex('/^[a-z0-9_]{2,30}$/')->validationMessages(['regex' => 'Kiçik latın hərfi, rəqəm, _.']),
                             Hidden::make('_extra'),
                         ])->addActionLabel('Mərhələ əlavə et')->reorderable()->defaultItems(0)->live(),
@@ -561,12 +562,12 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ->addActionLabel('Mükafat əlavə et')->reorderable(false)->defaultItems(0)->live(),
                 ]),
             ]),
-        ]);
+        ]));
     }
 
     protected function achievementsTab(): Tab
     {
-        return Tab::make('Nailiyyətlər')->icon('heroicon-o-star')->schema([
+        return F::previews([], fn () => Tab::make('Nailiyyətlər')->icon('heroicon-o-star')->schema([
             Section::make('Nailiyyətlər')
                 ->description('Hər nailiyyət bir sayğaca baxır (qələbələr, salınan daşlar …) və pillələrdə bir dəfə mükafat verir. Mətndə {0} pillənin rəqəmidir.')
                 ->schema([
@@ -588,19 +589,19 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ->itemLabel(fn (array $state) => ($state['name'] ?? '').' · '.(self::STATS[$state['stat'] ?? ''] ?? ''))
                         ->collapsible()->collapsed()->addActionLabel('Nailiyyət əlavə et')->reorderable()->defaultItems(0),
                 ]),
-        ]);
+        ]));
     }
 
     protected function seasonTab(array $items): Tab
     {
-        return Tab::make('Mövsüm sonu')->icon('heroicon-o-flag')->schema([
+        return F::previews(['leagueLadder'], fn () => Tab::make('Mövsüm sonu')->icon('heroicon-o-flag')->schema([
             Grid::make(['default' => 1, 'lg' => 5])->schema([
                 Grid::make(1)->columnSpan(['lg' => 3])->schema([
                     Section::make('Qayda')->columns(2)
                         ->description('Ayın sonunda (Bakı vaxtı) mövsümdə ən azı bu qədər reytinqli 8-top matçı oynayan, 8-top reytinqinin liqasına görə mükafat və kubok alır. Sonra bütün reytinqlər 1000-ə doğru yaxınlaşır.')
                         ->schema([
                             F::amount('season.minMatches', 'Ən az matç', null, 1000)->required(),
-                            TextInput::make('season.softReset')->label('Reytinq nə qədər saxlanır')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true)
+                            F::light(TextInput::make('season.softReset')->label('Reytinq nə qədər saxlanır')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true))
                                 ->helperText('0.5: 1600 olan növbəti mövsümə 1300 ilə başlayır. 1: dəyişmir, 0: hamı 1000.'),
                         ]),
                     Section::make('Liqaya görə mükafat')->description('Liqaların özü İqtisadiyyat → Mükafatlar və qızıl → Liqalar bölməsindədir.')->schema([
@@ -613,21 +614,21 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                             ->addable(false)->deletable(false)->reorderable(false)->live(),
                     ]),
                 ]),
-                View::make('filament.pages.partials.settings.league-ladder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                View::make('filament.pages.partials.settings.league-ladder')->key('leagueLadder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
                     'leagues' => $this->leagues,
                     'rewards' => collect(self::rows($get('season.rewards')))->keyBy('league')->all(),
                     'softReset' => (float) $get('season.softReset'),
                     'info' => fn ($id) => $this->itemInfo($id),
                 ]),
             ]),
-        ]);
+        ]));
     }
 
     protected function dailyShotTab(): Tab
     {
-        $mult = fn (string $name, string $label) => TextInput::make($name)->label($label)->numeric()->required()->minValue(0.1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true);
+        $mult = fn (string $name, string $label) => F::light(TextInput::make($name)->label($label)->numeric()->required()->minValue(0.1)->maxValue(10)->step(0.05)->suffix('×')->live(onBlur: true));
 
-        return Tab::make('Günün zərbəsi')->icon('heroicon-o-puzzle-piece')->schema([
+        return F::previews(['dailyShotPreview'], fn () => Tab::make('Günün zərbəsi')->icon('heroicon-o-puzzle-piece')->schema([
             Grid::make(['default' => 1, 'lg' => 5])->schema([
                 Grid::make(1)->columnSpan(['lg' => 3])->schema([
                     Section::make('Hər stolun tapmacası')
@@ -649,8 +650,8 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ]),
                     Grid::make(['default' => 1, 'md' => 2])->schema([
                         Section::make('Seriya')->description('Ən azı bir tapmacanı həll etdiyin ardıcıl günlər: çarpan 1 + addım × seriya, ən çox tavan.')->columns(2)->schema([
-                            TextInput::make('dailyShot.streakStep')->label('Hər gün artım')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true),
-                            TextInput::make('dailyShot.maxMult')->label('Tavan')->numeric()->required()->minValue(1)->maxValue(10)->step(0.1)->suffix('×')->live(onBlur: true),
+                            F::light(TextInput::make('dailyShot.streakStep')->label('Hər gün artım')->numeric()->required()->minValue(0)->maxValue(1)->step(0.05)->live(onBlur: true)),
+                            F::light(TextInput::make('dailyShot.maxMult')->label('Tavan')->numeric()->required()->minValue(1)->maxValue(10)->step(0.1)->suffix('×')->live(onBlur: true)),
                         ]),
                         Section::make('Çətinlik')->description('Tapmacalar həftə ərzində çətinləşir; çətin günlər daha çox verir.')->columns(3)->schema([
                             $mult('dailyShot.diff0', 'Asan'), $mult('dailyShot.diff1', 'Orta'), $mult('dailyShot.diff2', 'Çətin'),
@@ -661,10 +662,10 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                             ->helperText('0 = bonus yoxdur. Stolların öz təbaşirinin üstünə gəlir.'),
                     ]),
                 ]),
-                View::make('filament.pages.partials.settings.dailyshot-preview')->columnSpan(['lg' => 2])
+                View::make('filament.pages.partials.settings.dailyshot-preview')->key('dailyShotPreview')->columnSpan(['lg' => 2])
                     ->viewData(fn (Get $get) => ['d' => $get('dailyShot') ?? []]),
             ]),
-        ]);
+        ]));
     }
 
     public const BOT_LEVELS = ['0' => 'Ən zəif', '1' => 'Orta', '2' => 'Güclü'];
@@ -677,7 +678,7 @@ class ProgressionSettings extends Page implements RendersCompactHtml
 
     protected function tourTab(array $items): Tab
     {
-        return Tab::make('Bakı turu')->icon('heroicon-o-map-pin')->schema([
+        return F::previews([], fn () => Tab::make('Bakı turu')->icon('heroicon-o-map-pin')->schema([
             Section::make('Məkanlar')
                 ->description('Botlara qarşı internetsiz karyera. Məkan bütün turda yığılan ulduz bu həddə çatanda açılır. Ustanı ilk dəfə udana Təbaşir, ilk dəfə 3 ulduzla udana əlavə Təbaşir; məkanın bütün ustalarını udana əşya bir dəfə. Məkanlar, ustalar və onların gücü (par gedişləri, müdafiə) oyunun kodundadır (TourCatalog), burada dəyişmir.')
                 ->schema([
@@ -697,12 +698,12 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                         ])
                         ->addable(false)->deletable(false)->reorderable(false)->live(),
                 ]),
-        ]);
+        ]));
     }
 
     protected function extrasTab(): Tab
     {
-        return Tab::make('Digər')->icon('heroicon-o-adjustments-horizontal')->schema([
+        return F::previews([], fn () => Tab::make('Digər')->icon('heroicon-o-adjustments-horizontal')->schema([
             Grid::make(['default' => 1, 'lg' => 3])->schema([
                 Section::make('Kiy ustalığı')->description('Taxılı kiylə qələbələr (dostla oyun saymır) kiyin ustalığını artırır; hər səviyyə bir dəfə təbaşir verir və kiyin üstündə qızıl halqa kimi görünür.')->schema([
                     Repeater::make('mastery')->hiddenLabel()
@@ -722,6 +723,6 @@ class ProgressionSettings extends Page implements RendersCompactHtml
                             ->in(array_keys(self::BOT_LEVELS))->validationMessages(['in' => 'Botun səviyyəsi 0, 1 və ya 2 olmalıdır.']),
                     ]),
             ]),
-        ]);
+        ]));
     }
 }

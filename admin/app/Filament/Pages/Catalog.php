@@ -131,7 +131,7 @@ class Catalog extends Page implements HasTable, RendersCompactHtml
                 SelectFilter::make('rarity')->label('Nadirlik')->options(fn () => $this->distinct('rarity')),
             ])
             ->columns([
-                ImageColumn::make('thumb')->label('')->state(fn (array $record) => route('kiy.art', ['name' => 'card-'.$record['id']]))
+                ImageColumn::make('thumb')->label('')->state(fn (array $record) => route('kiy.art', ['name' => 'card-'.$record['id'], 'w' => 184]))
                     ->extraImgAttributes(['class' => 'kiy-thumb', 'loading' => 'lazy'])->width(92)->height(44),
                 TextColumn::make('name')->label('Əşya')->weight('bold')->description(fn (array $record) => $record['id'])->sortable(),
                 TextColumn::make('slot')->label('Slot')->badge()->color('gray')->sortable(),

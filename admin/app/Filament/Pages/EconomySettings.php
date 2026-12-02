@@ -142,7 +142,7 @@ class EconomySettings extends Page
     {
         return $schema->statePath('data')->components([
             Tabs::make('economy')->persistTabInQueryString()->tabs([
-                Tab::make('Matç mükafatları')->icon('heroicon-o-trophy')->schema([
+                F::previews(['earnPreview'], fn () => Tab::make('Matç mükafatları')->icon('heroicon-o-trophy')->schema([
                     Grid::make(['default' => 1, 'lg' => 3])->schema([
                         Section::make('Hər matçdan təbaşir')
                             ->description('Təbaşir oyunla qazanılır; qızıl yalnız alınır və ya hədiyyə olunur. Seriya çarpanı və tapşırıqlar bunun üstünə gəlir.')
@@ -153,13 +153,13 @@ class EconomySettings extends Page
                                 F::chalk('start.chalk', 'Başlanğıc təbaşir'),
                                 F::gold('start.gold', 'Başlanğıc qızıl', 10_000),
                             ]),
-                            View::make('filament.pages.partials.settings.earn-preview')->viewData(fn (Get $get) => [
+                            View::make('filament.pages.partials.settings.earn-preview')->key('earnPreview')->viewData(fn (Get $get) => [
                                 'rewards' => $get('rewards') ?? [], 'chalkPrices' => $this->chalkPrices(),
                             ]),
                         ]),
                     ]),
-                ]),
-                Tab::make('Qızıl paketləri')->icon('heroicon-o-shopping-bag')->schema([
+                ])),
+                F::previews(['packsPreview'], fn () => Tab::make('Qızıl paketləri')->icon('heroicon-o-shopping-bag')->schema([
                     Section::make('Mağazadakı paketlər')
                         ->description('Hər paket App Store və Google Play-dəki bir məhsuldur: "Məhsul kodu" orada yaradılan kodla eyni olmalıdır, yoxsa alış tanınmır. Qiymət orada təyin olunur; burada yazılan dollar yalnız göstərmək və hesabat üçündür.')
                         ->schema([
@@ -174,23 +174,23 @@ class EconomySettings extends Page
                                         ->validationMessages(['regex' => 'Kiçik latın hərfi, rəqəm, nöqtə və _ (məs. kiy.gold.450).', 'distinct' => 'Bu kod təkrarlanır.'])
                                         ->placeholder('kiy.gold.450'),
                                     F::gold('gold', null, 1_000_000)->required()->minValue(1),
-                                    TextInput::make('priceUsd')->numeric()->required()->minValue(0.01)->maxValue(999.99)->step(0.01)->prefix('$')->live(onBlur: true),
+                                    F::light(TextInput::make('priceUsd')->numeric()->required()->minValue(0.01)->maxValue(999.99)->step(0.01)->prefix('$')->live(onBlur: true)),
                                     Hidden::make('_extra'),
                                 ])
                                 ->addActionLabel('Paket əlavə et')->reorderable()->defaultItems(0)->live(),
                         ]),
                     Grid::make(['default' => 1, 'lg' => 3])->schema([
                         Section::make('İlk alış bonusu')->columnSpan(1)->schema([
-                            TextInput::make('firstPurchaseMultiplier')->label('İlk paketin qızılı neçə qat?')->integer()->required()->minValue(1)->maxValue(5)
-                                ->suffix('×')->live(onBlur: true)
+                            F::light(TextInput::make('firstPurchaseMultiplier')->label('İlk paketin qızılı neçə qat?')->integer()->required()->minValue(1)->maxValue(5)
+                                ->suffix('×')->live(onBlur: true))
                                 ->helperText('Hesabın aldığı ilk qızıl paketi bu qədər qat qızıl verir (1 = bonus yoxdur). Təsadüf yoxdur: hər kəs eyni bonusu alır.'),
                         ]),
-                        View::make('filament.pages.partials.settings.packs-preview')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                        View::make('filament.pages.partials.settings.packs-preview')->key('packsPreview')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
                             'packs' => self::rows($get('packs')), 'mult' => max(1, (int) $get('firstPurchaseMultiplier')),
                         ]),
                     ]),
-                ]),
-                Tab::make('Liqalar')->icon('heroicon-o-chart-bar')->schema([
+                ])),
+                F::previews(['leagueLadder'], fn () => Tab::make('Liqalar')->icon('heroicon-o-chart-bar')->schema([
                     Grid::make(['default' => 1, 'lg' => 5])->schema([
                         Section::make('Reytinq pillələri')->columnSpan(['lg' => 3])
                             ->description('Aşağıdan yuxarı: hər liqa öz reytinqindən başlayır və növbətiyə qədər davam edir. Ən aşağısı 0-dan. Kodu dəyişsəniz mövsüm sonu mükafatlarında da dəyişin (İrəliləyiş → Mövsüm sonu).')
@@ -203,8 +203,8 @@ class EconomySettings extends Page
                                         TableColumn::make('Kod')->markAsRequired(),
                                     ])
                                     ->schema([
-                                        TextInput::make('name')->required()->maxLength(30)->live(onBlur: true),
-                                        TextInput::make('roman')->maxLength(4)->placeholder('IV')->live(onBlur: true),
+                                        F::light(TextInput::make('name')->required()->maxLength(30)->live(onBlur: true)),
+                                        F::light(TextInput::make('roman')->maxLength(4)->placeholder('IV')->live(onBlur: true)),
                                         F::amount('from', null, null, 10_000)->required(),
                                         TextInput::make('id')->required()->maxLength(30)->distinct()->regex('/^[a-z0-9_]{2,30}$/')
                                             ->validationMessages(['regex' => 'Kiçik latın hərfi, rəqəm, _.', 'distinct' => 'Bu kod təkrarlanır.']),
@@ -212,12 +212,12 @@ class EconomySettings extends Page
                                     ])
                                     ->addActionLabel('Liqa əlavə et')->reorderable()->defaultItems(0)->live(),
                             ]),
-                        View::make('filament.pages.partials.settings.league-ladder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
+                        View::make('filament.pages.partials.settings.league-ladder')->key('leagueLadder')->columnSpan(['lg' => 2])->viewData(fn (Get $get) => [
                             'leagues' => self::rows($get('leagues')), 'rewards' => [],
                         ]),
                     ]),
-                ]),
-                $this->ghostTab(),
+                ])),
+                F::previews([], fn () => $this->ghostTab()),
             ]),
         ]);
     }

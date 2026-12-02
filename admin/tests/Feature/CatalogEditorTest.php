@@ -231,6 +231,35 @@ class CatalogEditorTest extends TestCase
         @rmdir($dir);
     }
 
+    public function test_catalog_thumbnails_are_small_webp_and_a_missing_picture_is_asked_for_once(): void
+    {
+        $dir = sys_get_temp_dir().'/kiy-art-test-'.uniqid();
+        mkdir($dir);
+        $img = imagecreatetruecolor(920, 440);
+        imagefill($img, 0, 0, imagecolorallocate($img, 200, 30, 60));
+        ob_start();
+        imagepng($img);
+        $png = (string) ob_get_clean();
+        file_put_contents($dir.'/card-cue_oak.png', $png);
+        config(['services.kiy.art_dir' => $dir]);
+        $this->fakeKiy(['kiy.test/content/*' => Http::response('', 404)]);
+
+        $this->get('/admin/catalog')->assertOk()->assertSee('/admin/kiy-art/card-cue_oak?w=184', false);
+        $r = $this->get('/admin/kiy-art/card-cue_oak?w=184')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $size = getimagesizefromstring($r->getContent());
+        $this->assertSame([184, 88], [$size[0], $size[1]]);
+        $this->assertLessThan(strlen($png), strlen($r->getContent()));
+        // any other width is the full picture
+        $this->assertSame($png, $this->get('/admin/kiy-art/card-cue_oak?w=999')->streamedContent());
+
+        // the server has no uploaded picture: asked once (png, jpg), then the "none" answer is cached
+        $this->get('/admin/kiy-art/card-cue_oak?w=184')->assertOk();
+        $this->assertCount(2, Http::recorded(fn (Request $r) => str_contains($r->url(), '/content/')));
+
+        @unlink($dir.'/card-cue_oak.png');
+        @rmdir($dir);
+    }
+
     public function test_hide_and_delete(): void
     {
         $this->fakeKiy();

@@ -384,7 +384,9 @@
 
     // ----------------------------------------------------------------- Alpine components
 
-    document.addEventListener('alpine:init', () => {
+    // Loaded only on the pages that draw a table (@assets in match-view / live-room): on a full load this runs before
+    // Alpine starts, after an SPA navigation Alpine is already running, so register at once then.
+    const registerComponents = () => {
         /**
          * Replay viewer: <div x-data="kiyReplay({ url })">. The replay JSON stays outside Alpine's reactivity
          * (it can hold hundreds of thousands of numbers); only small view state is reactive.
@@ -652,5 +654,6 @@
                 chip(n) { return chipStyle(n); },
             };
         });
-    });
+    };
+    if (window.Alpine) registerComponents(); else document.addEventListener('alpine:init', registerComponents);
 })();

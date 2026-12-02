@@ -1,4 +1,7 @@
 <x-filament-panels::page>
+    @assets
+        @include('filament.partials.scripts', ['scripts' => ['kiy-art', 'studio']])
+    @endassets
     @if (! $loaded)
         <x-filament::section>
             <x-kiy.api-error :message="$apiError" heading="Əşya yüklənmədi" />

@@ -1,0 +1,40 @@
+# Kiy admin behind nginx + php-fpm (example; adjust server_name, root and the php-fpm socket).
+server {
+    listen 443 ssl http2;
+    server_name admin.example.com;
+    root /var/www/kiy-admin/public;
+    index index.php;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Versioned assets (the panel links them with ?v=<file time> / Filament's version; Vite's build files are hashed):
+    # cache for a year. A changed file gets a new URL, so the browser never needs to ask again.
+    location ~* ^/(build|css|js)/ {
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # Fonts are linked from CSS without a version: a month, then the browser checks again.
+    location ^~ /fonts/ {
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}

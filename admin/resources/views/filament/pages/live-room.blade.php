@@ -1,4 +1,7 @@
 <x-filament-panels::page>
+    @assets
+        @include('filament.partials.scripts', ['scripts' => ['table']])
+    @endassets
     <div wire:ignore x-data="kiyLive({ url: @js($this->liveUrl()), interval: 1000 })" class="kiy-replay">
         <div x-show="status === 'loading'" class="kiy-empty"><x-filament::loading-indicator class="h-6 w-6" /><p>Masa yüklənir…</p></div>
 

@@ -128,7 +128,11 @@ class KiyApi
         return $this->send(fn (PendingRequest $http) => $http->withBody($bytes, 'application/octet-stream')->put('/admin/content/'.self::contentPath($path)));
     }
 
-    /** A picture the server hands to phones (/content/<path>), or null when it has none. Cached for a minute. */
+    /**
+     * A picture the server hands to phones (/content/<path>), or null when it has none. Cached for a minute, "none" too
+     * (as ''): the cache does not keep null, so every missing picture used to ask the server again on every request.
+     * An unreachable server is not cached.
+     */
     public function contentFile(string $path): ?string
     {
         return Cache::remember('kiy-content:'.$path, 60, function () use ($path) {
@@ -138,7 +142,7 @@ class KiyApi
                 return null;
             }
 
-            return $r->successful() ? $r->body() : null;
+            return $r->successful() ? $r->body() : '';
         }) ?: null;
     }
 
