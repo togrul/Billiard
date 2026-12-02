@@ -1093,3 +1093,15 @@ html.kiy-nav-enter .fi-main .fi-page-content { animation: kiy-page-in .42s cubic
     .fi-pagination:not(.fi-simple) :is(.fi-pagination-previous-btn, .fi-pagination-next-btn) { display: none !important; }
 }
 .fi-pagination .fi-pagination-overview { white-space: nowrap; }
+
+/* ====================== stat cards: one type scale (the reference card) ======================
+ * label 13px muted, value 20/28 600 (the "/" of an "x / y" muted), caption 13px muted under it; every card in a row
+ * uses the same scale so a card with a bar (Bui::statOf) and a plain one read as one set. Overrides the older sizes. */
+.kiy-stat { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; min-width: 0; }
+.kiy-stat .kiy-label { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #71717a; }
+.kiy-stat .kiy-value { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; color: #09090b; overflow-wrap: anywhere; }
+.kiy-stat .kiy-value .kiy-pos { color: #0a7a54; font-weight: 600; }
+.kiy-stat .kiy-value .kiy-muted { font-size: inherit; line-height: inherit; font-weight: 600; color: #a1a1aa; }
+.kiy-stat-caption { font-size: 13px; line-height: 18px; font-weight: 500; color: #71717a; }
+.kiy-stat .bui-stat-of { gap: 8px; }
+.kiy-stat .bui-stat-of-value { font-size: 20px; line-height: 28px; font-weight: 600; }

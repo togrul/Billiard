@@ -18,12 +18,18 @@
         </div>
 
         <div class="kiy-stats">
-            <div class="kiy-stat"><div class="kiy-label">Həftəsonu</div><div class="kiy-value">{{ $gp['weekend'] ?? '—' }}</div></div>
-            <div class="kiy-stat"><div class="kiy-label">Status</div><div class="kiy-value">{{ ($gp['current'] ?? null) === ($gp['weekend'] ?? '') ? 'Gedir' : 'Bitib' }}</div></div>
+            @php($closes = filled($gp['closesAt'] ?? null) ? \Carbon\Carbon::parse($gp['closesAt'])->locale('az') : null)
+            @php($running = ($gp['current'] ?? null) === ($gp['weekend'] ?? ''))
+            <div class="kiy-stat"><div class="kiy-label">Həftəsonu</div><div class="kiy-value">{{ $gp['weekend'] ?? '—' }}</div>
+                <div class="kiy-stat-caption">{{ count($gp['top'] ?? []) }} oyunçu sıralamada</div></div>
+            <div class="kiy-stat"><div class="kiy-label">Status</div><div class="kiy-value">{{ $running ? 'Gedir' : 'Bitib' }}</div>
+                <div class="kiy-stat-caption">{{ $running ? 'bu həftəsonunun turniri' : 'nəticələr yekunlaşıb' }}</div></div>
             <div class="kiy-stat"><div class="kiy-label">Final</div>@if (isset($gp['finalSize'])){{ \App\Support\Bui::statOf(count($finalists), $gp['finalSize'], 'finalçı', max(0, $gp['finalSize'] - count($finalists)).' yer boşdur') }}@else<div class="kiy-value">{{ count($finalists) }}</div>@endif</div>
-            <div class="kiy-stat"><div class="kiy-label">Mükafatlar</div><div class="kiy-value">@if ($gp['paid'] ?? false)<span class="kiy-pos">ödənib</span>@else<span class="kiy-muted">ödənməyib</span>@endif</div></div>
-            @if (filled($gp['closesAt'] ?? null))
-                <div class="kiy-stat"><div class="kiy-label">Bağlanır</div><div class="kiy-value" style="font-size:1rem">{{ \App\Support\Fmt::dt($gp['closesAt']) }}</div></div>
+            <div class="kiy-stat"><div class="kiy-label">Mükafatlar</div><div class="kiy-value">@if ($gp['paid'] ?? false)<span class="kiy-pos">Ödənib</span>@else<span class="kiy-muted">Ödənməyib</span>@endif</div>
+                <div class="kiy-stat-caption">{{ ($gp['paid'] ?? false) ? 'yerlər üzrə paylanıb' : 'bağlananda paylanacaq' }}</div></div>
+            @if ($closes)
+                <div class="kiy-stat"><div class="kiy-label">Bağlanır</div><div class="kiy-value">{{ \App\Support\Fmt::dt($gp['closesAt']) }}</div>
+                    <div class="kiy-stat-caption">{{ $closes->diffForHumans() }}</div></div>
             @endif
         </div>
 

@@ -43,7 +43,7 @@ class CompetitionClubsPushAuditTest extends TestCase
         $this->fakeKiy();
         $this->get('/admin/grandprix')->assertOk()
             ->assertSee('2026-11-27 (indiki)')->assertSee('2026-11-20')
-            ->assertSee('480')->assertSee('ödənməyib')->assertSee('2 / 16');
+            ->assertSee('480')->assertSee('Ödənməyib')->assertSee('2 / 16');
         $this->assertSentToKiy('GET', '/admin/grandprix', fn (Request $r) => $this->query($r) === []);
 
         Livewire::test(GrandPrix::class)->set('weekend', '2026-11-20');
