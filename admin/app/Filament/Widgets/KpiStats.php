@@ -60,7 +60,8 @@ class KpiStats extends StatsOverviewWidget
                 ->chart($rev)
                 ->color('primary'),
             Stat::make('Retention D1 / D7', self::pct($k['retention']['d1'] ?? 0).' / '.self::pct($k['retention']['d7'] ?? 0))
-                ->description('son 14 gündə qoşulanlar'),
+                // D1 against the soft-launch target (docs: D1 >= 40%): the bar fills toward the goal, coloured by how close it is
+                ->description(\App\Support\Bui::ticks((float) ($k['retention']['d1'] ?? 0), 0.40, 'D1 hədəf 40%', count: 14)),
         ];
     }
 

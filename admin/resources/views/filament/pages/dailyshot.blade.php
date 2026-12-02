@@ -51,7 +51,7 @@
                                 <td>{{ number_format($pl) }}</td>
                                 <td>{{ number_format($r['attempts'] ?? 0) }}</td>
                                 <td class="kiy-pos">{{ number_format($r['solved'] ?? 0) }}</td>
-                                <td>{{ $tables > 0 ? number_format(100 * ($r['solved'] ?? 0) / $tables, 1).'%' : '—' }}</td>
+                                <td>{{ $tables > 0 ? \App\Support\Bui::ticks(100 * ($r['solved'] ?? 0) / $tables, 100, number_format(100 * ($r['solved'] ?? 0) / $tables, 1).'%') : '—' }}</td>
                                 <td>{{ $pl > 0 ? number_format(($r['attempts'] ?? 0) / $pl, 1) : '—' }}</td>
                                 @foreach (\App\Filament\Pages\DailyShot::GAMES as $g)
                                     @php($x = $games[$g] ?? null)

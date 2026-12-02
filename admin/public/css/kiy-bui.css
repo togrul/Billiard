@@ -460,3 +460,26 @@ a.fi-wi-stats-overview-stat:active { transform: scale(.99); }
     .bui-chart-tip, .bui-ghost-card .bui-accepted-btn { animation: none !important; }
     .fi-modal > .fi-modal-window-ctn > .fi-modal-window.bui-confirm.fi-transition-enter-start { translate: 0 0; }
 }
+
+/* ============================================================ tick bars ("xətt-xətt", Bui::ticks)
+ * Filled ticks for the reached share, small dots for the rest; colour by how full: >= 80% green, >= 60% yellow,
+ * below red. sm = a compact row bar (12 ticks + value), lg = a full-width bar. Ticks rise in one after another. */
+.bui-ticks { --tick: var(--bui-green); display: inline-flex; align-items: center; gap: 12px; vertical-align: middle; }
+.bui-ticks[data-tone="ok"] { --tick: oklch(0.795 0.162 86.047); }
+.bui-ticks[data-tone="low"] { --tick: var(--bui-red); }
+.bui-ticks[data-tone="neutral"] { --tick: var(--bui-ink, #18181b); }
+.bui-ticks-track { display: inline-flex; align-items: center; gap: 4px; height: 14px; }
+.bui-ticks-track > i { display: block; flex: none; width: 3px; height: 3px; border-radius: 999px; background: var(--bui-line-strong, #e4e4e7); }
+.bui-ticks-track > i.is-on {
+    height: 14px; border-radius: 2px; background: var(--tick);
+    transform-origin: 50% 100%; animation: bui-tick-in 320ms var(--bui-ease-out) both; animation-delay: calc(var(--i) * 14ms);
+}
+.bui-ticks-text { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--bui-ink, #09090b); white-space: nowrap; }
+.bui-ticks-sm .bui-ticks-text { min-width: 3.25rem; text-align: right; }
+.bui-ticks-lg { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 8px; width: 100%; }
+.bui-ticks-lg .bui-ticks-track { display: flex; justify-content: space-between; gap: 0; height: 16px; }
+.bui-ticks-lg .bui-ticks-track > i.is-on { height: 16px; }
+.bui-ticks-lg .bui-ticks-text { align-self: flex-start; }
+.bui-ticks-empty { color: var(--bui-ink-3, #a1a1aa); }
+@keyframes bui-tick-in { from { transform: scaleY(.25); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bui-ticks-track > i.is-on { animation: none; } }

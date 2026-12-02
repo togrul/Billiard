@@ -55,7 +55,7 @@
                                 <td>{{ $s['shots'] ?? 0 }}</td>
                                 <td>{{ $s['potShots'] ?? 0 }}</td>
                                 <td>{{ $s['pots'] ?? 0 }}</td>
-                                <td>{{ $s['potRate'] === null ? '—' : $s['potRate'].'%' }}</td>
+                                <td>{{ \App\Support\Bui::ticks($s['potRate'], 100, $s['potRate'] === null ? null : $s['potRate'].'%') }}</td>
                                 <td>{{ $s['avgDecide'] ?? '—' }}</td>
                             </tr>
                         @empty

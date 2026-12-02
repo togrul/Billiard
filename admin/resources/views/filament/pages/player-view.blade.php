@@ -208,7 +208,7 @@
                                         <td>{{ $m['shots'] }}</td>
                                         <td>{{ $m['pot_shots'] }}</td>
                                         <td>{{ $m['pots'] }}</td>
-                                        <td>{{ $m['pot_rate'] === null ? '—' : $m['pot_rate'].'%' }}</td>
+                                        <td>{{ \App\Support\Bui::ticks($m['pot_rate'], 100, $m['pot_rate'] === null ? null : $m['pot_rate'].'%') }}</td>
                                         <td>{{ $m['avg_decide_s'] ?? '—' }}</td>
                                         <td>
                                             @if ($m['opponent_id'] ?? null)

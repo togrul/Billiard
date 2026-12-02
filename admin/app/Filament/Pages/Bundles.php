@@ -153,7 +153,9 @@ class Bundles extends Page implements HasTable
                         : (($record['priceGold'] ?? 0) > 0 ? number_format($record['priceGold']).' qızıl' : '—')),
                 TextColumn::make('availability')->label('Mövcudluq')->badge()->color('gray')
                     ->state(fn (array $record) => CatalogForms::AVAILABILITY[$record['availability'] ?? ''] ?? ($record['availability'] ?? '—')),
-                TextColumn::make('sold')->label('Satılıb')->state(fn (array $record) => ($record['limited'] ?? 0) ? ($record['sold'] ?? 0).' / '.$record['limited'] : ($record['sold'] ?? 0)),
+                TextColumn::make('sold')->label('Satılıb')->state(fn (array $record) => ($record['limited'] ?? 0)
+                    ? \App\Support\Bui::ticks($record['sold'] ?? 0, $record['limited'], ($record['sold'] ?? 0).' / '.$record['limited'])
+                    : ($record['sold'] ?? 0)),
                 TextColumn::make('state')->label('Vəziyyət')->badge()
                     ->state(fn (array $record) => ($record['hidden'] ?? false) ? 'gizli' : 'satışda')
                     ->color(fn (string $state) => $state === 'gizli' ? 'danger' : 'success'),

@@ -143,8 +143,9 @@ class Catalog extends Page implements HasTable, RendersCompactHtml
                     ->color(fn (array $record) => ($record['gold'] ?? 0) > 0 ? 'primary' : null),
                 TextColumn::make('owners')->alignEnd()->label('Sahib')->numeric()->sortable(),
                 TextColumn::make('stock')->label('Satılıb / limit')
-                    ->state(fn (array $record) => ($record['limited'] ?? 0) > 0 ? ($record['sold'] ?? 0).' / '.$record['limited'] : (($record['sold'] ?? 0) ?: '—'))
-                    ->color(fn (array $record) => ($record['limited'] ?? 0) > 0 && ($record['sold'] ?? 0) >= $record['limited'] ? 'danger' : null),
+                    ->state(fn (array $record) => ($record['limited'] ?? 0) > 0
+                        ? \App\Support\Bui::ticks($record['sold'] ?? 0, $record['limited'], ($record['sold'] ?? 0).' / '.$record['limited'])
+                        : (($record['sold'] ?? 0) ?: '—')),
                 TextColumn::make('tags')->label('Qeydlər')->badge()->color('gray')
                     ->state(fn (array $record) => array_values(array_filter([
                         ($record['isDefault'] ?? false) ? 'standart' : null,

@@ -18,7 +18,7 @@
                                 <td><x-filament::badge color="gray">{{ $b['availability'] ?? '—' }}</x-filament::badge></td>
                                 <td>{{ ($b['event'] ?? '') ?: '—' }}</td>
                                 <td class="kiy-muted">{{ ($b['product'] ?? '') ?: '—' }}</td>
-                                <td>{{ ($b['limited'] ?? 0) ? ($b['sold'] ?? 0).' / '.$b['limited'] : ($b['sold'] ?? '—') }}</td>
+                                <td>{{ ($b['limited'] ?? 0) ? \App\Support\Bui::ticks($b['sold'] ?? 0, $b['limited'], ($b['sold'] ?? 0).' / '.$b['limited']) : ($b['sold'] ?? '—') }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="9" class="kiy-muted">Paket yoxdur</td></tr>

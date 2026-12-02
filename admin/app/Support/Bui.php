@@ -118,4 +118,39 @@ class Bui
         return new HtmlString('<span class="bui-meter" data-tone="'.$tone.'"><span class="bui-meter-bars" aria-hidden="true">'.$bars.'</span>'
             .'<span class="bui-meter-label">'.e($label).'</span></span>');
     }
+
+    /** The tone of a tick bar by how full it is: >= 80% green, >= 60% yellow, below red (the user's reference). */
+    public static function tickTone(float $fraction): string
+    {
+        return $fraction >= 0.8 ? 'good' : ($fraction >= 0.6 ? 'ok' : 'low');
+    }
+
+    /**
+     * A tick bar ("xətt-xətt"): filled ticks for the share reached, small dots for the rest, coloured by the share.
+     * $max is the target (100 for a plain percent; a goal such as 0.40 for retention); $tone 'auto' colours by the
+     * share, or pass 'good' / 'ok' / 'low' / 'neutral' to fix it. $text is shown after the bar ('91%', '12 / 100').
+     * $size 'sm' = a compact row bar (12 ticks), 'lg' = a full-width bar ($count ticks spread over the width).
+     */
+    public static function ticks(float|int|null $value, float|int $max = 100, ?string $text = null, string $tone = 'auto', string $size = 'sm', ?int $count = null): Htmlable
+    {
+        if ($value === null || $max <= 0) {
+            return new HtmlString('<span class="bui-ticks-empty">—</span>');
+        }
+        $fraction = max(0.0, min(1.0, $value / $max));
+        $count ??= $size === 'lg' ? 48 : 12;
+        $on = (int) round($fraction * $count);
+        if ($fraction > 0 && $on === 0) {
+            $on = 1; // something reached always shows one tick
+        }
+        $tone = $tone === 'auto' ? self::tickTone($fraction) : $tone;
+        $ticks = '';
+        for ($i = 0; $i < $count; $i++) {
+            $ticks .= $i < $on ? '<i class="is-on" style="--i:'.$i.'"></i>' : '<i></i>';
+        }
+        $label = $text ?? (round($fraction * 100).'%');
+
+        return new HtmlString('<span class="bui-ticks bui-ticks-'.e($size).'" data-tone="'.e($tone).'" role="meter" aria-valuemin="0" aria-valuemax="'.e((string) $max)
+            .'" aria-valuenow="'.e((string) $value).'" aria-label="'.e($label).'"><span class="bui-ticks-track" aria-hidden="true">'.$ticks.'</span>'
+            .'<span class="bui-ticks-text">'.e($label).'</span></span>');
+    }
 }
