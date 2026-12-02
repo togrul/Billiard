@@ -16,8 +16,12 @@
   "ghostDuel": {
     "_comment": "Ruh dueli (asinxron duel): hər iki oyunçu eyni toxumlu düzülüşü tək təmizləyir (8-top: 15 top istənilən sırada, 9-top: həmişə ən kiçik topa vurmaqla), server hər zərbəni özü oynayır. Daha çox top > daha az zərbə (hər faul foulPenalty zərbə sayılır) > daha az vaxt (zərbə başına ən çox thinkCapSeconds). Çağıran əvvəl oynayır, rəqibin sonra 'hours' saatı var. Mükafat kiçik Təbaşirdir (reytinq, mərc yoxdur): qalib winChalk, heç-heçə drawChalk, uduzan və ya hovuzdakı qaçış playChalk; gündə ən çox rewardsPerDay ödəniş. Eyni anda ən çox maxOpen açıq duel. Təsadüfi rəqib: son rivalDays gündə reytinqi rivalWindow (sonra rivalMaxWindow) qədər yaxın oyunçunun saxlanmış qaçışı.",
     "games": {
-      "8ball": { "maxStrokes": 30 },
-      "9ball": { "maxStrokes": 20 }
+      "8ball": {
+        "maxStrokes": 30
+      },
+      "9ball": {
+        "maxStrokes": 20
+      }
     },
     "hours": 24,
     "maxOpen": 5,
