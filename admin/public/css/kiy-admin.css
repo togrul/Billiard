@@ -584,6 +584,11 @@ html.fi body, .fi-body {
 .fi-input-wrp:hover { border-color: #d4d4d8; }
 .fi-input-wrp:focus-within, .fi-input-wrp.fi-focused { border-color: #a1a1aa; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--kiy-primary-ring); }
 .kiy-json:focus { border-color: #a1a1aa; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--kiy-primary-ring); }
+/* one focus ring per field: the wrapper draws it (:focus-within above). The global :focus-visible ring must not also
+   land on the control inside it (the text input, a native select, a textarea, prefix/suffix buttons), or a second box
+   shows inside the first. Searchable selects and tag inputs keep their search box inside the wrapper too. */
+.fi-body .fi-input-wrp :focus-visible,
+.fi-body .fi-input-wrp :focus { outline: none; box-shadow: none; }
 
 /* stat cards: 14px muted label, 30px value */
 .fi-wi-stats-overview-stat-label { font-size: 14px; line-height: 18px; font-weight: 500; color: #71717a; }
